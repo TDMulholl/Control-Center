@@ -26,11 +26,13 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   on('clock.every', () => ({ value: undefined }) as any)
   on('fs.exists', () => ({ value: true }))
   on('store.set', () => ({ value: undefined }))
+  on('session.usage', () => ({ value: { startedAt: 0, context: {}, rateLimits: [{ kind: 'five_hour', percentUsed: 41.5, resetsAt: '2027-01-15T10:00:00Z' }, { kind: 'seven_day', percentUsed: 12 }] } }) as any)
+  on('session.measure', (_, e) => ({ changed: e.changed }))
   on('session.messages', () => ({ value: [{ role: 'user', text: `<project id="chan_${K}" name="Sam&#39;s"`, toolUses: [] }] }) as any)
   on('mcp.call', (_, e) => {
     if (e.tool === 'db_write') writes.push(e.args)
     if (e.tool === 'list_events') expect((e.args as any).session_id).toBe('session_1')
-    const text = e.tool === 'list_events' ? '<x>{"ccr":{"data":[{"result":{"uuid":"u","internal_anthropic_catchall":{"is_error":true,"api_error_status":429,"result":"Slow down"}}}]}}</x>' : e.tool === 'read_thread' ? JSON.stringify({ messages: MESSAGES }) : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'
+    const text = e.tool === 'get_session' ? '{"ccr":{"id":"session_01ABCDEFGH","external_metadata":{"usage":{"input_tokens":5,"output_tokens":7}}}}' : e.tool === 'list_events' ? '<x>{"ccr":{"data":[{"result":{"uuid":"u","internal_anthropic_catchall":{"is_error":true,"api_error_status":429,"result":"Slow down"}}}]}}</x>' : e.tool === 'read_thread' ? JSON.stringify({ messages: MESSAGES }) : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'
     return { value: { content: [{ type: 'text', text }], isError: e.tool === 'db_write' && writes.length === 1 } }
   })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -47,5 +49,18 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.5.0')
+  expect(op.data.plugin).toBe('0.6.0')
+  // A measurement saves the limits and this session's tokens, once a minute at most.
+  const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
+  await measure()
+  for (let i = 0; i < 100 && !writes.some(w => w.ops[0].path.startsWith('usage/')); i++) await new Promise(r => setTimeout(r, 10))
+  await measure()
+  await new Promise(r => setTimeout(r, 50))
+  const saved = writes.filter(w => w.ops[0].path.startsWith('usage/'))
+  expect(saved.length).toBe(1)
+  expect(saved[0].ops[0].path).toBe('usage/2027-01-15')
+  const row = saved[0].ops[0].data['6000000_ABCDEFGH']
+  expect(row.project).toBe(`chan_${K}`)
+  expect(row.limits[0].used).toBe(41.5)
+  expect(row.tokens.output_tokens).toBe(7)
 })

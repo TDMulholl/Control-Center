@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads, grouped into collapsible sections: Waiting on you, Working, Waiting on a build, Ready for review, Failed or stopped, Idle and Resolved. Cards show steps and progress, what a waiting thread needs, what is ready for review, why one failed, and small animated pixel robots with names act out each status. Each project has its own icon and colour, which the person picks. Threads can be snoozed, alerts play a sound when one needs attention, and a second view lists the day's activity. Also known as an agent overview or thread tracker.">
+<meta name="claude:search" content="A status board of Claude project threads, grouped into collapsible sections: Waiting on you, Working, Waiting on a build, Ready for review, Failed or stopped, Idle and Resolved. Cards show steps and progress, what a waiting thread needs, what is ready for review, why one failed, and small animated pixel robots with names act out each status. It shows the 5-hour and weekly usage limits with a forecast. Cards can be dragged to another status. Each project has its own icon and colour, which the person picks. Threads can be snoozed, alerts play a sound when one needs attention, and a second view lists the day's activity. Also known as an agent overview or thread tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
@@ -13,7 +13,7 @@ main{max-width:1760px;margin:auto;padding:20px 16px 48px}
 #top{position:sticky;top:0;z-index:5;color-scheme:dark;background:#0f4146;color:#f2fbf8;--ink:#f2fbf8;--bg:#0a2f33;--dim:#a9cfca;--hover:#226a6d;--idle:#3f8583}
 #band,#rail>*{max-width:1760px;margin:auto;padding:0 16px}
 #band{display:flex;align-items:center;gap:20px;height:84px}
-h1{font-size:30px;line-height:1.05;font-weight:800;margin:0;white-space:nowrap}
+h1{margin:0;line-height:0}#sign{display:block;width:auto;height:39px;overflow:visible}
 #brand{flex:0 1 auto;max-width:360px}#fresh{margin:5px 0 0;color:var(--dim);font-size:14px;line-height:1.3}
 #scene{flex:1;height:84px;overflow:hidden}#crew{display:block;image-rendering:pixelated}
 #rail{background:#0a2f33;border-top:3px solid #072327}#rail>div{display:flex;align-items:center;gap:10px;min-height:46px}
@@ -25,7 +25,7 @@ footer{margin-top:32px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wr
 .need{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:14px}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:9px;background:#0f4146;color:#f2fbf8;border:0;border-bottom:4px solid #072327;border-radius:5px;min-height:44px;padding:4px 14px 0}.tool:hover:not(:disabled){background:#17555a}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
-@media(max-width:560px){#band{height:auto;min-height:64px;padding-block:4px;gap:10px}#brand{flex:1 1 0}#scene{height:64px;flex:0 0 112px}h1{font-size:21px}#fresh{font-size:13px;margin-top:2px}}@media(max-width:480px){#facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}#facts div{padding:0 12px}#facts div:nth-child(odd){padding-left:0;border:0}}
+@media(max-width:560px){#band{height:auto;min-height:64px;padding-block:4px;gap:10px}#brand{flex:1 1 0}#scene{height:64px;flex:0 0 112px}#sign{height:auto;width:100%;max-width:210px}#fresh{font-size:13px;margin-top:2px}}@media(max-width:480px){#facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}#facts div{padding:0 12px}#facts div:nth-child(odd){padding-left:0;border:0}}
 .late{color:var(--ink);font-weight:600}
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
@@ -65,6 +65,16 @@ select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;backg
 @container (min-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.line .acts{display:flex}.line .who{display:inline}}
 @container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 212px}.line .gist,.line .of{display:block}.line .acts{justify-content:flex-end}}
 .sec[hidden]{display:none}
+#sign.blink .eyes{opacity:0}
+#usage{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 18px}#usage[hidden]{display:none}
+.gauge{flex:1 1 320px}.gauge .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}.gauge .top b{font-size:24px;line-height:1.1;font-weight:800}.gauge .top span{font-weight:600;white-space:nowrap}.gauge .top small{margin-left:auto;font-size:14px;color:var(--dim);text-align:right}
+.bar{position:relative;height:16px;margin:6px 0;background:var(--line);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}.bar .to{background:repeating-linear-gradient(90deg,var(--c) 0 4px,#0000 4px 8px);opacity:.75}
+.gauge p{margin:0;font-size:15px}.gauge .pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--dim);margin-top:4px}.pace input{flex:none;width:64px;min-height:36px;padding:0 6px}.pace select{flex:none;min-height:36px;padding:0 4px}
+.moved{display:inline-flex;align-items:center;font-size:13px;border:1px dashed var(--idle);border-radius:4px;padding:1px 7px;color:var(--ink)}
+li.t{touch-action:auto}li.t a.go{-webkit-user-drag:none}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}.lifted{opacity:.35}
+#ghost{position:fixed;z-index:20;pointer-events:none;left:0;top:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:280px;font-weight:600;font-size:14px}#ghost canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}#ghost span{max-width:100%;background:#0f4146;color:#f2fbf8;border-radius:4px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drops{position:fixed;inset:auto 0 0 0;z-index:15;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 12px 12px;background:#0a2f33;color:#f2fbf8}#drops[hidden]{display:none}#drops div{border-top:8px solid var(--c);background:#17555a;border-radius:0 0 4px 4px;padding:12px 4px;text-align:center;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis}#drops .over{background:#f2fbf8;color:#0a2f33}.sec.over>summary{background:var(--hover);outline:3px dashed var(--c);outline-offset:2px}
+.mv{position:absolute!important;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important;overflow:hidden}.mv:focus{position:static!important;opacity:1;width:104px!important;height:auto;min-height:36px!important;padding:0 8px!important}@media(pointer:coarse){.mv{position:static!important;opacity:1;width:104px!important;height:auto;min-height:36px!important;padding:0 8px!important}}
 .badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:#fff;border-radius:4px;padding:2px 8px 2px 5px;font-size:13px;line-height:18px;font-weight:600;vertical-align:middle}.badge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge svg{flex:none;width:16.5px;height:16.5px}
 .card .meta{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:3px}.who{color:var(--ink)}.line .who::after{content:" · ";white-space:pre;color:var(--dim)}.lane .badge{justify-self:start}.line .badge{margin-right:8px}
 .chip{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:4px;color:#fff;margin-left:-4px}.chip svg{width:16.5px;height:16.5px}
@@ -95,19 +105,20 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.foot .prog{flex:1 0 100%}.foot .steps{flex:1 1 auto}.foot .steps[open]{flex-basis:100%}
 .mark{min-height:36px;padding:0 12px;margin-top:8px;font-size:14px;flex:none}
 @media(max-width:480px){nav{gap:2px}nav a{font-size:11px;letter-spacing:-.04em}nav b{font-size:22px}}
-</style></head><body><header id="top"><div id="band"><div id="brand"><h1>Control Center</h1><p id="fresh" role="status">Loading threads…</p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
+</style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Control Center"><svg id="sign" aria-hidden="true" shape-rendering="crispEdges"></svg></h1><p id="fresh" role="status">Loading threads…</p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" type="button">Edit</button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
 <main id="threads-view">
 <div id="strip" hidden><dl id="facts"><div><dt>Projects</dt><dd id="fp"></dd></div><div><dt>Open threads</dt><dd id="ft"></dd></div><div><dt>Longest wait</dt><dd id="fw"></dd></div><div><dt>Updated</dt><dd id="fu"></dd></div></dl><button id="sync" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="bell" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a class="tool" href="#activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<section id="usage" aria-label="Claude usage limits" hidden></section>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.0</span><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver">Version 1.1</span><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
-<div id="toasts" role="status"></div>
+<div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
@@ -116,7 +127,8 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, compact}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact}
+// "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
 const S=[["waiting","Waiting on you","wait","Waiting"],["working","Working","work","Working"],["build","Waiting on a build","build","Building"],["review","Ready for review","review","Review"],["failed","Failed or stopped","fail","Failed"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
@@ -303,6 +315,20 @@ const glyph=name=>{const s=document.createElementNS(NS,"svg"),p=document.createE
   p.setAttribute("fill","currentColor");p.setAttribute("d",ICONS[name].split("|").flatMap((l,y)=>[...l.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join(""));s.append(p);return s};
 const badge=(id,name,look=lookOf(id))=>{const b=el("span",{className:"badge",title:name},glyph(look.i),el("span",{textContent:name}));b.style.background=HUES[look.c][1];return b};
 
+// The title sign: 9-pixel letters, light on top and amber below, standing on a dark edge. The robots blink.
+const LETTERS={C:".######.|########|###...##|##......|##......|##......|###...##|########|.######.",n:"........|........|##.###..|#######.|###..##.|##...##.|##...##.|##...##.|##...##.",t:"..##...|..##...|######.|######.|..##...|..##...|..##...|..#####|...####",r:"......|......|##.###|######|###...|##....|##....|##....|##....",l:"##|##|##|##|##|##|##|##|##",e:".......|.......|.#####.|#######|##...##|#######|##.....|#######|.#####."};
+(()=>{
+  const sv=$("sign"),add=(d,fill,cls)=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill",fill);if(cls)p.setAttribute("class",cls);sv.append(p)},top=[],low=[],edge=[],box=(x,y,w,h=1)=>`M${x} ${y}h${w}v${h}h-${w}z`;let x=0;const heads=[];
+  for(const ch of"Control Center"){
+    if(ch===" "){x+=4;continue}
+    if(ch==="o"){heads.push(x);edge.push(box(x,1,11,10));x+=12;continue}
+    const rows=LETTERS[ch].split("|");rows.forEach((l,y)=>{for(const m of l.matchAll(/#+/g)){(y<5?top:low).push(box(x+m.index,y,m[0].length));edge.push(box(x+m.index,y+1,m[0].length,2))}});x+=rows[0].length+1}
+  sv.setAttribute("viewBox",`0 -4 ${x} 15`);
+  add(edge.join(""),"#041f22");add(top.join(""),"#fff3d6");add(low.join(""),"#ffc04a");
+  heads.forEach((h,n)=>{const c=n?"#ff8a5c":"#3cc6d4",d=n?"#c9552d":"#1f8f9b";
+    add(box(h+5,-3,1,3),"#4a5464");add(box(h+4,-4,3,2),"#ffef9a","bulb");add(box(h,1,11,7)+box(h+1,0,9,9),c);add(box(h+1,8,9),d);add(box(h+1,2,9,5)+box(h+2,1,7,7),"#16202c");
+    add(box(h+3,3,1,2)+box(h+7,3,1,2),"#7ff0ff","eyes");add(box(h+4,6,3),"#7ff0ff")})
+})();
 const plain=(t,max=1e9)=>{const f=String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
 const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
 // What the person has to do: a question, else a request, else the opening.
@@ -359,10 +385,12 @@ const state=t=>{
 let reviewed={};
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build:"off"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},compact:false},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false},moreRead=false;
 // A snooze ends at its time, or as soon as the thread says something new.
-const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt].join("|");
-const group=t=>{const k=state(t),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
+const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
+// A card the person dragged stays where they put it until its thread has something new.
+const movedTo=t=>{const m=more.moves[t.id];return m&&m.key===snoozeKey(t)&&m.to!==state(t)?m.to:""};
+const group=t=>{const k=movedTo(t)||state(t),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
 const mine=new Set();// moves the person just made: no alert, no party
 const SNOOZES=[["1 hour",()=>Date.now()+36e5],["3 hours",()=>Date.now()+108e5],["Until tomorrow, 8 AM",()=>new Date(new Date().setHours(32,0,0,0)).getTime()],["Until Monday, 8 AM",()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.setHours(8,0,0,0)}]];
 const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
@@ -370,7 +398,9 @@ const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,
 const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
 const since=t=>t.info?.question&&t.info.askedAt||t.info?.lastAt||t.lastActivity;
 const jobSince=i=>new Date(i.stepsAt||0)>new Date(i.lastAt||0)?i.stepsAt:i.lastAt;
-const card=(t,k)=>{
+const card=(t,shown)=>{
+  // A moved card keeps the text of its real status.
+  const moved=movedTo(t),k=moved&&shown!=="snoozed"?state(t):shown;
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
@@ -401,11 +431,15 @@ const card=(t,k)=>{
   if(moreRead&&["waiting","failed","review"].includes(k)){
     const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
     z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});buttons.append(z)}
+  if(moved)button("Undo move",()=>setMove(t,""));
+  if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});buttons.append(m)}
+  if(moved)head.lastChild.append(el("span",{className:"moved",textContent:"Moved by you",title:"Only in Control Center, until this thread has something new."}));
+  const item=(...k)=>{const li=el("li",{className:"t"},...k);li.dataset.id=t.id;return li};
   if(more.compact){
     const g=mid.firstElementChild;if(g)g.className="gist";
-    return el("li",{className:"t"},pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
+    return item(pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
   if(buttons.childNodes.length)foot.append(buttons);
-  return el("li",{className:"t"},pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
+  return item(pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;
@@ -548,7 +582,7 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.0"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
+  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.1"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
   const live=new Set();
@@ -557,7 +591,7 @@ const draw=()=>{
     a.className=list.length?"":"zero";a.firstChild.textContent=s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t),t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k),was=old?.node.querySelector(".steps"),is=node.querySelector(".steps");if(was?.open&&is)is.open=true;
       cards.set(t.id,{sig,node});return node});
@@ -659,6 +693,84 @@ const rename=t=>{if(!moreRead)return;naming=t;$("nat").textContent="It works on 
 $("nac").addEventListener("click",()=>$("namer").close());
 $("namer").querySelector("form").addEventListener("submit",()=>{const n=$("nai").value.trim();if(!naming||!n)return;more={...more,names:{...more.names,[naming.id]:n}};saveMore();draw()});
 
+// ---- Usage limits and forecast
+const LIMITS={five_hour:["5-hour limit","work"],seven_day:["Weekly limit","review"]};
+const useDays=new Map();let readings=[];
+const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
+// How much of a limit was used between a time and now. After a reset the count starts again from nothing.
+const spent=(list,from)=>{
+  let sum=0,last=null,start=null;
+  for(const x of list){if(last){
+      const fresh=last.reset&&x.reset&&x.reset-last.reset>6e5,gain=fresh?x.used:Math.max(0,x.used-last.used);
+      // A gap that straddles the start counts in proportion.
+      if(x.ms>from){const part=last.ms>=from?1:(x.ms-from)/(x.ms-last.ms);sum+=gain*part}}
+    if(x.ms<from)start=from;else start??=x.ms;last=x}
+  return{sum,hours:start===null?0:(Date.now()-start)/36e5}};
+const forecast=kind=>{
+  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l.kind===kind);return l?[{ms:x.ms,used:l.used,reset:Date.parse(l.resetsAt)||0}]:[]}),now=Date.now(),last=list.at(-1);
+  if(!last)return null;
+  const over=last.reset&&last.reset<=now,used=over?0:last.used,look=more.pace[kind],{sum,hours}=spent(list,now-look*36e5),known=hours>=.25,rate=known?sum/hours:0,left=over||!last.reset?0:(last.reset-now)/36e5;
+  return{used,over,reset:last.reset,at:last.ms,rate,known,hours,look,end:used+rate*left,full:rate>0&&used<100?now+(100-used)/rate*36e5:0,tokens:burned(now-look*36e5)}};
+// New tokens (read, written to the cache, or produced) since a time, from each thread's running total.
+const burned=from=>{const at=new Map();let sum=0;for(const x of readings){const t=x.tokens||{},n=(t.input_tokens||0)+(t.output_tokens||0)+(t.cache_write_tokens||0),p=at.get(x.sid);if(p!==undefined&&x.ms>=from)sum+=Math.max(0,n-p);at.set(x.sid,n)}return sum};
+const big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n);
+const inside=ms=>{const m=Math.max(1,Math.round((ms-Date.now())/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h"+(m%60&&m<600?" "+m%60+" min":""):Math.floor(m/1440)+" d "+Math.floor(m%1440/60)+" h"};
+const drawUsage=()=>{
+  const box=$("usage"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);box.hidden=!got.length;if(!got.length)return;
+  for(const[k,f]of got){
+    let g=box.querySelector(`[data-k=${k}]`);
+    if(!g){
+      const num=el("input",{type:"number",min:1,step:1,id:"pace-"+k,ariaLabel:`How far back to look for the ${LIMITS[k][0]}`}),unit=el("select",{ariaLabel:"Unit",id:"unit-"+k},...[["h","hours"],["d","days"]].map(([v,n])=>el("option",{value:v,textContent:n})));
+      g=el("div",{className:"gauge"},el("div",{className:"top"},el("span",{textContent:LIMITS[k][0]}),el("b"),el("small")),el("div",{className:"bar",ariaHidden:"true"},el("i",{className:"to"}),el("i",{className:"is"})),el("p"),el("div",{className:"pace"},el("label",{htmlFor:num.id,textContent:"Pace from the last"}),num,unit,el("span")));
+      g.dataset.k=k;g.style.setProperty("--c",`var(--${LIMITS[k][1]})`);box.append(g);
+      const set=()=>{const n=Math.min(k==="five_hour"?72:168,Math.max(1,Math.round(+num.value||1)*(unit.value==="d"?24:1)));more={...more,pace:{...more.pace,[k]:n}};saveMore();drawUsage()};num.addEventListener("change",set);unit.addEventListener("change",set)}
+    const[b,small]=[g.querySelector("b"),g.querySelector("small")],bar=g.querySelector(".is"),to=g.querySelector(".to"),p=g.querySelector("p"),num=g.querySelector("input"),unit=g.querySelector("select");
+    b.textContent=Math.round(f.used)+"%";small.textContent=f.over?"Reset "+ago(f.reset):f.reset?`Resets ${until(f.reset)}, in ${inside(f.reset)}`:"";
+    const out=!f.over&&f.full&&f.full<f.reset;bar.style.width=Math.min(100,f.used)+"%";to.style.width=Math.min(100,f.over?0:f.end)+"%";g.style.setProperty("--c",out||f.used>=90?"var(--fail)":`var(--${LIMITS[k][1]})`);
+    p.textContent=f.used>=100?"Limit reached.":f.over?"No reading since the reset. It updates when a thread next runs.":!f.known?"Learning your pace. A forecast needs 15 minutes of readings.":out?`At this pace it runs out ${until(f.full)}, ${inside(f.reset-f.full+Date.now())} before it resets.`:f.rate?`At this pace: about ${Math.min(99,Math.round(f.end))}% when it resets.`:"Nothing used in this time, so it should stay about where it is.";
+    if(document.activeElement!==num&&document.activeElement!==unit){const d=f.look>=24&&f.look%24===0;num.value=d?f.look/24:f.look;unit.value=d?"d":"h"}
+    g.querySelector(".pace span").textContent=(f.known?`${+f.rate.toFixed(1)}% an hour`:"")+(f.known&&f.hours<f.look*.9?` (only ${inside(Date.now()+f.hours*36e5)} recorded)`:"")+(f.tokens?`${f.known?", ":""}${big(f.tokens)} new tokens`:"");
+    g.title=`Last reading ${ago(f.at)}. Covers everything on your account. The token count covers threads on plugin 0.6 or later.`}
+};
+let watched="";
+const watchUsage=()=>{
+  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const first=!watched;watched=today;watchUsage.off?.();
+  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{});
+  if(first)for(let n=1;n<8;n++)db.doc("usage/"+day(n)).get().then(s=>{if(s.exists){useDays.set(day(n),s.data());gather()}}).catch(()=>{})};
+setInterval(()=>{watchUsage();drawUsage()},6e4);
+setInterval(()=>{if(!still)$("sign").classList.toggle("blink",Date.now()%5200<200)},200);
+
+// ---- Dragging a card to another status
+const TARGETS=S.filter(([k])=>k!=="snoozed");
+const setMove=(t,to)=>{
+  const m={};for(const x of projects.flatMap(p=>p.threads))if(more.moves[x.id]?.key===snoozeKey(x)&&x.id!==t.id)m[x.id]=more.moves[x.id];
+  const z={...more.snooze};delete z[t.id];if(to&&to!==state(t))m[t.id]={to,key:snoozeKey(t)};
+  mine.add(t.id);more={...more,moves:m,snooze:z};saveMore();draw()};
+$("drops").append(...TARGETS.map(([k,,c,n])=>{const d=el("div",{textContent:n});d.dataset.to=k;d.style.setProperty("--c",`var(--${c})`);return d}));
+let drag=null;
+const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a");return d||(s&&s.id!=="snoozed"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
+$("board").addEventListener("dragstart",e=>e.preventDefault());
+$("board").addEventListener("pointerdown",e=>{
+  if(e.button||e.pointerType==="touch"||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr"))return;
+  const li=e.target.closest("li.t"),t=li&&projects.flatMap(p=>p.threads).find(t=>t.id===li.dataset.id);if(t)drag={t,x:e.clientX,y:e.clientY}});
+const endDrag=()=>{if(!drag?.ghost){drag=null;return}drag.ghost.remove();$("drops").hidden=true;document.body.classList.remove("dragging");for(const e of document.querySelectorAll(".over,.lifted"))e.classList.remove("over","lifted");drag=null};
+addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!e.buttons){endDrag();return}
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+    getSelection()?.removeAllRanges();drag.ghost=el("div",{id:"ghost"},portrait(drag.t.id,{pose:"trick",v:0}),el("span",{textContent:drag.t.title}));document.body.append(drag.ghost);document.body.classList.add("dragging");$("drops").hidden=false;
+    document.querySelector(`li.t[data-id="${drag.t.id}"]`)?.classList.add("lifted")}
+  drag.ghost.style.transform=`translate(${Math.min(e.clientX-32,innerWidth-200)}px,${e.clientY-70}px)`;
+  const to=targetAt(e.clientX,e.clientY);if(to!==drag.to){drag.to?.classList.remove("over");to?.classList.add("over");drag.to=to}});
+addEventListener("pointerup",()=>{
+  if(!drag)return;const{t,to,ghost}=drag,k=goal(to);endDrag();if(!ghost)return;
+  // The click that follows a drop must not open the thread or the name box.
+  const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0);
+  if(k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)});
+addEventListener("pointercancel",endDrag);addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
+setInterval(()=>{if(drag?.ghost)paint(drag.ghost.firstChild,beat())},100);
+
 // ---- The day's activity
 const KINDS={asked:["You asked","work"],ready:["Ready for review","review"],waiting:["Waiting on you","wait"],failed:["Failed or stopped","fail"],resolved:["Resolved","done"]};
 const dayOf=d=>{d=new Date(d);return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
@@ -715,8 +827,9 @@ else{
   db.doc("prefs/more").onSnapshot(s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},compact:v.compact===true};moreRead=true;
-    $("bell").disabled=$("compact").disabled=false;lookMore();draw()},()=>{});
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true};moreRead=true;
+    $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage()},()=>{});
+  watchUsage();
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
   readSeen();
   $("sync").disabled=false;

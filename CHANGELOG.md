@@ -2,6 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.1
+
+- Shows the 5-hour and weekly usage limits, with a forecast from your pace over a time you choose.
+- Drag a card to another status, or use Move to on a phone. It stays until something changes in the thread, and can be undone.
+- Pixel-art title.
+- Plugin 0.6.0 records the usage limits and token totals.
+
 ## 1.0
 
 - Clicking a robot in the header plays a trick.

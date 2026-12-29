@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.5.0'
+const VERSION = '0.6.0'
 const SLUG = 'YOUR-PAGE-ID'
 // A thread's state settles a little after its turn starts or ends.
 const DELAYS_MS = [2_000, 25_000]
@@ -16,6 +16,11 @@ const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
 const MAX_READS = 12
 let lastTurnAt = 0
 let seenRequest: string | undefined
+// Usage readings: at most one a minute, and one row per session for every 5 minutes.
+const READING_MS = 60_000
+const BUCKET_MS = 5 * 60_000
+let lastReadingAt = 0
+let projectId = ''
 
 type Rec = Record<string, unknown>
 const obj = (v: unknown): Rec => (v !== null && typeof v === 'object' ? (v as Rec) : {})
@@ -153,20 +158,51 @@ export async function report($: EngineInterface): Promise<string> {
       if (old) raw.push(old)
     }
   }
-  // Another thread may write at the same moment: read the version and try again.
+  await merge($, path, async exists => {
+    const data: Rec = { threads, raw, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    if (name) data.name = name
+    else if (!exists) data.name = `Project ${key.slice(-4)}`
+    return data
+  })
+  projectId = id
+  return `reported ${threads.length} threads`
+}
+
+// Another thread may write at the same moment: read the version and try again.
+async function merge($: EngineInterface, path: string, make: (exists: boolean) => Promise<Rec>): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     const found = (await readDoc($, path)).head
     const version = typeof found.version === 'number' && found.exists === true ? { ifVersion: found.version } : {}
-    const data: Rec = { threads, raw, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
-    if (name) data.name = name
-    else if (found.exists !== true) data.name = `Project ${key.slice(-4)}`
     try {
-      await call($, 'claude-artifacts', 'db_write', { slug: SLUG, ops: [{ op: 'merge', path, data, ...version }] })
-      return `reported ${threads.length} threads`
+      await call($, 'claude-artifacts', 'db_write', { slug: SLUG, ops: [{ op: 'merge', path, data: await make(found.exists === true), ...version }] })
+      return
     } catch (error) {
       if (attempt >= 2) throw error
     }
   }
+}
+
+// The account's limits as Claude last reported them, and the tokens this session has used so far.
+// Rows go to usage/<UTC date>, under keys no other session writes. The page works out pace and forecast.
+export async function reading($: EngineInterface): Promise<string> {
+  const now = await $.clock.now()
+  if (now - lastReadingAt < READING_MS) return 'too soon'
+  lastReadingAt = now
+  const { rateLimits } = await $.session.usage()
+  const self = obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr)
+  const used = obj(obj(self.external_metadata).usage)
+  const row: Rec = { at: new Date(now).toISOString(), project: projectId, limits: rateLimits.map(l => ({ kind: l.kind, used: l.percentUsed, resetsAt: l.resetsAt ?? '' })) }
+  row.tokens = Object.fromEntries(['input_tokens', 'output_tokens', 'cache_write_tokens', 'cache_read_tokens'].map(k => [k, Number(used[k]) || 0]))
+  const key = `${Math.floor(now / BUCKET_MS)}_${str(self.id).slice(-8)}`
+  await merge($, `usage/${new Date(now).toISOString().slice(0, 10)}`, async () => ({ [key]: row }))
+  return `read ${rateLimits.length} limits`
+}
+
+function read($: EngineInterface): void {
+  reading($)
+    .then(text => $.store.set('usage', text))
+    .catch(error => $.store.set('usage', `failed: ${String(error).slice(0, 400)}`))
+    .catch(() => undefined)
 }
 
 async function refresh($: EngineInterface): Promise<void> {
@@ -180,6 +216,8 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
       report($)
         .then(text => $.store.set('last', text))
         .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
+        .catch(() => undefined)
+        .then(() => { if (projectId) read($) })
         .catch(() => undefined)
     })
   }
@@ -205,6 +243,12 @@ export const register: Register = on => {
   on('tool.call', { tool: CHECKLIST_TOOL }, async ($, e, next) => {
     const result = await next(e)
     schedule($, [1_500])
+    return result
+  })
+  // The engine measures after each turn and whenever a limit moves a whole point.
+  on('session.measure', async ($, e, next) => {
+    const result = await next(e)
+    if (projectId && (e.changed.includes('rateLimits') || e.changed.includes('cost'))) read($)
     return result
   })
   on('turn.complete', async ($, e, next) => {
