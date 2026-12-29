@@ -2,7 +2,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 1.2 (plugin 0.6.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 1.2 (plugin 0.6.1). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What is here
 
@@ -14,8 +14,10 @@ The page and the plugin have separate version numbers. Most changes only touch t
 ## Setting it up
 
 1. Publish `page/index.html` as a private Claude artifact that declares the `db` capability, with reading and writing limited to the owner.
-2. Put that artifact's id in `SLUG` in `plugin/hooks/register.ts`.
-3. Zip the contents of `plugin/` into a `.plugin` file and save it to your Claude account. Threads started after that load it.
+2. Keep its title as `Control Center`: the plugin finds it by that name among your own artifacts.
+3. On claude.ai, open Customize > Plugins, choose Add > Add marketplace, and enter `TDMulholl/Control-Center`. Turn on Sync automatically, then add `control-center-sync`. Threads started after that load it.
+
+In a terminal: `/plugin install control-center-sync --marketplace TDMulholl/Control-Center`
 
 ## Checking the plugin
 

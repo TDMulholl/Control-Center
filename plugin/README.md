@@ -11,4 +11,10 @@ When it reports:
 - every 5 minutes, for an hour after a thread's last turn
 - when Sync now is pressed on the page (checked every 15 seconds in that same hour)
 
-The page's id is the `SLUG` constant in `hooks/register.ts`.
+The plugin finds the page by its title, `Control Center`, among your own artifacts.
+
+## Install
+
+```
+/plugin install control-center-sync --marketplace TDMulholl/Control-Center
+```

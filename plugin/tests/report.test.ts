@@ -32,7 +32,8 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   on('mcp.call', (_, e) => {
     if (e.tool === 'db_write') writes.push(e.args)
     if (e.tool === 'list_events') expect((e.args as any).session_id).toBe('session_1')
-    const text = e.tool === 'get_session' ? '{"ccr":{"id":"session_01ABCDEFGH","external_metadata":{"usage":{"input_tokens":5,"output_tokens":7}}}}' : e.tool === 'list_events' ? '<x>{"ccr":{"data":[{"result":{"uuid":"u","internal_anthropic_catchall":{"is_error":true,"api_error_status":429,"result":"Slow down"}}}]}}</x>' : e.tool === 'read_thread' ? JSON.stringify({ messages: MESSAGES }) : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'
+    if (e.tool === 'db_write' || e.tool === 'db_get') expect((e.args as any).slug).toBe('page-1')
+    const text = e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"other","title":"Control Center","rel":"shared"},{"slug":"near","title":"Control Center 2","rel":"mine"},{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_01ABCDEFGH","external_metadata":{"usage":{"input_tokens":5,"output_tokens":7}}}}' : e.tool === 'list_events' ? '<x>{"ccr":{"data":[{"result":{"uuid":"u","internal_anthropic_catchall":{"is_error":true,"api_error_status":429,"result":"Slow down"}}}]}}</x>' : e.tool === 'read_thread' ? JSON.stringify({ messages: MESSAGES }) : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'
     return { value: { content: [{ type: 'text', text }], isError: e.tool === 'db_write' && writes.length === 1 } }
   })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -49,7 +50,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.6.0')
+  expect(op.data.plugin).toBe('0.6.1')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()

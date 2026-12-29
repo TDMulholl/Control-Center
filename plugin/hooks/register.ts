@@ -2,8 +2,12 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.6.0'
-const SLUG = 'YOUR-PAGE-ID'
+const VERSION = '0.6.1'
+// The page is found by this title among the person's own artifacts, so no id is kept here.
+const TITLE = 'Control Center'
+const LOOK_AGAIN_MS = 10 * 60_000
+let pageId = ''
+let lookedAt = 0
 // A thread's state settles a little after its turn starts or ends.
 const DELAYS_MS = [2_000, 25_000]
 // How often to look for a press of the page's Sync now button, and for how long after the last turn.
@@ -82,8 +86,20 @@ async function call($: EngineInterface, server: string, tool: string, args: Rec)
   return texts
 }
 
+async function findPage($: EngineInterface): Promise<string> {
+  if (pageId) return pageId
+  const now = await $.clock.now()
+  if (now - lookedAt >= LOOK_AGAIN_MS) {
+    const found = parseJson((await call($, 'claude-artifacts', 'list_artifacts', { query: TITLE })).join('\n')).artifacts
+    pageId = str((Array.isArray(found) ? found.map(obj) : []).find(a => a.rel === 'mine' && a.title === TITLE)?.slug)
+    if (!pageId) lookedAt = now
+  }
+  if (!pageId) throw new Error(`no artifact of yours is titled ${TITLE}`)
+  return pageId
+}
+
 async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; data: Rec }> {
-  const texts = await call($, 'claude-artifacts', 'db_get', { slug: SLUG, path })
+  const texts = await call($, 'claude-artifacts', 'db_get', { slug: await findPage($), path })
   return { head: parseJson(texts[0] ?? ''), data: parseJson(texts[1] ?? '') }
 }
 
@@ -174,7 +190,7 @@ async function merge($: EngineInterface, path: string, make: (exists: boolean) =
     const found = (await readDoc($, path)).head
     const version = typeof found.version === 'number' && found.exists === true ? { ifVersion: found.version } : {}
     try {
-      await call($, 'claude-artifacts', 'db_write', { slug: SLUG, ops: [{ op: 'merge', path, data: await make(found.exists === true), ...version }] })
+      await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data: await make(found.exists === true), ...version }] })
       return
     } catch (error) {
       if (attempt >= 2) throw error

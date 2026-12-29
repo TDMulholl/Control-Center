@@ -1,0 +1,11 @@
+{
+  "name": "control-center",
+  "owner": { "name": "TDMulholl" },
+  "plugins": [
+    {
+      "name": "control-center-sync",
+      "source": "./plugin",
+      "description": "Reports each project's thread statuses, steps, latest messages and usage limits to the Control Center page, with no model calls"
+    }
+  ]
+}

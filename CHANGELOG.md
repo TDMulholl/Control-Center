@@ -2,6 +2,11 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## Plugin 0.6.1
+
+- This repository is now a plugin marketplace, so claude.ai can keep the plugin up to date.
+- The plugin finds the page by its title instead of an id in the code.
+
 ## 1.2
 
 - The usage limits section collapses to one line per limit, with a warning only when you are on pace to run out. It starts closed on phones and remembers your choice.

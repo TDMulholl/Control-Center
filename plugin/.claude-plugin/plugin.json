@@ -1,1 +1,1 @@
-{ "name": "control-center-sync", "version": "0.6.0", "description": "Reports each project's thread statuses, steps, latest messages and usage limits to the Control Center page, with no model calls" }
+{ "name": "control-center-sync", "version": "0.6.1", "description": "Reports each project's thread statuses, steps, latest messages and usage limits to the Control Center page, with no model calls" }
