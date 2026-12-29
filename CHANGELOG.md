@@ -1,0 +1,16 @@
+# Changelog
+
+Versions are the page's. The plugin version is named where it changed.
+
+## 1.0
+
+- Clicking a robot in the header plays a trick.
+- Each project has its own icon and colour, shown wherever the project is named.
+
+## Before this repository
+
+- 0.9: robots with three animations per status, alerts, snooze, compact view and today's activity.
+- 0.8: cards sit side by side where they fit neatly.
+- 0.7: control room header, project bar, and sections that open and close themselves.
+- 0.6: Ready for review and Waiting on a build are worked out by the page.
+- 0.5: plugin 0.5.0 sends messages as written, so most changes need no new plugin.

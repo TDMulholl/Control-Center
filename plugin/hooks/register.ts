@@ -1,0 +1,215 @@
+import type { EngineInterface, Register } from 'claude-code'
+
+// The Control Center page. Its db holds one document per project.
+// Shown on the page. Keep it the same as plugin.json.
+const VERSION = '0.5.0'
+const SLUG = 'YOUR-PAGE-ID'
+// A thread's state settles a little after its turn starts or ends.
+const DELAYS_MS = [2_000, 25_000]
+// How often to look for a press of the page's Sync now button, and for how long after the last turn.
+const POLL_MS = 15_000
+const POLL_FOR_MS = 60 * 60_000
+// Catches changes that happen without a turn, such as a thread resolved by hand.
+const REFRESH_MS = 5 * 60_000
+const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
+// Most threads whose messages one report reads.
+const MAX_READS = 12
+let lastTurnAt = 0
+let seenRequest: string | undefined
+
+type Rec = Record<string, unknown>
+const obj = (v: unknown): Rec => (v !== null && typeof v === 'object' ? (v as Rec) : {})
+const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+
+// Tool results wrap their JSON in a notice: take the outermost object.
+export function parseJson(text: string): Rec {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  try {
+    return obj(JSON.parse(text.slice(start, end + 1)))
+  } catch {
+    return {}
+  }
+}
+
+const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
+
+// The newest message of each kind, as written (messages come newest first). The page works out
+// what they mean, so a change to what it shows needs no new version of this plugin.
+export function newest(messages: Rec[]): Rec {
+  const out: Rec = {}
+  const closed: string[] = []
+  for (const m of messages) {
+    const body = str(m.body)
+    const at = str(m.created_at)
+    if (m.author === 'user') {
+      out.ask ??= { at, text: clip(body, 600) }
+      continue
+    }
+    const card = body.startsWith('{') ? parseJson(body) : {}
+    if (card.kind === 'status') out.status ??= { at, text: clip(str(card.text), 3000) }
+    else if (card.tool === 'decide') closed.push(str(card.decision_id))
+    else if (card.tool === 'ask_decision') {
+      if (!closed.includes(str(m.id))) out.card ??= { at, decision: card.decision ?? null }
+    } else if (card.kind === 'activity') {
+      if (card.tool !== 'update_memory' && str(card.text)) out.event ??= { at, text: clip(str(card.text), 300) }
+    } else if (card.kind === undefined && body) out.reply ??= { at, text: clip(body, 3000) }
+  }
+  return out
+}
+
+const END_KEYS = ['subtype', 'is_error', 'api_error_status', 'terminal_reason', 'stop_reason', 'errors']
+
+// How a thread's last turn ended, from its session's own events.
+async function lastEnd($: EngineInterface, session: string): Promise<Rec | null> {
+  const page = parseJson((await call($, 'claude-code-remote', 'list_events', { session_id: session, kinds: ['result'], limit: 100 })).join('\n'))
+  const rows = obj(page.ccr).data
+  const last = obj(Array.isArray(rows) ? obj(rows.at(-1)).result : undefined)
+  const end = { ...last, ...obj(last.internal_anthropic_catchall) }
+  if (Object.keys(end).length === 0) return null
+  return { ...Object.fromEntries(END_KEYS.map(k => [k, end[k] ?? null])), result: clip(str(end.result), 400) }
+}
+
+async function call($: EngineInterface, server: string, tool: string, args: Rec): Promise<string[]> {
+  const r = await $.mcp.call(server, tool, args)
+  const texts = r.content.map(b => (b.type === 'text' ? (b.text ?? '') : ''))
+  if (r.isError) throw new Error(`${tool}: ${texts.join(' ').slice(0, 300)}`)
+  return texts
+}
+
+async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; data: Rec }> {
+  const texts = await call($, 'claude-artifacts', 'db_get', { slug: SLUG, path })
+  return { head: parseJson(texts[0] ?? ''), data: parseJson(texts[1] ?? '') }
+}
+
+// The page writes sync/request when the button is pressed. The first look only notes what is there.
+async function checkRequest($: EngineInterface): Promise<void> {
+  if ((await $.clock.now()) - lastTurnAt > POLL_FOR_MS) return
+  const at = str((await readDoc($, 'sync/request')).data.at)
+  const isNew = seenRequest !== undefined && at !== seenRequest
+  seenRequest = at
+  if (isNew) await report($)
+}
+
+async function projectName($: EngineInterface, id: string): Promise<string> {
+  const rows = await $.session.messages()
+  if (!Array.isArray(rows)) return ''
+  for (const row of rows) {
+    const m = new RegExp(`<project id="${id}" name="([^"]+)"`).exec(row.text)
+    if (m?.[1]) return m[1].replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+  }
+  return ''
+}
+
+export async function report($: EngineInterface): Promise<string> {
+  const threads: Rec[] = []
+  const sessions = new Map<string, string>()
+  let cursor = ''
+  for (let page = 0; page < 10; page++) {
+    const data = parseJson((await call($, 'hearthbot', 'list_threads', cursor ? { limit: 100, cursor } : { limit: 100 })).join('\n'))
+    for (const row of Array.isArray(data.sessions) ? data.sessions.map(obj) : []) {
+      sessions.set(str(row.thread_id), str(row.session_id).replace(/^cse_/, 'session_'))
+      threads.push({ id: str(row.thread_id), title: str(row.title) || 'Untitled', state: str(row.state), resolved: row.resolved === true, lastActivity: str(row.last_activity_at), resolvedAt: str(row.resolved_at) })
+    }
+    cursor = str(data.next_cursor)
+    if (!cursor) break
+  }
+  // A thread id starts with its project's id: cmsg_<24 characters><message>.
+  const key = /^cmsg_(\w{24})/.exec(str(threads[0]?.id))?.[1]
+  if (!key) return 'not in a project'
+  const id = `chan_${key}`
+  const name = await projectName($, id)
+  const path = `projects/${id}`
+  // Read messages only where something can have changed, and keep the rest from the last report.
+  const known = new Map<string, Rec>()
+  const stored = (await readDoc($, path)).data.raw
+  for (const r of Array.isArray(stored) ? stored.map(obj) : []) known.set(str(r.id), r)
+  const nowMs = await $.clock.now()
+  const raw: Rec[] = []
+  let reads = 0
+  for (const t of threads) {
+    if (t.resolved === true) continue
+    const old = known.get(str(t.id))
+    const isSettled = nowMs - Date.parse(str(t.lastActivity)) > 120_000
+    const key = `${VERSION} ${str(t.state)} ${str(t.lastActivity)}`
+    if (reads >= MAX_READS || (t.state !== 'working' && isSettled && old?.key === key)) {
+      if (old) raw.push(old)
+      continue
+    }
+    reads++
+    try {
+      const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
+      // Until the thread settles, a later report reads it again.
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : []) }
+      const session = sessions.get(str(t.id))
+      if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
+      if (session && t.state === 'working') {
+        const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
+        row.doing = clip(str(now.task_summary), 200)
+      }
+      raw.push(row)
+    } catch {
+      // The status alone is still worth reporting.
+      if (old) raw.push(old)
+    }
+  }
+  // Another thread may write at the same moment: read the version and try again.
+  for (let attempt = 0; ; attempt++) {
+    const found = (await readDoc($, path)).head
+    const version = typeof found.version === 'number' && found.exists === true ? { ifVersion: found.version } : {}
+    const data: Rec = { threads, raw, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    if (name) data.name = name
+    else if (found.exists !== true) data.name = `Project ${key.slice(-4)}`
+    try {
+      await call($, 'claude-artifacts', 'db_write', { slug: SLUG, ops: [{ op: 'merge', path, data, ...version }] })
+      return `reported ${threads.length} threads`
+    } catch (error) {
+      if (attempt >= 2) throw error
+    }
+  }
+}
+
+async function refresh($: EngineInterface): Promise<void> {
+  if ((await $.clock.now()) - lastTurnAt <= POLL_FOR_MS) await report($)
+}
+
+function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
+  $.clock.now().then(now => { lastTurnAt = now }).catch(() => undefined)
+  for (const ms of delays) {
+    $.clock.after(ms, () => {
+      report($)
+        .then(text => $.store.set('last', text))
+        .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
+        .catch(() => undefined)
+    })
+  }
+}
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const result = await next(e)
+    schedule($)
+    // Only where the project tools exist: elsewhere there is nothing to report.
+    if (await $.fs.exists('/mnt/project-files')) {
+      $.clock.every(POLL_MS, () => { checkRequest($).catch(() => undefined) })
+      $.clock.every(REFRESH_MS, () => { refresh($).catch(() => undefined) })
+    }
+    return result
+  })
+  on('turn.start', async ($, e, next) => {
+    const result = await next(e)
+    schedule($)
+    return result
+  })
+  // Progress moves during a turn, each time the thread ticks a step.
+  on('tool.call', { tool: CHECKLIST_TOOL }, async ($, e, next) => {
+    const result = await next(e)
+    schedule($, [1_500])
+    return result
+  })
+  on('turn.complete', async ($, e, next) => {
+    const result = await next(e)
+    if (e.agentId === undefined) schedule($)
+    return result
+  })
+}

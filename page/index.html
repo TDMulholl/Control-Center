@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Center</title>
+<meta name="claude:search" content="A status board of Claude project threads, grouped into collapsible sections: Waiting on you, Working, Waiting on a build, Ready for review, Failed or stopped, Idle and Resolved. Cards show steps and progress, what a waiting thread needs, what is ready for review, why one failed, and small animated pixel robots with names act out each status. Each project has its own icon and colour, which the person picks. Threads can be snoozed, alerts play a sound when one needs attention, and a second view lists the day's activity. Also known as an agent overview or thread tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
+--wait:#ffb400;--fail:light-dark(#d91f1a,#ff5a52);--review:light-dark(#7a3fd0,#b48cff);--work:light-dark(#0a5cff,#5b95ff);--build:light-dark(#007c89,#3cc6d4);--idle:light-dark(#7b828d,#8d95a1);--done:light-dark(#00874c,#2fc27c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1760px;margin:auto;padding:20px 16px 48px}
+#top{position:sticky;top:0;z-index:5;color-scheme:dark;background:#0f4146;color:#f2fbf8;--ink:#f2fbf8;--bg:#0a2f33;--dim:#a9cfca;--hover:#226a6d;--idle:#3f8583}
+#band,#rail>*{max-width:1760px;margin:auto;padding:0 16px}
+#band{display:flex;align-items:center;gap:20px;height:84px}
+h1{font-size:30px;line-height:1.05;font-weight:800;margin:0;white-space:nowrap}
+#brand{flex:0 1 auto;max-width:360px}#fresh{margin:5px 0 0;color:var(--dim);font-size:14px;line-height:1.3}
+#scene{flex:1;height:84px;overflow:hidden}#crew{display:block;image-rendering:pixelated}
+#rail{background:#0a2f33;border-top:3px solid #072327}#rail>div{display:flex;align-items:center;gap:10px;min-height:46px}
+#facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;margin:0}#strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(12px,2.4vw,28px);margin:0 0 18px}#strip[hidden]{display:none}
+#facts div{padding:0 clamp(10px,2.4vw,28px);border-left:1px solid var(--line)}#facts div:first-child{padding-left:0;border:0}#facts div:last-child{padding-right:0}
+dt{font-size:13px;color:var(--dim)}dd{margin:0;font-size:clamp(15px,1vw + 11px,20px);font-weight:600;line-height:1.3;white-space:nowrap}
+dd.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--done);margin-right:7px}
+footer{margin-top:32px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}footer button{min-height:44px;padding:0;background:none;border:0;color:inherit;font-weight:400;font-size:13px;text-decoration:underline}
+.need{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}.need b{font-weight:800}
+.pick{list-style:none;display:block;margin:6px 0 0;font-size:14px}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
+.tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:9px;background:#0f4146;color:#f2fbf8;border:0;border-bottom:4px solid #072327;border-radius:5px;min-height:44px;padding:4px 14px 0}.tool:hover:not(:disabled){background:#17555a}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
+@media(max-width:560px){#band{height:auto;min-height:64px;padding-block:4px;gap:10px}#brand{flex:1 1 0}#scene{height:64px;flex:0 0 112px}h1{font-size:21px}#fresh{font-size:13px;margin-top:2px}}@media(max-width:480px){#facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}#facts div{padding:0 12px}#facts div:nth-child(odd){padding-left:0;border:0}}
+.late{color:var(--ink);font-weight:600}
+button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button.quiet{background:none;color:inherit;border-color:var(--idle)}
+main[hidden]{display:none}nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.5vw,6px);margin-bottom:18px}
+nav a{border-top:8px solid var(--c);padding:8px 0 6px;color:inherit;text-decoration:none;font-size:clamp(12px,1.1vw + 8px,15px);line-height:1.2;letter-spacing:-.02em}
+nav b{display:block;font-size:clamp(24px,3vw + 12px,36px);line-height:1.1;font-weight:800}nav a.zero b{color:var(--dim);font-weight:400}
+nav a:hover{background:var(--hover)}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:6px;min-height:44px;padding:0 12px;flex:1 1 180px}
+:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+.sec{margin-top:18px;scroll-margin-top:calc(var(--h,140px) + 8px)}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:4px solid var(--c)}
+h2{font-size:18px;font-weight:800;margin:0;flex:1}.sec>summary span{font-weight:800;font-size:18px}
+summary::before{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px 0 2px}details[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
+.sec.empty>summary{cursor:default;color:var(--dim);border-bottom-width:2px;min-height:36px}.sec.empty>summary::before{visibility:hidden}
+.sec:not(.empty)>summary:hover{background:var(--hover)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}
+li.t{border-bottom:1px solid var(--line);padding:12px 4px;display:flex;gap:12px;align-items:flex-start;flex:1 1 calc((100% - (var(--n,1) - 1)*28px)/var(--n,1) - 1px);container-type:inline-size}
+.card{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
+@container (min-width:540px){.card.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto 1fr;gap:0 32px}.card.two .facts{grid-area:1/2/3/3}.card.two .facts>:first-child{margin-top:2px}}
+@container (min-width:1100px){.card.two .facts{columns:2;column-gap:32px}.card.two .facts>*{break-inside:avoid}}
+a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;display:block;padding:2px 0}a.go:hover{text-decoration:underline}
+.meta,.none{font-size:14px;color:var(--dim);margin:0}.none{padding:10px 4px}
+.say{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.prog{display:flex;gap:3px;margin-top:8px}.prog i{flex:1;height:8px;background:var(--line)}.prog .done{background:var(--c)}.prog .now{background:repeating-linear-gradient(90deg,var(--c) 0 4px,var(--line) 4px 8px)}
+.steps{font-size:14px;margin-top:2px}.steps summary{display:flex;align-items:center;gap:4px;min-height:32px;color:var(--dim)}
+.steps ol{list-style:none;margin:0 0 4px;padding:0}.steps li{padding:3px 0 3px 22px;position:relative;overflow-wrap:anywhere}
+.steps li::before{content:"";position:absolute;left:4px;top:8px;width:10px;height:10px;border:2px solid var(--idle)}.steps li.done::before{background:var(--c);border-color:var(--c)}.steps li.now::before{border-color:var(--c)}.steps li.now{font-weight:600}.steps li.done{color:var(--dim)}
+.pr{display:inline-block;margin:6px 12px 0 0;font-size:14px;font-weight:600;color:inherit}
+.pet{flex:none;width:64px;min-height:0;height:64px;padding:0;border:0;background:none;border-radius:4px}.pet:hover{background:var(--hover)}
+.pet canvas,#nap canvas,.toast canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:0 8px}
+.row li.t{padding:3px 4px;align-items:center;gap:10px}.row .pet{width:32px;height:32px}
+.line{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;font-size:14px;min-height:40px}.line a.go{font-size:15px}.line .go,.line .meta,.line .gist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line .gist{margin:0}.line .gist,.line .acts,.line .of,.line .who{display:none}.line .mark{margin:0;min-height:32px;font-size:13px}.line .acts{flex-wrap:nowrap}.of{color:var(--dim);font-size:14px;white-space:nowrap}
+@container (min-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.line .acts{display:flex}.line .who{display:inline}}
+@container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 212px}.line .gist,.line .of{display:block}.line .acts{justify-content:flex-end}}
+.sec[hidden]{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:#fff;border-radius:4px;padding:2px 8px 2px 5px;font-size:13px;line-height:18px;font-weight:600;vertical-align:middle}.badge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge svg{flex:none;width:16.5px;height:16.5px}
+.card .meta{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:3px}.who{color:var(--ink)}.line .who::after{content:" · ";white-space:pre;color:var(--dim)}.lane .badge{justify-self:start}.line .badge{margin-right:8px}
+.chip{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:4px;color:#fff;margin-left:-4px}.chip svg{width:16.5px;height:16.5px}
+#icp{margin:8px 0 14px}#icp .badge{font-size:16px;line-height:24px;padding:5px 12px 5px 9px}#icp svg{width:22px;height:22px}
+#ici,#icc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:14px}#ici button,#icc button{display:grid;place-items:center;height:46px;padding:0;background:var(--hover);color:var(--ink);border:2px solid #0000}#ici svg{width:22px;height:22px}#iconer button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+@container (max-width:639px){.line .badge{padding:2px 5px}.line .badge>span{display:none}}
+dialog{color:var(--ink);background:var(--bg);border:0;border-top:8px solid #0f4146;border-radius:6px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#041416b3}
+dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#alf legend{float:left;font-weight:600;flex:1 1 100%;padding:0}
+#alf label{display:flex;align-items:center;gap:8px;min-height:36px}#alf .n{flex:1 1 150px;font-weight:600}#alf select{flex:1 1 170px;min-height:40px}#alf input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;accent-color:#17757c}#alf input[type=range]{padding:0;border:0;accent-color:#17757c}#alf input[type=time]{flex:none;min-height:40px}#alf button{min-height:40px;padding:0 14px}
+.hours{white-space:nowrap}#alf .hours input{padding:0 6px}.ends{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#narow{display:flex;gap:14px;align-items:center;margin-top:10px}#nap{flex:none;width:96px;height:96px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:8px;width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:center;background:#0f4146;color:#f2fbf8;border-left:8px solid var(--c);border-radius:5px;padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:14px;color:#a9cfca}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{background:none;border:0;color:inherit;padding:0 10px;font-size:14px}
+#dayhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}#dayhead h2{font-size:24px;flex:1 1 260px;outline:0}
+#tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2px,.5vw,6px);margin:0 0 20px}#tally div{border-top:8px solid var(--c);padding-top:8px;display:flex;flex-direction:column-reverse;justify-content:flex-end}#tally dd{font-size:clamp(24px,3vw + 12px,36px);line-height:1.1;font-weight:800}#tally dt{line-height:1.2;color:inherit}
+.lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
+.lane.axis{color:var(--dim);font-size:13px;margin-bottom:18px}.axis div{display:grid;grid-template-columns:repeat(4,1fr)}
+#log{display:block}#log li{display:grid;grid-template-columns:76px 150px minmax(0,2fr) minmax(0,3fr);gap:2px 16px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:baseline;font-size:15px}#log time{color:var(--dim);font-size:14px;white-space:nowrap}#log b{font-size:14px;border-left:8px solid var(--c);padding-left:8px;font-weight:600}#log p{margin:0;overflow-wrap:anywhere}#log .meta{display:inline}#log a.go{display:inline}
+@media(max-width:760px){#log li{grid-template-columns:72px minmax(0,1fr)}#log .what,#log .say2{grid-column:2}}
+@media(max-width:480px){#tally dt{font-size:11px;letter-spacing:-.03em}}
+.links{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.links a{font-size:14px;font-weight:600;color:inherit;padding:6px 0;overflow-wrap:anywhere}
+#go{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0;flex:0 1 auto}#go::-webkit-scrollbar{display:none}#go.editing{flex-wrap:wrap}
+#go .proj{display:flex;flex:none;align-items:center;background:#17555a;border-radius:5px;max-width:100%}
+#go a{color:inherit;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:6px 10px;display:flex;gap:5px;align-items:center;border-radius:5px;white-space:nowrap}#go a:hover{background:var(--hover)}
+#go .n{font-size:12px;font-weight:800;line-height:18px;min-width:18px;text-align:center;padding:0 4px;border-radius:3px;color:#0a2226}.n.wait{background:var(--wait)}.n.work{background:var(--work)}.n.build{background:var(--build)}.n.review{background:var(--review)}.n.fail{background:var(--fail)}
+#go .proj button,#edit{background:none;border:0;color:inherit;padding:0 9px;font-weight:400;font-size:14px;min-height:32px}#edit{color:var(--dim);text-decoration:underline;flex:none}#go .proj button:hover{background:var(--hover)}
+@media(pointer:coarse){#go a{padding-block:10px}#go .proj button,#edit{min-height:40px}}
+#add{padding-bottom:12px!important}#add input,#add button{min-height:40px}#add[hidden]{display:none}#add p{flex:1 1 100%;margin:0;font-size:14px;color:var(--dim)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.foot .prog{flex:1 0 100%}.foot .steps{flex:1 1 auto}.foot .steps[open]{flex-basis:100%}
+.mark{min-height:36px;padding:0 12px;margin-top:8px;font-size:14px;flex:none}
+@media(max-width:480px){nav{gap:2px}nav a{font-size:11px;letter-spacing:-.04em}nav b{font-size:22px}}
+</style></head><body><header id="top"><div id="band"><div id="brand"><h1>Control Center</h1><p id="fresh" role="status">Loading threads…</p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
+<div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" type="button">Edit</button></div>
+<form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
+<main id="threads-view">
+<div id="strip" hidden><dl id="facts"><div><dt>Projects</dt><dd id="fp"></dd></div><div><dt>Open threads</dt><dd id="ft"></dd></div><div><dt>Longest wait</dt><dd id="fw"></dd></div><div><dt>Updated</dt><dd id="fu"></dd></div></dl><button id="sync" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
+<button id="bell" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
+<a class="tool" href="#activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<nav id="counts" aria-label="Sections"></nav>
+<form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
+<div id="board"></div><footer><span id="ver">Version 1.0</span><button id="still" type="button">Pause robots</button></footer></main>
+<main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
+<dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
+<div id="toasts" role="status"></div>
+<dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
+<dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
+<dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
+<script type="module">{
+// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw}
+// raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
+// The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
+// "prefs/seen" = {section key:[thread ids last seen there]}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, compact}
+// "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
+// "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
+const S=[["waiting","Waiting on you","wait","Waiting"],["working","Working","work","Working"],["build","Waiting on a build","build","Building"],["review","Ready for review","review","Review"],["failed","Failed or stopped","fail","Failed"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
+const base=t=>t.resolved?"resolved":({blocked:"waiting",failed:"failed",stopped:"failed",review_ready:"review",working:"working"})[t.state]||"idle";
+const $=i=>document.getElementById(i),el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k.filter(Boolean));return e};
+const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/6e4));return isNaN(m)?"unknown":m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" d ago"};
+const span=d=>ago(d).replace(" ago","").replace("just now","under a minute");
+
+// Robots: 32x32 pixels, 8 frames side by side on a sheet. Colours, antenna and feet come from the thread's id.
+const SKINS=[["#ff8a5c","#c9552d","#ffc2a3"],["#4fc3a1","#26856a","#a5ead6"],["#6aa8ff","#3569c0","#b9d6ff"],["#c48bff","#8450c4","#e4c9ff"],["#ffd04f","#c78f14","#ffeaa8"],["#ff86b3","#c74a79","#ffc6dc"],["#d0dae4","#8797a8","#f4f8fb"],["#a6dc5b","#6a9c2a","#d6f3a8"]];
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const GLYPH={"?":["011110","110011","000011","000110","001100","000000","001100"],"!":["11","11","11","11","00","11"],ok:["0000001","0000011","1000110","1101100","0111000","0010000"],heart:["01010","11111","11111","01110","00100"],note:["0011","0010","0010","1110","1110"],star:["00100","01110","11111","01110","01010"]};
+// Each pose is a list of animations. An animation draws frame f with the pens in p; slow ones run at half speed.
+const POSES={
+  waiting:[
+    ({f,R,bot,G})=>{const j=[0,1,2,1,0,0,0,0][f],w=f%2;R(3,31,14,1,"#8886");bot({x:1,air:j,face:f===6?"blink":"open",r:[18+w*2,13-j-w]});R(20,0,12,11,"#ffb400");R(19,1,14,9,"#ffb400");R(20,11,3,2,"#ffb400");G("?",23,2,"#20202c")},
+    ({f,R,bot,G})=>{const u=[0,0,1,2,2,1,0,0][f];R(7,31,18,1,"#8886");R(15,8-u,2,11,"#8c6a4a");bot({x:8,hy:3,y:0,face:f>5?"blink":"up",mouth:"o",l:[4,10-u],r:[26,10-u]});R(3,0,26,9,"#20202c");R(4,1,24,7,f%4<2?"#ffb400":"#ffd670");for(const x of[8,15,22])G("!",x,2,"#20202c")},
+    ({f,R,bot})=>{const s=[-2,-1,0,1,2,1,0,-1][f];R(3,31,14,1,"#8886");bot({x:1,face:f===3?"blink":"side",mouth:"o",feet:[0,f%2],r:[20,13]});R(23,5,2,3,"#8c6a4a");R(20,12,5,2,"#8c6a4a");const x=24+s;R(x-2,8,5,2,"#ffcf5a");R(x-3,10,7,5,"#ffb400");R(x-4,15,9,2,"#d98e00");R(x-2,10,1,4,"#fff2c4");R(x-(s>0?2:-1),17,2,2,"#d98e00");if(f===0||f===4){R(s>0?30:17,6,2,1,"#ffb400");R(s>0?31:16,9,1,1,"#ffb400")}}],
+  working:[
+    ({f,R,bot})=>{const b=f%4<2?0:1,k=["#5bd68a","#6aa8ff","#ffb400"];bot({x:8,y:b,face:f===6?"blink":"down",mouth:"none",l:[8,25-f%2],r:[22,25-(f+1)%2]});R(2,27,28,2,"#8c6a4a");R(4,29,2,3,"#6b4e34");R(26,29,2,3,"#6b4e34");R(9,19,14,8,"#2e3646");R(10,20,12,6,"#59647a");R(15,22,2,2,f%2?"#8fd3ff":"#fff");for(let n=0;n<3;n++){const t=(f+n*3)%8;R([1,27,4][n],20-t*2,[4,3,2][n],1,k[n]);R([1,27,4][n],22-t*2,2,1,k[(n+1)%3])}},
+    ({f,R,bot})=>{const up=[10,7,5,5,12,19,19,14][f];R(3,31,26,1,"#8886");bot({x:1,y:f===5?1:0,face:f===5||f===6?"blink":"down",mouth:"flat",r:[19,up+4]});R(19,up-1,2,7,"#8c6a4a");R(17,up-3,7,4,"#8d99a8");R(17,up-3,7,1,"#d6dee8");R(19,27,12,4,"#4a5464");R(21,25,8,2,"#6b7788");R(22,23,6,2,f===5?"#ffef9a":"#ff8a3c");if(f===5||f===6){const d=f-4;for(const[x,y]of[[-3,-2],[8,-3],[-2,-4],[7,-1],[3,-5]])R(23+x*d*.6|0,22+y*d*.7|0,1,1,d===1?"#fff":"#ffcf5a")}},
+    ({f,R,bot})=>{const d=[0,0,0,3,5,5,2,0][f];bot({x:8,hy:f===4?1:0,y:-3,face:f===7?"blink":"down",mouth:"smile",l:[7,20],r:[22,17+d],legs:false});R(0,25,32,2,"#59647a");R(0,27,32,4,"#2e3646");for(let n=0;n<5;n++)R((n*8-f+8)%40-4,28,2,2,"#8d99a8");for(let n=0;n<4;n++){const x=n*14-Math.round(f*14/8)-3+3;R(x+7,18,8,7,"#d9a05b");R(x+7,18,8,1,"#f0c586");R(x+10,18,2,7,"#b57e3c");if(x+7<16)R(x+8,20,3,3,"#5bd68a")}R(20,16+d,5,3,"#d91f1a")}],
+  build:[
+    ({f,R,bot})=>{R(1,31,30,1,"#8886");bot({x:1,face:f===5?"blink":"side",mouth:"flat",feet:[0,f%2]});const W="#8c6a4a",C="#cfe3ee",Y="#ffcf5a",q=f>>1;R(20,11,12,2,W);R(20,29,12,2,W);[8,8,8,6,4,2,2,4,6,8,8,8].forEach((w,n)=>R(26-w/2,13+n*1.34|0,w,2,C));for(let n=q;n<4;n++)R(26-[3,3,2,1][n],14+n,[6,6,4,2][n],1,Y);R(25,18+f%2,1,8,Y);for(let n=0;n<=q;n++)R(26-[4,4,3,2][n],28-n,[8,8,6,4][n],1,Y)},
+    ({f,R,bot})=>{R(1,31,30,1,"#8886");R(16,3,16,13,"#2e3646");R(17,4,14,11,"#102a33");R(23,16,2,14,"#4a5464");R(19,29,10,2,"#4a5464");R(18,11,12,3,"#1d4a55");R(18,11,1+f*1.5|0,3,"#3cc6d4");for(let n=0;n<3;n++)R(18,5+n*2,3+((n*5+(f>>1)*3)%8),1,"#3a9a92");bot({x:0,face:f===6?"blink":f>6?"happy":"side",mouth:"smile",hy:f===7?-1:0,l:[1,24],r:[14,24]})},
+    ({f,R,bot})=>{R(1,31,30,1,"#8886");const s=f>3&&f<7;bot({x:3,face:s?"happy":f===2?"blink":"open",mouth:"none",l:[4,24],r:s?[17,16]:[20,22],hat:false});R(4,5,14,3,"#ffb400");R(6,3,10,3,"#ffcf5a");R(2,8,18,1,"#d98e00");R(9,2,4,4,"#ffe69a");const cx=s?16:20,cy=s?14:20;R(cx,cy,5,5,"#2a9d8f");R(cx,cy,5,1,"#7a4a2a");R(cx+5,cy+1,1,3,"#2a9d8f");if(!s)for(let n=0;n<2;n++)R(cx+1+n*2+((f>>1)+n)%2,cy-2-(f+n*2)%4,1,2,"#9fb0bf99");R(24,29,8,2,"#c9552d");R(26,20,4,9,"#ff8a5c");R(27,18,2,2,"#ff8a5c");R(25,24,6,2,"#fff")}],
+  review:[
+    ({f,R,bot})=>{const u=[0,1,2,2,1,0,0,0][f];R(7,31,18,1,"#8886");bot({x:8,y:0,hy:3,face:"happy",l:[4,11-u],r:[26,11-u]});const y=1-u+2;R(10,y,12,2,"#ffe69a");R(11,y+2,10,3,"#ffcf5a");R(13,y+5,6,1,"#e0a21a");R(15,y+6,2,1,"#e0a21a");R(12,y+7,8,2,"#c78f14");R(8,y+1,2,3,"#e0a21a");R(22,y+1,2,3,"#e0a21a");const s=[[3,3],[28,6],[4,16],[28,18]][f>>1];R(s[0],s[1]-1,1,3,"#ffcf5a");R(s[0]-1,s[1],3,1,"#ffcf5a")},
+    ({f,R,bot,G})=>{const u=f%4<2?0:1;R(3,31,14,1,"#8886");R(18,8-u,14,17,"#c8cfd8");R(18,8-u,13,16,"#fff");for(let n=0;n<2;n++)R(20,11+n*2-u,9-n*3,1,"#9aa8b8");if(f>1)G("ok",21,16-u,"#00a35c");bot({x:1,face:f>3?"happy":"side",l:[1,24],r:[18,20-u]})},
+    ({f,R,bot})=>{const w=f%4;R(3,31,14,1,"#8886");bot({x:1,air:[0,1,1,0,0,1,1,0][f],face:f%4===3?"happy":"open",r:[20,17]});R(20,2,2,20,"#8c6a4a");for(let x=0;x<10;x++){const y=3+Math.round(Math.sin((x-f*2)*Math.PI/4)*(.3+x/9));R(22+x,y,1,8,x%5===4?"#9159cf":"#b48cff");R(22+x,y+3,1,2,"#fff")}}],
+  failed:[
+    ({f,R,bot})=>{R(6,31,20,1,"#8886");for(const[o,x]of[[0,12],[3,18],[5,15]]){const a=(f+o)%8;if(a<7)R(x+(a>>1)%2,9-a,a>2?4:3,a>2?4:3,a>3?"#8d95a166":"#8d95a1bb")}bot({x:8,y:f%4===1?1:0,hx:f%4===1?1:0,face:"x",mouth:"wavy",eye:"#ff6b61",l:[7,26],r:[23,26],hat:false});if(f%4===1){R(4,10,3,1,"#ffb400");R(5,8,1,2,"#ffb400");R(26,13,3,1,"#ff5a52")}if(f%4===2){R(2,8,1,1,"#ffb400");R(29,11,1,1,"#ff5a52");R(3,13,1,1,"#ffb400")}},
+    ({f,R,bot,turn})=>{R(1,31,30,1,"#8886");turn(()=>bot({x:14,face:f%4===3?"blink":"dizzy",mouth:"flat",eye:"#ff6b61",l:[13,23+f%2],r:[29,16-(f%2)],feet:[f%2,0]}),f);const b=[0,-1,-2,-1,0,1,0,0][f];for(let n=0;n<4;n++)R(4+(n%2?1:0),11-n*2+(n>1?b:0),4,1,"#8d99a8");R(4,2+b,4,2,"#ffb400");const s=f*Math.PI/4;for(let n=0;n<3;n++){const a=s+n*2.1;R(14+Math.cos(a)*7|0,8+Math.sin(a)*3|0,2,2,"#ffcf5a")}},
+    ({f,R,bot})=>{R(6,31,20,1,"#8886");const t=f%4===1?1:0;bot({x:8,y:0,hx:0,hy:4+t,face:f===4?"blink":"sad",mouth:"sad",eye:"#ffb0a8",l:[5,17+t],r:[26,17+t],headOnly:0,neck:true,lift:10});if(f%3===0){R(14,6,1,2,"#ffb400");R(17,5,1,2,"#7ff0ff")}if(f%3===1){R(16,6,2,1,"#ff5a52")}}],
+  stopped:[
+    Object.assign(({f,R,bot,Z})=>{const d=f>1&&f<6?1:0;R(3,31,20,1,"#8886");bot({x:2,y:2,hy:d+1,face:"sleep",mouth:"none",eye:"#5f8f9c",dim:true,l:[2,28],r:[17,28]});if(f>0)Z(20,12-(f>>2),4);if(f>2)Z(25,5-(f>>2),5)},{slow:1}),
+    ({f,R,bot})=>{R(1,31,30,1,"#8886");bot({x:1,hy:1,face:"battery",mouth:"none",eye:f%4<2?"#ff5a52":"#5a2a2c",dim:true,l:[1,25],r:[16,25]});for(const[x,y,w,h]of[[17,28,4,1],[20,26,1,3],[20,26,4,1],[23,26,1,4],[23,29,3,1]])R(x,y,w,h,"#4a5464");R(26,27,4,4,"#6b7788");R(30,28,2,1,"#c9d3df");R(30,30,2,1,"#c9d3df");if(f%4===0){R(29,23,1,2,"#ffcf5a");R(27,24,1,1,"#ffcf5a")}},
+    Object.assign(({f,R,bot})=>{R(2,31,22,1,"#8886");bot({x:3,hy:1,face:f===5?"open":"sleep",mouth:"none",eye:"#5f8f9c",dim:true,l:[3,27],r:[18,27]});const c="#9aa8b8";for(const[a,b]of[[31,0],[30,1],[29,2],[28,3],[27,4],[26,5],[25,6],[24,7],[23,8],[22,9]])R(a,b,1,1,c);R(23,0,1,3,c);R(24,3,2,1,c);R(28,5,1,3,c);R(29,8,3,1,c);R(26,0,1,1,c);R(27,2,1,1,c);const y=[10,12,14,16,17,16,14,12][f];R(27,5,1,y-5,c);R(26,y,3,3,"#20202c");R(25,y+(f%2),1,2,"#6b7788");R(29,y+1-(f%2),1,2,"#6b7788");R(26,y+1,1,1,"#ff5a52");R(28,y+1,1,1,"#ff5a52")},{slow:1})],
+  idle:[
+    ({f,R,bot})=>{R(3,31,18,1,"#8886");const s=f>3&&f<7;bot({x:3,face:s?"happy":f===1?"blink":"open",l:[3,24],r:s?[19,17]:[21,23]});const x=s?18:21,y=s?12:19;R(x+1,y,5,6,"#d91f1a");R(x+1,y,5,1,"#ff8a80");R(x+2,y+2,3,2,"#fff");R(x-1,y+1,2,1,"#8d99a8");R(x+6,y+2,1,3,"#8d99a8");if(s&&f%2)R(x-2,y+3,1,2,"#20202c")},
+    ({f,R,bot})=>{const y=[24,17,12,9,9,12,17,24][f];R(2,31,28,1,"#8886");bot({x:1,face:y<12?"up":"side",r:[20,f===0||f===7?24:21]});R(23,y,6,6,"#ff5a52");R(22,y+1,8,4,"#ff5a52");R(22,y+2,8,2,"#fff");R(24,y+1,2,1,"#ffb0a8");if(f===7)R(21,30,10,1,"#8888")},
+    ({f,R,bot})=>{R(2,31,28,1,"#8886");const t=f>1&&f<7;bot({x:1,face:t?"happy":"open",r:[19,t?16:18]});R(19,t?13:15,6,5,"#6aa8ff");R(25,t?15:15,2,1,"#6aa8ff");R(27,t?16:14,1,1,"#6aa8ff");if(t)for(let n=0;n<3;n++)R(27+n%2,17+(f*2+n*2)%5,1,1,"#8fd3ff");R(24,26,7,5,"#c9552d");R(23,25,9,2,"#e07a4a");R(27,20,1,5,"#3c9a4a");R(25,21,2,2,"#5bd66a");R(28,20,2,2,"#5bd66a");const o=f>4?1:0;R(26-o,17,3+2*o,3,"#ff86b3");R(27,18,1,1,"#ffd04f")}],
+  resolved:[
+    ({f,R,bot,X})=>{const a=[0,2,3,2,0,2,3,2][f],s=f<4;R(8,31,16,1,"#8886");X();bot({x:8,air:a,hx:s?-1:1,face:"happy",l:s?[4,13-a]:[6,21-a],r:s?[24,21-a]:[27,13-a],feet:s?[1,0]:[0,1]})},
+    ({f,R,bot,G})=>{R(6,31,20,1,"#8886");const s=f>1&&f<6;bot({x:7,face:s?"happy":"open",l:[7,24],r:s?[23,10]:[23,23]});R(12,19,2,3,"#d91f1a");R(16,19,2,3,"#3569c0");R(12,22,6,5,"#ffcf5a");R(13,23,4,3,"#e0a21a");if(f%4===2)R(16,23,1,1,"#fff");if(s)G("star",26,3+(f%2),"#ffcf5a")},
+    ({f,R,bot})=>{const W="#fff",A="#ff5a52";R(1,30,30,2,"#e8cf92");R(26,6,1,24,"#8c6a4a");for(let n=0;n<4;n++)R(19-0+(3-n)*1.5|0,5-n+0,13,1,A);R(17,5,15,3,A);R(20,5,3,3,W);R(27,5,3,3,W);bot({x:3,y:3,hy:-(f===3?1:0)+1,face:"shades",l:[3,26],r:[20,f>3?21:25],feet:[0,f%2]});const y=f>3?16:20;R(20,y,4,5,"#8fe3c8");R(22,y-3,1,3,A);R(20,y,4,1,"#fff")}],
+  snoozed:[
+    Object.assign(({f,R,bot,Z})=>{const b=f>2&&f<6?1:0;bot({x:5,y:3,hy:b-1,face:"sleep",mouth:"none",l:[6,26],r:[19,26],hat:false,legs:false});R(6,8+b,14,3,"#3569c0");R(8,6+b,11,2,"#6aa8ff");R(13,4+b,8,2,"#6aa8ff");R(19,4+b,3,4,"#6aa8ff");R(20,8+b,3,3,"#fff");R(5,10+b,16,2,"#fff");R(1,22+b,24,9-b,"#7a5cc0");R(1,22+b,24,2,"#e4c9ff");for(let n=0;n<4;n++)R(4+n*6,26+n%2*2,2,2,"#c48bff");R(0,31,28,1,"#8886");if(f>1)Z(24,14-(f>>2),4);if(f>3)Z(27,7-(f>>2),5)},{slow:1}),
+    Object.assign(({f,R,bot,G})=>{R(1,31,30,1,"#8886");R(1,27,18,4,"#4a5464");R(3,28,14,1,f%2?"#5bd68a":"#2fa862");bot({x:2,y:-1,hy:1,face:"sleep",mouth:"smile",eye:"#5bd68a",l:[2,24],r:[17,24],legs:false});R(22,9,9,18,"#4a5464");R(24,7,5,2,"#4a5464");R(23,10,7,16,"#102a33");for(let n=0;n<=(f>>1);n++)R(24,22-n*4,5,3,n<1?"#ffb400":"#5bd68a");R(18,28,5,1,"#4a5464")},{slow:1}),
+    Object.assign(({f,R,bot})=>{R(0,31,32,1,"#8886");bot({x:0,y:2,hy:f%4>1?1:0,face:f===3?"open":"sleep",mouth:"none",l:[1,28],r:[15,28]});R(23,22,1,9,"#8c6a4a");R(28,22,1,9,"#8c6a4a");R(21,24,10,1,"#b58a5e");R(21,28,10,1,"#b58a5e");const x=[31,28,25,23,20,17,15,14][f],y=[20,14,9,7,7,9,12,18][f];if(f<7){R(x-1,y-1,10,7,"#a9b5c2");R(x,y-2,8,9,"#a9b5c2");R(x,y,8,5,"#fff");R(x+1,y-1,6,7,"#fff");R(x-2,y+1,3,3,"#2e3646");R(x-1,y+1,1,1,"#fff");R(x+1,y+6,1,2,"#2e3646");R(x+5,y+6,1,2,"#2e3646")}},{slow:1})],
+  // What a robot in the header does when clicked.
+  trick:[
+    ({f,R,bot,mirror})=>{const a=[0,2,4,5,5,4,2,0][f],face=["open","side","back","back","side","open","side","happy"][f],d=()=>bot({x:8,air:a,face,l:[5,20-a],r:[25,20-a]});R(9,31,14,1,"#8886");f===4?mirror(d):d();for(const[x,y,q]of[[2,12,0],[29,8,1],[4,24,2],[28,22,3]])if((f+q)%4<2){R(x,y-1,1,3,"#ffcf5a");R(x-1,y,3,1,"#ffcf5a")}},
+    ({f,R,bot,G})=>{R(8,31,16,1,"#8886");bot({x:8,hx:[0,-1,-1,0,0,1,1,0][f],face:"heart",eye:"#ff6b9d",l:[6,19],r:[24,19]});for(const[x,o]of[[1,0],[26,3],[2,5]]){const t=(f+o)%8;G("heart",x+(t>>1)%2,20-t*3,"#ff5a8a")}},
+    ({f,R,bot,G})=>{const s=f<4;R(8,31,16,1,"#8886");bot({x:8,hx:s?-2:2,hy:f%2,y:f%2,face:f%4===3?"blink":"happy",l:s?[4,12]:[6,24],r:s?[24,24]:[27,12],feet:s?[0,2]:[2,0]});G("note",s?27:1,10-(f%4)*2,"#6aa8ff");G("note",s?0:28,18-(f%4)*2,"#c48bff")},
+    ({f,R,bot})=>{R(8,31,16,1,"#8886");bot({x:8,hy:3,face:"up",mouth:"smile",l:[3,f%2?20:18],r:[27,f%2?18:20]});for(let n=0;n<3;n++){const t=((f+n*8/3)%8)/8*Math.PI*2,x=15+Math.cos(t)*12,y=10+Math.sin(t)*8;R(x-1,y,4,2,["#ff5a52","#ffcf5a","#5bd68a"][n]);R(x,y-1,2,4,["#ff5a52","#ffcf5a","#5bd68a"][n]);R(x,y,1,1,"#fff")}},
+    ({f,R,bot,X})=>{R(8,31,16,1,"#8886");const hid=f<4;if(!hid)X();bot({x:8,air:f===4||f===5?3:0,hy:hid?2:0,face:hid?"blink":"happy",mouth:hid?"none":"open",l:hid?[11,13]:[3,14],r:hid?[18,13]:[27,14]})}],
+  walk:[({f,R,bot})=>{const s=f%4;R(9,31,14,1,"#8886");bot({x:8,y:s%2?0:1,face:f===6?"blink":"side",l:[8+[0,-2,0,2][s],23],r:[22+[0,2,0,-2][s],23],feet:[s<2?1:0,s>1?1:0],stride:[0,2,0,-2][s],roll:f})}],
+  party:[({f,R,bot,X})=>{const a=[0,3,5,5,3,0,0,0][f];R(9,31,14,1,"#8886");X();bot({x:8,air:a,y:f===0||f===6?1:0,face:"happy",mouth:"open",l:[4,12-a+(f%2)],r:[27,12-a+(f%2)]})}]};
+const sheets=new Map();
+const sheet=(pose,v,id)=>{
+  const h=hash(id),look=[h%8,(h>>>5)%4,(h>>>9)%3],key=[pose,v,...look].join();
+  if(sheets.has(key))return sheets.get(key);
+  const c=document.createElement("canvas"),g=c.getContext("2d"),[base,shade,light]=SKINS[look[0]],K="#16202c",STEEL="#c9d3df",DARK="#4a5464",draw=POSES[pose][v];
+  c.width=256;c.height=32;
+  for(let f=0;f<8;f++){
+    g.save();g.beginPath();g.rect(f*32,0,32,32);g.clip();g.translate(f*32,0);
+    const R=(x,y,w,hh,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,w|0,hh|0)};
+    const G=(n,x,y,k)=>GLYPH[n].forEach((l,j)=>[...l].forEach((b,i)=>b==="1"&&R(x+i,y+j,1,1,k)));
+    const Z=(x,y,s)=>{R(x,y,s,1,"#5b95ff");for(let i=1;i<s-1;i++)R(x+s-1-i,y+i,1,1,"#5b95ff");R(x,y+s-1,s,1,"#5b95ff")};
+    const X=()=>{for(let n=0;n<14;n++)R((n*11+3)%31,((n*7+f*4)%32)-1,n%3?2:1,n%3?1:2,["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"][n%5])};
+    const limb=(x,y,[hx,hy])=>{const n=Math.max(Math.abs(hx-x),Math.abs(hy-y),1);for(let i=0;i<=n;i++)R(Math.round(x+(hx-x)*i/n),Math.round(y+(hy-y)*i/n),2,2,shade);R(hx-1,hy-1,4,3,STEEL);R(hx,hy+1,2,1,DARK)};
+    const bot=({x=8,y=0,air=0,hx=0,hy=0,face="open",mouth="smile",eye="#7ff0ff",l=[x,23],r=[x+15,23],feet=[0,0],legs=true,hat=true,neck=false,dim=false,stride=0,roll=0,lift=0})=>{
+      const by=18+y-air,floor=31-air,b=look[2];
+      if(legs){
+        if(b===0){R(x+5+stride/2,by+6,2,floor-by-7-feet[0],DARK);R(x+9-stride/2,by+6,2,floor-by-7-feet[1],DARK);R(x+3+stride,floor-2-feet[0],5,2,shade);R(x+8-stride,floor-2-feet[1],5,2,shade);R(x+3+stride,floor-2-feet[0],4,1,base);R(x+8-stride,floor-2-feet[1],4,1,base)}
+        if(b===1){R(x+6,by+6,4,3,DARK);R(x+2,floor-5,12,5,"#2f3b4d");R(x+3,floor-6,10,1,"#2f3b4d");R(x+3,floor-4,10,3,DARK);for(let n=0;n<3;n++)R(x+3+(n*4+roll)%10,floor-3,2,1,STEEL)}
+        if(b===2){R(x+6,by+6,4,2,DARK);R(x+5,floor-7,6,7,"#2f3b4d");R(x+4,floor-6,8,5,"#2f3b4d");R(x+6,floor-5,4,3,STEEL);R(x+7+roll%2,floor-4,1,1,DARK)}
+      }
+      // body
+      R(x+4,by-1,8,8,base);R(x+3,by,10,6,base);R(x+11,by+1,2,5,shade);R(x+4,by+6,8,1,shade);R(x+4,by,1,4,light);
+      R(x+6,by+2,4,3,K);R(x+7,by+3,2,1,dim?"#5a3a3c":eye);
+      const X0=x+hx,Y=7+y+hy-air-lift;
+      if(neck){R(x+6,by-2,4,2,DARK);R(x+7,by-4,1,2,"#ff5a52");R(x+9,by-5,1,3,"#6aa8ff")}
+      // head
+      if(hat){
+        const bulb=dim?"#6b7788":f%4<2?"#ffef9a":eye;
+        if(look[1]===0){R(X0+7,Y-3,2,3,DARK);R(X0+6,Y-6,4,3,bulb);R(X0+7,Y-7,2,1,bulb)}
+        if(look[1]===1){R(X0+2,Y-3,1,3,DARK);R(X0+13,Y-3,1,3,DARK);R(X0+1,Y-5,3,2,bulb);R(X0+12,Y-5,3,2,bulb)}
+        if(look[1]===2){R(X0+1,Y-3,4,3,shade);R(X0+11,Y-3,4,3,shade);R(X0+2,Y-2,2,2,light);R(X0+12,Y-2,2,2,light)}
+        if(look[1]===3){R(X0+7,Y-2,2,2,DARK);R(X0+4,Y-4,8,2,STEEL);R(X0+4,Y-5,2,1,STEEL);R(X0+10,Y-5,2,1,STEEL);R(X0+7,Y-6,2,2,bulb)}
+      }
+      R(X0-1,Y+4,18,4,DARK);R(X0-1,Y+4,18,1,STEEL);
+      R(X0+1,Y,14,12,base);R(X0,Y+1,16,10,base);R(X0+2,Y,11,1,light);R(X0+1,Y+1,1,4,light);R(X0+1,Y+11,14,1,shade);R(X0+15,Y+2,1,9,shade);
+      R(X0+3,Y+2,10,8,K);R(X0+2,Y+3,12,6,K);R(X0+3,Y+3,2,1,"#3a4d63");
+      const E=X0+4,F=X0+10,e=Y+4,P=(q,...cells)=>{for(const[a,d,w=1,hh=1]of cells)R(q+a,e+d,w,hh,eye)};
+      for(const q of[E,F]){
+        if(face==="open"){P(q,[0,0,2,3]);R(q,e,1,1,"#fff")}
+        if(face==="down"){P(q,[0,1,2,2])}
+        if(face==="up"){P(q,[0,-1,2,3]);R(q,e-1,1,1,"#fff")}
+        if(face==="side"){P(q,[1,0,2,3]);R(q+2,e,1,1,"#fff")}
+        if(face==="blink"||face==="sleep")P(q,[0,2,2,1]);
+        if(face==="happy")P(q,[-1,1],[0,0,2],[2,1]);
+        if(face==="sad"){P(q,[0,1,2,2]);R(q===E?q+1:q,e,1,1,eye)}
+        if(face==="x")P(q,[-1,0],[1,0],[0,1],[-1,2],[1,2]);
+        if(face==="heart")P(q,[-1,0],[1,0],[-1,1,3],[0,2]);
+        if(face==="dizzy")P(q,[-1,0,3],[1,1],[-1,1],[-1,2,3]);
+      }
+      if(face==="back"){R(X0+2,Y+2,12,8,base);R(X0+4,Y+4,8,4,shade);for(let n=0;n<3;n++)R(X0+5,Y+4+n*2,6,1,DARK)}
+      if(face==="shades"){R(X0+1,Y+4,14,1,"#000");R(E-1,e,5,3,"#000");R(F-1-1,e,5,3,"#000");R(E,e,1,1,"#8fd3ff");R(F-1,e,1,1,"#8fd3ff");R(X0+7,Y+8,3,1,eye)}
+      if(face==="battery"){R(X0+4,e,7,4,eye);R(X0+5,e+1,5,2,K);R(X0+11,e+1,1,2,eye);R(X0+5,e+1,1,2,eye)}
+      const m=(...c)=>{for(const[a,d,w=1]of c)R(X0+7+a,Y+8+d,w,1,eye)};
+      if(!["shades","battery","back"].includes(face)){
+        if(mouth==="smile")m([-1,-1],[2,-1],[0,0,2]);
+        if(mouth==="open"){m([-1,-1,4],[0,0,2])}
+        if(mouth==="o")m([0,-1,2],[0,0,2]);
+        if(mouth==="flat")m([0,0,2]);
+        if(mouth==="sad")m([0,0,2],[-1,1],[2,1]);
+        if(mouth==="wavy")m([-1,0],[0,-1],[1,0],[2,-1]);
+        if(!dim&&face!=="x"){R(X0+3,Y+7,2,1,"#ff8fb0");R(X0+11,Y+7,2,1,"#ff8fb0")}
+      }
+      limb(x+2,by+1,l);limb(x+12,by+1,r)};
+    const turn=fn=>{g.save();g.translate(32,30);g.rotate(Math.PI/2);g.translate(-31,0);fn();g.restore()};
+    const mirror=fn=>{g.save();g.translate(32,0);g.scale(-1,1);fn();g.restore()};
+    draw({f,R,bot,G,Z,X,turn,mirror});g.restore()}
+  c.slow=!!draw.slow;c.pv=pose+v;sheets.set(key,c);return c};
+
+// Which animation each robot performs. A newcomer to a status gets one nobody there is using, at random; once all are taken, the least used.
+const acts=new Map(),partying=new Map();
+const poseOf=t=>{const k=group(t);return k==="failed"&&t.state==="stopped"?"stopped":k};
+const cast=list=>{
+  const now=new Map(list.map(t=>[t.id,poseOf(t)]));
+  for(const[id,a]of acts)if(now.get(id)!==a.pose)acts.delete(id);
+  for(const[id,pose]of now)if(!acts.has(id)){
+    const used=POSES[pose].map(()=>0);for(const a of acts.values())if(a.pose===pose)used[a.v]++;
+    const min=Math.min(...used),open=used.flatMap((n,v)=>n===min?[v]:[]);
+    acts.set(id,{pose,v:open[Math.floor(Math.random()*open.length)]})}
+};
+const party=id=>(partying.get(id)||0)>Date.now();
+const actOf=id=>party(id)?{pose:"party",v:0}:acts.get(id)||{pose:"idle",v:0};
+const paint=(c,n)=>{const g=c.getContext("2d"),s=c.sheet,f=((s.slow?n>>1:n)+c.off)%8;g.clearRect(0,0,32,32);g.drawImage(s,f*32,0,32,32,0,0,32,32)};
+const beat=()=>still?0:Math.floor(Date.now()/200);
+const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
+const pet=t=>{const n=nameOf(t.id),b=el("button",{type:"button",className:"pet",title:n+". Click to rename.",ariaLabel:`Rename ${n}, the robot for ${t.title}`},portrait(t.id));b.addEventListener("click",()=>rename(t));return b};
+const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
+const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
+
+// Project icons: 11x11 pixels, one string per row.
+const ICONS={
+  Drone:"...........|####...####|.##.....##.|.##.....##.|.#########.|###########|...#####...|...##.##...|..#.###.#..|..#.....#..|.##.....##.",
+  Watch:"...#####...|...#####...|..#######..|.##.....##.|.#...#...#.|.#...##..##|.#.......#.|.##.....##.|..#######..|...#####...|...#####...",
+  Sun:".....#.....|.#...#...#.|..#.....#..|....###....|...#####...|##.#####.##|...#####...|....###....|..#.....#..|.#...#...#.|.....#.....",
+  Cloud:"...........|....###....|...#####...|..#######..|.#########.|###########|###########|...........|..#..#..#..|.#..#..#...|...........",
+  Wrench:".......##..|......##...|......##..#|......#####|.....#####.|....###....|...###.....|..###......|.###.......|###........|.#.........",
+  Robot:".....#.....|...#####...|..#######..|..#.###.#..|#.#.###.#.#|#.#######.#|..#.....#..|..#######..|...........|..#######..|..##...##..",
+  Rocket:".....#.....|....###....|...#####...|...##.##...|...##.##...|...#####...|..#######..|.#########.|.##.###.##.|.....#.....|....###....",
+  Gamepad:"...........|...........|..#######..|.#########.|##.#####.##|#...####.##|##.####.###|###########|###.....###|##.......##|...........",
+  Code:"...........|...#...#...|..##...##..|.##..#..##.|##...#...##|#....#....#|##...#...##|.##..#..##.|..##...##..|...#...#...|...........",
+  House:".....#.....|....###....|...#####...|..#######..|.#########.|###########|.#########.|.###...###.|.###...###.|.###...###.|.###...###.",
+  Heart:"...........|.###...###.|#####.#####|###########|###########|###########|.#########.|..#######..|...#####...|....###....|.....#.....",
+  Star:".....#.....|.....#.....|....###....|....###....|###########|.#########.|..#######..|..#######..|.####.####.|.##.....##.|#.........#",
+  Book:"...........|.####.####.|#####.#####|#####.#####|#####.#####|#####.#####|#####.#####|#####.#####|#...#.#...#|.....#.....|...........",
+  Music:"...########|...########|...#......#|...#......#|...#......#|...#......#|...#....###|.###...####|####...####|####....##.|.##........",
+  Leaf:"........###|.....######|...#######.|..#####.##.|.#####.###.|.####.####.|.###.#####.|.##.#####..|..#.####...|.#.........|#..........",
+  Coin:"...#####...|..#######..|.####.####.|.###...###.|####.######|####...####|######.####|.###...###.|.####.####.|..#######..|...#####...",
+  Camera:"...........|...#####...|...#####...|###########|####...####|###.....###|###.....###|###.....###|####...####|###########|...........",
+  Flask:"...#####...|....#.#....|....#.#....|....#.#....|...#...#...|...#...#...|..#.....#..|..#######..|.#########.|.#########.|..#######..",
+  Car:"...........|...#####...|..#..#..#..|.#...#...#.|###########|###########|##.#####.##|#...###...#|.#.#...#.#.|..#.....#..|...........",
+  Paw:"...##.##...|...##.##...|.#.##.##.#.|##.......##|##..###..##|...#####...|..#######..|..#######..|..#######..|...##.##...|..........."};
+const HUES=[["Red","#b3261e"],["Orange","#a84c08"],["Gold","#7d6100"],["Green","#2b7530"],["Teal","#00707a"],["Blue","#1f5fd0"],["Indigo","#5b45c9"],["Purple","#8a3ab9"],["Pink","#b82a72"],["Slate","#4d5a6b"]];
+const GUESS=[[/drone|flight/i,"Drone"],[/watch/i,"Watch"],[/weather/i,"Cloud"],[/robot|agent/i,"Robot"],[/game/i,"Gamepad"],[/home|house/i,"House"],[/book|study|school/i,"Book"],[/music/i,"Music"],[/money|budget|finance|tax/i,"Coin"],[/photo|camera/i,"Camera"],[/car\b/i,"Car"],[/app|code|site|web/i,"Code"],[/personal/i,"Star"]];
+const everyProject=()=>[...(projects||[]).map(p=>({id:p.id,name:p.name})),...bar.extra.filter(x=>!(projects||[]).some(p=>p.id===x.id))];
+// The person's choice, else a guess from the name and a colour no other project has.
+const lookOf=id=>{
+  const list=everyProject().sort((a,b)=>a.id<b.id?-1:1),used=new Set(Object.entries(more.icons).filter(([p])=>p!==id&&list.some(x=>x.id===p)).map(([,v])=>v.c)),saved=more.icons[id];
+  if(saved&&ICONS[saved.i]&&HUES[saved.c])return saved;
+  for(const p of list){
+    if(more.icons[p.id])continue;
+    let c=hash(p.id)%9;for(let n=0;n<9&&used.has(c);n++)c=(c+1)%9;used.add(c);
+    if(p.id===id)return{i:GUESS.find(([re])=>re.test(p.name))?.[1]||Object.keys(ICONS)[hash(id)%20],c}}
+  return{i:"Star",c:9}};
+const NS="http://www.w3.org/2000/svg";
+const glyph=name=>{const s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");s.setAttribute("viewBox","0 0 11 11");s.setAttribute("aria-hidden","true");s.setAttribute("shape-rendering","crispEdges");
+  p.setAttribute("fill","currentColor");p.setAttribute("d",ICONS[name].split("|").flatMap((l,y)=>[...l.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join(""));s.append(p);return s};
+const badge=(id,name,look=lookOf(id))=>{const b=el("span",{className:"badge",title:name},glyph(look.i),el("span",{textContent:name}));b.style.background=HUES[look.c][1];return b};
+
+const plain=(t,max=1e9)=>{const f=String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
+const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
+// What the person has to do: a question, else a request, else the opening.
+const asks=t=>{const p=sentences(t),q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i.test(x))||"",320)};
+const need=t=>asks(t)||plain(sentences(t).slice(0,2).join(" "),320);
+// What was delivered: the reply's opening, the names of its bold points, and its links.
+const summary=(t,steps)=>{
+  t=t.replace(/…$/,"");
+  const parts=[...t.matchAll(/^\s*(?:[-*]|\d+\.)\s+\*\*(.+?)\*\*/gm)].map(m=>plain(m[1],60).replace(/[:.]$/,"")).slice(0,6),links=[],seen=new Set();
+  for(const m of t.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g))if(!seen.has(m[2])&&links.length<4){seen.add(m[2]);links.push({t:plain(m[1],50),u:m[2]})}
+  return{lead:plain(sentences(t.split(/\n\s*\n/)[0])[0],220),parts:parts.length?parts:steps.filter(x=>x.s==="done").map(x=>x.t).slice(0,4),links}};
+const why=(e,state)=>{
+  if(e){const said=plain(e.result||(Array.isArray(e.errors)?e.errors.join(" "):""),240),c=+e.api_error_status||0;
+    const w=c===429||/usage limit|rate limit|hit your limit/i.test(said)?"Hit a usage or rate limit.":/prompt is too long|context (?:limit|window)/i.test(said)?"The conversation got too long.":c===401||c===403?"A sign-in or permission problem.":c>=500?"Claude's service was overloaded or unavailable.":e.subtype==="error_max_turns"?"Reached its limit of steps for one turn.":e.subtype==="error_max_budget_usd"?"Reached its spending limit.":e.stop_reason==="refusal"?"Claude declined the request.":/abort|interrupt/i.test(e.terminal_reason||"")?"It was interrupted before it finished.":"";
+    if(e.is_error===true)return(w||"The last turn ended in an error.")+(said?" "+said:"");if(w)return w}
+  return state==="stopped"?"Its cloud machine stopped.":"No reason was recorded."};
+const read=(r,state)=>{
+  const i={raw:true},M={"✓":"done","✱":"now","○":"todo"};
+  if(r.status){i.steps=r.status.text.split("\n").slice(1).flatMap(l=>{l=l.trim();const m=M[l[0]];return m?[{s:m,t:plain(l.slice(1),140)}]:[]});i.stepsAt=r.status.at}
+  if(r.ask){i.ask=plain(r.ask.text,200);i.since=r.ask.at}
+  if(r.card?.decision){const d=r.card.decision;i.question=plain(d.question,200);i.askedAt=r.card.at;i.pick=d.recommended;i.why=plain(d.reason,200);i.options=(Array.isArray(d.options)?d.options:[]).slice(0,4).map(o=>plain(o?.label,60))}
+  if(r.reply){const t=r.reply.text;i.text=t;i.last=plain(t,280);i.lastAt=r.reply.at;i.need=need(t);i.todo=asks(t);i.sum=summary(t,i.steps||[])}
+  if(r.event&&!(r.reply&&new Date(r.reply.at)>new Date(r.event.at)))i.event=plain(r.event.text,200);
+  i.doing=plain(r.doing,160);if(state==="failed"||state==="stopped")i.reason=why(r.end,state);
+  i.job=job(i);
+  return i};
+// Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
+const JOB="(?:builds?|ci|checks?|workflows?|github actions?|actions? runs?|deploy(?:ment|s)?|pipelines?|tests?|compil\\w+|jobs?|runs?)";
+const RUNNING=new RegExp(`\\b(?:waiting (?:on|for)|wait for)\\b(?! you)[^.?!]{0,80}\\b${JOB}\\b|\\b${JOB}\\b[^.?!]{0,40}\\b(?:is|are) (?:still |now |currently )?(?:running|building|compiling|in progress|queued|under ?way)\\b|\\bI(?:'|’)?(?: wi)?ll\\b[^.?!]{0,80}\\b(?:when|once|after|as soon as)\\b(?! you)[^.?!]{0,60}\\b${JOB}\\b`,"i");
+const PROMISE=/\bI(?:'|’)?(?: wi)?ll\b/i;
+const job=i=>{
+  const steps=i.steps||[],now=steps.find(x=>x.s==="now"),newer=(a,b)=>new Date(a||0)>=new Date(b||0);
+  // Only the opening and closing paragraphs say where the work stands; lists and the middle describe what was made.
+  const paras=(i.text||"").split(/\n\s*\n/).filter(x=>!/^\s*(?:[-*]|\d+\.|#|>|\|)/.test(x)),ends=[...new Set([paras[0],paras.at(-1)])].flatMap(x=>sentences(x));
+  // A question outranks a running job: that is the person's turn.
+  if(newer(i.lastAt,i.stepsAt)&&sentences(i.text).some(x=>x.endsWith("?")))return"";
+  if(now&&newer(i.stepsAt,i.since))return now.t;
+  // With every step ticked the work is finished, unless Claude promises to come back when a job ends.
+  const done=steps.length&&newer(i.stepsAt,i.since)&&steps.every(x=>x.s==="done");
+  const said=ends.find(x=>RUNNING.test(x)&&(!done||PROMISE.test(x)));
+  return said&&newer(i.lastAt,i.since)&&!(done&&newer(i.stepsAt,i.lastAt))?plain(said,240):""};
+// What a finished thread may still have open: unticked steps, a request, or a caveat.
+const LEFT=/\b(?:still (?:need|needs|to do|open|missing|untested)|not (?:yet|been) \w+|(?:haven|hasn|couldn)(?:'|’)t|(?:un|only )tested|remaining|left to do|next step|not tested)\b/i;
+const left=i=>{
+  const open=(i.steps||[]).filter(x=>x.s!=="done").map(x=>x.t);
+  if(new Date(i.since||0)>new Date(i.lastAt||0))return"Your last message has no reply yet.";
+  return open.length?plain(open.slice(0,3).join("; "),240):i.todo||plain(sentences(i.text).find(x=>LEFT.test(x)),240)};
+const state=t=>{
+  const b=base(t),i=t.info;
+  if(b!=="review"&&b!=="idle"||!i?.raw)return b;
+  if(i.job)return"build";
+  if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
+  return reviewed[t.id]===i.lastAt?"idle":"review"};
+let reviewed={};
+// Kept in prefs/more. Nothing here changes until it has been read.
+const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build:"off"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true};
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},compact:false},moreRead=false;
+// A snooze ends at its time, or as soon as the thread says something new.
+const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt].join("|");
+const group=t=>{const k=state(t),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
+const mine=new Set();// moves the person just made: no alert, no party
+const SNOOZES=[["1 hour",()=>Date.now()+36e5],["3 hours",()=>Date.now()+108e5],["Until tomorrow, 8 AM",()=>new Date(new Date().setHours(32,0,0,0)).getTime()],["Until Monday, 8 AM",()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.setHours(8,0,0,0)}]];
+const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(days===0?"":days===1?"tomorrow at ":d.toLocaleDateString([],{weekday:"long"})+" at ")+clock(d)};
+const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
+const since=t=>t.info?.question&&t.info.askedAt||t.info?.lastAt||t.lastActivity;
+const jobSince=i=>new Date(i.stepsAt||0)>new Date(i.lastAt||0)?i.stepsAt:i.lastAt;
+const card=(t,k)=>{
+  const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
+  // A finished checklist from an earlier request says nothing about the current one.
+  const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
+  const when=k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?"waiting "+span(jobSince(i)):k==="failed"?`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
+  const say=k==="snoozed"?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
+  const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
+  const links=i.sum?.links.length?el("div",{className:"links"},...i.sum.links.map(l=>el("a",{href:l.u,target:"_blank",rel:"noopener",textContent:l.t}))):null;
+  const facts=k==="snoozed"?[line("Was:",S.find(s=>s[0]===state(t))[1].toLowerCase()),line("About:",i.question||(state(t)==="waiting"?i.need:i.sum?.lead)||i.last)]
+    :k==="waiting"?[line("Needs:",i.question||i.event||i.need||i.last||(now?"your go-ahead for: "+now.t:"a reply. Open the thread to see what it asked.")),
+      i.question&&i.options?.length?el("ul",{className:"pick"},...i.options.map((o,n)=>el("li",{className:n===i.pick?"rec":"",textContent:n===i.pick?o+" (recommended)":o}))):null,
+      i.question&&line("Why:",i.why),line("You asked:",i.ask)]
+    :k==="build"?[line("Waiting for:",i.job),i.last&&i.last!==i.job&&line("Last reply:",i.last),links]
+    :k==="review"&&i.sum?[line("Ready:",i.sum.lead),line("Includes:",i.sum.parts.join(", ")),i.todo&&i.todo!==i.sum.lead&&line("Your part:",i.todo),
+      links]
+    :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
+    :k==="failed"?[line("Reason:",i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t)]
+    :k==="working"&&show&&now&&i.doing?[line("Step:",now.t),line("Now:",i.doing)]:[];
+  const head=el("div",{},el("a",{className:"go",href:`https://claude.ai/code/project/${encodeURIComponent(t.p.id)}?thread=${encodeURIComponent(t.id)}`,target:"_blank",rel:"noopener",textContent:t.title}),el("p",{className:"meta"},badge(t.p.id,t.p.name),el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&Date.now()-new Date(jobSince(i))>72e5?"late":"",textContent:when})));
+  const mid=el("div",{className:"facts"},t.blind&&!t.resolved&&(k==="review"||k==="idle")&&line("Not confirmed:","this project's plugin is out of date, so a thread waiting on a build looks the same as a finished one. Start a new thread in "+t.p.name+" to fix it."),...facts,say&&el("p",{className:"say",textContent:say})),foot=el("div",{className:"foot"});
+  if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
+      el("details",{className:"steps"},el("summary",{textContent:`${n} of ${steps.length} steps done`}),el("ol",{},...steps.map(s=>el("li",{className:s.s,textContent:s.t})))));
+  for(const u of i.sum?[]:i.prs||[]){const m=/^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)$/.exec(u);if(m&&k!=="resolved")foot.append(el("a",{className:"pr",href:u,target:"_blank",rel:"noopener",textContent:`${m[1]} PR ${m[2]}`}))}
+  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"});
+  const button=(text,fn)=>{const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);buttons.append(m)};
+  if(k==="review"&&i.raw&&i.lastAt||undo)button(undo?"Move back to review":"Mark reviewed",()=>{mine.add(t.id);reviewed={...reviewed};if(undo)delete reviewed[t.id];else reviewed[t.id]=i.lastAt;save();draw()});
+  if(k==="snoozed")button("Wake now",()=>setSnooze(t,0));
+  if(moreRead&&["waiting","failed","review"].includes(k)){
+    const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
+    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});buttons.append(z)}
+  if(more.compact){
+    const g=mid.firstElementChild;if(g)g.className="gist";
+    return el("li",{className:"t"},pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
+  if(buttons.childNodes.length)foot.append(buttons);
+  return el("li",{className:"t"},pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
+
+// Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
+let still=false;
+const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,.toast .bot,dialog[open] .bot"))paint(c,n)};
+// The header's control room: the creatures of every active thread, in their current pose.
+// Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
+let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
+const roam=(w,crewIds)=>{
+  const t=Date.now(),spots=Math.max(1,Math.floor(w/34)),x=n=>Math.round((w-spots*34)/2)+n*34+1,first=!actors.size;
+  const free=()=>{const taken=new Set([...actors.values()].map(a=>a.spot));return Array.from({length:spots},(_,n)=>n).filter(n=>!taken.has(n))},pick=l=>l[Math.floor(Math.random()*l.length)];
+  const want=crewIds.slice(0,spots);
+  for(const[id,a]of actors)if(!want.includes(id)&&!party(id)&&a.spot>=0){a.spot=-1;a.to=w+6}
+  for(const id of want){
+    let a=actors.get(id);const pose=actOf(id).pose;
+    if(!a){a={x:first?Math.random()*(w-32)|0:-32,pose};actors.set(id,a);a.spot=-1}
+    if(a.spot<0||a.spot>=spots){a.spot=-1;a.spot=pick(free())??0;a.to=x(a.spot);a.until=0}
+    if(a.pose!==pose){a.pose=pose;if(pose!=="party"){const n=pick(free());if(n!==undefined)a.spot=n;a.to=x(a.spot);a.via=n===undefined?Math.random()*(w-32)|0:null;a.until=0}}
+  }
+  if(still){for(const a of actors.values())if(a.trick&&!tricking(a))a.trick=null;for(const[id,a]of actors)a.spot<0?actors.delete(id):a.x=a.to=x(a.spot);return}
+  for(const[id,a]of actors){
+    if(party(id)){a.walk=false;continue}
+    if(tricking(a))continue;
+    if(a.spot>=0&&a.via==null)a.to=x(a.spot);
+    const to=a.via??a.to,d=to-a.x;
+    if(Math.abs(d)>1){a.walk=true;a.dir=Math.sign(d);a.x+=a.dir*2;continue}
+    a.x=to;if(a.via!=null){a.via=null;continue}
+    if(a.spot<0){actors.delete(id);continue}
+    if(a.walk||!a.until){a.walk=false;a.until=t+9e3+Math.random()*16e3}
+    else if(t>a.until&&a.pose!=="failed"&&a.pose!=="stopped"){const n=pick(free());if(n!==undefined&&Math.random()<.7){a.spot=n;a.to=x(n)}else a.via=Math.random()*(w-32)|0;a.until=0}
+  }};
+const room=()=>{
+  const c=$("crew"),box=$("scene"),z=2,w=Math.floor(box.clientWidth/z),h=Math.floor(box.clientHeight/z);
+  if(w<24)return;
+  if(c.width!==w||c.height!==h||c.dataset.z!==""+z){c.width=w;c.height=h;c.dataset.z=z;c.style.width=w*z+"px";c.style.height=h*z+"px"}
+  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)};
+  g.clearRect(0,0,w,h);
+  for(let x=2,m=0;x<w;x+=30,m++){
+    R(x,1,20,11,"#0a2f33");R(x+1,2,18,9,"#17555a");
+    for(let k=0;k<18;k++){const v=m%3===1?((k*7+m)%5)+(k+(n>>2))%3:Math.round(3+2.6*Math.sin((k+(n>>1)+m*5)/2.3));if(m%3!==2)R(x+1+k,10-Math.min(8,v),1,m%3===1?Math.min(8,v):1,"#3a9a92")}
+    if(m%3===2)for(let l=0;l<4;l++)R(x+3,3+l*2,4+((l*5+(n>>3))%9),1,"#3a9a92");
+    R(x+23,3,2,2,(n>>2)%4===m%4?"#7be0c3":"#17555a");R(x+23,7,2,2,(n>>3)%3===m%3?"#ffcf5a":"#17555a")}
+  roam(w,crew.length?crew:["quiet"]);
+  for(const[id,a]of[...actors].sort((p,q)=>!!p[1].walk-!!q[1].walk)){
+    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8;
+    g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,h-32,32,32);g.restore()}};
+setInterval(()=>{if(!document.hidden&&(!still||[...actors.values()].some(a=>a.trick)))room()},100);
+// Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
+const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2;return[...actors.values()].filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
+$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return;const all=POSES.trick.map((_,v)=>v).filter(v=>v!==a.trick?.v);a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()});
+$("crew").addEventListener("pointermove",e=>{$("crew").style.cursor=robotAt(e)?"pointer":""});
+const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
+setInterval(step,200);
+let projects=null,note="",before=null,timer,db=null,closed=new Set(["resolved","snoozed"]);
+const cards=new Map(),secs={};
+try{$("q").value=sessionStorage.q||""}catch{}
+for(const[k,n,c]of S){
+  const a=el("a",{href:"#"+k},el("b"),S.find(s=>s[0]===k)[3]);a.title=n;
+  a.addEventListener("click",()=>setOpen(k,true));
+  const s=el("details",{id:k,className:"sec",open:!closed.has(k)},el("summary",{},el("h2",{textContent:n}),el("span")),el("div"));
+  s.querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(sizes[k])setOpen(k,!s.open)});
+  for(const e of[a,s])e.style.setProperty("--c",`var(--${c})`);
+  if(k!=="snoozed")$("counts").append(a);$("board").append(s);secs[k]={a,s};
+}
+// Equal columns, as many as fit, preferring a number that fills the last row. What is left over stretches to the edge.
+const columns=()=>{const w=$("board").clientWidth,max=more.compact?1:Math.max(1,Math.floor((w+28)/368));$("board").classList.toggle("row",more.compact);
+  for(const u of document.querySelectorAll(".sec>div>ul")){
+    const c=u.children.length,fill=n=>(c%n||n)/n;let n=Math.min(max,c);
+    if(c>max&&max>2&&fill(max-1)>fill(max))n=max-1;
+    u.style.setProperty("--n",n||1)}};
+const wide=new ResizeObserver(columns);wide.observe($("board"));
+const label=()=>{$("all").textContent=S.every(([k])=>closed.has(k)||!sizes[k])?"Expand all":"Collapse all"};
+const sizes={};
+const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];s.open=!!sizes[k]&&!closed.has(k)}label();$("still").textContent=still?"Animate robots":"Pause robots"};
+// Nothing is saved until the stored choices have been read, so an early click can't wipe them.
+let saving=Promise.resolve(),loaded=false,early=false;
+const save=()=>{apply();if(!loaded){early=true;return}const v=[...closed];if(db)saving=saving.then(()=>db.doc("prefs/view").set({closed:v,still,bar,reviewed,snz:true})).catch(()=>{})};
+const setOpen=(k,o)=>{if(closed.has(k)!==o)return;o?closed.delete(k):closed.add(k);save()};
+$("still").addEventListener("click",()=>{still=!still;save();room()});
+$("all").addEventListener("click",()=>{closed=S.every(([k])=>closed.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));save()});
+
+const chip=id=>{const l=lookOf(id),c=el("span",{className:"chip"},glyph(l.i));c.style.background=HUES[l.c][1];return c};
+let iconFor=null;
+const drawPicker=()=>{
+  const x=iconFor,l=lookOf(x.id),set=v=>{more={...more,icons:{...more.icons,...Object.fromEntries(everyProject().map(p=>[p.id,lookOf(p.id)])),[x.id]:{...lookOf(x.id),...v}}};saveMore();draw();drawPicker()};
+  $("icp").replaceChildren(badge(x.id,x.name));
+  const pick=(on,name,fn,...k)=>{const b=el("button",{type:"button",ariaLabel:name,title:name,ariaPressed:String(on)},...k);b.addEventListener("click",fn);return b};
+  const at=document.activeElement?.ariaLabel;
+  $("ici").replaceChildren(...Object.keys(ICONS).map(n=>pick(n===l.i,n,()=>set({i:n}),glyph(n))));
+  $("icc").replaceChildren(...HUES.map(([n,h],c)=>{const b=pick(c===l.c,n,()=>set({c}));b.style.background=h;return b}));
+  if(at)[...$("iconer").querySelectorAll("button")].find(b=>b.ariaLabel===at)?.focus()};
+const chooseIcon=x=>{if(!moreRead)return;iconFor=x;drawPicker();$("iconer").showModal()};
+
+// Project buttons: every reporting project, plus ones added by link, in the person's order.
+let bar={order:[],hidden:[],extra:[]},editing=false;
+const drawBar=()=>{
+  const seen=projects||[],list=[...seen.map(p=>({id:p.id,name:p.name,p})),...bar.extra.filter(x=>!seen.some(p=>p.id===x.id))],at=id=>{const n=bar.order.indexOf(id);return n<0?1e3:n};
+  list.sort((a,b)=>at(a.id)-at(b.id));
+  const on=list.filter(x=>editing||!bar.hidden.includes(x.id)),sig=JSON.stringify([editing,bar,on.map(x=>[x.id,x.name,lookOf(x.id),(x.p?.threads||[]).map(group)])]);
+  if($("go").dataset.sig===sig)return;$("go").dataset.sig=sig;
+  const act=(text,name,fn)=>{const b=el("button",{type:"button",textContent:text,ariaLabel:name,title:name});b.addEventListener("click",()=>{fn();save();drawBar()});return b};
+  $("go").replaceChildren(...on.map((x,n)=>{
+    const c=k=>(x.p?.threads||[]).filter(t=>group(t)===k).length,tally=(k,cls,word)=>c(k)?el("span",{className:"n "+cls,textContent:c(k),title:`${c(k)} ${word}`,ariaLabel:`${c(k)} ${word}`}):null;
+    const d=el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener"},chip(x.id),x.name,tally("waiting","wait","waiting on you"),tally("working","work","working"),tally("build","build","waiting on a build"),tally("review","review","ready for review"),tally("failed","fail","failed or stopped")));
+    if(editing){
+      d.append(act("Icon",`Change the icon of ${x.name}`,()=>chooseIcon(x)));
+      if(n)d.prepend(act("←",`Move ${x.name} left`,()=>{const o=on.map(y=>y.id);[o[n-1],o[n]]=[o[n],o[n-1]];bar.order=o}));
+      const hid=bar.hidden.includes(x.id);
+      d.append(x.p?act(hid?"Show":"Hide",`${hid?"Show":"Hide"} ${x.name}`,()=>{bar.hidden=hid?bar.hidden.filter(y=>y!==x.id):[...bar.hidden,x.id]}):act("Remove",`Remove ${x.name}`,()=>{bar.extra=bar.extra.filter(y=>y.id!==x.id)}))}
+    return d}));
+  $("go").className=editing?"editing":"";$("edit").textContent=editing?"Done":"Edit";
+};
+$("edit").addEventListener("click",()=>{editing=!editing;$("add").hidden=!editing;drawBar()});
+$("add").addEventListener("submit",e=>{e.preventDefault();
+  const id=/chan_\w{24}/.exec($("al").value)?.[0],name=$("an").value.trim();
+  if(!id||!name){$("am").textContent=id?"Type a name for the project.":"That link has no project in it. It should contain claude.ai/code/project/chan_…";return}
+  if((projects||[]).some(p=>p.id===id)||bar.extra.some(x=>x.id===id)){$("am").textContent="That project is already here.";return}
+  bar.extra=[...bar.extra,{id,name}];$("an").value=$("al").value="";$("am").textContent=`Added ${name}.`;save();drawBar()});
+// A thread that is new to a section opens it. What each section held is saved, so this also works for moves made while the page was shut.
+let seen=null,seenRead=false;
+const arrivals=()=>{
+  if(!loaded||!seenRead||!projects)return;
+  const now=Object.fromEntries(S.map(([k])=>[k,projects.flatMap(p=>p.threads).filter(t=>group(t)===k).map(t=>t.id).sort()]));
+  if(JSON.stringify(now)===JSON.stringify(seen))return;
+  const open=seen?S.map(([k])=>k).filter(k=>k!=="snoozed"&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
+  seen=now;db.doc("prefs/seen").set(now).catch(()=>{});
+  if(open.length){for(const k of open)closed.delete(k);save()}};
+const draw=()=>{
+  if(!projects)return;
+  const every=projects.flatMap(p=>p.threads);
+  moves(every);cast(every);christen(every);
+  const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
+  if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
+  const shown=projects.filter(p=>!sel.value||p.id===sel.value),q=$("q").value.trim().toLowerCase();
+  const all=shown.flatMap(p=>p.threads).filter(t=>!q||(t.title+" "+t.p.name).toLowerCase().includes(q)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity));
+  const newest=shown.length?shown.reduce((a,p)=>new Date(p.checkedAt)>new Date(a)?p.checkedAt:a,shown[0].checkedAt):null;
+  if(before){const n=projects.filter(p=>p.checkedAt!==before[p.id]).length;if(n)note=`${n} of ${projects.length} project${projects.length>1?"s":""} synced.`}
+  const count=k=>all.filter(t=>group(t)===k).length,say=[["waiting","waiting on you"],["failed","failed or stopped"],["review","to review"],["working","working"],["build","building"]].filter(([k])=>count(k)).slice(0,3).map(([k,w])=>`${count(k)} ${w}`).join(", ");
+  $("fresh").textContent=note||(newest?cheer()||say||"All quiet. Nothing needs you.":"No threads have been loaded yet.");
+  crew=["waiting","failed","working","build","review"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("strip").hidden=!newest;
+  const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
+  $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
+  $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
+  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.0"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
+  drawBar();
+  arrivals();for(const[k]of S)sizes[k]=count(k);apply();
+  const live=new Set();
+  for(const[k]of S){
+    const list=all.filter(t=>group(t)===k).sort((a,b)=>k==="waiting"?new Date(since(a))-new Date(since(b)):k==="snoozed"?more.snooze[a.id].until-more.snooze[b.id].until:0),{a,s}=secs[k],box=s.lastElementChild;
+    a.className=list.length?"":"zero";a.firstChild.textContent=s.querySelector("summary span").textContent=list.length;
+    // Keep unchanged cards in place, so animations and open step lists carry on.
+    const nodes=list.map(t=>{
+      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      if(old?.sig===sig)return old.node;
+      const node=card(t,k),was=old?.node.querySelector(".steps"),is=node.querySelector(".steps");if(was?.open&&is)is.open=true;
+      cards.set(t.id,{sig,node});return node});
+    if(!nodes.length){if(!box.querySelector(".none"))box.replaceChildren(el("p",{className:"none",textContent:"None"}));continue}
+    let ul=box.querySelector("ul");if(!ul){ul=el("ul");box.replaceChildren(ul)}
+    if(nodes.length!==ul.children.length||nodes.some((n,i)=>ul.children[i]!==n))ul.replaceChildren(...nodes);
+  }
+  columns();titleCount();keepLog(every);drawDay();
+  for(const id of cards.keys())if(!live.has(id))cards.delete(id);
+};
+
+// ---- Kept choices, moves between sections, celebrations
+let savingMore=Promise.resolve();
+const saveMore=()=>{if(!moreRead||!db)return;const v=JSON.parse(JSON.stringify(more));savingMore=savingMore.then(()=>db.doc("prefs/more").set(v)).catch(()=>{})};
+// Every open thread's robot gets a name of its own, and keeps it.
+const christen=list=>{
+  if(!moreRead)return;
+  const fresh=list.filter(t=>!t.resolved&&!more.names[t.id]);if(!fresh.length)return;
+  const names={...more.names},used=new Set(list.filter(t=>!t.resolved).map(t=>names[t.id]));
+  for(const t of fresh){const h=hash(t.id);let n=0;while(n<NAMES.length&&used.has(NAMES[(h+n)%NAMES.length]))n++;names[t.id]=NAMES[(h+n)%NAMES.length];used.add(names[t.id])}
+  more={...more,names};saveMore()};
+let was=null,cheered=null;
+const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
+const moves=list=>{
+  if(!loaded||!moreRead||!seenRead)return;
+  const first=!was;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
+  const now=new Map(),news=[];
+  for(const t of list){
+    const k=group(t),from=was.get(t.id);now.set(t.id,k);
+    if(from===k)continue;
+    const own=mine.delete(t.id);if(own)continue;
+    if(from&&from!=="snoozed"&&(k==="resolved"||k==="review"&&from!=="resolved")&&!(from==="review"&&k==="review")&&more.alerts.party&&!still){partying.set(t.id,Date.now()+7e3);cheered=t}
+    if(!first)news.push([t,k])}
+  was=now;
+  if(cheered&&party(cheered.id)){clearTimeout(moves.t);moves.t=setTimeout(draw,7100)}
+  for(const[id,e]of partying)if(e<Date.now())partying.delete(id);
+  announce(news)};
+
+// ---- Alerts
+const WHAT={waiting:"is waiting on you",failed:"has failed or stopped",review:"has something to review",build:"is waiting on a build"};
+const SOUNDS={robot:"Robot chatter",chime:"Chime",alarm:"Alarm",sweep:"Power up",coin:"Coin",silent:"Message only, no sound",off:"Off"};
+// [wave, start, length, from Hz, to Hz]
+const TUNES={robot:[["square",0,.07,620,900],["square",.09,.06,1100,700],["square",.17,.09,800,1400],["square",.3,.07,1500,1100]],chime:[["sine",0,.5,784,784],["sine",.14,.5,988,988],["sine",.28,.8,1319,1319]],alarm:[["square",0,.16,880,880],["square",.2,.16,587,587],["square",.4,.16,880,880],["square",.6,.22,587,587]],sweep:[["triangle",0,.45,220,1320],["triangle",.45,.2,1320,1320]],coin:[["square",0,.08,988,988],["square",.08,.35,1319,1319]]};
+let audio=null,lastSound=0;
+const wakeAudio=()=>{try{if(!audio){audio=new AudioContext();audio.onstatechange=()=>hearing()}if(audio.state!=="running")audio.resume().then(hearing,()=>{})}catch{}};
+for(const e of["pointerdown","keydown"])addEventListener(e,wakeAudio);
+const hearing=()=>{const a=more.alerts,ok=audio?.state==="running";$("bell").lastChild.textContent=!a.on?"Alerts off":moreRead&&!ok?"Alerts: click for sound":"Alerts";
+  $("heard").textContent=ok?"Sound is ready. Alerts play while Control Center is open.":"The browser blocks sound until you click somewhere on this page after it opens."};
+const play=name=>{const t=TUNES[name];if(!t||audio?.state!=="running")return;
+  const v=(more.alerts.vol/100)**2*.5;lastSound=Date.now();
+  for(const[type,at,len,a,b]of t){const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+.02+at;o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+len);
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v*(type==="square"?.35:1),s+.01);g.gain.exponentialRampToValueAtTime(1e-4,s+len);o.connect(g).connect(audio.destination);o.start(s);o.stop(s+len+.05)}};
+const hush=()=>{const a=more.alerts;if(!a.quiet)return false;const d=new Date(),n=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");return a.from<=a.to?n>=a.from&&n<a.to:n>=a.from||n<a.to};
+const announce=news=>{
+  const a=more.alerts;
+  // A message goes once its thread has moved on.
+  for(const n of[...$("toasts").children])if(was.get(n.dataset.id)!==n.dataset.k)n.remove();
+  if(!a.on)return;
+  const hits=news.filter(([t,k])=>a.sound[k]&&a.sound[k]!=="off"&&!a.mute.includes(t.p.id));
+  for(const[t,k]of hits)toast(t,k);
+  const top=["failed","waiting","review","build"].find(k=>hits.some(h=>h[1]===k&&a.sound[k]!=="silent"));
+  if(top&&!hush())play(a.sound[top])};
+const toast=(t,k)=>{
+  const close=el("button",{type:"button",textContent:"Close",ariaLabel:"Close message about "+t.title}),pose=k==="failed"&&t.state==="stopped"?"stopped":k;
+  const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:hash(t.id)%3})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),badge(t.p.id,t.p.name)),close);
+  n.style.setProperty("--c",`var(--${S.find(s=>s[0]===k)[2]})`);n.dataset.id=t.id;n.dataset.k=k;close.addEventListener("click",()=>n.remove());
+  $("toasts").append(n);while($("toasts").children.length>3)$("toasts").firstChild.remove();
+  if(k==="review"||k==="build")setTimeout(()=>n.remove(),3e4)};
+const linkTo=t=>`https://claude.ai/code/project/${encodeURIComponent(t.p.id)}?thread=${encodeURIComponent(t.id)}`;
+setInterval(()=>{const a=more.alerts;if(!a.on||!a.again||!projects||hush()||Date.now()-lastSound<a.again*6e4-5e3)return;
+  if(projects.some(p=>!a.mute.includes(p.id)&&p.threads.some(t=>group(t)==="waiting"))&&a.sound.waiting!=="off")play(a.sound.waiting)},3e4);
+const titleCount=()=>{const n=more.alerts.count?projects.flatMap(p=>p.threads).filter(t=>["waiting","failed"].includes(group(t))).length:0,x=(n?`(${n}) `:"")+"Control Center";if(document.title!==x)document.title=x};
+const setAlerts=v=>{more={...more,alerts:{...more.alerts,...v}};saveMore();hearing();draw()};
+const settings=()=>{
+  const a=more.alerts,f=$("alf"),check=(text,on,fn,...pic)=>{const i=el("input",{type:"checkbox",checked:on});i.addEventListener("change",()=>fn(i.checked));return el("label",{},i,...pic,pic.length?null:text)};
+  const pickSound=k=>{
+    const s=el("select",{id:"snd-"+k},...Object.entries(SOUNDS).map(([v,n])=>el("option",{value:v,textContent:n})));s.value=a.sound[k];
+    const p=el("button",{type:"button",className:"quiet",textContent:"Play",ariaLabel:"Play the sound for "+S.find(x=>x[0]===k)[1]});
+    s.addEventListener("change",()=>{setAlerts({sound:{...more.alerts.sound,[k]:s.value}});play(s.value)});p.addEventListener("click",()=>{wakeAudio();setTimeout(()=>play(s.value),60)});
+    return el("div",{},el("label",{className:"n",htmlFor:s.id,textContent:S.find(x=>x[0]===k)[1]}),s,p)};
+  const vol=el("input",{type:"range",id:"vol",min:5,max:100,step:5});vol.value=a.vol;vol.addEventListener("change",()=>{setAlerts({vol:+vol.value});play("chime")});
+  const again=el("select",{id:"again"},...[[0,"Never"],[2,"Every 2 minutes"],[5,"Every 5 minutes"],[15,"Every 15 minutes"],[30,"Every 30 minutes"]].map(([v,n])=>el("option",{value:v,textContent:n})));again.value=a.again;again.addEventListener("change",()=>setAlerts({again:+again.value}));
+  const time=(k,name)=>{const i=el("input",{type:"time",value:a[k],ariaLabel:name});i.addEventListener("change",()=>{if(i.value)setAlerts({[k]:i.value})});return i};
+  const done=el("button",{textContent:"Done"});
+  f.replaceChildren(el("div",{},check("Alerts on",a.on,on=>setAlerts({on}))),
+    ...["waiting","failed","review","build"].map(pickSound),
+    el("div",{},el("label",{className:"n",htmlFor:"vol",textContent:"Volume"}),vol),
+    el("div",{},el("label",{className:"n",htmlFor:"again",textContent:"Repeat while something waits on you"}),again),
+    el("div",{},check("Quiet hours, messages only",a.quiet,quiet=>setAlerts({quiet})),el("span",{className:"hours"},time("from","Quiet hours start")," to ",time("to","Quiet hours end"))),
+    el("fieldset",{},el("legend",{textContent:"Alert me about these projects"}),...(projects||[]).map(p=>check(p.name,!a.mute.includes(p.id),on=>setAlerts({mute:on?more.alerts.mute.filter(x=>x!==p.id):[...more.alerts.mute,p.id]}),badge(p.id,p.name)))),
+    el("div",{},check("Show how many need me in the page title",a.count,count=>setAlerts({count})),check("Robots celebrate when a thread finishes",a.party,party=>setAlerts({party}))),
+    el("div",{className:"ends"},done));
+  hearing();$("alerts").showModal()};
+$("bell").addEventListener("click",settings);
+$("compact").addEventListener("click",()=>{more={...more,compact:!more.compact};saveMore();draw();lookMore()});
+const lookMore=()=>{$("compact").textContent=more.compact?"Full cards":"Compact view";$("compact").ariaPressed=String(more.compact);hearing()};
+let naming=null;
+const rename=t=>{if(!moreRead)return;naming=t;$("nat").textContent="It works on "+t.title+".";$("nap").replaceChildren(portrait(t.id));$("nai").value=nameOf(t.id);$("namer").showModal();$("nai").select()};
+$("nac").addEventListener("click",()=>$("namer").close());
+$("namer").querySelector("form").addEventListener("submit",()=>{const n=$("nai").value.trim();if(!naming||!n)return;more={...more,names:{...more.names,[naming.id]:n}};saveMore();draw()});
+
+// ---- The day's activity
+const KINDS={asked:["You asked","work"],ready:["Ready for review","review"],waiting:["Waiting on you","wait"],failed:["Failed or stopped","fail"],resolved:["Resolved","done"]};
+const dayOf=d=>{d=new Date(d);return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const happened=list=>list.flatMap(t=>{
+  const i=t.info||{},k=state(t),out=[],add=(kind,at,mark,text)=>{if(dayOf(at))out.push({k:[t.id,kind,mark].join("|"),kind,at:new Date(at).toISOString(),id:t.id,p:t.p.id,pn:t.p.name,title:t.title,text:plain(text,160)})};
+  if(i.raw&&i.since)add("asked",i.since,i.since,i.ask);
+  if(i.raw&&i.lastAt&&(k==="review"||k==="idle"&&reviewed[t.id]===i.lastAt))add("ready",i.lastAt,i.since,i.sum?.lead);
+  if(k==="waiting"){const at=since(t);add("waiting",at,at,i.question||i.need)}
+  if(k==="failed")add("failed",t.lastActivity,i.since||t.lastActivity,i.reason);
+  if(t.resolved&&t.resolvedAt)add("resolved",t.resolvedAt,t.resolvedAt,"");
+  return out});
+// The same event keeps its key, so merging never doubles it. A newer reply replaces the older one.
+const mergeLog=(a,b)=>{const m=new Map(a.map(e=>[e.k,e]));for(const e of b){const o=m.get(e.k);if(!o||e.kind==="ready"&&e.at>o.at)m.set(e.k,e)}return[...m.values()].sort((x,y)=>x.at===y.at?x.k<y.k?1:-1:x.at<y.at?1:-1).slice(0,400)};
+const logs=new Map();let logging=Promise.resolve(),busy=false;
+const loadLog=async day=>{const s=await db.doc("activity/"+day).get();if(s.metadata?.fromCache)throw 0;const e=s.exists&&s.data().events;logs.set(day,Array.isArray(e)?e:[])};
+const keepLog=list=>{
+  if(!db||!loaded||busy)return;
+  const day=dayOf(Date.now()),news=happened(list).filter(e=>dayOf(e.at)===day),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(logs.has(day)&&same(mergeLog(logs.get(day),news),logs.get(day)))return;
+  busy=true;loadLog(day).then(async()=>{const all=mergeLog(logs.get(day),news);if(!same(all,logs.get(day))){await db.doc("activity/"+day).set({events:all});logs.set(day,all)}}).catch(()=>{}).finally(()=>{busy=false;drawDay()})};
+let back=0;
+const drawDay=()=>{
+  if($("activity-view").hidden||!projects)return;
+  const d=new Date();d.setDate(d.getDate()-back);const day=dayOf(d),list=mergeLog(logs.get(day)||[],happened(projects.flatMap(p=>p.threads)).filter(e=>dayOf(e.at)===day));
+  if(!logs.has(day)&&db&&back)loadLog(day).then(drawDay,()=>{});
+  $("dayname").textContent=(back?back===1?"Yesterday's activity, ":"Activity, ":"Today's activity, ")+d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});$("next").disabled=!back;
+  const mins=Math.floor(Date.now()/6e4),sig=JSON.stringify([day,list,mins,more.icons]);if($("log").dataset.sig===sig)return;$("log").dataset.sig=sig;
+  const tint=(e,c)=>{e.style.setProperty("--c",`var(--${c})`);return e},pos=x=>{const t=new Date(x);return(t.getHours()*60+t.getMinutes())/14.4+"%"};
+  $("tally").replaceChildren(...Object.entries(KINDS).map(([k,[n,c]])=>tint(el("div",{},el("dt",{textContent:n}),el("dd",{textContent:list.filter(e=>e.kind===k).length})),c)));
+  const rows=new Map();for(const e of list)rows.set(e.p,[...(rows.get(e.p)||[]),e]);
+  $("lanes").replaceChildren(...[...rows.values()].map(es=>{const tr=el("div",{className:"track"},...es.map(e=>{const i=tint(el("i",{title:`${clock(e.at)}: ${e.title}`}),KINDS[e.kind][1]);i.style.left=pos(e.at);return i}));
+    if(!back){const n=el("i",{className:"nowl"});n.style.left=pos(Date.now());tr.append(n)}return el("div",{className:"lane"},badge(es[0].p,es[0].pn),tr)}),
+    ...rows.size?[el("div",{className:"lane axis"},el("span"),el("div",{},...[0,6,12,18].map(h=>el("span",{textContent:new Date(2026,0,1,h).toLocaleTimeString([],{hour:"numeric"})}))))]:[]);
+  $("log").replaceChildren(...list.length?list.map(e=>tint(el("li",{},el("time",{dateTime:e.at,textContent:clock(e.at)}),el("b",{textContent:KINDS[e.kind]?.[0]||e.kind}),el("p",{className:"what"},el("a",{className:"go",href:linkTo({id:e.id,p:{id:e.p}}),target:"_blank",rel:"noopener",textContent:e.title})," ",badge(e.p,e.pn)),el("p",{className:"say2",textContent:e.text||""})),KINDS[e.kind]?.[1]||"idle")):[el("li",{},el("p",{className:"what",textContent:back?"Nothing was saved for this day.":"Nothing has happened yet today."}))]);
+};
+$("prev").addEventListener("click",()=>{back++;drawDay()});$("next").addEventListener("click",()=>{back=Math.max(0,back-1);drawDay()});
+const view=()=>{const a=location.hash==="#activity",was=!$("activity-view").hidden;$("activity-view").hidden=!a;$("threads-view").hidden=a;if(a!==was){back=0;scrollTo(0,0);if(a){drawDay();$("dayname").focus({preventScroll:true})}}};
+addEventListener("hashchange",view);view();
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("q").addEventListener("input",()=>{try{sessionStorage.q=$("q").value}catch{}draw()});$("p").addEventListener("change",draw);
+label();setInterval(draw,6e4);
+const fail=m=>{if(!projects)$("fresh").textContent=m};
+const slow=setTimeout(()=>fail("Threads are taking a while to load. Reopen this page if nothing appears."),1e4);
+db=await window.claude?.use("db");
+if(!db){clearTimeout(slow);fail("The saved thread list isn't available in this view. Open the page on claude.ai while signed in.")}
+else{
+  db.doc("prefs/view").onSnapshot(s=>{
+    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+    const v=s.exists&&s.data();
+    if(v&&!early){if(Array.isArray(v.closed)){closed=new Set(v.closed);if(!v.snz)closed.add("snoozed")}still=v.still===true}
+    if(v?.bar)bar={order:v.bar.order||[],hidden:v.bar.hidden||[],extra:v.bar.extra||[]};
+    reviewed=loaded?{...v?.reviewed}:{...v?.reviewed,...reviewed};
+    const late=early;loaded=true;early=false;late?save():apply();draw()},()=>{});
+  db.doc("prefs/more").onSnapshot(s=>{
+    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+    const v=s.exists&&s.data()||{};
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},compact:v.compact===true};moreRead=true;
+    $("bell").disabled=$("compact").disabled=false;lookMore();draw()},()=>{});
+  const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
+  readSeen();
+  $("sync").disabled=false;
+  $("sync").addEventListener("click",async()=>{
+    clearTimeout(timer);$("sync").disabled=true;$("sync").lastChild.textContent="Syncing…";before=Object.fromEntries((projects||[]).map(p=>[p.id,p.checkedAt]));
+    note="Sync requested. Active threads answer within about 20 seconds.";draw();
+    try{await db.doc("sync/request").set({at:new Date().toISOString()})}catch{note="The sync request could not be saved. Try again.";before=null;$("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();return}
+    timer=setTimeout(()=>{const n=(projects||[]).filter(p=>p.checkedAt!==before[p.id]).length;before=null;
+      note=n?`${n} of ${projects.length} project${projects.length>1?"s":""} synced. Any others update when one of their threads runs.`:"No active thread answered. Each project updates when one of its threads next runs.";
+      $("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
+  db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
+    // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
+    const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
+}</script></body></html>
