@@ -53,7 +53,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.7.0')
+  expect(op.data.plugin).toBe('0.7.1')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()

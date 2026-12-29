@@ -1,12 +1,11 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.7.0",
-  "description": "Feeds the Control Center page: every Claude thread across your projects by status, with steps, latest messages, files to test and usage limits. Makes no model calls.",
+  "version": "0.7.1",
+  "description": "Keeps your Control Center page up to date with every Claude thread across your projects. It reports each thread's status, steps, open questions and latest reply, the newest file to install and test, and your 5-hour and weekly usage limits. Renaming a thread on the page also renames it in Claude, unless you named it there yourself. It makes no model calls, so it uses no tokens. Needs your own copy of the Control Center page; setup is in the GitHub repository. New in 0.7: download links, renaming threads, and the name Control Center Dashboard.",
   "author": {
     "name": "TDMulholl"
   },
   "homepage": "https://github.com/TDMulholl/Control-Center",
-  "repository": "https://github.com/TDMulholl/Control-Center",
-  "icon": "./icon.png"
+  "repository": "https://github.com/TDMulholl/Control-Center"
 }

@@ -1,10 +1,8 @@
 # Control Center Dashboard
 
-<img src="icon.png" width="96" alt="A small purple pixel robot ringing a bell">
-
 Feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.7.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.7.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 

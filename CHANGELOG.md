@@ -2,6 +2,11 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## Plugin 0.7.1
+
+- Removed the icon setting, which claude.ai does not support and warned about.
+- A fuller description for the plugin's Overview, and a README without the raw image code.
+
 ## 1.3
 
 - A card links to the newest file to install and test. If the file is only attached in the thread, the link opens the thread.
