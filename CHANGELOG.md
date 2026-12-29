@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.2
+
+- The usage limits section collapses to one line per limit, with a warning only when you are on pace to run out. It starts closed on phones and remembers your choice.
+- Cleaner usage limits on phones.
+- Theme menu: light, dark or automatic, and an accent colour from a palette or your own pick. Status and project colours stay the same.
+
 ## 1.1
 
 - Shows the 5-hour and weekly usage limits, with a forecast from your pace over a time you choose.

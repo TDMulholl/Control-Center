@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads, grouped into collapsible sections: Waiting on you, Working, Waiting on a build, Ready for review, Failed or stopped, Idle and Resolved. Cards show steps and progress, what a waiting thread needs, what is ready for review, why one failed, and small animated pixel robots with names act out each status. It shows the 5-hour and weekly usage limits with a forecast. Cards can be dragged to another status. Each project has its own icon and colour, which the person picks. Threads can be snoozed, alerts play a sound when one needs attention, and a second view lists the day's activity. Also known as an agent overview or thread tracker.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be dragged to another status or snoozed, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
+:root{color-scheme:light dark;--k0:#0f4146;--k1:#0a2f33;--k2:#072327;--k3:#17555a;--k4:#226a6d;--k5:#3f8583;--k6:#a9cfca;--k7:#17757c;--k8:#3a9a92;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
 --wait:#ffb400;--fail:light-dark(#d91f1a,#ff5a52);--review:light-dark(#7a3fd0,#b48cff);--work:light-dark(#0a5cff,#5b95ff);--build:light-dark(#007c89,#3cc6d4);--idle:light-dark(#7b828d,#8d95a1);--done:light-dark(#00874c,#2fc27c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1760px;margin:auto;padding:20px 16px 48px}
-#top{position:sticky;top:0;z-index:5;color-scheme:dark;background:#0f4146;color:#f2fbf8;--ink:#f2fbf8;--bg:#0a2f33;--dim:#a9cfca;--hover:#226a6d;--idle:#3f8583}
+#top{position:sticky;top:0;z-index:5;color-scheme:dark;background:var(--k0);color:#f2fbf8;--ink:#f2fbf8;--bg:var(--k1);--dim:var(--k6);--hover:var(--k4);--idle:var(--k5)}
 #band,#rail>*{max-width:1760px;margin:auto;padding:0 16px}
 #band{display:flex;align-items:center;gap:20px;height:84px}
 h1{margin:0;line-height:0}#sign{display:block;width:auto;height:39px;overflow:visible}
 #brand{flex:0 1 auto;max-width:360px}#fresh{margin:5px 0 0;color:var(--dim);font-size:14px;line-height:1.3}
 #scene{flex:1;height:84px;overflow:hidden}#crew{display:block;image-rendering:pixelated}
-#rail{background:#0a2f33;border-top:3px solid #072327}#rail>div{display:flex;align-items:center;gap:10px;min-height:46px}
+#rail{background:var(--k1);border-top:3px solid var(--k2)}#rail>div{display:flex;align-items:center;gap:10px;min-height:46px}
 #facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;margin:0}#strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(12px,2.4vw,28px);margin:0 0 18px}#strip[hidden]{display:none}
 #facts div{padding:0 clamp(10px,2.4vw,28px);border-left:1px solid var(--line)}#facts div:first-child{padding-left:0;border:0}#facts div:last-child{padding-right:0}
 dt{font-size:13px;color:var(--dim)}dd{margin:0;font-size:clamp(15px,1vw + 11px,20px);font-weight:600;line-height:1.3;white-space:nowrap}
@@ -24,7 +24,7 @@ dd.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius
 footer{margin-top:32px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}footer button{min-height:44px;padding:0;background:none;border:0;color:inherit;font-weight:400;font-size:13px;text-decoration:underline}
 .need{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:14px}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
-.tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:9px;background:#0f4146;color:#f2fbf8;border:0;border-bottom:4px solid #072327;border-radius:5px;min-height:44px;padding:4px 14px 0}.tool:hover:not(:disabled){background:#17555a}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
+.tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:9px;background:var(--k0);color:#f2fbf8;border:0;border-bottom:4px solid var(--k2);border-radius:5px;min-height:44px;padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
 @media(max-width:560px){#band{height:auto;min-height:64px;padding-block:4px;gap:10px}#brand{flex:1 1 0}#scene{height:64px;flex:0 0 112px}#sign{height:auto;width:100%;max-width:210px}#fresh{font-size:13px;margin-top:2px}}@media(max-width:480px){#facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}#facts div{padding:0 12px}#facts div:nth-child(odd){padding-left:0;border:0}}
 .late{color:var(--ink);font-weight:600}
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
@@ -66,27 +66,34 @@ select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;backg
 @container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 212px}.line .gist,.line .of{display:block}.line .acts{justify-content:flex-end}}
 .sec[hidden]{display:none}
 #sign.blink .eyes{opacity:0}
-#usage{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 18px}#usage[hidden]{display:none}
-.gauge{flex:1 1 320px}.gauge .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}.gauge .top b{font-size:24px;line-height:1.1;font-weight:800}.gauge .top span{font-weight:600;white-space:nowrap}.gauge .top small{margin-left:auto;font-size:14px;color:var(--dim);text-align:right}
+.uses{margin:0 0 18px}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:4px 10px;min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:16px;font-weight:600}
+.mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
+.uses[open] .mini{display:none}
+.mini>span{display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto;gap:0 10px;align-items:center;align-content:center;font-size:15px}.mini b{font-weight:800;min-width:2.4em;text-align:right}.mini .bar{height:8px;margin:0}.mini small{font-size:14px;color:var(--dim);white-space:nowrap}.mini em{grid-column:1/-1;font-style:normal;font-weight:600;font-size:14px;color:var(--fail)}
+#gauges{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:4px}
+.gauge{flex:1 1 320px}.gauge .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.gauge .top b{font-size:24px;line-height:1.1;font-weight:800}.gauge .top span{font-weight:600;white-space:nowrap}.gauge .top small{margin-left:auto;font-size:14px;color:var(--dim);text-align:right}
 .bar{position:relative;height:16px;margin:6px 0;background:var(--line);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}.bar .to{background:repeating-linear-gradient(90deg,var(--c) 0 4px,#0000 4px 8px);opacity:.75}
-.gauge p{margin:0;font-size:15px}.gauge .pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--dim);margin-top:4px}.pace input{flex:none;width:64px;min-height:36px;padding:0 6px}.pace select{flex:none;min-height:36px;padding:0 4px}
+.gauge p{margin:0;font-size:15px}.gauge .pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--dim);margin-top:4px}.pace input{flex:none;width:64px;min-height:36px;padding:0 6px}.pace select{flex:none;min-height:36px;padding:0 4px}.pace .sum,.pace .chg{display:none}.pace .chg{min-height:36px;padding:0 4px;background:none;border:0;color:var(--ink);font-size:14px;text-decoration:underline}
+@media(max-width:560px){#gauges{gap:20px}.gauge .top small{flex:1 0 100%;margin:0;text-align:left}.gauge .top b{margin-left:auto}.gauge .bar{height:14px}.gauge .pace{gap:0 8px;margin-top:2px}.gauge .st{order:-1;flex:1 0 100%}.gauge .pace .sum,.gauge .pace .chg{display:inline-block}.pace:not(.edit)>:is(label,input,select){display:none}.pace.edit .sum{display:none!important}
+.uses:not([open])>summary h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mini{grid-template-columns:minmax(0,1fr);gap:4px;margin:0}.mini>span{min-height:26px;grid-template-columns:52px 2.5em minmax(40px,1fr) auto}.mini b{min-width:0}.mini small{text-align:left}.mini em{margin-bottom:4px}}
 .moved{display:inline-flex;align-items:center;font-size:13px;border:1px dashed var(--idle);border-radius:4px;padding:1px 7px;color:var(--ink)}
 li.t{touch-action:auto}li.t a.go{-webkit-user-drag:none}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}.lifted{opacity:.35}
-#ghost{position:fixed;z-index:20;pointer-events:none;left:0;top:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:280px;font-weight:600;font-size:14px}#ghost canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}#ghost span{max-width:100%;background:#0f4146;color:#f2fbf8;border-radius:4px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#drops{position:fixed;inset:auto 0 0 0;z-index:15;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 12px 12px;background:#0a2f33;color:#f2fbf8}#drops[hidden]{display:none}#drops div{border-top:8px solid var(--c);background:#17555a;border-radius:0 0 4px 4px;padding:12px 4px;text-align:center;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis}#drops .over{background:#f2fbf8;color:#0a2f33}.sec.over>summary{background:var(--hover);outline:3px dashed var(--c);outline-offset:2px}
+#ghost{position:fixed;z-index:20;pointer-events:none;left:0;top:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:280px;font-weight:600;font-size:14px}#ghost canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}#ghost span{max-width:100%;background:var(--k0);color:#f2fbf8;border-radius:4px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drops{position:fixed;inset:auto 0 0 0;z-index:15;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 12px 12px;background:var(--k1);color:#f2fbf8}#drops[hidden]{display:none}#drops div{border-top:8px solid var(--c);background:var(--k3);border-radius:0 0 4px 4px;padding:12px 4px;text-align:center;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis}#drops .over{background:#f2fbf8;color:var(--k1)}.sec.over>summary{background:var(--hover);outline:3px dashed var(--c);outline-offset:2px}
 .mv{position:absolute!important;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important;overflow:hidden}.mv:focus{position:static!important;opacity:1;width:104px!important;height:auto;min-height:36px!important;padding:0 8px!important}@media(pointer:coarse){.mv{position:static!important;opacity:1;width:104px!important;height:auto;min-height:36px!important;padding:0 8px!important}}
 .badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:#fff;border-radius:4px;padding:2px 8px 2px 5px;font-size:13px;line-height:18px;font-weight:600;vertical-align:middle}.badge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge svg{flex:none;width:16.5px;height:16.5px}
 .card .meta{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:3px}.who{color:var(--ink)}.line .who::after{content:" · ";white-space:pre;color:var(--dim)}.lane .badge{justify-self:start}.line .badge{margin-right:8px}
 .chip{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:4px;color:#fff;margin-left:-4px}.chip svg{width:16.5px;height:16.5px}
 #icp{margin:8px 0 14px}#icp .badge{font-size:16px;line-height:24px;padding:5px 12px 5px 9px}#icp svg{width:22px;height:22px}
-#ici,#icc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:14px}#ici button,#icc button{display:grid;place-items:center;height:46px;padding:0;background:var(--hover);color:var(--ink);border:2px solid #0000}#ici svg{width:22px;height:22px}#iconer button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+#ici,#icc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:14px}#ici button,#icc button{display:grid;place-items:center;height:46px;padding:0;background:var(--hover);color:var(--ink);border:2px solid #0000}#ici svg{width:22px;height:22px}#iconer button[aria-pressed=true],#thc button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+#theme h3{font-size:15px;font-weight:600;margin:14px 0 6px}#thm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#thm button{padding:0 2px;font-size:15px;background:var(--hover);color:var(--ink);border:2px solid #0000}#thm button[aria-pressed=true]{background:var(--k0);color:#f2fbf8}#thc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}#thc button{height:46px;padding:0;border:2px solid #0000}#own{display:flex;align-items:center;gap:12px;margin:10px 0 12px;font-size:15px}#own input{flex:none;width:64px;height:44px;padding:4px;cursor:pointer}
 @container (max-width:639px){.line .badge{padding:2px 5px}.line .badge>span{display:none}}
-dialog{color:var(--ink);background:var(--bg);border:0;border-top:8px solid #0f4146;border-radius:6px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#041416b3}
+dialog{color:var(--ink);background:var(--bg);border:0;border-top:8px solid var(--k0);border-radius:6px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#041416b3}
 dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#alf legend{float:left;font-weight:600;flex:1 1 100%;padding:0}
-#alf label{display:flex;align-items:center;gap:8px;min-height:36px}#alf .n{flex:1 1 150px;font-weight:600}#alf select{flex:1 1 170px;min-height:40px}#alf input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;accent-color:#17757c}#alf input[type=range]{padding:0;border:0;accent-color:#17757c}#alf input[type=time]{flex:none;min-height:40px}#alf button{min-height:40px;padding:0 14px}
+#alf label{display:flex;align-items:center;gap:8px;min-height:36px}#alf .n{flex:1 1 150px;font-weight:600}#alf select{flex:1 1 170px;min-height:40px}#alf input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--k7)}#alf input[type=range]{padding:0;border:0;accent-color:var(--k7)}#alf input[type=time]{flex:none;min-height:40px}#alf button{min-height:40px;padding:0 14px}
 .hours{white-space:nowrap}#alf .hours input{padding:0 6px}.ends{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#narow{display:flex;gap:14px;align-items:center;margin-top:10px}#nap{flex:none;width:96px;height:96px}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:8px;width:min(380px,calc(100vw - 32px))}
-.toast{display:flex;gap:12px;align-items:center;background:#0f4146;color:#f2fbf8;border-left:8px solid var(--c);border-radius:5px;padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:14px;color:#a9cfca}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{background:none;border:0;color:inherit;padding:0 10px;font-size:14px}
+.toast{display:flex;gap:12px;align-items:center;background:var(--k0);color:#f2fbf8;border-left:8px solid var(--c);border-radius:5px;padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:14px;color:var(--k6)}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{background:none;border:0;color:inherit;padding:0 10px;font-size:14px}
 #dayhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}#dayhead h2{font-size:24px;flex:1 1 260px;outline:0}
 #tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2px,.5vw,6px);margin:0 0 20px}#tally div{border-top:8px solid var(--c);padding-top:8px;display:flex;flex-direction:column-reverse;justify-content:flex-end}#tally dd{font-size:clamp(24px,3vw + 12px,36px);line-height:1.1;font-weight:800}#tally dt{line-height:1.2;color:inherit}
 .lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
@@ -96,30 +103,31 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 @media(max-width:480px){#tally dt{font-size:11px;letter-spacing:-.03em}}
 .links{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.links a{font-size:14px;font-weight:600;color:inherit;padding:6px 0;overflow-wrap:anywhere}
 #go{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0;flex:0 1 auto}#go::-webkit-scrollbar{display:none}#go.editing{flex-wrap:wrap}
-#go .proj{display:flex;flex:none;align-items:center;background:#17555a;border-radius:5px;max-width:100%}
+#go .proj{display:flex;flex:none;align-items:center;background:var(--k3);border-radius:5px;max-width:100%}
 #go a{color:inherit;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:6px 10px;display:flex;gap:5px;align-items:center;border-radius:5px;white-space:nowrap}#go a:hover{background:var(--hover)}
 #go .n{font-size:12px;font-weight:800;line-height:18px;min-width:18px;text-align:center;padding:0 4px;border-radius:3px;color:#0a2226}.n.wait{background:var(--wait)}.n.work{background:var(--work)}.n.build{background:var(--build)}.n.review{background:var(--review)}.n.fail{background:var(--fail)}
-#go .proj button,#edit{background:none;border:0;color:inherit;padding:0 9px;font-weight:400;font-size:14px;min-height:32px}#edit{color:var(--dim);text-decoration:underline;flex:none}#go .proj button:hover{background:var(--hover)}
+#go .proj button,#edit{background:none;border:0;color:inherit;padding:0 9px;font-weight:400;font-size:14px;min-height:32px}#edit{color:var(--dim);text-decoration:underline;flex:none}#look{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;background:none;border:0;color:inherit;font-size:14px;min-height:36px;padding:0 8px}#look:hover:not(:disabled){background:var(--hover)}#rail>div:has(.editing) #look{display:none}@media(max-width:560px){#look span{display:none}#look{padding:0 5px;min-height:40px}#edit{padding:0 4px}#rail>div{gap:6px}}#go .proj button:hover{background:var(--hover)}
 @media(pointer:coarse){#go a{padding-block:10px}#go .proj button,#edit{min-height:40px}}
 #add{padding-bottom:12px!important}#add input,#add button{min-height:40px}#add[hidden]{display:none}#add p{flex:1 1 100%;margin:0;font-size:14px;color:var(--dim)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.foot .prog{flex:1 0 100%}.foot .steps{flex:1 1 auto}.foot .steps[open]{flex-basis:100%}
 .mark{min-height:36px;padding:0 12px;margin-top:8px;font-size:14px;flex:none}
 @media(max-width:480px){nav{gap:2px}nav a{font-size:11px;letter-spacing:-.04em}nav b{font-size:22px}}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Control Center"><svg id="sign" aria-hidden="true" shape-rendering="crispEdges"></svg></h1><p id="fresh" role="status">Loading threads…</p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
-<div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" type="button">Edit</button></div>
+<div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
 <main id="threads-view">
 <div id="strip" hidden><dl id="facts"><div><dt>Projects</dt><dd id="fp"></dd></div><div><dt>Open threads</dt><dd id="ft"></dd></div><div><dt>Longest wait</dt><dd id="fw"></dd></div><div><dt>Updated</dt><dd id="fu"></dd></div></dl><button id="sync" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="bell" class="tool" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a class="tool" href="#activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
-<section id="usage" aria-label="Claude usage limits" hidden></section>
+<details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.1</span><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver">Version 1.2</span><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
+<dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="module">{
@@ -127,7 +135,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
@@ -153,7 +161,7 @@ const POSES={
     ({f,R,bot})=>{const d=[0,0,0,3,5,5,2,0][f];bot({x:8,hy:f===4?1:0,y:-3,face:f===7?"blink":"down",mouth:"smile",l:[7,20],r:[22,17+d],legs:false});R(0,25,32,2,"#59647a");R(0,27,32,4,"#2e3646");for(let n=0;n<5;n++)R((n*8-f+8)%40-4,28,2,2,"#8d99a8");for(let n=0;n<4;n++){const x=n*14-Math.round(f*14/8)-3+3;R(x+7,18,8,7,"#d9a05b");R(x+7,18,8,1,"#f0c586");R(x+10,18,2,7,"#b57e3c");if(x+7<16)R(x+8,20,3,3,"#5bd68a")}R(20,16+d,5,3,"#d91f1a")}],
   build:[
     ({f,R,bot})=>{R(1,31,30,1,"#8886");bot({x:1,face:f===5?"blink":"side",mouth:"flat",feet:[0,f%2]});const W="#8c6a4a",C="#cfe3ee",Y="#ffcf5a",q=f>>1;R(20,11,12,2,W);R(20,29,12,2,W);[8,8,8,6,4,2,2,4,6,8,8,8].forEach((w,n)=>R(26-w/2,13+n*1.34|0,w,2,C));for(let n=q;n<4;n++)R(26-[3,3,2,1][n],14+n,[6,6,4,2][n],1,Y);R(25,18+f%2,1,8,Y);for(let n=0;n<=q;n++)R(26-[4,4,3,2][n],28-n,[8,8,6,4][n],1,Y)},
-    ({f,R,bot})=>{R(1,31,30,1,"#8886");R(16,3,16,13,"#2e3646");R(17,4,14,11,"#102a33");R(23,16,2,14,"#4a5464");R(19,29,10,2,"#4a5464");R(18,11,12,3,"#1d4a55");R(18,11,1+f*1.5|0,3,"#3cc6d4");for(let n=0;n<3;n++)R(18,5+n*2,3+((n*5+(f>>1)*3)%8),1,"#3a9a92");bot({x:0,face:f===6?"blink":f>6?"happy":"side",mouth:"smile",hy:f===7?-1:0,l:[1,24],r:[14,24]})},
+    ({f,R,bot})=>{R(1,31,30,1,"#8886");R(16,3,16,13,"#2e3646");R(17,4,14,11,"#102a33");R(23,16,2,14,"#4a5464");R(19,29,10,2,"#4a5464");R(18,11,12,3,"#1d4a55");R(18,11,1+f*1.5|0,3,"#3cc6d4");for(let n=0;n<3;n++)R(18,5+n*2,3+((n*5+(f>>1)*3)%8),1,SHADE[8]);bot({x:0,face:f===6?"blink":f>6?"happy":"side",mouth:"smile",hy:f===7?-1:0,l:[1,24],r:[14,24]})},
     ({f,R,bot})=>{R(1,31,30,1,"#8886");const s=f>3&&f<7;bot({x:3,face:s?"happy":f===2?"blink":"open",mouth:"none",l:[4,24],r:s?[17,16]:[20,22],hat:false});R(4,5,14,3,"#ffb400");R(6,3,10,3,"#ffcf5a");R(2,8,18,1,"#d98e00");R(9,2,4,4,"#ffe69a");const cx=s?16:20,cy=s?14:20;R(cx,cy,5,5,"#2a9d8f");R(cx,cy,5,1,"#7a4a2a");R(cx+5,cy+1,1,3,"#2a9d8f");if(!s)for(let n=0;n<2;n++)R(cx+1+n*2+((f>>1)+n)%2,cy-2-(f+n*2)%4,1,2,"#9fb0bf99");R(24,29,8,2,"#c9552d");R(26,20,4,9,"#ff8a5c");R(27,18,2,2,"#ff8a5c");R(25,24,6,2,"#fff")}],
   review:[
     ({f,R,bot})=>{const u=[0,1,2,2,1,0,0,0][f];R(7,31,18,1,"#8886");bot({x:8,y:0,hy:3,face:"happy",l:[4,11-u],r:[26,11-u]});const y=1-u+2;R(10,y,12,2,"#ffe69a");R(11,y+2,10,3,"#ffcf5a");R(13,y+5,6,1,"#e0a21a");R(15,y+6,2,1,"#e0a21a");R(12,y+7,8,2,"#c78f14");R(8,y+1,2,3,"#e0a21a");R(22,y+1,2,3,"#e0a21a");const s=[[3,3],[28,6],[4,16],[28,18]][f>>1];R(s[0],s[1]-1,1,3,"#ffcf5a");R(s[0]-1,s[1],3,1,"#ffcf5a")},
@@ -310,6 +318,21 @@ const lookOf=id=>{
     let c=hash(p.id)%9;for(let n=0;n<9&&used.has(c);n++)c=(c+1)%9;used.add(c);
     if(p.id===id)return{i:GUESS.find(([re])=>re.test(p.name))?.[1]||Object.keys(ICONS)[hash(id)%20],c}}
   return{i:"Star",c:9}};
+// The theme. The header and buttons come in nine shades (--k0 to --k8). An accent keeps each shade's lightness and changes its hue, so text on it reads as before.
+const TEAL=["#0f4146","#0a2f33","#072327","#17555a","#226a6d","#3f8583","#a9cfca","#17757c","#3a9a92"],RICH=[.62,.45,.35,.75,.85,.8,.35,1,.9];let SHADE=TEAL;
+const toLch=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(A,B),Math.atan2(B,A)]};
+const toHex=(L,C,H)=>{for(;;C-=.004){const c=Math.max(0,C),A=c*Math.cos(H),B=c*Math.sin(H),l=(L+.3963377774*A+.2158037573*B)**3,m=(L-.1055613458*A-.0638541728*B)**3,s=(L-.0894841775*A-1.291485548*B)**3,v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(c>0&&v.some(x=>x<-.001||x>1.001))continue;return"#"+v.map(x=>{x=Math.min(1,Math.max(0,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)).toString(16).padStart(2,"0")}).join("")}};
+const shades=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex))return TEAL;const[,c,h]=toLch(hex);return TEAL.map((k,i)=>toHex(toLch(k)[0],Math.min(c,.19)*RICH[i],h))};
+const dress=()=>{const{mode,accent}=more.theme,root=document.documentElement;SHADE=shades(accent);SHADE.forEach((c,i)=>root.style.setProperty("--k"+i,c));
+  if(mode==="light"||mode==="dark")root.dataset.mode=mode;else delete root.dataset.mode;try{localStorage.look=JSON.stringify(more.theme)}catch{}};
+const setTheme=v=>{more={...more,theme:{...more.theme,...v}};dress();room();saveMore();drawTheme()};
+const drawTheme=()=>{const{mode,accent}=more.theme,at=document.activeElement?.dataset?.v,pick=(on,v,p,fn)=>{const b=el("button",{type:"button",ariaPressed:String(on),...p});b.dataset.v=v;b.addEventListener("click",fn);return b};
+  $("thm").replaceChildren(...[["auto","Automatic"],["light","Light"],["dark","Dark"]].map(([k,n])=>pick(mode===k,k,{textContent:n},()=>setTheme({mode:k}))));
+  $("thc").replaceChildren(...[["Original","",TEAL[7]],...HUES.filter(([n])=>n!=="Teal").map(([n,h])=>[n,h,h])].map(([n,v,c])=>{const b=pick(accent===v,"c"+v,{ariaLabel:n,title:n},()=>setTheme({accent:v}));b.style.background=c;return b}));
+  $("thi").value=accent||TEAL[7];if(at)[...$("theme").querySelectorAll("button")].find(b=>b.dataset.v===at)?.focus()};
+$("look").addEventListener("click",()=>{drawTheme();$("theme").showModal()});
+$("thi").addEventListener("input",()=>{more={...more,theme:{...more.theme,accent:$("thi").value}};dress();room()});$("thi").addEventListener("change",()=>setTheme({accent:$("thi").value}));
 const NS="http://www.w3.org/2000/svg";
 const glyph=name=>{const s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");s.setAttribute("viewBox","0 0 11 11");s.setAttribute("aria-hidden","true");s.setAttribute("shape-rendering","crispEdges");
   p.setAttribute("fill","currentColor");p.setAttribute("d",ICONS[name].split("|").flatMap((l,y)=>[...l.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join(""));s.append(p);return s};
@@ -385,7 +408,7 @@ const state=t=>{
 let reviewed={};
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build:"off"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
 // A snooze ends at its time, or as soon as the thread says something new.
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
@@ -477,10 +500,10 @@ const room=()=>{
   const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)};
   g.clearRect(0,0,w,h);
   for(let x=2,m=0;x<w;x+=30,m++){
-    R(x,1,20,11,"#0a2f33");R(x+1,2,18,9,"#17555a");
-    for(let k=0;k<18;k++){const v=m%3===1?((k*7+m)%5)+(k+(n>>2))%3:Math.round(3+2.6*Math.sin((k+(n>>1)+m*5)/2.3));if(m%3!==2)R(x+1+k,10-Math.min(8,v),1,m%3===1?Math.min(8,v):1,"#3a9a92")}
-    if(m%3===2)for(let l=0;l<4;l++)R(x+3,3+l*2,4+((l*5+(n>>3))%9),1,"#3a9a92");
-    R(x+23,3,2,2,(n>>2)%4===m%4?"#7be0c3":"#17555a");R(x+23,7,2,2,(n>>3)%3===m%3?"#ffcf5a":"#17555a")}
+    R(x,1,20,11,SHADE[1]);R(x+1,2,18,9,SHADE[3]);
+    for(let k=0;k<18;k++){const v=m%3===1?((k*7+m)%5)+(k+(n>>2))%3:Math.round(3+2.6*Math.sin((k+(n>>1)+m*5)/2.3));if(m%3!==2)R(x+1+k,10-Math.min(8,v),1,m%3===1?Math.min(8,v):1,SHADE[8])}
+    if(m%3===2)for(let l=0;l<4;l++)R(x+3,3+l*2,4+((l*5+(n>>3))%9),1,SHADE[8]);
+    R(x+23,3,2,2,(n>>2)%4===m%4?"#7be0c3":SHADE[3]);R(x+23,7,2,2,(n>>3)%3===m%3?"#ffcf5a":SHADE[3])}
   roam(w,crew.length?crew:["quiet"]);
   for(const[id,a]of[...actors].sort((p,q)=>!!p[1].walk-!!q[1].walk)){
     const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8;
@@ -582,7 +605,7 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.1"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
+  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.2"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
   const live=new Set();
@@ -693,8 +716,13 @@ const rename=t=>{if(!moreRead)return;naming=t;$("nat").textContent="It works on 
 $("nac").addEventListener("click",()=>$("namer").close());
 $("namer").querySelector("form").addEventListener("submit",()=>{const n=$("nai").value.trim();if(!naming||!n)return;more={...more,names:{...more.names,[naming.id]:n}};saveMore();draw()});
 
+try{more.theme={...more.theme,...JSON.parse(localStorage.look||"{}")}}catch{}dress();
 // ---- Usage limits and forecast
-const LIMITS={five_hour:["5-hour limit","work"],seven_day:["Weekly limit","review"]};
+const LIMITS={five_hour:["5-hour limit","work","5-hour"],seven_day:["Weekly limit","review","Weekly"]};
+// Open or closed is remembered separately for phones, where it starts closed.
+const slim=matchMedia("(max-width:560px)"),usageOpen=()=>more.usage[slim.matches?"slim":"wide"]??!slim.matches;
+slim.addEventListener("change",()=>drawUsage());
+$("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();more={...more,usage:{...more.usage,[slim.matches?"slim":"wide"]:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map();let readings=[];
 const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
@@ -714,23 +742,28 @@ const forecast=kind=>{
 // New tokens (read, written to the cache, or produced) since a time, from each thread's running total.
 const burned=from=>{const at=new Map();let sum=0;for(const x of readings){const t=x.tokens||{},n=(t.input_tokens||0)+(t.output_tokens||0)+(t.cache_write_tokens||0),p=at.get(x.sid);if(p!==undefined&&x.ms>=from)sum+=Math.max(0,n-p);at.set(x.sid,n)}return sum};
 const big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n);
-const inside=ms=>{const m=Math.max(1,Math.round((ms-Date.now())/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h"+(m%60&&m<600?" "+m%60+" min":""):Math.floor(m/1440)+" d "+Math.floor(m%1440/60)+" h"};
+const inside=ms=>{const m=Math.max(1,Math.round((ms-Date.now())/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h"+(m%60&&m<600?" "+m%60+" min":""):Math.floor(m/1440)+" d"+(m%1440>=60?" "+Math.floor(m%1440/60)+" h":"")};
 const drawUsage=()=>{
-  const box=$("usage"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);box.hidden=!got.length;if(!got.length)return;
+  const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;if(!got.length)return;$("usage").open=usageOpen();const minis=[];
   for(const[k,f]of got){
     let g=box.querySelector(`[data-k=${k}]`);
     if(!g){
       const num=el("input",{type:"number",min:1,step:1,id:"pace-"+k,ariaLabel:`How far back to look for the ${LIMITS[k][0]}`}),unit=el("select",{ariaLabel:"Unit",id:"unit-"+k},...[["h","hours"],["d","days"]].map(([v,n])=>el("option",{value:v,textContent:n})));
-      g=el("div",{className:"gauge"},el("div",{className:"top"},el("span",{textContent:LIMITS[k][0]}),el("b"),el("small")),el("div",{className:"bar",ariaHidden:"true"},el("i",{className:"to"}),el("i",{className:"is"})),el("p"),el("div",{className:"pace"},el("label",{htmlFor:num.id,textContent:"Pace from the last"}),num,unit,el("span")));
+      g=el("div",{className:"gauge"},el("div",{className:"top"},el("span",{textContent:LIMITS[k][0]}),el("b"),el("small")),el("div",{className:"bar",ariaHidden:"true"},el("i",{className:"to"}),el("i",{className:"is"})),el("p"),el("div",{className:"pace"},el("label",{htmlFor:num.id,textContent:"Pace from the last"}),num,unit,el("span",{className:"sum"}),el("button",{className:"chg",type:"button",textContent:"Change"}),el("span",{className:"st"})));
       g.dataset.k=k;g.style.setProperty("--c",`var(--${LIMITS[k][1]})`);box.append(g);
-      const set=()=>{const n=Math.min(k==="five_hour"?72:168,Math.max(1,Math.round(+num.value||1)*(unit.value==="d"?24:1)));more={...more,pace:{...more.pace,[k]:n}};saveMore();drawUsage()};num.addEventListener("change",set);unit.addEventListener("change",set)}
+      const set=()=>{const n=Math.min(k==="five_hour"?72:168,Math.max(1,Math.round(+num.value||1)*(unit.value==="d"?24:1)));more={...more,pace:{...more.pace,[k]:n}};saveMore();drawUsage()};num.addEventListener("change",set);unit.addEventListener("change",set);
+      const chg=g.querySelector(".chg");chg.ariaExpanded="false";chg.ariaLabel="Change how far back to look for the "+LIMITS[k][0];chg.addEventListener("click",()=>{const on=g.querySelector(".pace").classList.toggle("edit");chg.textContent=on?"Done":"Change";chg.ariaLabel=on?"Done":"Change how far back to look for the "+LIMITS[k][0];chg.ariaExpanded=String(on);if(on)num.focus()})}
     const[b,small]=[g.querySelector("b"),g.querySelector("small")],bar=g.querySelector(".is"),to=g.querySelector(".to"),p=g.querySelector("p"),num=g.querySelector("input"),unit=g.querySelector("select");
     b.textContent=Math.round(f.used)+"%";small.textContent=f.over?"Reset "+ago(f.reset):f.reset?`Resets ${until(f.reset)}, in ${inside(f.reset)}`:"";
     const out=!f.over&&f.full&&f.full<f.reset;bar.style.width=Math.min(100,f.used)+"%";to.style.width=Math.min(100,f.over?0:f.end)+"%";g.style.setProperty("--c",out||f.used>=90?"var(--fail)":`var(--${LIMITS[k][1]})`);
     p.textContent=f.used>=100?"Limit reached.":f.over?"No reading since the reset. It updates when a thread next runs.":!f.known?"Learning your pace. A forecast needs 15 minutes of readings.":out?`At this pace it runs out ${until(f.full)}, ${inside(f.reset-f.full+Date.now())} before it resets.`:f.rate?`At this pace: about ${Math.min(99,Math.round(f.end))}% when it resets.`:"Nothing used in this time, so it should stay about where it is.";
     if(document.activeElement!==num&&document.activeElement!==unit){const d=f.look>=24&&f.look%24===0;num.value=d?f.look/24:f.look;unit.value=d?"d":"h"}
-    g.querySelector(".pace span").textContent=(f.known?`${+f.rate.toFixed(1)}% an hour`:"")+(f.known&&f.hours<f.look*.9?` (only ${inside(Date.now()+f.hours*36e5)} recorded)`:"")+(f.tokens?`${f.known?", ":""}${big(f.tokens)} new tokens`:"");
+    const d=f.look>=24&&f.look%24===0,many=d?f.look/24:f.look;g.querySelector(".sum").textContent=`Pace from the last ${many===1?"":many+" "}${d?"day":"hour"}${many===1?"":"s"}`;
+    const tint=out||f.used>=90?"var(--fail)":`var(--${LIMITS[k][1]})`,small2=f.over?"was reset":f.reset?"resets in "+inside(f.reset):"",m=el("span",{},el("span",{textContent:LIMITS[k][2]}),el("b",{textContent:Math.round(f.used)+"%"}),el("span",{className:"bar",ariaHidden:"true"},el("i",{className:"is"})),el("small",{textContent:small2}),f.used>=100?el("em",{textContent:"Limit reached"}):out?el("em",{textContent:`On pace to run out in ${inside(f.full)}`}):null);
+    m.style.setProperty("--c",tint);m.querySelector(".is").style.width=Math.min(100,f.used)+"%";minis.push(m);
+    g.querySelector(".st").textContent=(f.known?`${+f.rate.toFixed(1)}% an hour`:"")+(f.known&&f.hours<f.look*.9?` (only ${inside(Date.now()+f.hours*36e5)} recorded)`:"")+(f.tokens?`${f.known?", ":""}${big(f.tokens)} new tokens`:"");
     g.title=`Last reading ${ago(f.at)}. Covers everything on your account. The token count covers threads on plugin 0.6 or later.`}
+  const line=$("usage").querySelector(".mini"),sig=minis.map(m=>m.outerHTML).join("");if(line.dataset.sig!==sig){line.dataset.sig=sig;line.replaceChildren(...minis)}
 };
 let watched="";
 const watchUsage=()=>{
@@ -827,7 +860,7 @@ else{
   db.doc("prefs/more").onSnapshot(s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true};moreRead=true;
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme}};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage()},()=>{});
   watchUsage();
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
