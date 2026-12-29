@@ -1,5 +1,6 @@
 {
   "name": "control-center",
+  "description": "Control Center Dashboard: every Claude thread across your projects, by status, on one private page.",
   "owner": {
     "name": "TDMulholl"
   },
