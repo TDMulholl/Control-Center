@@ -1,1 +1,12 @@
-{ "name": "control-center-sync", "version": "0.6.1", "description": "Reports each project's thread statuses, steps, latest messages and usage limits to the Control Center page, with no model calls" }
+{
+  "name": "control-center-sync",
+  "displayName": "Control Center Dashboard",
+  "version": "0.7.0",
+  "description": "Feeds the Control Center page: every Claude thread across your projects by status, with steps, latest messages, files to test and usage limits. Makes no model calls.",
+  "author": {
+    "name": "TDMulholl"
+  },
+  "homepage": "https://github.com/TDMulholl/Control-Center",
+  "repository": "https://github.com/TDMulholl/Control-Center",
+  "icon": "./icon.png"
+}

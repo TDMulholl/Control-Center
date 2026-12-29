@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.6.1'
+const VERSION = '0.7.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -25,6 +25,9 @@ const READING_MS = 60_000
 const BUCKET_MS = 5 * 60_000
 let lastReadingAt = 0
 let projectId = ''
+// This session's own thread, the only one it can rename.
+let ownThread = ''
+let ownTitle = ''
 
 type Rec = Record<string, unknown>
 const obj = (v: unknown): Rec => (v !== null && typeof v === 'object' ? (v as Rec) : {})
@@ -42,6 +45,9 @@ export function parseJson(text: string): Rec {
 }
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
+
+// A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
+const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i
 
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
@@ -62,7 +68,11 @@ export function newest(messages: Rec[]): Rec {
       if (!closed.includes(str(m.id))) out.card ??= { at, decision: card.decision ?? null }
     } else if (card.kind === 'activity') {
       if (card.tool !== 'update_memory' && str(card.text)) out.event ??= { at, text: clip(str(card.text), 300) }
-    } else if (card.kind === undefined && body) out.reply ??= { at, text: clip(body, 3000) }
+    } else if (card.kind === undefined && body) {
+      out.reply ??= { at, text: clip(body, 3000) }
+      const file = FILE.exec(body)
+      if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
+    }
   }
   return out
 }
@@ -106,10 +116,41 @@ async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; d
 // The page writes sync/request when the button is pressed. The first look only notes what is there.
 async function checkRequest($: EngineInterface): Promise<void> {
   if ((await $.clock.now()) - lastTurnAt > POLL_FOR_MS) return
-  const at = str((await readDoc($, 'sync/request')).data.at)
+  const { data } = await readDoc($, 'sync/request')
+  const at = str(data.at)
   const isNew = seenRequest !== undefined && at !== seenRequest
   seenRequest = at
+  await rename($, obj(data.names))
   if (isNew) await report($)
+}
+
+// The page keeps the names the person gave there: {thread id: {title, at}}. A thread can only rename itself,
+// and Claude refuses when the person already named it in Claude. The answer goes to sync/named for the page to show.
+export async function rename($: EngineInterface, names: Rec): Promise<void> {
+  const want = obj(names[ownThread])
+  const title = str(want.title).trim()
+  const at = str(want.at)
+  if (!ownThread || !title || !at || (await $.store.get('named')) === at) return
+  let isRenamed = title === ownTitle
+  if (!isRenamed) {
+    try {
+      await call($, 'hearthbot', 'rename_thread', { title })
+      isRenamed = true
+      ownTitle = title
+    } catch (error) {
+      if (!/cannot change/i.test(String(error))) throw error
+    }
+  }
+  await merge($, 'sync/named', async () => ({ [ownThread]: { at, isRenamed } }))
+  await $.store.set('named', at)
+}
+
+async function findOwn($: EngineInterface, sessions: Map<string, string>, threads: Rec[]): Promise<void> {
+  if (!ownThread) {
+    const id = str(obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr).id)
+    ownThread = [...sessions].find(([, session]) => session === id)?.[0] ?? ''
+  }
+  ownTitle = str(threads.find(t => t.id === ownThread)?.title)
 }
 
 async function projectName($: EngineInterface, id: string): Promise<string> {
@@ -135,6 +176,7 @@ export async function report($: EngineInterface): Promise<string> {
     cursor = str(data.next_cursor)
     if (!cursor) break
   }
+  await findOwn($, sessions, threads).catch(() => undefined)
   // A thread id starts with its project's id: cmsg_<24 characters><message>.
   const key = /^cmsg_(\w{24})/.exec(str(threads[0]?.id))?.[1]
   if (!key) return 'not in a project'
@@ -234,6 +276,7 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
         .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
         .catch(() => undefined)
         .then(() => { if (projectId) read($) })
+        .then(() => checkRequest($))
         .catch(() => undefined)
     })
   }

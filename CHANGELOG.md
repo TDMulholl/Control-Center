@@ -2,6 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.3
+
+- A card links to the newest file to install and test. If the file is only attached in the thread, the link opens the thread.
+- A pencil after each thread's name renames it, here at once and in Claude the next time the thread runs. Claude refuses for a thread you named yourself, and the card says so.
+- The plugin versions at the bottom of the page are collapsible and say which projects are behind.
+- Plugin 0.7.0: shown as Control Center Dashboard, with a robot icon. Keeps the newest file link and renames threads.
+
 ## 1.2.1
 
 - The bottom of the page lists the plugin version each project is running.

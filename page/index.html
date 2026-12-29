@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be dragged to another status or snoozed, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--k0:#0f4146;--k1:#0a2f33;--k2:#072327;--k3:#17555a;--k4:#226a6d;--k5:#3f8583;--k6:#a9cfca;--k7:#17757c;--k8:#3a9a92;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
@@ -65,6 +65,10 @@ select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;backg
 @container (min-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.line .acts{display:flex}.line .who{display:inline}}
 @container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 212px}.line .gist,.line .of{display:block}.line .acts{justify-content:flex-end}}
 .sec[hidden]{display:none}
+.name a.go{display:inline}.pen{flex:none;display:inline-grid;vertical-align:middle;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin:-1px 0 -3px;background:none;border:0;border-radius:4px;color:var(--dim)}.pen:hover{background:var(--hover);color:var(--ink)}.line .name{display:flex;align-items:center;gap:2px}.line .name a.go{display:block;flex:0 1 auto}@container (max-width:639px){.line .pen{display:none}}@media(pointer:coarse){.pen{width:40px;height:36px;margin:-5px 0 -7px}}
+.pend{font-size:13px;border:1px dashed var(--idle);border-radius:4px;padding:1px 7px}
+.get{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin-top:8px;padding:0 12px;border-radius:6px;background:var(--k0);color:#f2fbf8;text-decoration:none;font-weight:600;font-size:14px}.get:hover{background:var(--k3)}.line .get{flex:none;margin:0 0 0 6px;min-height:28px;padding:0 8px;font-size:13px;white-space:nowrap}
+#vers summary{display:flex;align-items:center;gap:4px;min-height:44px}#vers ul{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:4px 16px;padding:0 0 8px 16px}#vers li{display:contents}#vers[open]{flex:1 0 100%;order:9}#vers b{color:var(--ink);font-weight:600}
 #sign.blink .eyes{opacity:0}
 .uses{margin:0 0 18px}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:4px 10px;min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:16px;font-weight:600}
 .mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
@@ -91,7 +95,7 @@ li.t{touch-action:auto}li.t a.go{-webkit-user-drag:none}.dragging,.dragging *{cu
 dialog{color:var(--ink);background:var(--bg);border:0;border-top:8px solid var(--k0);border-radius:6px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#041416b3}
 dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#alf legend{float:left;font-weight:600;flex:1 1 100%;padding:0}
 #alf label{display:flex;align-items:center;gap:8px;min-height:36px}#alf .n{flex:1 1 150px;font-weight:600}#alf select{flex:1 1 170px;min-height:40px}#alf input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--k7)}#alf input[type=range]{padding:0;border:0;accent-color:var(--k7)}#alf input[type=time]{flex:none;min-height:40px}#alf button{min-height:40px;padding:0 14px}
-.hours{white-space:nowrap}#alf .hours input{padding:0 6px}.ends{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#narow{display:flex;gap:14px;align-items:center;margin-top:10px}#nap{flex:none;width:96px;height:96px}
+.hours{white-space:nowrap}#alf .hours input{padding:0 6px}.ends{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}#narow{display:flex;gap:14px;align-items:center;margin-top:10px}#nap{flex:none;width:96px;height:96px}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:8px;width:min(380px,calc(100vw - 32px))}
 .toast{display:flex;gap:12px;align-items:center;background:var(--k0);color:#f2fbf8;border-left:8px solid var(--c);border-radius:5px;padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:14px;color:var(--k6)}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{background:none;border:0;color:inherit;padding:0 10px;font-size:14px}
 #dayhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}#dayhead h2{font-size:24px;flex:1 1 260px;outline:0}
@@ -122,12 +126,13 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.2.1</span><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver">Version 1.3</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
 <dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
+<dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="module">{
@@ -135,7 +140,8 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
+// "sync/request" = {at, names: titles}; "sync/named" = {thread id:{at, isRenamed}}, the plugin's answers (0.7)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
@@ -357,6 +363,13 @@ const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
 // What the person has to do: a question, else a request, else the opening.
 const asks=t=>{const p=sentences(t),q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i.test(x))||"",320)};
 const need=t=>asks(t)||plain(sentences(t).slice(0,2).join(" "),320);
+// Something to install or try: a link the plugin kept (0.7), one in the last reply, or word that a file is attached in the thread.
+const FILE=/\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i;
+const KIND=/\b(apk|aab|ipa|exe|msi|dmg|deb|appimage|jar|zip|plugin|vsix)\b/i;
+const HANDED=/\bready to install\b|\bsave the attached\b|\battached (?:the )?(?:apk|installer|plugin|build)\b|\b(?:apk|installer|plugin|build) (?:is |are )?attached\b|\]\(\/mnt\/project-files\/[^)]+\.(?:apk|aab|exe|msi|dmg|zip|plugin|jar)\)/i;
+const fileOf=r=>{const m=r.reply&&FILE.exec(r.reply.text),f=m?{label:m[1],url:m[2],at:r.reply.at}:r.file;
+  if(f&&/^https:\/\//.test(f.url)){const k=KIND.exec(new URL(f.url).pathname)||KIND.exec(f.label);return{u:f.url,at:f.at,t:"Download "+(k?({apk:"APK",plugin:"plugin"}[k[1].toLowerCase()]||k[1].toUpperCase()):"file"),label:plain(f.label,80)}}
+  return r.reply&&HANDED.test(r.reply.text)?{u:"",at:r.reply.at,t:"Get the file in the thread",label:"The file is attached in the thread."}:null};
 // What was delivered: the reply's opening, the names of its bold points, and its links.
 const summary=(t,steps)=>{
   t=t.replace(/…$/,"");
@@ -376,6 +389,7 @@ const read=(r,state)=>{
   if(r.reply){const t=r.reply.text;i.text=t;i.last=plain(t,280);i.lastAt=r.reply.at;i.need=need(t);i.todo=asks(t);i.sum=summary(t,i.steps||[])}
   if(r.event&&!(r.reply&&new Date(r.reply.at)>new Date(r.event.at)))i.event=plain(r.event.text,200);
   i.doing=plain(r.doing,160);if(state==="failed"||state==="stopped")i.reason=why(r.end,state);
+  i.file=fileOf(r);if(i.file?.u&&i.sum)i.sum.links=i.sum.links.filter(l=>l.u!==i.file.u);
   i.job=job(i);
   return i};
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
@@ -408,12 +422,23 @@ const state=t=>{
 let reviewed={};
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build:"off"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
 // A snooze ends at its time, or as soon as the thread says something new.
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
 const movedTo=t=>{const m=more.moves[t.id];return m&&m.key===snoozeKey(t)&&m.to!==state(t)?m.to:""};
 const group=t=>{const k=movedTo(t)||state(t),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
+// A name given here shows at once and holds until the thread's name in Claude changes.
+let named={};
+const nameKept=t=>{const e=more.titles[t.id];return e&&t.real!==e.title&&t.real===e.was?e:null};
+const retitle=list=>{for(const t of list){t.real??=t.title;t.title=nameKept(t)?.title??t.real}};
+const nameTag=t=>{const e=nameKept(t);if(!e)return null;const no=named[t.id]?.at===e.at&&named[t.id].isRenamed===false;
+  return el("span",{className:"pend",textContent:no?"Renamed here only":"Not renamed in Claude yet",title:no?`Claude still calls it "${t.real}". You named it there yourself, so only you can change it, from the thread's menu.`:`Claude still calls it "${t.real}" until this thread next runs with plugin 0.7 or later.`})};
+const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}]))});
+const setTitle=(t,title)=>{const m={};for(const x of projects.flatMap(p=>p.threads))if(x.id!==t.id&&nameKept(x))m[x.id]=more.titles[x.id];
+  if(title&&title!==t.real)m[t.id]={title,was:t.real,at:new Date().toISOString()};more={...more,titles:m};saveMore();draw();askSync().catch(()=>{})};
+const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
+  for(const[k,v]of Object.entries({viewBox:"0 0 9 9",width:"14",height:"14","aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(k,v);p.setAttribute("fill","currentColor");p.setAttribute("d","M6 0h2v1H6zM5 1h1v1H5zM8 1h1v2H8zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM7 3h1v1H7zM2 4h1v1H2zM6 4h1v1H6zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v3H0zM4 6h1v1H4zM3 7h1v1H3zM1 8h2v1H1z");s.append(p);b.append(s);b.addEventListener("click",()=>askTitle(t));return b};
 const mine=new Set();// moves the person just made: no alert, no party
 const SNOOZES=[["1 hour",()=>Date.now()+36e5],["3 hours",()=>Date.now()+108e5],["Until tomorrow, 8 AM",()=>new Date(new Date().setHours(32,0,0,0)).getTime()],["Until Monday, 8 AM",()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.setHours(8,0,0,0)}]];
 const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
@@ -442,7 +467,7 @@ const card=(t,shown)=>{
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
     :k==="failed"?[line("Reason:",i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t)]
     :k==="working"&&show&&now&&i.doing?[line("Step:",now.t),line("Now:",i.doing)]:[];
-  const head=el("div",{},el("a",{className:"go",href:`https://claude.ai/code/project/${encodeURIComponent(t.p.id)}?thread=${encodeURIComponent(t.id)}`,target:"_blank",rel:"noopener",textContent:t.title}),el("p",{className:"meta"},badge(t.p.id,t.p.name),el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&Date.now()-new Date(jobSince(i))>72e5?"late":"",textContent:when})));
+  const head=el("div",{},el("div",{className:"name"},el("a",{className:"go",href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),moreRead&&pen(t)),el("p",{className:"meta"},badge(t.p.id,t.p.name),el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&Date.now()-new Date(jobSince(i))>72e5?"late":"",textContent:when})));
   const mid=el("div",{className:"facts"},t.blind&&!t.resolved&&(k==="review"||k==="idle")&&line("Not confirmed:","this project's plugin is out of date, so a thread waiting on a build looks the same as a finished one. Start a new thread in "+t.p.name+" to fix it."),...facts,say&&el("p",{className:"say",textContent:say})),foot=el("div",{className:"foot"});
   if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
       el("details",{className:"steps"},el("summary",{textContent:`${n} of ${steps.length} steps done`}),el("ol",{},...steps.map(s=>el("li",{className:s.s,textContent:s.t})))));
@@ -450,16 +475,19 @@ const card=(t,shown)=>{
   const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"});
   const button=(text,fn)=>{const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);buttons.append(m)};
   if(k==="review"&&i.raw&&i.lastAt||undo)button(undo?"Move back to review":"Mark reviewed",()=>{mine.add(t.id);reviewed={...reviewed};if(undo)delete reviewed[t.id];else reviewed[t.id]=i.lastAt;save();draw()});
+  const f=["waiting","review","idle"].includes(k)&&i.file;
+  if(f)buttons.append(el("a",{className:"get",href:f.u||linkTo(t),target:"_blank",rel:"noopener",title:`${f.label} From ${ago(f.at)}.`,ariaLabel:`${f.t}: ${t.title}`},f.t));
   if(k==="snoozed")button("Wake now",()=>setSnooze(t,0));
   if(moreRead&&["waiting","failed","review"].includes(k)){
     const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
     z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});buttons.append(z)}
   if(moved)button("Undo move",()=>setMove(t,""));
   if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});buttons.append(m)}
+  const pending=nameTag(t);if(pending)head.lastChild.append(pending);
   if(moved)head.lastChild.append(el("span",{className:"moved",textContent:"Moved by you",title:"Only in Control Center, until this thread has something new."}));
   const item=(...k)=>{const li=el("li",{className:"t"},...k);li.dataset.id=t.id;return li};
   if(more.compact){
-    const g=mid.firstElementChild;if(g)g.className="gist";
+    const g=mid.firstElementChild;if(g)g.className="gist";const got=buttons.querySelector(".get");if(got)head.firstChild.append(got);
     return item(pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
   if(buttons.childNodes.length)foot.append(buttons);
   return item(pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
@@ -592,7 +620,7 @@ const arrivals=()=>{
 const draw=()=>{
   if(!projects)return;
   const every=projects.flatMap(p=>p.threads);
-  moves(every);cast(every);christen(every);
+  retitle(every);moves(every);cast(every);christen(every);
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
   const shown=projects.filter(p=>!sel.value||p.id===sel.value),q=$("q").value.trim().toLowerCase();
@@ -605,7 +633,8 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.2.1. Plugin by project: "+projects.map(p=>p.name+" "+(p.plugin||"before 0.5")).join(", ")+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
+  const LATEST=[0,7,0],behind=p=>{const v=(p.plugin||"0").split(".").map(Number);for(let n=0;n<3;n++)if((v[n]||0)!==LATEST[n])return(v[n]||0)<LATEST[n];return false},late=projects.filter(behind).length;
+  $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map(p=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:p.plugin||"before 0.5"}),el("span",{textContent:behind(p)?"Behind "+LATEST.join(".")+". Update the plugin, then start a new thread there.":"Up to date"}))));
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
   const live=new Set();
@@ -614,7 +643,7 @@ const draw=()=>{
     a.className=list.length?"":"zero";a.firstChild.textContent=s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t),t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k),was=old?.node.querySelector(".steps"),is=node.querySelector(".steps");if(was?.open&&is)is.open=true;
       cards.set(t.id,{sig,node});return node});
@@ -711,6 +740,12 @@ const settings=()=>{
 $("bell").addEventListener("click",settings);
 $("compact").addEventListener("click",()=>{more={...more,compact:!more.compact};saveMore();draw();lookMore()});
 const lookMore=()=>{$("compact").textContent=more.compact?"Full cards":"Compact view";$("compact").ariaPressed=String(more.compact);hearing()};
+let titling=null;
+const askTitle=t=>{titling=t;const e=nameKept(t),no=e&&named[t.id]?.at===e.at&&named[t.id].isRenamed===false;
+  $("tin").textContent=no?`Claude still calls it "${t.real}". You named it there yourself, so only you can change it, from the thread's menu.`:"The name changes here right away, and in Claude the next time this thread runs. If you named the thread yourself in Claude, only you can change it there.";
+  $("tir").hidden=!e;$("tii").value=t.title;$("titler").showModal();$("tii").select()};
+$("tic").addEventListener("click",()=>$("titler").close());$("tir").addEventListener("click",()=>{setTitle(titling,"");$("titler").close()});
+$("titler").querySelector("form").addEventListener("submit",()=>{const n=$("tii").value.replace(/\s+/g," ").trim();if(titling&&n&&n!==titling.title)setTitle(titling,n)});
 let naming=null;
 const rename=t=>{if(!moreRead)return;naming=t;$("nat").textContent="It works on "+t.title+".";$("nap").replaceChildren(portrait(t.id));$("nai").value=nameOf(t.id);$("namer").showModal();$("nai").select()};
 $("nac").addEventListener("click",()=>$("namer").close());
@@ -784,7 +819,7 @@ let drag=null;
 const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a");return d||(s&&s.id!=="snoozed"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
 $("board").addEventListener("dragstart",e=>e.preventDefault());
 $("board").addEventListener("pointerdown",e=>{
-  if(e.button||e.pointerType==="touch"||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr"))return;
+  if(e.button||e.pointerType==="touch"||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr,.get"))return;
   const li=e.target.closest("li.t"),t=li&&projects.flatMap(p=>p.threads).find(t=>t.id===li.dataset.id);if(t)drag={t,x:e.clientX,y:e.clientY}});
 const endDrag=()=>{if(!drag?.ghost){drag=null;return}drag.ghost.remove();$("drops").hidden=true;document.body.classList.remove("dragging");for(const e of document.querySelectorAll(".over,.lifted"))e.classList.remove("over","lifted");drag=null};
 addEventListener("pointermove",e=>{
@@ -860,8 +895,9 @@ else{
   db.doc("prefs/more").onSnapshot(s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme}};moreRead=true;dress();$("look").disabled=false;
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme}};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage()},()=>{});
+  db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   watchUsage();
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
   readSeen();
@@ -869,7 +905,7 @@ else{
   $("sync").addEventListener("click",async()=>{
     clearTimeout(timer);$("sync").disabled=true;$("sync").lastChild.textContent="Syncing…";before=Object.fromEntries((projects||[]).map(p=>[p.id,p.checkedAt]));
     note="Sync requested. Active threads answer within about 20 seconds.";draw();
-    try{await db.doc("sync/request").set({at:new Date().toISOString()})}catch{note="The sync request could not be saved. Try again.";before=null;$("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();return}
+    try{await askSync()}catch{note="The sync request could not be saved. Try again.";before=null;$("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();return}
     timer=setTimeout(()=>{const n=(projects||[]).filter(p=>p.checkedAt!==before[p.id]).length;before=null;
       note=n?`${n} of ${projects.length} project${projects.length>1?"s":""} synced. Any others update when one of their threads runs.`:"No active thread answered. Each project updates when one of its threads next runs.";
       $("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
