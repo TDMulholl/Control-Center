@@ -59,11 +59,11 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 .pet{flex:none;width:64px;min-height:0;height:64px;padding:0;border:0;background:none;border-radius:4px}.pet:hover{background:var(--hover)}
 .pet canvas,#nap canvas,.toast canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
-.acts{display:flex;flex-wrap:wrap;gap:0 8px}
+.acts,.acts>div{display:flex;flex-wrap:wrap;gap:0 8px}
 .row li.t{padding:3px 4px;align-items:center;gap:10px}.row .pet{width:32px;height:32px}
-.line{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;font-size:14px;min-height:40px}.line a.go{font-size:15px}.line .go,.line .meta,.line .gist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line .gist{margin:0}.line .gist,.line .acts,.line .of,.line .who{display:none}.line .mark{margin:0;min-height:32px;font-size:13px}.line .acts{flex-wrap:nowrap}.of{color:var(--dim);font-size:14px;white-space:nowrap}
+.line{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;font-size:14px;min-height:40px}.line a.go{font-size:15px}.line .go,.line .meta,.line .gist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line .gist{margin:0}.line .gist,.line .acts,.line .of,.line .who{display:none}.line .mark{margin:0;min-height:32px;font-size:13px}.line .acts{flex-wrap:nowrap}.line .acts>div{gap:4px 8px}.of{color:var(--dim);font-size:14px;white-space:nowrap}
 @container (min-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.line .acts{display:flex}.line .who{display:inline}}
-@container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 212px}.line .gist,.line .of{display:block}.line .acts{justify-content:flex-end}}
+@container (min-width:960px){.line{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) 34px 240px}.line .gist,.line .of{display:block}.line .acts,.line .acts>div{justify-content:flex-end}}
 .sec[hidden]{display:none}
 .name a.go{display:inline}.pen{flex:none;display:inline-grid;vertical-align:middle;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin:-1px 0 -3px;background:none;border:0;border-radius:4px;color:var(--dim)}.pen:hover{background:var(--hover);color:var(--ink)}.line .name{display:flex;align-items:center;gap:2px}.line .name a.go{display:block;flex:0 1 auto}@container (max-width:639px){.line .pen{display:none}}@media(pointer:coarse){.pen{width:40px;height:36px;margin:-5px 0 -7px}}
 .pend{font-size:13px;border:1px dashed var(--idle);border-radius:4px;padding:1px 7px}
@@ -126,7 +126,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.3</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver">Version 1.4</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -140,8 +140,8 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section,key}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
-// "sync/request" = {at, names: titles}; "sync/named" = {thread id:{at, isRenamed}}, the plugin's answers (0.7)
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
+// "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
@@ -426,7 +426,16 @@ let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,s
 // A snooze ends at its time, or as soon as the thread says something new.
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
-const movedTo=t=>{const m=more.moves[t.id];return m&&m.key===snoozeKey(t)&&m.to!==state(t)?m.to:""};
+const holds=t=>{const m=more.moves[t.id];return!!m&&(m.key===snoozeKey(t)||m.open===true&&!t.resolved&&new Date(t.lastActivity)-new Date(m.at)<6e4)};
+const movedTo=t=>holds(t)&&more.moves[t.id].to!==state(t)?more.moves[t.id].to:"";
+// Resolved is the only status a thread can set in Claude. A move into or out of it is passed on.
+const toClaude=t=>{const to=movedTo(t),m=more.moves[t.id];return to&&m.at&&(to==="resolved")!==!!t.resolved?{resolved:to==="resolved",at:m.at}:null};
+let movedAnswers={};
+const moveTag=t=>{const w=toClaude(t),tag=(textContent,title)=>el("span",{className:"moved",textContent,title});
+  if(!w)return tag("Moved by you","Only in Control Center, until this thread has something new. Resolved is the only status Claude lets the plugin change.");
+  const no=movedAnswers[t.id]?.at===w.at&&movedAnswers[t.id].isDone===false;
+  if(!no&&Date.now()-new Date(w.at)<12e4)return tag("Updating Claude…",`Asking the thread to ${w.resolved?"resolve":"reopen"} itself in Claude.`);
+  return tag(w.resolved?"Resolved here only":"Reopened here only",(no?"Claude refused the change.":"The thread isn't running, so it could not change its own status.")+` Open it to ${w.resolved?"resolve":"reopen"} it in Claude too.`)};
 const group=t=>{const k=movedTo(t)||state(t),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
 // A name given here shows at once and holds until the thread's name in Claude changes.
 let named={};
@@ -434,7 +443,7 @@ const nameKept=t=>{const e=more.titles[t.id];return e&&t.real!==e.title&&t.real=
 const retitle=list=>{for(const t of list){t.real??=t.title;t.title=nameKept(t)?.title??t.real}};
 const nameTag=t=>{const e=nameKept(t);if(!e)return null;const no=named[t.id]?.at===e.at&&named[t.id].isRenamed===false;
   return el("span",{className:"pend",textContent:no?"Renamed here only":"Not renamed in Claude yet",title:no?`Claude still calls it "${t.real}". You named it there yourself, so only you can change it, from the thread's menu.`:`Claude still calls it "${t.real}" until this thread next runs with plugin 0.7 or later.`})};
-const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}]))});
+const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}])),moves:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,toClaude(t)]).filter(([,m])=>m))});
 const setTitle=(t,title)=>{const m={};for(const x of projects.flatMap(p=>p.threads))if(x.id!==t.id&&nameKept(x))m[x.id]=more.titles[x.id];
   if(title&&title!==t.real)m[t.id]={title,was:t.real,at:new Date().toISOString()};more={...more,titles:m};saveMore();draw();askSync().catch(()=>{})};
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
@@ -472,19 +481,20 @@ const card=(t,shown)=>{
   if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
       el("details",{className:"steps"},el("summary",{textContent:`${n} of ${steps.length} steps done`}),el("ol",{},...steps.map(s=>el("li",{className:s.s,textContent:s.t})))));
   for(const u of i.sum?[]:i.prs||[]){const m=/^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)$/.exec(u);if(m&&k!=="resolved")foot.append(el("a",{className:"pr",href:u,target:"_blank",rel:"noopener",textContent:`${m[1]} PR ${m[2]}`}))}
-  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"});
-  const button=(text,fn)=>{const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);buttons.append(m)};
-  if(k==="review"&&i.raw&&i.lastAt||undo)button(undo?"Move back to review":"Mark reviewed",()=>{mine.add(t.id);reviewed={...reviewed};if(undo)delete reviewed[t.id];else reviewed[t.id]=i.lastAt;save();draw()});
+  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div");
+  const button=(text,fn)=>{const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);own.append(m)};
   const f=["waiting","review","idle"].includes(k)&&i.file;
   if(f)buttons.append(el("a",{className:"get",href:f.u||linkTo(t),target:"_blank",rel:"noopener",title:`${f.label} From ${ago(f.at)}.`,ariaLabel:`${f.t}: ${t.title}`},f.t));
+  if(k==="review"&&i.raw&&i.lastAt||undo)button(undo?"Move back to review":"Mark reviewed",()=>{mine.add(t.id);reviewed={...reviewed};if(undo)delete reviewed[t.id];else reviewed[t.id]=i.lastAt;save();draw()});
   if(k==="snoozed")button("Wake now",()=>setSnooze(t,0));
   if(moreRead&&["waiting","failed","review"].includes(k)){
     const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
-    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});buttons.append(z)}
+    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z)}
   if(moved)button("Undo move",()=>setMove(t,""));
-  if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});buttons.append(m)}
+  if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m)}
+  if(own.childNodes.length)buttons.append(own);
   const pending=nameTag(t);if(pending)head.lastChild.append(pending);
-  if(moved)head.lastChild.append(el("span",{className:"moved",textContent:"Moved by you",title:"Only in Control Center, until this thread has something new."}));
+  if(moved)head.lastChild.append(moveTag(t));
   const item=(...k)=>{const li=el("li",{className:"t"},...k);li.dataset.id=t.id;return li};
   if(more.compact){
     const g=mid.firstElementChild;if(g)g.className="gist";const got=buttons.querySelector(".get");if(got)head.firstChild.append(got);
@@ -633,7 +643,7 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const LATEST=[0,7,0],behind=p=>{const v=(p.plugin||"0").split(".").map(Number);for(let n=0;n<3;n++)if((v[n]||0)!==LATEST[n])return(v[n]||0)<LATEST[n];return false},late=projects.filter(behind).length;
+  const LATEST=[0,8,0],behind=p=>{const v=(p.plugin||"0").split(".").map(Number);for(let n=0;n<3;n++)if((v[n]||0)!==LATEST[n])return(v[n]||0)<LATEST[n];return false},late=projects.filter(behind).length;
   $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map(p=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:p.plugin||"before 0.5"}),el("span",{textContent:behind(p)?"Behind "+LATEST.join(".")+". Update the plugin, then start a new thread there.":"Up to date"}))));
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
@@ -643,7 +653,7 @@ const draw=()=>{
     a.className=list.length?"":"zero";a.firstChild.textContent=s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k),was=old?.node.querySelector(".steps"),is=node.querySelector(".steps");if(was?.open&&is)is.open=true;
       cards.set(t.id,{sig,node});return node});
@@ -811,9 +821,10 @@ setInterval(()=>{if(!still)$("sign").classList.toggle("blink",Date.now()%5200<20
 // ---- Dragging a card to another status
 const TARGETS=S.filter(([k])=>k!=="snoozed");
 const setMove=(t,to)=>{
-  const m={};for(const x of projects.flatMap(p=>p.threads))if(more.moves[x.id]?.key===snoozeKey(x)&&x.id!==t.id)m[x.id]=more.moves[x.id];
-  const z={...more.snooze};delete z[t.id];if(to&&to!==state(t))m[t.id]={to,key:snoozeKey(t)};
-  mine.add(t.id);more={...more,moves:m,snooze:z};saveMore();draw()};
+  const m={};for(const x of projects.flatMap(p=>p.threads))if(holds(x)&&x.id!==t.id)m[x.id]=more.moves[x.id];
+  const z={...more.snooze};delete z[t.id];const asked=!!toClaude(t);if(to&&to!==state(t))m[t.id]={to,key:snoozeKey(t),at:new Date().toISOString(),open:!!t.resolved};
+  mine.add(t.id);more={...more,moves:m,snooze:z};saveMore();draw();
+  if(toClaude(t)){askSync().catch(()=>{});setTimeout(draw,121e3)}else if(asked)askSync().catch(()=>{})};
 $("drops").append(...TARGETS.map(([k,,c,n])=>{const d=el("div",{textContent:n});d.dataset.to=k;d.style.setProperty("--c",`var(--${c})`);return d}));
 let drag=null;
 const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a");return d||(s&&s.id!=="snoozed"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
@@ -897,6 +908,7 @@ else{
     const v=s.exists&&s.data()||{};
     more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme}};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage()},()=>{});
+  db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   watchUsage();
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});

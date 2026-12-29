@@ -2,17 +2,22 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.7.1'
+const VERSION = '0.8.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
 let pageId = ''
 let lookedAt = 0
+let creating: Promise<string> | undefined
 // A thread's state settles a little after its turn starts or ends.
 const DELAYS_MS = [2_000, 25_000]
 // How often to look for a press of the page's Sync now button, and for how long after the last turn.
 const POLL_MS = 15_000
 const POLL_FOR_MS = 60 * 60_000
+// After that it looks less often, so a card moved later still changes the thread in Claude.
+const SLOW_POLL_MS = 5 * 60_000
+const SLOW_POLL_FOR_MS = 12 * 60 * 60_000
+let lastPollAt = 0
 // Catches changes that happen without a turn, such as a thread resolved by hand.
 const REFRESH_MS = 5 * 60_000
 const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
@@ -28,6 +33,9 @@ let projectId = ''
 // This session's own thread, the only one it can rename.
 let ownThread = ''
 let ownTitle = ''
+let ownResolved = false
+let ownActiveAt = 0
+let turnStartedAt = 0
 
 type Rec = Record<string, unknown>
 const obj = (v: unknown): Rec => (v !== null && typeof v === 'object' ? (v as Rec) : {})
@@ -96,12 +104,39 @@ async function call($: EngineInterface, server: string, tool: string, args: Rec)
   return texts
 }
 
-async function findPage($: EngineInterface): Promise<string> {
+// First use: publishes the page this plugin ships, private to the person, with a database only they can read.
+async function createPage($: EngineInterface): Promise<string> {
+  const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
+  const made = parseJson((await call($, 'claude-artifacts', 'publish_version', { title: TITLE, icon: 'dashboard', content })).join('\n'))
+  const slug = str(made.slug)
+  if (!slug) throw new Error('the page could not be created')
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { version } = parseJson((await call($, 'claude-artifacts', 'read_declaration', { slug })).join('\n'))
+      await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] } } })
+      return slug
+    } catch (error) {
+      if (attempt >= 2) throw error
+    }
+  }
+}
+
+async function findPage($: EngineInterface, canCreate = false): Promise<string> {
   if (pageId) return pageId
   const now = await $.clock.now()
   if (now - lookedAt >= LOOK_AGAIN_MS) {
     const found = parseJson((await call($, 'claude-artifacts', 'list_artifacts', { query: TITLE })).join('\n')).artifacts
-    pageId = str((Array.isArray(found) ? found.map(obj) : []).find(a => a.rel === 'mine' && a.title === TITLE)?.slug)
+    if (pageId) return pageId
+    if (!Array.isArray(found)) throw new Error('the list of artifacts could not be read')
+    const mine = found.map(obj).filter(a => a.rel === 'mine' && a.title === TITLE)
+    // Two sessions can create the page at once: every session then uses the same one.
+    pageId = mine.filter(a => a.soft_deleted !== true).map(a => str(a.slug)).sort()[0] ?? ''
+    // A page the person deleted stays deleted.
+    // Reports can overlap: one creation serves them all.
+    if (!pageId && mine.length === 0 && canCreate) {
+      creating ??= createPage($).finally(() => { creating = undefined })
+      pageId = await creating
+    }
     if (!pageId) lookedAt = now
   }
   if (!pageId) throw new Error(`no artifact of yours is titled ${TITLE}`)
@@ -115,13 +150,17 @@ async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; d
 
 // The page writes sync/request when the button is pressed. The first look only notes what is there.
 async function checkRequest($: EngineInterface): Promise<void> {
-  if ((await $.clock.now()) - lastTurnAt > POLL_FOR_MS) return
+  const now = await $.clock.now()
+  const quiet = now - lastTurnAt
+  if (quiet > SLOW_POLL_FOR_MS || (quiet > POLL_FOR_MS && now - lastPollAt < SLOW_POLL_MS)) return
+  lastPollAt = now
   const { data } = await readDoc($, 'sync/request')
   const at = str(data.at)
   const isNew = seenRequest !== undefined && at !== seenRequest
   seenRequest = at
   await rename($, obj(data.names))
-  if (isNew) await report($)
+  const isMoved = await move($, obj(data.moves))
+  if (isNew || isMoved) await report($)
 }
 
 // The page keeps the names the person gave there: {thread id: {title, at}}. A thread can only rename itself,
@@ -145,12 +184,29 @@ export async function rename($: EngineInterface, names: Rec): Promise<void> {
   await $.store.set('named', at)
 }
 
+// Cards dragged into or out of Resolved: {thread id: {resolved, at}}. A thread can only resolve or reopen itself.
+// A move made before the thread's latest turn is out of date, because the thread has something new.
+async function move($: EngineInterface, moves: Rec): Promise<boolean> {
+  const want = obj(moves[ownThread])
+  const at = str(want.at)
+  if (!ownThread || !at || typeof want.resolved !== 'boolean' || (await $.store.get('moved')) === at) return false
+  if ((turnStartedAt || ownActiveAt) > Date.parse(at) || want.resolved === ownResolved) return false
+  const isDone = await call($, 'hearthbot', 'set_thread_resolved', { resolved: want.resolved }).then(() => true, () => false)
+  if (isDone) ownResolved = want.resolved
+  await $.store.set('moved', at)
+  await merge($, 'sync/moved', async () => ({ [ownThread]: { at, isDone } }))
+  return isDone
+}
+
 async function findOwn($: EngineInterface, sessions: Map<string, string>, threads: Rec[]): Promise<void> {
   if (!ownThread) {
     const id = str(obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr).id)
     ownThread = [...sessions].find(([, session]) => session === id)?.[0] ?? ''
   }
-  ownTitle = str(threads.find(t => t.id === ownThread)?.title)
+  const own = obj(threads.find(t => t.id === ownThread))
+  ownTitle = str(own.title)
+  ownResolved = own.resolved === true
+  ownActiveAt = Date.parse(str(own.lastActivity)) || 0
 }
 
 async function projectName($: EngineInterface, id: string): Promise<string> {
@@ -181,6 +237,7 @@ export async function report($: EngineInterface): Promise<string> {
   const key = /^cmsg_(\w{24})/.exec(str(threads[0]?.id))?.[1]
   if (!key) return 'not in a project'
   const id = `chan_${key}`
+  await findPage($, true)
   const name = await projectName($, id)
   const path = `projects/${id}`
   // Read messages only where something can have changed, and keep the rest from the last report.
@@ -294,6 +351,7 @@ export const register: Register = on => {
     return result
   })
   on('turn.start', async ($, e, next) => {
+    turnStartedAt = await $.clock.now()
     const result = await next(e)
     schedule($)
     return result

@@ -53,7 +53,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.7.1')
+  expect(op.data.plugin).toBe('0.8.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -98,5 +98,66 @@ for (const refuses of [false, true]) {
     await settle()
     expect(renames).toEqual(['New name'])
     expect(answers).toEqual([{ [`cmsg_${K}abc`]: { at: 'A1', isRenamed: !refuses } }])
+  })
+}
+
+// One session in the project, with a store that lasts and answers a test can change.
+async function run($: any, on: any, answer: (tool: string, args: any) => { texts: string[]; isError?: boolean } | undefined): Promise<{ tool: string; args: any }[]> {
+  const calls: { tool: string; args: any }[] = []
+  const held = new Map<string, any>()
+  on('clock.now', () => ({ value: Date.parse('2026-12-29T05:00:30Z') }))
+  on('clock.after', () => ({ value: undefined }) as any)
+  on('clock.every', () => ({ value: undefined }) as any)
+  on('fs.exists', () => ({ value: true }))
+  on('fs.read', () => ({ value: '<!DOCTYPE html><title>Control Center</title>' }) as any)
+  on('session.usage', () => ({ value: { startedAt: 0, context: {}, rateLimits: [] } }) as any)
+  on('store.get', (_: any, e: any) => ({ value: held.get(e.key) }) as any)
+  on('store.set', (_: any, e: any) => { held.set(e.key, e.value); return { value: undefined } as any })
+  on('session.messages', () => ({ value: [] }) as any)
+  on('mcp.call', (_: any, e: any) => {
+    calls.push({ tool: e.tool, args: e.args })
+    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_1"}}' : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'] }
+    return { value: { content: texts.map(text => ({ type: 'text', text })), isError } } as any
+  })
+  on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
+  for (let n = 0; n < 2; n++) {
+    await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+    for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 10))
+  }
+  return calls
+}
+const asked = (moves: any) => (tool: string, args: any) => (tool === 'db_get' && args.path === 'sync/request' ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ at: 'R1', moves })] } : undefined)
+const movedRows = (calls: any[]) => calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path === 'sync/moved').map(c => c.args.ops[0].data)
+
+test('resolves its own thread once when its card is moved to Resolved', async ($, on) => {
+  const at = '2026-12-29T05:00:20Z'
+  const calls = await run($, on, asked({ [`cmsg_${K}abc`]: { resolved: true, at }, [`cmsg_${K}def`]: { resolved: false, at } }))
+  expect(calls.filter(c => c.tool === 'set_thread_resolved').map(c => c.args)).toEqual([{ resolved: true }])
+  expect(movedRows(calls)).toEqual([{ [`cmsg_${K}abc`]: { at, isDone: true } }])
+})
+test('says so when Claude refuses the move', async ($, on) => {
+  const at = '2026-12-29T05:00:20Z'
+  const request = asked({ [`cmsg_${K}abc`]: { resolved: true, at } })
+  const calls = await run($, on, (tool, args) => (tool === 'set_thread_resolved' ? { texts: ['no'], isError: true } : request(tool, args)))
+  expect(movedRows(calls)).toEqual([{ [`cmsg_${K}abc`]: { at, isDone: false } }])
+})
+test('ignores a move made before the thread did something new', async ($, on) => {
+  const calls = await run($, on, asked({ [`cmsg_${K}abc`]: { resolved: true, at: '2026-12-29T04:00:00Z' } }))
+  expect(calls.some(c => c.tool === 'set_thread_resolved')).toBe(false)
+  expect(calls.some(c => c.tool === 'publish_version')).toBe(false)
+})
+test('creates the page on first use, private with a database', async ($, on) => {
+  const calls = await run($, on, tool => tool === 'list_artifacts' ? { texts: ['{"artifacts":[{"slug":"x","title":"Control Center","rel":"shared"}]}'] } : tool === 'publish_version' ? { texts: ['{"slug":"new-1","version":"v1"}'] } : tool === 'read_declaration' ? { texts: ['{"version":"v1"}'] } : undefined)
+  const made = calls.filter(c => c.tool === 'publish_version')
+  expect(made.length).toBe(1)
+  expect(made[0]!.args.title).toBe('Control Center')
+  const declared = calls.filter(c => c.tool === 'declare_capabilities').map(c => c.args)
+  expect(declared).toEqual([{ slug: 'new-1', base_version: 'v1', capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] } } }])
+  expect(calls.some(c => c.tool === 'db_write' && c.args.slug === 'new-1')).toBe(true)
+})
+for (const [name, list] of [['a deleted page', { texts: ['{"artifacts":[{"slug":"x","title":"Control Center","rel":"mine","soft_deleted":true}]}'] }], ['a list that failed', { texts: ['busy'] }]] as const) {
+  test(`does not create a page after ${name}`, async ($, on) => {
+    const calls = await run($, on, tool => (tool === 'list_artifacts' ? { texts: [...list.texts] } : undefined))
+    expect(calls.some(c => c.tool === 'publish_version')).toBe(false)
   })
 }

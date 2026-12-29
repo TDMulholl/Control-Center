@@ -2,6 +2,17 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.4
+
+- Moving a card into or out of Resolved resolves or reopens the thread in Claude. Other statuses can't be changed from outside, so those moves still show only on the page. Needs plugin 0.8.0.
+- A card says when a move applies only on the page, for example because the thread is no longer running.
+- The download button is always first, and Mark reviewed and Snooze stay together.
+
+Plugin 0.8.0:
+
+- Creates the Control Center page on first use, so nothing has to be published by hand.
+- A description within the marketplace's 500 characters.
+
 ## Plugin 0.7.1
 
 - Removed the icon setting, which claude.ai does not support and warned about.
