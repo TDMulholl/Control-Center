@@ -122,7 +122,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.2</span><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver">Version 1.2.1</span><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -605,7 +605,7 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.2"+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
+  const old=projects.filter(p=>!p.raw).map(p=>p.name);$("ver").textContent="Version 1.2.1. Plugin by project: "+projects.map(p=>p.name+" "+(p.plugin||"before 0.5")).join(", ")+(old.length?". For full details, start a new thread in "+old.join(", ")+" once the plugin is saved.":"");
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
   const live=new Set();

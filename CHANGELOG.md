@@ -2,6 +2,10 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.2.1
+
+- The bottom of the page lists the plugin version each project is running.
+
 ## Plugin 0.6.1
 
 - This repository is now a plugin marketplace, so claude.ai can keep the plugin up to date.
