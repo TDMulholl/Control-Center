@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
@@ -14,10 +14,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,syste
 main{max-width:1760px;margin:auto;padding:34px 16px 48px}
 #top{position:sticky;top:0;z-index:5;color-scheme:dark;background:var(--k0);color:var(--on);--ink:var(--on);--bg:var(--k1);--dim:var(--k6);--hover:var(--k4);--idle:var(--k5)}
 #band,#rail>*{max-width:1760px;margin:auto;padding:0 16px}
-#band{display:flex;align-items:center;gap:var(--g5);height:84px}
-h1{margin:0;line-height:0}#sign{display:block;width:auto;height:39px;overflow:visible}
-#brand{flex:0 1 auto}#news{margin:5px 0 0;color:var(--dim);font-size:var(--f2);line-height:1.3}
-#scene{flex:1;height:84px;overflow:hidden}#crew{display:block;image-rendering:pixelated}
+#band{display:flex;gap:var(--g5);height:156px}
+h1{margin:0;line-height:0}#sign{display:block;width:auto;height:48px;overflow:visible}
+#brand{flex:0 0 auto;max-width:380px;align-self:center}#news{margin:5px 0 0;color:var(--dim);font-size:var(--f2);line-height:1.3}
+#scene{flex:1;overflow:hidden;border:solid var(--k5);border-width:0 3px}#crew{display:block;image-rendering:pixelated}
 #rail{background:var(--k1);border-top:3px solid var(--k2)}#rail>div{display:flex;align-items:center;gap:var(--g2);min-height:46px}
 dt{font-size:var(--f1)}dd{margin:0}
 #fu:not(:empty)::before{content:" · "}
@@ -25,7 +25,15 @@ footer{margin-top:32px;font-size:var(--f1);color:var(--dim);display:flex;flex-wr
 .need{margin:6px 0 0;font-size:var(--f3);overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:var(--f2)}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:var(--r1);padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:var(--g2);background:var(--k0);color:var(--on);border:0;border-bottom:4px solid var(--k2);border-radius:var(--r2);min-height:var(--ctl);padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
-@media(max-width:560px){#band{height:auto;min-height:64px;padding-block:4px;gap:var(--g2)}#brand{flex:1 1 0}#scene{height:64px;flex:0 0 112px}#sign{height:auto;width:100%;max-width:210px}#news{font-size:var(--f1);margin-top:2px}}
+/* On phones and narrow pages the robots get a low strip of their own under the title. A screen too short for the tall room, such as a phone on its side, keeps the strip beside the title. */
+@media(max-height:500px){#band{height:84px}#sign{height:39px}#scene{border:0}}
+@media(max-width:560px),(max-width:860px) and (min-height:501px){#band{display:block;height:auto;padding-block:6px 0}#brand{max-width:none}#sign{height:28px}#news{font-size:var(--f1);margin:4px 0}#scene{height:84px;border:0}}
+/* The label of a robot in the header: its name, thread and status, in the style of the name tags. */
+#tip{position:absolute;z-index:9;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:11px 12px 9px;display:grid;gap:1px;color:#f1f3f6;text-decoration:none;font-size:var(--f2);line-height:1.35;background:linear-gradient(var(--skin) 0 5px,#232a36 5px);border-radius:var(--r1);box-shadow:0 6px 18px #0009}
+#tip[hidden]{display:none}#tip::before{content:"";position:absolute;top:-8px;left:calc(var(--at) - 10px);width:20px;height:8px;border:solid #8797a8;border-width:0 2px}
+#tip b{font-size:var(--f3);font-weight:800}#tip .th{font-weight:600}#tip .st{display:flex;align-items:center;gap:6px}#tip .st i{width:9px;height:9px;background:var(--c);flex:none}
+#tip .to{margin-top:7px;padding-top:7px;border-top:1px solid #465062;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+li.t.found{outline:3px solid var(--k5);outline-offset:4px;border-radius:var(--r1)}
 .late{color:var(--ink);font-weight:600}.job{color:var(--build);font-weight:600}.building{--c:var(--build)}.building .late{color:var(--wait)}
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:var(--r2);min-height:var(--ctl);padding:0 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
@@ -90,13 +98,13 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .uses{margin:4px 0 0}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:var(--g1) var(--g2);min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:var(--f3);font-weight:600}
 .mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g6);margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
 .uses[open] .mini{display:none}
+/* Phones have the limits on the wall screens only. */
+@media(max-width:560px),(max-height:500px) and (pointer:coarse){#usage{display:none}}
 .mini>span{display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto;gap:0 var(--g2);align-items:center;align-content:center;font-size:var(--f2)}.mini b{font-weight:800;min-width:2.4em;text-align:right}.mini .bar{height:8px;margin:0}.mini small{font-size:var(--f2);color:var(--dim);white-space:nowrap}.mini em{grid-column:1/-1;font-style:normal;font-weight:600;font-size:var(--f2);color:var(--fail)}
 #gauges{display:flex;flex-wrap:wrap;gap:var(--g3) var(--g6);padding-top:4px}
 .gauge{flex:1 1 320px}.gauge .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--g2)}.gauge .top b{font-size:var(--f5);line-height:1.1;font-weight:800}.gauge .top span{font-weight:600;white-space:nowrap}.gauge .top small{margin-left:auto;font-size:var(--f2);color:var(--dim);text-align:right}
 .bar{position:relative;height:16px;margin:6px 0;background:var(--line);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}.bar .to{background:repeating-linear-gradient(90deg,var(--c) 0 4px,#0000 4px 8px);opacity:.75}
 .gauge p{margin:0;font-size:var(--f3)}.gauge .pace{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g2);font-size:var(--f2);color:var(--dim);margin-top:4px}.pace input{flex:none;width:64px;min-height:var(--ctl);padding:0 6px}.pace select{flex:none;min-height:var(--ctl);padding:0 4px}.pace .sum,.pace .chg{display:none}.pace .chg{color:var(--ink)}
-@media(max-width:560px){#gauges{gap:var(--g5)}.gauge .top small{flex:1 0 100%;margin:0;text-align:left}.gauge .top b{margin-left:auto}.gauge .bar{height:14px}.gauge .pace{gap:0 var(--g2);margin-top:2px}.gauge .st{order:-1;flex:1 0 100%}.gauge .pace .sum,.gauge .pace .chg{display:inline-block}.pace:not(.edit)>:is(label,input,select){display:none}.pace.edit .sum{display:none!important}
-.uses:not([open])>summary h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mini{grid-template-columns:minmax(0,1fr);gap:var(--g1);margin:0}.mini>span{min-height:26px;grid-template-columns:52px 2.5em minmax(40px,1fr) auto}.mini b{min-width:0}.mini small{text-align:left}.mini em{margin-bottom:4px}}
 li.t{touch-action:auto}li.t a.go{-webkit-user-drag:none}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}.lifted{opacity:.35}
 #ghost{position:fixed;z-index:20;pointer-events:none;left:0;top:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--g1);max-width:280px;font-weight:600;font-size:var(--f2)}#ghost canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}#ghost span{max-width:100%;background:var(--k0);color:var(--on);border-radius:var(--r1);padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #drops{position:fixed;inset:auto 0 0 0;z-index:15;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g1);padding:10px 12px 12px;background:var(--k1);color:var(--on)}#drops[hidden]{display:none}#drops div{border-top:8px solid var(--c);background:var(--k3);border-radius:0 0 var(--r1) var(--r1);padding:12px 4px;text-align:center;font-weight:600;font-size:var(--f2);overflow:hidden;text-overflow:ellipsis}#drops .over{background:var(--on);color:var(--k1)}.sec.over>summary{background:var(--hover);outline:3px dashed var(--c);outline-offset:2px}
@@ -158,7 +166,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.3</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.4</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -177,7 +185,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, idleAt:when Idle was last open, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
@@ -495,7 +503,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.11.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.12.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -615,6 +623,7 @@ const roam=(w,crewIds)=>{
   for(const[id,a]of actors){
     if(party(id)){a.walk=false;continue}
     if(tricking(a))continue;
+    if(held===id){a.walk=false;continue}
     if(a.spot>=0&&a.via==null)a.to=x(a.spot);
     const to=a.via??a.to,d=to-a.x;
     if(Math.abs(d)>1){a.walk=true;a.dir=Math.sign(d);a.x+=a.dir*2;continue}
@@ -623,26 +632,91 @@ const roam=(w,crewIds)=>{
     if(a.walk||!a.until){a.walk=false;a.until=t+9e3+Math.random()*16e3}
     else if(t>a.until&&a.pose!=="failed"&&a.pose!=="stopped"){const n=pick(free());if(n!==undefined&&Math.random()<.7){a.spot=n;a.to=x(n)}else a.via=Math.random()*(w-32)|0;a.until=0}
   }};
+// The usage screens on the wall are written in 5x7 letters.
+const TINY={0:"01110100011001110101110011000101110",1:"00100011000010000100001000010001110",2:"01110100010000100010001000100011111",3:"11111000100010000010000011000101110",4:"00010001100101010010111110001000010",5:"11111100001111000001000011000101110",6:"00110010001000011110100011000101110",7:"11111000010001000100010000100001000",8:"01110100011000101110100011000101110",9:"01110100011000101111000010001001100",
+"%":"11000110010001000100010001001100011","-":"00000000000000011111000000000000000",H:"10001100011000111111100011000110001",O:"01110100011000110001100011000101110",U:"10001100011000110001100011000101110",R:"11110100011000111110101001001010001",W:"10001100011000110101101011010101010",E:"11111100001000011110100001000011111",K:"10001100101010011000101001001010001",L:"10000100001000010000100001000011111",Y:"10001100011000101010001000010000100",S:"01111100001000001110000010000111110",T:"11111001000010000100001000010000100",I:"01110001000010000100001000010001110",N:"10001100011100110101100111000110001",D:"11100100101000110001100011001011100",F:"11111100001000011110100001000010000",A:"01110100011000111111100011000110001",M:"10001110111010110101100011000110001"," ":""};
+const write=(R,text,x,y,k,s=1)=>{for(const ch of text){const m=TINY[ch]||"";for(let i=0;i<m.length;i++)if(m[i]==="1")R(x+i%5*s,y+(i/5|0)*s,s,s,k);x+=(ch===" "?3:6)*s}return x};
+const wide5=t=>[...t].reduce((n,c)=>n+(c===" "?3:6),-1);
+const gaugeOf=k=>{const f=forecast(k);if(!f)return{pct:"--%",used:0,k:"#8d95a1",reset:""};const out=!f.over&&f.full&&f.full<f.reset,h=(f.reset-Date.now())/36e5;return{pct:Math.round(f.used)+"%",used:Math.min(100,f.used),k:out||f.used>=90?"#ff7a73":k==="five_hour"?"#7aabff":"#c3a3ff",reset:f.over?"":h<1?Math.max(1,Math.round(h*60))+" MIN":h<48?Math.round(h)+" H":Math.round(h/24)+" DAYS"}};
+// Worked out again when a reading arrives, and every 10 seconds.
+let gaugeAt=0,gauges={};const readGauges=()=>{if(Date.now()-gaugeAt>1e4){gaugeAt=Date.now();gauges={five_hour:gaugeOf("five_hour"),seven_day:gaugeOf("seven_day")}}return gauges};
+const SCREENS=[["five_hour","5-HOUR"],["seven_day","WEEKLY"]];
+// Low room, on phones and narrow pages: each screen is one line, with a bar that takes what is left.
+const lowWall=(R,w,n)=>{
+  const each=Math.min(112,Math.floor((w-6)/2)),q=readGauges();
+  SCREENS.forEach(([k,name],i)=>{const g=q[k],x=2+i*(each+2);R(x,0,each,13,SHADE[4]);R(x+1,1,each-2,11,SHADE[2]);
+    let c=write(R,each<100?["5H","WEEK"][i]:name,x+4,3,"#f2fbf8")+2;write(R,g.pct,c,3,g.k);const b=c+(wide5("100%")+5),bw=x+each-4-b;if(bw>5){R(b,4,bw,5,SHADE[3]);R(b,4,Math.max(1,Math.round(bw*g.used/100)),5,g.k)}});
+  for(let x=2+2*(each+2)+8,m=0;x+26<w;x+=34,m++){R(x,1,26,1,SHADE[3]);R(x,11,26,1,SHADE[3]);R(x,1,1,11,SHADE[3]);R(x+25,1,1,11,SHADE[3]);for(let l=0;l<3;l++)R(x+5+l*6,5,3,3,(n>>3)%5===(m+l)%5?["#7be0c3","#ffcf5a","#ff8a5c"][l]:SHADE[3])}};
+const blend=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
+// The tall room has big screens and a window that follows the time of day: hour, top and bottom of the sky.
+const hourNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
+const SKY=[[0,"#0b1030","#1b2350"],[5.5,"#1b2350","#51407a"],[7,"#5a6fb8","#ffb27a"],[9,"#4fa3e8","#bfe4ff"],[16,"#4fa3e8","#cfe8ff"],[18.5,"#5a4a9a","#ff8a5c"],[20.5,"#141a44","#3a2f6a"],[24,"#0b1030","#1b2350"]];
+const dark=h=>h<6||h>20?1:h<8?(8-h)/2:h>18?(h-18)/2:0;
+const highWall=(R,w,h,n)=>{
+  const H=hourNow(),night=dark(H),q=readGauges(),floor=h-13;
+  R(0,0,w,h,blend(SHADE[0],SHADE[1],.45));for(let x=30;x<w;x+=60)R(x,0,1,floor,blend(SHADE[0],SHADE[1],.75));
+  // floor with boards
+  R(0,floor,w,13,SHADE[1]);R(0,floor,w,1,SHADE[4]);for(let x=12;x<w;x+=40){R(x,floor+1,1,5,SHADE[2]);R(x+20,floor+6,1,7,SHADE[2])}R(0,floor+6,w,1,SHADE[2]);
+  const each=Math.min(104,Math.floor((w-8)/2));
+  SCREENS.forEach(([k,name],i)=>{const g=q[k],x=3+i*(each+4);R(x+8,0,2,3,SHADE[5]);R(x+each-10,0,2,3,SHADE[5]);R(x,3,each,33,SHADE[5]);R(x+1,4,each-2,31,SHADE[2]);
+    write(R,name,x+5,7,"#f2fbf8");if(g.reset){write(R,"RESETS",x+58,7,SHADE[6]);write(R,g.reset,x+58,16,SHADE[6])}
+    write(R,g.pct,x+5,16,g.k,2);const b=x+58,bw=x+each-5-b;R(b,26,bw,5,SHADE[3]);R(b,26,Math.max(1,Math.round(bw*g.used/100)),5,g.k)});
+  let x=3+2*(each+4)+8;const ww=78;
+  if(x+ww<w){
+    let i=0;while(SKY[i+1][0]<H)i++;const[a,b]=[SKY[i],SKY[i+1]],t=(H-a[0])/(b[0]-a[0]),up=blend(a[1],b[1],t),low=blend(a[2],b[2],t);
+    R(x,3,ww,33,"#8c6a4a");R(x+2,5,ww-4,29,up);for(let y=0;y<29;y++)R(x+2,5+y,ww-4,1,blend(up,low,Math.round(y/4)/7));
+    if(night>.4)for(let s=0;s<16;s++)if((n>>2)%9!==s%9)R(x+4+(s*29)%(ww-9),7+(s*13)%15,1,1,"#fff");
+    const day=H>6&&H<19,p=day?(H-6)/13:((H+24-19)%24)/11,sx=Math.round(x+6+p*(ww-20)),sy=Math.round(23-16*Math.sin(Math.PI*Math.min(1,p)));
+    if(day){R(sx+1,sy,6,8,"#ffd45a");R(sx,sy+1,8,6,"#ffd45a");R(sx+2,sy+2,3,3,"#fff0b0")}else{R(sx+1,sy,6,8,"#eef2ff");R(sx,sy+1,8,6,"#eef2ff");R(sx+4,sy+1,4,5,up)}
+    if(day){const c=x+3+((n>>3)%(ww+10));for(const[dx,dy,cw]of[[0,2,14],[3,0,7]]){const l=Math.max(x+2,c+dx-8),r=Math.min(x+ww-2,c+dx-8+cw);if(r>l)R(l,10+dy,r-l,3,"#ffffffcc")}}
+    const hill=blend("#2f7d4a","#101c33",night);for(let c=0;c<ww-4;c++){const y=Math.round(5+3*Math.sin(c/9)+2*Math.sin(c/4+1));R(x+2+c,34-y,1,y,hill)}
+    if(night>.4)for(const c of[14,17,41,60])R(x+2+c,30,1,1,"#ffcf5a");
+    R(x+ww/2-1,5,2,29,"#8c6a4a");R(x-2,36,ww+4,2,"#a9825c")}
+  const on=[[3,each],[7+each,each],...x+ww<w?[[x,ww]]:[]];x+=ww+14;
+  // shelf with plants and books, then lamps
+  if(x+44<w){R(x,24,44,2,"#a9825c");R(x+4,26,2,3,"#8c6a4a");R(x+38,26,2,3,"#8c6a4a");["#ff5a52","#6aa8ff","#ffcf5a","#5bd68a","#c48bff"].forEach((k,i)=>R(x+4+i*3,24-9-(i%2),3,9+(i%2),k));R(x+26,18,8,6,"#c9552d");R(x+25,17,10,2,"#ff8a5c");for(const[a,b,c,d]of[[29,8,2,9],[26,10,3,3],[32,9,3,3],[25,13,4,2],[31,13,4,2]])R(x+a,b,c,d,"#5bd68a")}
+  return{night,on}};
+const lamps=(g,R,w,h,night,lit)=>{for(let x=310;x<w-20;x+=150){R(x+5,0,2,4,SHADE[5]);R(x,4,12,3,SHADE[6]);R(x+3,7,6,2,night>.3?"#ffe9a0":SHADE[4])}
+  if(night<=0)return;g.save();g.globalAlpha=.34*night;g.fillStyle="#05060f";g.beginPath();g.rect(0,0,w,h);for(const x of lit)g.rect(x[0],3,x[1],33);g.fill("evenodd");g.globalAlpha=.13*night;g.fillStyle="#ffe9a0";for(let x=310;x<w-20;x+=150){g.beginPath();g.moveTo(x+2,9);g.lineTo(x+10,9);g.lineTo(x+44,h);g.lineTo(x-32,h);g.fill()}g.restore()};
+// Flags go up when no thread in any project is waiting or failed.
+let calm=false;const bunting=(R,w,top)=>{const C=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];for(let x=0;x<w;x++)R(x,top+Math.round(3*Math.sin(Math.PI*(x%48)/48)),1,1,"#f2fbf8");for(let x=4,i=0;x<w;x+=8,i++){const s=Math.round(3*Math.sin(Math.PI*((x+2)%48)/48));for(let r=0;r<4;r++)R(x+Math.ceil(r/2),top+1+s+r,Math.max(1,5-2*Math.ceil(r/2)),1,C[i%5])}};
 const room=()=>{
   const c=$("crew"),box=$("scene"),z=2,w=Math.floor(box.clientWidth/z),h=Math.floor(box.clientHeight/z);
   if(w<24)return;
   if(c.width!==w||c.height!==h||c.dataset.z!==""+z){c.width=w;c.height=h;c.dataset.z=z;c.style.width=w*z+"px";c.style.height=h*z+"px"}
-  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)};
-  g.clearRect(0,0,w,h);
-  for(let x=2,m=0;x<w;x+=30,m++){
-    R(x,1,20,11,SHADE[1]);R(x+1,2,18,9,SHADE[3]);
-    for(let k=0;k<18;k++){const v=m%3===1?((k*7+m)%5)+(k+(n>>2))%3:Math.round(3+2.6*Math.sin((k+(n>>1)+m*5)/2.3));if(m%3!==2)R(x+1+k,10-Math.min(8,v),1,m%3===1?Math.min(8,v):1,SHADE[8])}
-    if(m%3===2)for(let l=0;l<4;l++)R(x+3,3+l*2,4+((l*5+(n>>3))%9),1,SHADE[8]);
-    R(x+23,3,2,2,(n>>2)%4===m%4?"#7be0c3":SHADE[3]);R(x+23,7,2,2,(n>>3)%3===m%3?"#ffcf5a":SHADE[3])}
+  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)},tall=h>60;
+  g.clearRect(0,0,w,h);let lit=null;
+  if(tall)lit=highWall(R,w,h,n);else lowWall(R,w,n);
+  if(lit){lamps(g,R,w,h,lit.night,lit.on);if(calm)bunting(R,w,38)}
   roam(w,crew.length?crew:["quiet"]);
-  for(const[id,a]of[...actors].sort((p,q)=>!!p[1].walk-!!q[1].walk)){
-    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8;
-    g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,h-32,32,32);g.restore()}};
+  // In the tall room, a robot on the move steps to the front of the floor and passes the ones at work.
+  for(const a of actors.values()){const to=tall&&a.walk&&!still?7:0;a.dy=still?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
+  for(const[id,a]of[...actors].sort((p,q)=>(p[1].dy||0)-(q[1].dy||0)||!!p[1].walk-!!q[1].walk)){
+    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=h-32-(tall?8:0)+a.dy;
+    g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
+  hang()};
 setInterval(()=>{if(!document.hidden&&(!still||[...actors.values()].some(a=>a.trick)))room()},100);
+const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2,y=(b.bottom-e.clientY)/2;if(y>42)return;return[...actors].map(([id,a])=>Object.assign(a,{id})).filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>(q.dy||0)-(p.dy||0)||!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
 // Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
-const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2;return[...actors.values()].filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
-$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return;const can=onesOn("trick"),other=can.filter(v=>v!==a.trick?.v),all=other.length?other:can;if(!all.length)return;a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()});
-$("crew").addEventListener("pointermove",e=>{$("crew").style.cursor=robotAt(e)?"pointer":""});
+const trickOf=a=>{const can=onesOn("trick"),other=can.filter(v=>v!==a.trick?.v),all=other.length?other:can;if(!all.length)return;a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()};
+// Pointing at a robot, or tapping it, hangs a label under it that leads to its card. The robot stands still while the label shows.
+let held=null,bye=0;const tip=el("a",{id:"tip",href:"#threads",hidden:true,draggable:false});$("top").append(tip);
+const hang=()=>{if(!held)return;const a=actors.get(held);if(!a||a.spot<0)return drop();const s=$("scene").getBoundingClientRect(),top=$("top").getBoundingClientRect(),mid=s.left+a.x*2+32,w=tip.offsetWidth,x=Math.max(8,Math.min(innerWidth-w-8,mid-w/2));tip.style.left=x+"px";tip.style.top=s.bottom-top.top-(s.height>120?12:0)+"px";tip.style.setProperty("--at",mid-x+"px")};
+const drop=()=>{held=null;tip.hidden=true};
+const fillLabel=()=>{const t=(projects||[]).flatMap(p=>p.threads).find(t=>t.id===held);if(!t)return drop();
+  const s=S.find(s=>s[0]===group(t)),when=document.querySelector(`li.t[data-id="${CSS.escape(t.id)}"] .meta span:not(.who)`)?.textContent||"";
+  tip.style.setProperty("--skin",SKINS[hash(t.id)%8][0]);tip.style.setProperty("--c",`var(--${s[2]})`);
+  tip.replaceChildren(el("b",{textContent:nameOf(t.id)}),el("span",{className:"th",textContent:t.title}),el("span",{className:"st"},el("i"),s[1]+(when?" · "+when.replace(/^(waiting|working for|stopped|failed|active) /,""):"")),el("span",{className:"to",textContent:"Go to card"}));tip.hidden=false;hang()};
+const showLabel=a=>{clearTimeout(bye);if(held===a.id)return;held=a.id;fillLabel()};
+const later=()=>{clearTimeout(bye);bye=setTimeout(drop,350)};
+$("crew").addEventListener("pointermove",e=>{const a=robotAt(e);$("crew").style.cursor=a?"pointer":"";if(e.pointerType==="touch")return;a?showLabel(a):held&&later()});
+$("crew").addEventListener("pointerleave",e=>e.pointerType!=="touch"&&held&&later());tip.addEventListener("pointerenter",()=>clearTimeout(bye));tip.addEventListener("pointerleave",e=>e.pointerType!=="touch"&&later());
+$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();trickOf(a);showLabel(a)});
+document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
+tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();if($("threads-view").hidden){location.hash="#threads";view()}
+  const li=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);if(!li)return;setOpen(li.closest(".sec").id,true);
+  scrollTo(0,li.getBoundingClientRect().top+scrollY-$("top").offsetHeight-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
 setInterval(step,200);
 let projects=null,note="",before=null,timer,db=null,closed=new Set(["idle","resolved","snoozed"]);
@@ -723,6 +797,7 @@ const draw=()=>{
   if(!projects)return;
   const every=projects.flatMap(p=>p.threads);
   retitle(every);moves(every);cast(every);christen(every);
+  calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
   const shown=projects.filter(p=>!sel.value||p.id===sel.value),q=$("q").value.trim().toLowerCase();
@@ -754,7 +829,7 @@ const draw=()=>{
   // Only threads that the search and the filter leave in view travel.
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
-  columns();titleCount();keepLog(every);drawDay();
+  columns();titleCount();keepLog(every);drawDay();if(held)fillLabel();
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
 };
 
@@ -921,9 +996,8 @@ try{more.theme={...more.theme,...JSON.parse(localStorage.look||"{}")}}catch{}dre
 // ---- Usage limits and forecast
 const LIMITS={five_hour:["5-hour limit","work","5-hour"],seven_day:["Weekly limit","review","Weekly"]};
 // Open or closed is remembered separately for phones, where it starts closed.
-const slim=matchMedia("(max-width:560px)"),usageOpen=()=>more.usage[slim.matches?"slim":"wide"]??!slim.matches;
-slim.addEventListener("change",()=>drawUsage());
-$("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();more={...more,usage:{...more.usage,[slim.matches?"slim":"wide"]:!usageOpen()}};saveMore();drawUsage()});
+const usageOpen=()=>more.usage.wide??true;
+$("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map();let readings=[];
 const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
@@ -945,6 +1019,7 @@ const burned=from=>{const at=new Map();let sum=0;for(const x of readings){const 
 const big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n);
 const inside=ms=>{const m=Math.max(1,Math.round((ms-Date.now())/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h"+(m%60&&m<600?" "+m%60+" min":""):Math.floor(m/1440)+" d"+(m%1440>=60?" "+Math.floor(m%1440/60)+" h":"")};
 const drawUsage=()=>{
+  gaugeAt=0;room();
   const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;if(!got.length)return;$("usage").open=usageOpen();const minis=[];
   for(const[k,f]of got){
     let g=box.querySelector(`[data-k=${k}]`);

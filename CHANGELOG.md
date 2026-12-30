@@ -2,6 +2,19 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.4
+
+- A bigger robot room in the header on computers: 207 px tall in all, up from 135.
+- Two screens on its wall show the 5-hour and weekly usage and when each resets, in place of made-up charts.
+- Point at a robot, or tap it, for a label with its name, thread and status. Click the label to go to its card. Clicking the robot still plays a trick.
+- A window follows the time of day, and lamps light the room at night.
+- Flags go up when no thread in any project is waiting or failed.
+- Walking robots step to the front of the floor, so they pass the ones at work.
+- On phones and narrow pages, the robots get a full-width strip under the title, with both limits on it. About five fit on a phone instead of one.
+- Phones no longer have the Usage limits section, because the strip shows the limits. The forecast and the pace setting are on wider pages.
+
+Plugin 0.12.0 ships this page.
+
 ## 2.3
 
 - Animation library, opened at the bottom of the page beside "Pause robots": all 27 status animations, 6 tricks, 6 trips between statuses and 5 alert sounds, each with a name and when it is used.
