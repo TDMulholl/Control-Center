@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.9.7. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.9.8. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -39,18 +39,18 @@ Until then, several versions can run in one project at the same time. **Plugin b
 
 ## How the page sorts threads
 
-- **Waiting on a build**: the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself.
+- **Working**: Claude is active, or the thread is waiting on a build. Build threads come last, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Idle and Resolved stay closed** until you open them, even when a thread moves there.
 
 The page judges this from the wording, so it can be wrong. Drag a card to correct it.
 
-Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts.
+Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
 ## Resource use
 
-As of plugin 0.9.7, for one thread:
+As of plugin 0.9.8, for one thread:
 
 | What | How much |
 | --- | --- |
