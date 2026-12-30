@@ -2,6 +2,18 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.5
+
+Phones only (pages up to 560 px wide):
+
+- Snooze, Move to, Mark reviewed, Undo move and Wake now are behind one "..." button on each card, and open inside the card.
+- Search, sync, alerts, today's activity, Collapse all and Compact view are in one menu at the top right. It pushes the page down instead of covering it.
+- The six status numbers are in one row. Waiting and Failed are solid blocks of colour while they hold threads.
+- On each card, the project and the time share one line above the title. A thread waiting on a build says "Build" and the time there.
+- Thread titles are 44 px tall to tap.
+
+Plugin 0.13.0 ships this page.
+
 ## 2.4
 
 - A bigger robot room in the header on computers: 207 px tall in all, up from 135.
