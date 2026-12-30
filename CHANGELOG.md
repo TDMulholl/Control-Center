@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.6
+
+- Cards are in order of urgency, with rules for each status. For example, Waiting on you starts with threads that have waited over 24 hours, then those closest to done. Threads where nothing has started come last. [All rules](plugin/README.md#the-order-of-the-cards)
+- A thread that Claude's limit for tasks at the same time kept from starting is at the top of Failed, with what to do about it. It looked like it was working before. This needs plugin 0.14.0 in one of the project's threads.
+- Cards keep their places while you point at their list or have a card's actions open.
+
+Plugin 0.14.0 ships this page and passes on the errors that Claude leaves in a thread.
+
 ## 2.5
 
 Phones only (pages up to 560 px wide):

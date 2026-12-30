@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.13.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.14.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -39,12 +39,28 @@ Until then, several versions can run in one project at the same time. **Plugin b
 
 ## How the page sorts threads
 
-- **Working**: Claude is active, or the thread is waiting on a build. Build threads come last, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself.
+- **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Idle and Resolved stay closed** until you open them, even when a thread moves there.
 
+- **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is under Waiting on you.
+
 The page judges this from the wording, so it can be wrong. Drag a card to correct it.
+
+### The order of the cards
+
+| Status | From top to bottom |
+| --- | --- |
+| Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
+| Working | Builds over 2 hours. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first. Not started last |
+| Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
+| Failed or stopped | Stopped by the task limit, longest wait first. Then steps left, the most progress first. Then no checklist. Every step done last |
+| Idle | New replies, then something outstanding, then the rest. Not started last |
+| Snoozed | The first to wake |
+| Resolved | The latest resolved |
+
+Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. Cards keep their places while you point at their list, or while a card's actions are open.
 
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when the numbers are out of sight. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
@@ -60,7 +76,7 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 
 ## Resource use
 
-As of plugin 0.13.0, for one thread:
+As of plugin 0.14.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -71,7 +87,7 @@ As of plugin 0.13.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 176 KB, once per new page version |
+| Page update | About 180 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

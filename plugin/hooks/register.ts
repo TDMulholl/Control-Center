@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.13.0'
+const VERSION = '0.14.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -80,6 +80,9 @@ export function newest(messages: Rec[]): Rec {
       if (!closed.includes(str(m.id))) out.card ??= { at, decision: card.decision ?? null }
     } else if (card.kind === 'activity') {
       if (card.tool !== 'update_memory' && str(card.text)) out.event ??= { at, text: clip(str(card.text), 300) }
+    } else if (card.kind === 'error') {
+      // Such as Claude's limit for tasks at the same time, which leaves the thread's state at working.
+      out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
     } else if (card.kind === undefined && body) {
       out.reply ??= { at, text: clip(body, 3000) }
       const file = FILE.exec(body)
