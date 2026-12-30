@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.9.8: threads waiting on a build are under Working, with the build time on the card and an alert after 2 hours.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.9.9: when a thread changes status, its robot carries it there along the top of the numbers, in one of six ways.",
       "displayName": "Control Center Dashboard"
     }
   ]
