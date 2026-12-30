@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.14.0'
+const VERSION = '0.15.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -27,6 +27,8 @@ const REFRESH_MS = 5 * 60_000
 const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
 // Most threads whose messages one report reads.
 const MAX_READS = 12
+// Most threads whose machine one report asks about, newest first.
+const MAX_LOOKS = 30
 let lastTurnAt = 0
 let seenRequest: string | undefined
 // Usage readings: at most one a minute, and one row per session for every 5 minutes.
@@ -266,6 +268,26 @@ async function findOwn($: EngineInterface, sessions: Map<string, string>, thread
   ownActiveAt = Date.parse(str(own.lastActivity)) || 0
 }
 
+// Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
+// machine that was off stays off until its thread does something. Returns what Claude is doing in each one asked.
+async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, before: Map<string, Rec>): Promise<Map<string, string>> {
+  const doing = new Map<string, string>()
+  await Promise.all(threads.slice(0, MAX_LOOKS).map(async t => {
+    const id = str(t.id)
+    const session = sessions.get(id)
+    const old = before.get(id)
+    if (!session) return
+    if (t.state !== 'working' && old?.machine === 'disconnected' && old.lastActivity === t.lastActivity && old.state === t.state) {
+      t.machine = old.machine
+      return
+    }
+    const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
+    if (str(now.connection_status)) t.machine = str(now.connection_status)
+    doing.set(id, clip(str(now.task_summary), 200))
+  }))
+  return doing
+}
+
 async function projectName($: EngineInterface, id: string): Promise<string> {
   const rows = await $.session.messages()
   if (!Array.isArray(rows)) return ''
@@ -299,8 +321,10 @@ export async function report($: EngineInterface): Promise<string> {
   const path = `projects/${id}`
   // Read messages only where something can have changed, and keep the rest from the last report.
   const known = new Map<string, Rec>()
-  const stored = (await readDoc($, path)).data.raw
-  for (const r of Array.isArray(stored) ? stored.map(obj) : []) known.set(str(r.id), r)
+  const stored = (await readDoc($, path)).data
+  for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
+  const before = new Map((Array.isArray(stored.threads) ? stored.threads.map(obj) : []).map(t => [str(t.id), t]))
+  const doing = await lookAtMachines($, threads, sessions, before)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
   let reads = 0
@@ -320,10 +344,7 @@ export async function report($: EngineInterface): Promise<string> {
       const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : []) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
-      if (session && t.state === 'working') {
-        const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
-        row.doing = clip(str(now.task_summary), 200)
-      }
+      if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
       raw.push(row)
     } catch {
       // The status alone is still worth reporting.

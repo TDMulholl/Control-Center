@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.14.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.15.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -74,15 +74,24 @@ On a phone, the menu at the top right holds search, sync, alerts, today's activi
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
+### Whether a machine is on
+
+Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected. A grey pad and a loose plug mean that it is disconnected. Compact view shows the pad only.
+
+- Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
+- A project reports for about an hour after its last turn, so "on" is shown only while the newest report is under 15 minutes old. "Off" stays, because a machine that starts again reports it.
+- Each report asks about the 30 threads with the latest activity. The others show no pad.
+- No pad also means that the project's threads still run a plugin older than 0.15.0. While both versions run in one project, the pads can come and go.
+
 ## Resource use
 
-As of plugin 0.14.0, for one thread:
+As of plugin 0.15.0, for one thread:
 
 | What | How much |
 | --- | --- |
 | Tokens | None. Neither the plugin nor the page asks Claude for anything, and the plugin adds nothing to what Claude reads. |
-| After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report |
-| Idle, first hour | 1 small request every 15 seconds, plus a report every 5 minutes: about 300 requests in the hour |
+| After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most) |
+| Idle, first hour | 1 small request every 15 seconds, plus a report every 5 minutes: about 300 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 1 small request every 5 minutes |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
@@ -95,7 +104,7 @@ The request counts come from the code and vary with how many threads changed. Cl
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, and the newest checklist, open question, request and reply as written (cut to length).
+- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length).
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.

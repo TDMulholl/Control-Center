@@ -4,13 +4,14 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.6 (plugin 0.14.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.7 (plugin 0.15.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
 - Groups threads into Waiting on you, Working, Ready for review, Failed or stopped, Idle and Resolved, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Shows a thread that Claude's task limit kept from starting at the top of Failed, instead of under Working.
+- Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted, and search, view and tools in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has an animation library, opened at the bottom of the page: view every robot animation and alert sound, and switch off the ones you do not like.
@@ -44,7 +45,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens: neither the plugin nor the page asks Claude for anything. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour, 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
+No tokens: neither the plugin nor the page asks Claude for anything. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour (plus up to 12 for each other thread whose machine is on), 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
