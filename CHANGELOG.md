@@ -2,6 +2,17 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.7
+
+- Waiting on you is a darker amber in light mode, so its bars stand out on white.
+- No text is smaller than 13 px. On phones the seven counts take two rows, so their names fit at full size.
+- Buttons, menus and links to files are 36 px tall with a mouse and 44 px by touch.
+- One set of sizes for the whole page: five text sizes plus the big numbers, two corner sizes and six gaps.
+- One style each for small tags and text buttons.
+- The compact view shows the full waiting time on computer screens instead of cutting it off.
+
+Plugin 0.9.5 ships this page.
+
 ## 1.6
 
 - Alerts close by themselves after 10 seconds and show a countdown. It holds while you point at the alert or the page is out of sight. The time is a setting under Alerts, including "I close them".
