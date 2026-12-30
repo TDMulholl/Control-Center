@@ -708,10 +708,12 @@ const fillLabel=()=>{const t=(projects||[]).flatMap(p=>p.threads).find(t=>t.id==
   tip.style.setProperty("--skin",SKINS[hash(t.id)%8][0]);tip.style.setProperty("--c",`var(--${s[2]})`);
   tip.replaceChildren(el("b",{textContent:nameOf(t.id)}),el("span",{className:"th",textContent:t.title}),el("span",{className:"st"},el("i"),s[1]+(when?" · "+when.replace(/^(waiting|working for|stopped|failed|active) /,""):"")),el("span",{className:"to",textContent:"Go to card"}));tip.hidden=false;hang()};
 const showLabel=a=>{clearTimeout(bye);if(held===a.id)return;held=a.id;fillLabel()};
+// Another robot must be pointed at for a moment before the label moves to it, so crossing one on the way to the label is fine.
+let next=0,nextId="";const wait=a=>{if(nextId===a.id)return;clearTimeout(next);nextId=a.id;next=setTimeout(()=>{nextId="";if(actors.has(a.id))showLabel(a)},200)},unwait=()=>{clearTimeout(next);nextId=""};
 const later=()=>{clearTimeout(bye);bye=setTimeout(drop,350)};
-$("crew").addEventListener("pointermove",e=>{const a=robotAt(e);$("crew").style.cursor=a?"pointer":"";if(e.pointerType==="touch")return;a?showLabel(a):held&&later()});
-$("crew").addEventListener("pointerleave",e=>e.pointerType!=="touch"&&held&&later());tip.addEventListener("pointerenter",()=>clearTimeout(bye));tip.addEventListener("pointerleave",e=>e.pointerType!=="touch"&&later());
-$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();trickOf(a);showLabel(a)});
+$("crew").addEventListener("pointermove",e=>{const a=robotAt(e);$("crew").style.cursor=a?"pointer":"";if(e.pointerType==="touch")return;if(!a){unwait();return held&&later()}clearTimeout(bye);if(!held||held===a.id){unwait();showLabel(a)}else wait(a)});
+$("crew").addEventListener("pointerleave",e=>{unwait();if(e.pointerType!=="touch"&&held)later()});tip.addEventListener("pointerenter",()=>clearTimeout(bye));tip.addEventListener("pointerleave",e=>e.pointerType!=="touch"&&later());
+$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();unwait();trickOf(a);showLabel(a)});
 document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();if($("threads-view").hidden){location.hash="#threads";view();columns()}
