@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.15.1'
+const VERSION = '0.15.2'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -270,16 +270,17 @@ async function findOwn($: EngineInterface, sessions: Map<string, string>, thread
 
 // Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
 // machine that was off stays off until its thread does something. The answers have a field of their own, because threads
-// on an older plugin replace the whole list of threads.
-async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, before: Rec): Promise<{ doing: Map<string, string>; machines: Rec }> {
+// on an older plugin replace the whole list of threads. An archived thread has no machine, and needs no question.
+async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>, before: Rec): Promise<{ doing: Map<string, string>; machines: Rec }> {
   const doing = new Map<string, string>()
   const machines: Rec = {}
   const at = new Date(await $.clock.now()).toISOString()
-  await Promise.all(threads.slice(0, MAX_LOOKS).map(async t => {
+  const isKnownOff = (t: Rec): boolean => obj(before[str(t.id)]).is === 'disconnected' && obj(before[str(t.id)]).active === t.lastActivity
+  for (const t of threads) if (archived.has(str(t.id)) && !isKnownOff(t)) machines[str(t.id)] = { is: 'disconnected', at, active: t.lastActivity }
+  await Promise.all(threads.filter(t => !archived.has(str(t.id))).slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    const old = obj(before[id])
-    if (!session || (t.state !== 'working' && old.is === 'disconnected' && old.active === t.lastActivity)) return
+    if (!session || (t.state !== 'working' && isKnownOff(t))) return
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
     doing.set(id, clip(str(now.task_summary), 200))
@@ -300,11 +301,13 @@ async function projectName($: EngineInterface, id: string): Promise<string> {
 export async function report($: EngineInterface): Promise<string> {
   const threads: Rec[] = []
   const sessions = new Map<string, string>()
+  const archived = new Set<string>()
   let cursor = ''
   for (let page = 0; page < 10; page++) {
     const data = parseJson((await call($, 'hearthbot', 'list_threads', cursor ? { limit: 100, cursor } : { limit: 100 })).join('\n'))
     for (const row of Array.isArray(data.sessions) ? data.sessions.map(obj) : []) {
       sessions.set(str(row.thread_id), str(row.session_id).replace(/^cse_/, 'session_'))
+      if (row.status === 'archived') archived.add(str(row.thread_id))
       threads.push({ id: str(row.thread_id), title: str(row.title) || 'Untitled', state: str(row.state), resolved: row.resolved === true, lastActivity: str(row.last_activity_at), resolvedAt: str(row.resolved_at) })
     }
     cursor = str(data.next_cursor)
@@ -322,7 +325,7 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
-  const { doing, machines } = await lookAtMachines($, threads, sessions, obj(stored.machines))
+  const { doing, machines } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines))
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
   let reads = 0

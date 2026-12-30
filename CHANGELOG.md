@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.7.2
+
+- Archived threads show a grey pad and a loose plug. They showed none before. This needs plugin 0.15.2 in one of the project's threads.
+
+Plugin 0.15.2 ships this page and reports archived threads as off.
+
 ## 2.7.1
 
 - The pads and cables no longer disappear when a thread on an older plugin reports. This needs plugin 0.15.1 in one of the project's threads. Plugin 0.15.0 alone shows none.

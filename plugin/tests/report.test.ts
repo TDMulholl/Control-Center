@@ -60,7 +60,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.15.1')
+  expect(op.data.plugin).toBe('0.15.2')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -186,6 +186,14 @@ for (const [name, was, asks] of [
   })
 }
 
+test('reports an archived thread as off without asking', async ($, on) => {
+  const list = LIST.replace('"state":"failed"', '"state":"done","status":"archived"')
+  const calls = await run($, on, tool => (tool === 'list_threads' ? { texts: [list] } : undefined))
+  expect(calls.some(c => c.tool === 'get_session' && c.args.session_id === 'session_1')).toBe(false)
+  const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
+  expect(rows[0].machines).toEqual({ [`cmsg_${K}abc`]: { is: 'disconnected', at: '2026-12-29T05:00:30.000Z', active: '2026-12-29T05:00:00Z' } })
+})
+
 const PAGE = (v: string) => `<title>Control Center</title><span id="ver" title="x">Version ${v}</span>`
 for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'owner', '', 0], ['1.4', 'public', '', 0], ['1.4', 'owner', '1.5', 0]] as const) {
   test(`page ${live}, read by ${read}, noted "${noted}": ${updates} updates to 1.5`, async ($, on) => {
@@ -195,6 +203,6 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.15.1')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.15.2')
   })
 }
