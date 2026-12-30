@@ -2,7 +2,7 @@
 
 ## Later
 
-- Make the design better on mobile.
+- On phones, move the project buttons, Edit and the theme button from the header into the menu.
 
 ## Ideas, not yet
 

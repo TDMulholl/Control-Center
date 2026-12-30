@@ -46,11 +46,20 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 /* A robot carries a thread that changes status along the top of the numbers. It passes in front of the header's edge, so it needs little room. */
 .fx{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.fx canvas{display:block;image-rendering:pixelated}.lamp{height:12px}.slot{width:56px;height:56px;overflow:hidden}.glow{width:112px;height:58px}
 .roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
-/* One row under the numbers. On a phone the search and the view buttons open from icons. */
-#one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#view{display:none}
+/* One row under the numbers. On a phone these controls sit in the header's menu, and the search opens here. */
+#one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#menu,#tray[hidden]{display:none}
 .tool[aria-expanded=true]{background:var(--k3)}
-@media(max-width:560px){main{padding-top:30px}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav a.hot{padding-left:6px}
-#find,#view{display:flex}#one .tool{flex:1 1 40px;justify-content:center;padding-inline:0}#one .tool span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#f,#v{order:1;display:flex;flex:1 0 100%;gap:var(--g2)}#f[hidden],#v[hidden]{display:none}#v button{flex:1}}
+@media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
+#v,#f[hidden]{display:none}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
+@media(max-width:375px){.sub .badge svg:last-child{display:none}nav a,nav a.hot,nav a.hot+a:not(.hot){letter-spacing:-.6px;padding-left:1px}nav a.hot{padding-left:3px!important}}
+/* The menu shows only beside the thread list. Its tray is part of the header, so it pushes the page down and covers nothing. */
+#menu{position:absolute;right:8px;top:2px;z-index:2;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--on)}#menu[aria-expanded=true]{background:var(--k4)}body:has(#threads-view[hidden],#one[hidden]) :is(#menu,#tray){display:none}
+#tray{padding:12px 16px 14px;background:var(--k1);border-top:3px solid var(--k2)}#tray:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g2)}#tray>*{display:grid;justify-items:center;align-content:center;gap:7px;min-height:72px;padding:8px 4px;font-size:var(--f2);line-height:1.2;text-align:center;background:var(--k4);color:var(--on);border:0;border-radius:var(--r2)}#tray>:hover:not(:disabled),#tray>[aria-expanded=true]{background:var(--k3)}
+#all::before,#compact::before{content:"";width:18px;height:18px;background:repeating-linear-gradient(currentColor 0 4px,#0000 4px 7px)}#compact::before{-webkit-mask:linear-gradient(90deg,#000 0 4px,#0000 4px 6px,#000 6px);mask:linear-gradient(90deg,#000 0 4px,#0000 4px 6px,#000 6px)}
+/* Phone cards: project and time first, then the title with room to tap, and the actions behind one button. */
+.card{position:relative}.sub{display:flex;align-items:center;gap:var(--g2);margin-right:36px;min-height:26px}.sub .badge{flex:0 1 auto;min-width:56px}.sub .badge::after{inset:-18px 0 -4px!important}.card .sub .meta{flex:0 0 auto;max-width:calc(100% - 64px);margin:0}.card .name{position:relative;z-index:1;margin-top:6px}.card .name a.go{padding-block:11px 15px}.card .pen{width:32px;margin-inline:-4px 0}
+.dots{position:absolute;right:-8px;top:-9px;z-index:2;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--dim)}.dots[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.drawer{border-top:1px solid var(--line);margin-top:12px;padding:0 0 4px}.drawer p{margin:12px 0 6px;font-size:var(--f2);font-weight:600;color:var(--dim)}.drawer div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g2)}.drawer button{display:flex;align-items:center;gap:var(--g2);padding:4px 10px;font-size:var(--f2);line-height:1.2;text-align:left}.drawer>button{width:100%;justify-content:center;margin-top:12px;font-size:var(--f3)}.drawer i{flex:none;width:10px;height:10px;background:var(--c)}}
 form{display:flex;flex-wrap:wrap;gap:var(--g2)}
 input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);min-height:var(--ctl);padding:0 12px;flex:1 1 180px}
 :focus-visible{outline:3px solid var(--work);outline-offset:2px}
@@ -157,16 +166,16 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 @media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Control Center"><svg id="sign" aria-hidden="true" shape-rendering="crispEdges"></svg></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
-<form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
+<form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div><button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg></button><div id="tray" hidden></div></header>
 <main id="threads-view">
 <nav id="counts" aria-label="Sections" hidden></nav>
-<div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button><button id="view" class="tool" title="View" type="button" aria-expanded="false" aria-controls="v"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg><span>View</span></button>
+<div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button>
 <form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></div>
 <button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
-<a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.4</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.5</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -503,7 +512,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.12.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.13.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -553,13 +562,27 @@ const checklist=(t,steps,n)=>{
   return keep(el("details",{className:"steps",open:!shut.has(t.id)},el("summary",{textContent:`${n} of ${steps.length} steps done`}),
     done.length&&keep(el("details",{className:"past",open:past.has(t.id)},el("summary",{},el("span",{className:"tick",textContent:last.t}),el("span",{className:"more",textContent:`+${done.length} done`})),el("ol",{},...done.reverse().map(item))),past,true),
     el("ol",{},...last&&!done.length?[item(last)]:[],...steps.filter(s=>s.s!=="done").map(item))),shut,false)};
+// On a phone a card keeps its actions in a drawer behind one button. Only one is open at a time.
+const phone=matchMedia("(max-width:560px)");let opened="";
+const shutDrawer=()=>{opened="";document.querySelector(".drawer")?.remove();document.querySelector(".dots[aria-expanded=true]")?.setAttribute("aria-expanded","false")};
+const drawer=(t,one,sets)=>{
+  const act=(text,fn,cls,c)=>{const b=el("button",{type:"button",className:cls},text);if(c){const i=el("i");i.style.setProperty("--c",`var(--${c})`);b.prepend(i)}b.addEventListener("click",()=>{shutDrawer();fn()});return b};
+  const d=el("div",{className:"drawer",ariaLabel:"Actions: "+t.title},...one.map(([n,fn])=>act(n,fn,"")),...sets.flatMap(([n,list])=>[el("p",{textContent:n}),el("div",{},...list.map(([x,fn,c])=>act(x,fn,"quiet",c)))]));d.setAttribute("role","group");return d};
+const slimCard=(t,head,foot,one,sets)=>{
+  const name=head.firstChild,meta=head.lastChild,tags=[...meta.children].slice(1);
+  name.querySelector(".pen")?.before("\u2060");head.prepend(el("div",{className:"sub"},name.querySelector(".badge"),meta));if(tags.length)head.append(el("p",{className:"meta"},...tags));
+  if(!one.length&&!sets.length)return;
+  const b=el("button",{type:"button",className:"dots",ariaLabel:"Actions: "+t.title,ariaExpanded:String(opened===t.id)}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
+  for(const[k,v]of Object.entries({viewBox:"0 0 9 9",width:18,height:18,"aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(k,v);p.setAttribute("fill","currentColor");p.setAttribute("d","M0 4h2v2H0zM3.5 4h2v2h-2zM7 4h2v2H7z");s.append(p);b.append(s);
+  b.addEventListener("click",()=>{const on=opened!==t.id;shutDrawer();if(!on)return;opened=t.id;b.ariaExpanded="true";const d=drawer(t,one,sets);foot.append(d);d.scrollIntoView({block:"nearest"})});
+  head.append(b);if(opened===t.id)foot.append(drawer(t,one,sets))};
 const card=(t,shown)=>{
   // A moved card keeps the text of its real status.
   const moved=movedTo(t),k=moved&&shown!=="snoozed"?kind(t):building(t)?"build":shown;
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
-  const when=k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const when=k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
   const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
   const say=k==="snoozed"?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
   const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
@@ -580,18 +603,18 @@ const card=(t,shown)=>{
   if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
       checklist(t,steps,n));
   for(const u of i.sum?[]:i.prs||[]){const m=/^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)$/.exec(u);if(m&&k!=="resolved")foot.append(el("a",{className:"pr",href:u,target:"_blank",rel:"noopener",textContent:`${m[1]} PR ${m[2]}`}))}
-  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div");
-  const button=(text,fn)=>{const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);own.append(m)};
+  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div"),one=[],sets=[];
+  const button=(text,fn)=>{one.push([text,fn]);const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);own.append(m)};
   const f=["waiting","review","idle"].includes(k)&&i.file;
   if(f)buttons.append(el("a",{className:"get",href:f.u||linkTo(t),target:"_blank",rel:"noopener",title:`${f.label} From ${ago(f.at)}.`,ariaLabel:`${f.t}: ${t.title}`},f.t));
   if(k==="review"&&i.raw&&i.lastAt||undo)button(undo?"Move back to review":"Mark reviewed",()=>{mine.add(t.id);reviewed={...reviewed};if(undo)delete reviewed[t.id];else reviewed[t.id]=i.lastAt;save();draw()});
   if(k==="snoozed")button("Wake now",()=>setSnooze(t,0));
   if(moreRead&&["waiting","failed","review"].includes(k)){
     const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
-    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z)}
+    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z);sets.push(["Snooze",SNOOZES.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
   if(moved)button("Undo move",()=>setMove(t,""));
-  if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m)}
-  if(own.childNodes.length)buttons.append(own);
+  if(moreRead){const m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...TARGETS.filter(s=>s[0]!==shown).map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",TARGETS.filter(s=>s[0]!==shown).map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
+  const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)buttons.append(own);
   if(k==="idle"&&isNew(t,idleFrom))head.lastChild.append(el("span",{className:"tag",textContent:"New reply"}));
   const pending=nameTag(t);if(pending)head.lastChild.append(pending);
   if(moved)head.lastChild.append(moveTag(t));
@@ -600,6 +623,7 @@ const card=(t,shown)=>{
     const g=mid.firstElementChild;if(g)g.className="gist";const got=buttons.querySelector(".get");if(got)head.firstChild.append(got);
     return item(pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
   if(buttons.childNodes.length)foot.append(buttons);
+  if(slim)slimCard(t,head,foot,one,sets);
   return item(pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
@@ -820,7 +844,7 @@ const draw=()=>{
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
@@ -1185,9 +1209,16 @@ const panel=(b,p,on)=>{$(p).hidden=!on;$(b).ariaExpanded=String(on)};
 // A closed search never hides threads: closing it clears it.
 const search=on=>{panel("find","f",on);if(on)return;$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}draw()};
 if($("q").value)panel("find","f",true);
-$("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)$("q").focus()});
-$("f").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("find").offsetWidth){search(false);$("find").focus()}});
-$("view").addEventListener("click",()=>panel("view","v",$("v").hidden));
+$("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on){scrollTo(0,0);$("q").focus({preventScroll:true})}});
+// On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
+const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
+const fit=()=>{menu(false);const[find,sync,bell,today,all,compact]=["find","sync","bell","today","all","compact"].map($);
+  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact);$("one").append(sync,bell,today)}};
+phone.addEventListener("change",()=>{fit();draw()});fit();
+$("menu").addEventListener("click",()=>menu($("tray").hidden));
+$("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
+addEventListener("keydown",e=>{if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;if(!$("tray").hidden){menu(false);$("menu").focus()}else if(opened){const b=document.querySelector(".dots[aria-expanded=true]");shutDrawer();b?.focus()}});
+$("f").addEventListener("keydown",e=>{if(e.key==="Escape"&&phone.matches){search(false);$("menu").focus()}});
 $("q").addEventListener("input",()=>{panel("find","f",true);try{sessionStorage.q=$("q").value}catch{}draw()});$("p").addEventListener("change",()=>{panel("find","f",true);draw()});
 label();setInterval(draw,6e4);
 const fail=m=>{if(!projects)$("fresh").textContent=m};

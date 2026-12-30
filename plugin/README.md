@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.12.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.13.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -52,13 +52,15 @@ The header shows the robot of every active thread, as many as fit, with the wait
 
 Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. Wide pages also have a Usage limits section with the forecast. Phones show the screens only, in a strip under the title.
 
+On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
+
 "Animation library" at the bottom of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
 ## Resource use
 
-As of plugin 0.12.0, for one thread:
+As of plugin 0.13.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -69,7 +71,7 @@ As of plugin 0.12.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 169 KB, once per new page version |
+| Page update | About 176 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
