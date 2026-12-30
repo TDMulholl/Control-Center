@@ -2,6 +2,18 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.8
+
+- Threads start much higher. Statuses and tools share one slim bar, and Search and View open from buttons. Closing Search clears it, so a hidden search never hides threads.
+- Waiting and Failed are filled in when they hold threads. Idle and Resolved are quiet.
+- A status with no threads no longer takes up space.
+- The compact view never cuts off how long a thread has waited or worked.
+- The gap above "steps done" is the same on every card.
+- "Turn on sound" replaces "Alerts: click for sound", and project buttons carry an arrow because they open the project.
+- Removed the Projects, Open threads and Longest wait figures. "Updated" is now under the title.
+
+Plugin 0.9.6 ships this page.
+
 ## 1.7
 
 - Waiting on you is a darker amber in light mode, so its bars stand out on white.
