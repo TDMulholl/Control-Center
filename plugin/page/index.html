@@ -177,7 +177,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.7</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.7.1</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -192,7 +192,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="module">{
-// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt, machine:"connected"|"disconnected" (0.15)}], raw}
+// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw, machines:{thread id:{is:"connected"|"disconnected", at, active:lastActivity then}} (0.15.1)}
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
@@ -354,7 +354,7 @@ const beat=()=>still?0:Math.floor(Date.now()/200);
 const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
 // A thread's machine: "on", "off" or "" when not known. A machine that was off stays off until its thread runs, which reports it.
 // One that was on can stop without a word, so that is believed only while the project's reports are fresh. They come every 5 minutes while a thread is active.
-const machineOf=t=>t.machine==="disconnected"?"off":t.machine==="connected"&&Date.now()-new Date(projects.find(p=>p.id===t.p.id)?.checkedAt)<15*6e4?"on":"";
+const machineOf=t=>{const m=projects.find(p=>p.id===t.p.id)?.machines?.[t.id];return m?.is==="disconnected"?m.active===t.lastActivity?"off":"":m?.is==="connected"&&Date.now()-new Date(m.at)<15*6e4?"on":""};
 // Power climbs the cable, goes behind the name plate, then spreads across the pad.
 const CUES={
   pad:[6,(R,on,n)=>{const p=n%8-4;R(3,0,30,1,on?"#eaffb0":"#7d8794");R(1,1,34,2,on?"#a6e22e":"#4a5464");R(3,3,30,1,on?"#5f8f0c":"#333b47");
@@ -533,7 +533,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.15.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.15.1",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;

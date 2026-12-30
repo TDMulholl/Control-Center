@@ -60,7 +60,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.15.0')
+  expect(op.data.plugin).toBe('0.15.1')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -170,19 +170,19 @@ for (const [name, list] of [['a deleted page', { texts: ['{"artifacts":[{"slug":
 }
 
 // Whether a thread's machine is on. A session is asked about again only when its machine was on or its thread did something.
-for (const [name, was, asks, expected] of [
-  ['asks about a machine not seen before', undefined, true, 'connected'],
-  ['asks again about a machine that was on', { machine: 'connected' }, true, 'connected'],
-  ['keeps a machine that was off', { machine: 'disconnected' }, false, 'disconnected'],
-  ['asks when a thread has new activity', { machine: 'disconnected', lastActivity: '2026-12-29T04:00:00Z' }, true, 'connected'],
+for (const [name, was, asks] of [
+  ['asks about a machine not seen before', undefined, true],
+  ['asks again about a machine that was on', { is: 'connected' }, true],
+  ['keeps a machine that was off', { is: 'disconnected' }, false],
+  ['asks when a thread has new activity', { is: 'disconnected', active: '2026-12-29T04:00:00Z' }, true],
 ] as const) {
   test(name, async ($, on) => {
-    const old = { id: `cmsg_${K}abc`, state: 'failed', lastActivity: '2026-12-29T05:00:00Z', ...was }
-    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ threads: [old] })] } : undefined)
+    const active = '2026-12-29T05:00:00Z'
+    const machines = was ? { [`cmsg_${K}abc`]: { at: 'A0', active, ...was } } : {}
+    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines })] } : undefined)
     expect(calls.some(c => c.tool === 'get_session' && c.args.session_id === 'session_1')).toBe(asks)
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].threads[0].machine).toBe(expected)
-    expect('machine' in rows[0].threads[1]).toBe(false)
+    expect(rows[0].machines).toEqual(asks ? { [`cmsg_${K}abc`]: { is: 'connected', at: '2026-12-29T05:00:30.000Z', active } } : {})
   })
 }
 
@@ -195,6 +195,6 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.15.0')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.15.1')
   })
 }
