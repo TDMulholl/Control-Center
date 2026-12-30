@@ -2,6 +2,16 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.2
+
+- Checklists are open by default. Finished steps fold under the last one, with a button such as "+2 done", and every unfinished step shows.
+- An open checklist is not repeated in the "Step" and "Waiting for" lines.
+- Robots wear a name tag under them, with a band in their own colour. Click the robot or its tag to rename it.
+- The project label is beside the thread's name, and it opens the project. This works in alerts and Today's activity too.
+- Threads that moved while the page was in another tab travel when you come back, the last three at most.
+
+Plugin 0.10.0 ships this page.
+
 ## 2.1
 
 - When a thread changes status, its robot carries it to the new one along the top of the numbers. A light trail follows under the robot with a soft spotlight around it, then spreads across the new status.
