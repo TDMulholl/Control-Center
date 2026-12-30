@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.9
+
+- The seven big numbers are back at the top, in place of the slim bar. Waiting and Failed are tinted while they hold threads, and empty statuses, Idle and Resolved are quiet.
+- Search, the project filter, the view buttons and the tools share one row under the numbers. On phones that row is icons, and Search and View open from it.
+- Everything else from 1.8 stays.
+
+Plugin 0.9.7 ships this page.
+
 ## 1.8
 
 - Threads start much higher. Statuses and tools share one slim bar, and Search and View open from buttons. Closing Search clears it, so a hidden search never hides threads.

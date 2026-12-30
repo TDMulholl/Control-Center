@@ -29,14 +29,17 @@ footer{margin-top:32px;font-size:var(--f1);color:var(--dim);display:flex;flex-wr
 .late{color:var(--ink);font-weight:600}
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:var(--r2);min-height:var(--ctl);padding:0 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
-main[hidden],#one[hidden],#f[hidden],#v[hidden]{display:none}
-#one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g3) var(--g5)}nav,#tools,#v{display:flex;flex-wrap:wrap;gap:var(--g2)}#tools{margin-left:auto}#f,#v{margin-top:12px}
-/* A status with threads in it. Waiting and Failed are filled, because they need the person. Idle and Resolved are quiet. */
-nav a{display:flex;align-items:center;gap:var(--g2);min-height:var(--ctl);padding:0 12px 0 8px;border-left:8px solid var(--c);border-radius:var(--r2);background:var(--hover);color:inherit;text-decoration:none;font-size:var(--f2)}nav b{font-size:var(--f4);font-weight:800}nav a.zero{display:none}nav a:hover{text-decoration:underline}
-nav a.hot{color-scheme:dark;background:var(--c);color:#0a2226;font-weight:600;padding:0 12px 0 4px}nav a.calm,nav a.calm b{color:var(--dim)}
+main[hidden],#one[hidden],nav[hidden]{display:none!important}
+/* A tint marks Waiting and Failed while they hold threads, because they need the person. Empty statuses, Idle and Resolved are quiet. */
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--g1);margin-bottom:14px}
+nav a{border-top:8px solid var(--c);padding:6px 0;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--hover)}
+nav a.zero{border-color:var(--line)}nav a.zero,nav a.calm,nav a.zero b,nav a.calm b{color:var(--dim)}nav a.zero b{font-weight:400}nav a.calm b{font-weight:600}
+nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}
+/* One row under the numbers. On a phone the search and the view buttons open from icons. */
+#one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#view{display:none}
 .tool[aria-expanded=true]{background:var(--k3)}
-@media(max-width:1240px){#tools .tool span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:560px){#one{flex-direction:column;align-items:stretch}nav a{flex:1 1 auto}#tools{margin:0;flex-wrap:nowrap}#tools .tool{flex:1;justify-content:center;padding-inline:0}main{padding-top:14px}}
+@media(max-width:560px){main{padding-top:14px}nav{grid-template-columns:repeat(12,minmax(0,1fr))}nav a{grid-column:span 4}nav a:nth-child(-n+4){grid-column:span 3}nav a.hot{padding-left:6px}
+#find,#view{display:flex}#one .tool{flex:1 1 40px;justify-content:center;padding-inline:0}#one .tool span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#f,#v{order:1;display:flex;flex:1 0 100%;gap:var(--g2)}#f[hidden],#v[hidden]{display:none}#v button{flex:1}}
 form{display:flex;flex-wrap:wrap;gap:var(--g2)}
 input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);min-height:var(--ctl);padding:0 12px;flex:1 1 180px}
 :focus-visible{outline:3px solid var(--work);outline-offset:2px}
@@ -124,12 +127,14 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
 <main id="threads-view">
-<div id="one" hidden><nav id="counts" aria-label="Sections"></nav><div id="tools"><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button><button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync</span></button>
-<button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
-<a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Activity</span></a><button id="view" class="tool" title="View" type="button" aria-expanded="false" aria-controls="v"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg><span>View</span></button></div></div>
+<nav id="counts" aria-label="Sections" hidden></nav>
+<div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button><button id="view" class="tool" title="View" type="button" aria-expanded="false" aria-controls="v"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg><span>View</span></button>
 <form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></div>
+<button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
+<button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
+<a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 1.8</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 1.9</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -446,7 +451,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.9.6",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.9.7",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -673,7 +678,7 @@ const draw=()=>{
   if(before){const n=projects.filter(p=>p.checkedAt!==before[p.id]).length;if(n)note=`${n} of ${projects.length} project${projects.length>1?"s":""} synced.`}
   const count=k=>all.filter(t=>group(t)===k).length,say=[["waiting","waiting on you"],["failed","failed"],["review","to review"],["working","working"],["build","building"]].filter(([k])=>count(k)).slice(0,3).map(([k,w])=>`${count(k)} ${w}`).join(", ");
   $("fresh").textContent=note||(newest?cheer()||say||"All quiet. Nothing needs you.":"No threads have been loaded yet.");
-  crew=["waiting","failed","working","build","review"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=!newest;
+  crew=["waiting","failed","working","build","review"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=$("counts").hidden=!newest;
   $("fu").textContent=newest?"updated "+ago(newest):"";
   const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
   $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
@@ -932,9 +937,9 @@ const panel=(b,p,on)=>{$(p).hidden=!on;$(b).ariaExpanded=String(on)};
 const search=on=>{panel("find","f",on);if(on)return;$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}draw()};
 if($("q").value)panel("find","f",true);
 $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)$("q").focus()});
-$("f").addEventListener("keydown",e=>{if(e.key==="Escape"){search(false);$("find").focus()}});
+$("f").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("find").offsetWidth){search(false);$("find").focus()}});
 $("view").addEventListener("click",()=>panel("view","v",$("v").hidden));
-$("q").addEventListener("input",()=>{try{sessionStorage.q=$("q").value}catch{}draw()});$("p").addEventListener("change",draw);
+$("q").addEventListener("input",()=>{panel("find","f",true);try{sessionStorage.q=$("q").value}catch{}draw()});$("p").addEventListener("change",()=>{panel("find","f",true);draw()});
 label();setInterval(draw,6e4);
 const fail=m=>{if(!projects)$("fresh").textContent=m};
 const slow=setTimeout(()=>fail("Threads are taking a while to load. Reopen this page if nothing appears."),1e4);
@@ -963,10 +968,10 @@ else{
   $("sync").addEventListener("click",async()=>{
     clearTimeout(timer);$("sync").disabled=true;$("sync").lastChild.textContent="Syncing…";before=Object.fromEntries((projects||[]).map(p=>[p.id,p.checkedAt]));
     note="Sync requested. Active threads answer within about 20 seconds.";draw();
-    try{await askSync()}catch{note="The sync request could not be saved. Try again.";before=null;$("sync").disabled=false;$("sync").lastChild.textContent="Sync";draw();return}
+    try{await askSync()}catch{note="The sync request could not be saved. Try again.";before=null;$("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();return}
     timer=setTimeout(()=>{const n=(projects||[]).filter(p=>p.checkedAt!==before[p.id]).length;before=null;
       note=n?`${n} of ${projects.length} project${projects.length>1?"s":""} synced. Any others update when one of their threads runs.`:"No active thread answered. Each project updates when one of its threads next runs.";
-      $("sync").disabled=false;$("sync").lastChild.textContent="Sync";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
+      $("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
   db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
     const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}

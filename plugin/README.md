@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.9.6. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.9.7. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -50,7 +50,7 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 
 ## Resource use
 
-As of plugin 0.9.6, for one thread:
+As of plugin 0.9.7, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -84,4 +84,4 @@ When you move a card into or out of Resolved, the plugin in that thread resolves
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn.
-- When you press Sync, rename a thread or move a card on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
+- When you press Sync now, rename a thread or move a card on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
