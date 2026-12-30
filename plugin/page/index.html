@@ -714,7 +714,7 @@ $("crew").addEventListener("pointerleave",e=>e.pointerType!=="touch"&&held&&late
 $("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();trickOf(a);showLabel(a)});
 document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
-tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();if($("threads-view").hidden){location.hash="#threads";view()}
+tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();if($("threads-view").hidden){location.hash="#threads";view();columns()}
   const li=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);if(!li)return;setOpen(li.closest(".sec").id,true);
   scrollTo(0,li.getBoundingClientRect().top+scrollY-$("top").offsetHeight-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
