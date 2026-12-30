@@ -2,6 +2,10 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.5.1
+
+- Corrected how updates reach a thread, on the page and in the README: a running thread updates by itself after a quiet spell, so no new thread is needed. Plugin 0.9.1 carries the same change.
+
 ## 1.5
 
 - "Plugin by project" no longer switches between versions. It shows the newest version in each project and names threads that still run an older one.

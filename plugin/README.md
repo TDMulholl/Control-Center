@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.9.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.9.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -30,11 +30,11 @@ Each project appears on the page once a new thread has run there with the plugin
 
 ## Versions
 
-A thread keeps the plugin version it started with, so several versions can run in one project at the same time. An update reaches new threads only. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features. To move a long-running thread to the new version, continue its work in a new thread.
+You do not need a new thread for an update. A thread loads the plugin when its cloud machine starts. Claude stops that machine when the thread has been quiet for a while, and in testing 20 to 30 minutes was enough. The next message then starts the machine again with the current version. A thread that stays busy keeps its older version until then, so several versions can run in one project at the same time. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features.
 
 ## Resource use
 
-As of plugin 0.9.0, for one thread:
+As of plugin 0.9.1, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -47,7 +47,7 @@ As of plugin 0.9.0, for one thread:
 | Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
 | Page update | About 130 KB, once per new page version |
 
-The request counts come from the code and vary with how many threads changed. Things you do can still use tokens: starting a new thread to pick up an update uses whatever its first message costs.
+The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
 ## What it saves
 
