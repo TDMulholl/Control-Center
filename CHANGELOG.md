@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.7.3
+
+- Every robot has a pad and cable. A thread with no recent report of its machine shows as off, unless Claude is working there now. Pointing at the robot says when that is an assumption.
+
+Plugin 0.15.3 only ships this page.
+
 ## 2.7.2
 
 - Archived threads show a grey pad and a loose plug. They showed none before. This needs plugin 0.15.2 in one of the project's threads.
