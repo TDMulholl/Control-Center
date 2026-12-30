@@ -53,7 +53,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.9.3')
+  expect(op.data.plugin).toBe('0.9.4')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -165,11 +165,12 @@ for (const [name, list] of [['a deleted page', { texts: ['{"artifacts":[{"slug":
 const PAGE = (v: string) => `<title>Control Center</title><span id="ver" title="x">Version ${v}</span>`
 for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'owner', '', 0], ['1.4', 'public', '', 0], ['1.4', 'owner', '1.5', 0]] as const) {
   test(`page ${live}, read by ${read}, noted "${noted}": ${updates} updates to 1.5`, async ($, on) => {
-    const calls = await run($, on, (tool, args) => tool === 'read_artifact' ? { texts: ['{"slug":"page-1"}', `<x>${PAGE(live)}</x>`] } : tool === 'get_artifact' ? { texts: [`{"slug":"page-1","version":"v7","read":"${read}"}`] } : tool === 'db_get' && args.path === 'sync/page' && noted ? { texts: ['{"exists":true,"version":1}', `{"version":"${noted}"}`] } : undefined, PAGE('1.5'))
+    const calls = await run($, on, (tool, args) => tool === 'read_artifact' ? (args.offset ? { texts: ['{"slug":"page-1","version":"v7#part"}', 'the end'] } : { texts: ['{"slug":"page-1","version":"v7#part","next_offset":715}', `<x>${PAGE(live)}</x>`] }) : tool === 'get_artifact' ? { texts: [`{"slug":"page-1","version":"v7","read":"${read}"}`] } : tool === 'db_get' && args.path === 'sync/page' && noted ? { texts: ['{"exists":true,"version":1}', `{"version":"${noted}"}`] } : undefined, PAGE('1.5'))
     const made = calls.filter(c => c.tool === 'publish_version').map(c => c.args)
     expect(made.length).toBe(updates)
+    expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.9.3')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.9.4')
   })
 }

@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.9.3'
+const VERSION = '0.9.4'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -169,15 +169,32 @@ async function comparePage($: EngineInterface): Promise<void> {
     const slug = await findPage($)
     const noted = str((await readDoc($, 'sync/page')).data.version)
     if (!noted || isOlder(noted, shipped)) {
-      const texts = await call($, 'claude-artifacts', 'read_artifact', { slug })
-      const live = PAGE_VERSION.exec(texts.join('\n'))?.[1]
+      const { text, version } = await readPage($, slug)
+      const live = PAGE_VERSION.exec(text)?.[1]
       if (live && isOlder(live, shipped)) {
         const page = parseJson((await call($, 'claude-artifacts', 'get_artifact', { slug })).join('\n'))
         // The version makes this fail when another session has just updated the page.
-        if (page.read === 'owner') await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label: shipped })
+        if (page.read === 'owner' && page.version === version) await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label: shipped })
       }
     }
   }
+}
+
+// A long page comes in parts. Claude refuses to replace a page whose newest version was not read to its end.
+async function readPage($: EngineInterface, slug: string): Promise<{ text: string; version: string }> {
+  let text = ''
+  let version = ''
+  for (let offset = 1; offset > 0; ) {
+    const texts = await call($, 'claude-artifacts', 'read_artifact', { slug, ...(offset > 1 ? { offset } : {}) })
+    const head = parseJson(texts[0] ?? '')
+    const read = str(head.version).replace(/#part$/, '')
+    if (version && read !== version) throw new Error('the page changed while it was read')
+    version = read
+    text += texts.slice(1).join('\n')
+    const next = Number(head.next_offset) || 0
+    offset = next > offset ? next : 0
+  }
+  return { text, version }
 }
 
 async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; data: Rec }> {
