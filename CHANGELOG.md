@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.6
+
+- Alerts close by themselves after 10 seconds and show a countdown. It holds while you point at the alert or the page is out of sight. The time is a setting under Alerts, including "I close them".
+- Idle and Resolved stay closed until you open them, even when a thread moves there.
+- Waiting on a build needs a job that is running now or an open checklist step. A promise about a later job no longer counts.
+- Ready for review needs something to check or a request. Other replies go to Idle, whose header shows how many are new.
+
+Plugin 0.9.3 ships this page. Its README explains the sorting, and that merged releases arrive by themselves.
+
 ## 1.5.2
 
 - Corrected again how updates arrive: a running thread keeps its version until its cloud machine restarts, which can take hours. Plugin 0.9.2 carries the same change, and its README explains how to update by hand.
