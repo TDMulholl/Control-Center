@@ -175,7 +175,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.5</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.6</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -191,7 +191,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="module">{
 // Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw}
-// raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
+// raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
 // "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
@@ -458,6 +458,8 @@ const read=(r,state)=>{
   i.doing=plain(r.doing,160);if(state==="failed"||state==="stopped")i.reason=why(r.end,state);
   i.file=fileOf(r);if(i.file?.u&&i.sum)i.sum.links=i.sum.links.filter(l=>l.u!==i.file.u);
   i.job=job(i);
+  // The newest thing in the thread is Claude's task limit: nothing has run since.
+  const e=r.error;if(e?.code==="init_container_limit"&&![r.ask,r.reply,r.status,r.card,r.event].some(x=>x&&new Date(x.at)>new Date(e.at)))i.limitAt=e.at;
   return i};
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
 const JOB="(?:builds?|ci|checks?|workflows?|github actions?|actions? runs?|deploy(?:ment|s)?|pipelines?|tests?|compil\\w+|jobs?|runs?)";
@@ -489,8 +491,13 @@ const gives=i=>{const t=i.text||"",first=t.split(/\n\s*\n/)[0];
   return!!(i.todo&&!OFFER.test(i.todo)||/\]\((?:https:\/\/|\/mnt\/project-files\/)/.test(t)||i.file&&i.file.at===i.lastAt||sentences(first).some(x=>MADE.test(x)&&!PROMISE.test(x)&&!/\b(?:not|isn(?:'|’)t|aren(?:'|’)t)\b/i.test(x))
     ||i.steps?.length&&new Date(i.stepsAt)>=new Date(i.since||0)&&i.steps.every(x=>x.s==="done"))};
 const LONG=72e5;// a build this old may be stuck
+// Only an opening message so far: Claude said that nothing has started, and the person has not written since.
+const UNSTARTED=/\bnothing(?: has|(?:'|’)s) (?:been )?started\b|\b(?:haven|hasn)(?:'|’)t started (?:anything|yet|any work)\b|\b(?:have|has) not started (?:anything|yet|any work)\b/i;
+const unstarted=t=>{const i=t.info;return!!i?.raw&&!i.steps?.length&&!i.question&&!!i.lastAt&&!(new Date(i.since)>new Date(i.lastAt))&&UNSTARTED.test(i.text)};
+// Claude still calls a thread working when its task limit kept the turn from starting.
+const limited=t=>!t.resolved&&!!t.info?.limitAt;
 const kind=t=>{
-  const b=base(t),i=t.info;
+  const b=limited(t)?unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(i.job)return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
@@ -512,7 +519,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.13.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.14.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -523,7 +530,7 @@ const versions=p=>{
   const late=older(best,LATEST);
   return{best:best==="0.4"?"before 0.5":best,late,text:(late?`Behind ${LATEST}. Threads there load it when their cloud machine next starts.`:"Up to date.")+(old.length?` Still running an older version: ${old.join(", ")}. Statuses stay correct meanwhile. It updates when its cloud machine next restarts, which can take hours.`:"")}};
 // A snooze ends at its time, or as soon as the thread says something new.
-const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
+const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.info?.limitAt?[t.info.limitAt]:[],...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
 const holds=t=>{const m=more.moves[t.id];return!!m&&(m.key===snoozeKey(t)||m.open===true&&!t.resolved&&new Date(t.lastActivity)-new Date(m.at)<6e4)};
 const movedTo=t=>{const m=holds(t)&&more.moves[t.id].to,to=m==="build"?"working":m;return to&&to!==state(t)?to:""};// "build" was a section until 2.0
@@ -554,6 +561,28 @@ const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit
 const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(days===0?"":days===1?"tomorrow at ":d.toLocaleDateString([],{weekday:"long"})+" at ")+clock(d)};
 const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
 const since=t=>t.info?.question&&t.info.askedAt||t.info?.lastAt||t.lastActivity;
+// How each section is ordered: the lowest numbers first, and the latest activity first where they are equal.
+// The share of steps done, or -1 without a checklist or with one finished for an earlier request.
+const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
+const RANK={
+  waiting:t=>{const at=+new Date(since(t));return unstarted(t)?[3,-at]:Date.now()-at>864e5?[0,at]:[1,-share(t),at]},
+  working:t=>{const n=share(t);return building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)?[4]:n<0?[2]:[1,-n]},
+  review:t=>{const i=t.info||{};return[unstarted(t)?3:i.todo&&!OFFER.test(i.todo)?0:i.file&&i.file.at===i.lastAt?1:2,+new Date(since(t))]},
+  failed:t=>{const n=share(t);return limited(t)?[0,+new Date(t.info.limitAt)]:n<0?[2]:n<1?[1,-n]:[3]},
+  idle:t=>[unstarted(t)?3:isNew(t,idleFrom||more.idleAt)?0:t.info?.raw&&left(t.info)?1:2],
+  snoozed:t=>[more.snooze[t.id].until],
+  resolved:t=>[-new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastActivity)]};
+const ranked=(list,k)=>{const m=new Map(list.map(t=>[t.id,RANK[k](t)]));return[...list].sort((a,b)=>{const x=m.get(a.id),y=m.get(b.id);for(let n=0;n<Math.min(x.length,y.length);n++){const d=(x[n]||0)-(y[n]||0);if(d)return d}return 0})};
+// Cards keep their places while the pointer is on their list, or one is reached by keyboard or has its actions open. New ones go where they belong.
+const points=matchMedia("(hover:hover)");// a tap leaves :hover on
+const inUse=ul=>!!ul&&(points.matches&&ul.matches(":hover")||!!ul.querySelector("li.t :focus-visible,li.t select:focus,.drawer"));let waits=false;
+const steady=(list,ul)=>{
+  if(!inUse(ul))return list;
+  const at=new Map([...ul.children].map((n,i)=>[n.dataset.id,i])),out=list.filter(t=>at.has(t.id)).sort((a,b)=>at.get(a.id)-at.get(b.id));
+  list.forEach((t,n)=>{if(at.has(t.id))return;const after=new Set(list.slice(n+1).map(x=>x.id)),i=out.findIndex(x=>after.has(x.id));out.splice(i<0?out.length:i,0,t)});
+  if(out.some((t,n)=>t!==list[n]))waits=true;
+  return out};
+setInterval(()=>{if(waits&&!document.hidden&&![...document.querySelectorAll("#board .sec ul")].some(inUse))draw()},500);
 const jobSince=i=>new Date(i.stepsAt||0)>new Date(i.lastAt||0)?i.stepsAt:i.lastAt;
 // A checklist is open until the person closes it. Finished steps fold away under the last one. What was opened or closed holds while the page is open.
 const shut=new Set(),past=new Set();
@@ -582,7 +611,7 @@ const card=(t,shown)=>{
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
-  const when=k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const when=k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
   const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
   const say=k==="snoozed"?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
   const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
@@ -596,7 +625,7 @@ const card=(t,shown)=>{
     :k==="review"&&i.sum?[line("Ready:",i.sum.lead),line("Includes:",i.sum.parts.join(", ")),i.todo&&i.todo!==i.sum.lead&&line("Your part:",i.todo),
       links]
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
-    :k==="failed"?[line("Reason:",i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t)]
+    :k==="failed"?[line("Reason:",limited(t)?"Claude was at its limit for tasks at the same time, so this did not start. Open the thread and send your message again.":i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t),limited(t)&&line("You asked:",i.ask)]
     :k==="working"&&show&&now&&i.doing?[twice(line("Step:",now.t),now.t),line("Now:",i.doing)]:[];
   const head=el("div",{className:"head"},el("div",{className:"name"},el("a",{className:"go",href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),moreRead&&pen(t),toProject(t.p.id,t.p.name)),el("p",{className:"meta"},more.compact&&el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&stuck(t)?"late":k==="build"&&!moved?"job":"",textContent:when})));
   const mid=el("div",{className:"facts"},t.blind&&!t.resolved&&(k==="review"||k==="idle")&&line("Not confirmed:","this project's plugin is out of date, so a thread waiting on a build looks the same as a finished one. Start a new thread in "+t.p.name+" to fix it."),...facts,say&&twice(el("p",{className:"say",textContent:say}),say)),foot=el("div",{className:"foot"});
@@ -838,9 +867,9 @@ const draw=()=>{
   $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
-  const live=new Set();
+  const live=new Set();waits=false;
   for(const[k]of S){
-    const list=all.filter(t=>group(t)===k).sort((a,b)=>k==="waiting"?new Date(since(a))-new Date(since(b)):k==="snoozed"?more.snooze[a.id].until-more.snooze[b.id].until:k==="working"?building(a)-building(b):0),{s}=secs[k],box=s.lastElementChild;
+    const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
