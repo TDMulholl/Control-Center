@@ -293,7 +293,7 @@ async function projectName($: EngineInterface, id: string): Promise<string> {
   if (!Array.isArray(rows)) return ''
   for (const row of rows) {
     const m = new RegExp(`<project id="${id}" name="([^"]+)"`).exec(row.text)
-    if (m?.[1]) return m[1].replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    if (m?.[1]) return plain(m[1])
   }
   return ''
 }
@@ -394,6 +394,75 @@ export async function reading($: EngineInterface): Promise<string> {
   return `read ${rateLimits.length} limits`
 }
 
+// Sparks: things to work on later, kept on the page instead of in threads of their own. A message that starts with
+// "Spark:" or "Add the following sparks:" is saved here and never reaches Claude, so it uses no tokens.
+const SPARK = /^\s*(?:(?:please\s+)?add\s+(?:(?:the|these|this|a|an|my|new|following)\s+)*)?sparks?\s*:/i
+const BULLET = /^(\s*)(?:[-*\u2022]|\d+[.)])\s+(.*)$/
+const MAX_SPARK = 4000
+const MAX_TITLE = 100
+// The most documents one save takes.
+const MAX_SPARKS = 50
+
+const plain = (text: string): string => text.replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+// The items of a list, each with the lines under it. A new paragraph after the list is something else, so nothing is taken.
+function listed(lines: string[]): string[] | null {
+  const first = BULLET.exec(lines.find(l => l.trim()) ?? '')
+  if (!first) return [lines.join('\n')]
+  const indent = (first[1] ?? '').length
+  const out: string[] = []
+  let isAfterGap = false
+  for (const line of lines) {
+    if (!line.trim()) { isAfterGap = true; continue }
+    const bullet = BULLET.exec(line)
+    if (bullet && (bullet[1] ?? '').length <= indent) out.push(bullet[2] ?? '')
+    else if (isAfterGap && line.search(/\S/) <= indent) return null
+    else out[out.length - 1] += `\n${line.trim()}`
+    isAfterGap = false
+  }
+  return out
+}
+
+// The sparks in a prompt, or null when Claude should read it: it asks for something else too, holds a file, or is not
+// a message the person sent in a project thread.
+export function sparks(prompt: string): { message: string; thread: string; project: string; items: string[] } | null {
+  const project = /<project id="(chan_\w+)"/.exec(prompt)?.[1]
+  const thread = /<thread ts="(cmsg_\w+)"/.exec(prompt)?.[1]
+  const sent = [...prompt.matchAll(/<message\b([^>]*)>([\s\S]*?)<\/message>/g)].filter(m => / trigger="true"/.test(m[1] ?? ''))
+  const [attrs, body] = [sent[0]?.[1] ?? '', sent[0]?.[2] ?? '']
+  const message = / id="(cmsg_\w+)"/.exec(attrs)?.[1]
+  // What the person typed is escaped, so a tag in it is something Claude added, such as a file.
+  if (!project || !thread || !message || sent.length !== 1 || !/ from="human"/.test(attrs) || !/ trust="principal"/.test(attrs) || body.includes('<')) return null
+  const lines = plain(body).replace(/\r\n?/g, '\n').trim().split('\n')
+  if (!SPARK.test(lines[0] ?? '')) return null
+  const parts: string[][] = []
+  for (const line of lines) {
+    if (SPARK.test(line)) parts.push([line.replace(SPARK, '')])
+    else parts.at(-1)?.push(line)
+  }
+  const items: string[] = []
+  for (const [head = '', ...rest] of parts) {
+    const found = head.trim() ? [[head, ...rest].join('\n')] : listed(rest)
+    if (!found) return null
+    items.push(...found.map(x => x.trim()))
+  }
+  return items.length <= MAX_SPARKS && items.every(x => x && x.length <= MAX_SPARK) ? { message, thread, project, items } : null
+}
+
+// One document for each spark, named after its message, so a message that arrives twice is saved once.
+async function saveSparks($: EngineInterface, { message, thread, project, items }: NonNullable<ReturnType<typeof sparks>>): Promise<void> {
+  const now = await $.clock.now()
+  const slug = await findPage($)
+  const ops = (await Promise.all(items.map(async (text, n) => {
+    const path = `sparks/${message}-${n + 1}`
+    if ((await readDoc($, path)).head.exists === true) return []
+    const line = text.split('\n')[0] ?? ''
+    const title = line.length > MAX_TITLE ? `${line.slice(0, MAX_TITLE - 1)}\u2026` : line
+    return [{ op: 'set', path, data: { title, text, kind: 'other', project, from: { where: 'thread', thread, message }, at: new Date(now).toISOString(), order: now + n, state: 'waiting' } }]
+  }))).flat()
+  if (ops.length) await call($, 'claude-artifacts', 'db_write', { slug, ops })
+}
+
 function read($: EngineInterface): void {
   reading($)
     .then(text => $.store.set('usage', text))
@@ -430,6 +499,13 @@ export const register: Register = on => {
       $.clock.every(REFRESH_MS, () => { refresh($).catch(() => undefined) })
     }
     return result
+  })
+  on('prompt.submit', async ($, e, next) => {
+    const found = e.attachments?.length ? null : sparks(e.text)
+    // When saving fails, Claude gets the message, so nothing is lost.
+    if (!found || !(await saveSparks($, found).then(() => true, () => false))) return next(e)
+    await call($, 'hearthbot', 'react', { message_id: found.message, emoji: '\u2728' }).catch(() => undefined)
+    return { drop: 'Saved to Sparks on Control Center' }
   })
   on('turn.start', async ($, e, next) => {
     turnStartedAt = await $.clock.now()
