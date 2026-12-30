@@ -126,7 +126,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 1.5.1</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 1.5.2</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -426,7 +426,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.9.1",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.9.2",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -435,7 +435,7 @@ const versions=p=>{
   const old=reps.filter(([id,r])=>older(r.v,best)&&name(id)).map(([id,r])=>`${name(id)} (${r.v})`);
   if(older(last,best)&&older(last,"0.9.0")){const open=p.threads.filter(t=>!t.resolved&&!reps.some(([id])=>id===t.id));old.push((open.length===1?open[0].title:"an older thread")+` (${last==="0.4"?"before 0.5":last})`)}
   const late=older(best,LATEST);
-  return{best:best==="0.4"?"before 0.5":best,late,text:(late?`Behind ${LATEST}. Threads there update when they next run after a quiet spell.`:"Up to date.")+(old.length?` Still running an older version: ${old.join(", ")}. It updates when the thread next runs after a quiet spell of about half an hour.`:"")}};
+  return{best:best==="0.4"?"before 0.5":best,late,text:(late?`Behind ${LATEST}. Threads there load it when their cloud machine next starts.`:"Up to date.")+(old.length?` Still running an older version: ${old.join(", ")}. Statuses stay correct meanwhile. It updates when its cloud machine next restarts, which can take hours.`:"")}};
 // A snooze ends at its time, or as soon as the thread says something new.
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.

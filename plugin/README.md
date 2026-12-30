@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.9.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.9.2. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -30,11 +30,16 @@ Each project appears on the page once a new thread has run there with the plugin
 
 ## Versions
 
-You do not need a new thread for an update. A thread loads the plugin when its cloud machine starts. Claude stops that machine when the thread has been quiet for a while, and in testing 20 to 30 minutes was enough. The next message then starts the machine again with the current version. A thread that stays busy keeps its older version until then, so several versions can run in one project at the same time. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features.
+An update takes two steps:
+
+1. **Your claude.ai account gets the new version.** If it does not arrive with Sync automatically on, open Manage Marketplace, select Check for updates in the Control-Center menu, then Update on the plugin's page. There are open reports of automatic sync not picking up pushes: https://github.com/anthropics/claude-code/issues/93825
+2. **Each thread loads it when its cloud machine next starts.** New threads have it at once. For a running thread, Claude decides when to stop the machine. In testing one restarted after 20 quiet minutes, and another was still running after an hour. You do not need a new thread, but the old version can stay for hours.
+
+Until then, several versions can run in one project at the same time. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features.
 
 ## Resource use
 
-As of plugin 0.9.1, for one thread:
+As of plugin 0.9.2, for one thread:
 
 | What | How much |
 | --- | --- |
