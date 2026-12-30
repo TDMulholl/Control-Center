@@ -4,11 +4,11 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 1.9 (plugin 0.9.7). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.0 (plugin 0.9.8). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
-- Groups threads into Waiting on you, Working, Waiting on a build, Ready for review, Failed or stopped, Idle and Resolved, each acted out by a small pixel robot.
+- Groups threads into Waiting on you, Working, Ready for review, Failed or stopped, Idle and Resolved, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Shows how many threads each status has at the top, with Waiting and Failed tinted, and search, view and tools in one row under them.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.

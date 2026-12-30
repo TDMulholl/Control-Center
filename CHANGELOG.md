@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.0
+
+- Waiting on a build is no longer a status. Those threads are under Working, after the active ones, with "Waiting on a build" and the time in teal on the card. They keep their builder robots.
+- An alert when a build has run for over 2 hours, in place of the alert when one starts. The time on the card turns amber then too.
+- Six big numbers instead of seven, in two even rows on phones.
+
+Plugin 0.9.8 ships this page.
+
 ## 1.9
 
 - The seven big numbers are back at the top, in place of the slim bar. Waiting and Failed are tinted while they hold threads, and empty statuses, Idle and Resolved are quiet.
