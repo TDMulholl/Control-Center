@@ -92,6 +92,8 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
 .acts,.acts>div{display:flex;flex-wrap:wrap;gap:0 var(--g2)}
 .row li.t{padding:3px 4px;align-items:center;gap:var(--g2)}.row .pet{width:32px;height:32px;padding:0}.row .pet canvas{width:32px;height:32px}.row .plate{display:none}
+/* The pad a robot stands on, and the cable under its name plate, show whether its machine is on. Compact rows have the pad only. */
+.pet .cue{width:72px;height:12px;margin-top:-2px}.cue+.plate{margin-top:4px}.pet .plug{height:26px;margin:0}.pet.on .plate::before{border-color:#8fc723}.row .pet:has(.cue){height:auto}.row .pet .cue{width:36px;height:6px;margin:-2px -2px 0}.row .pet .plug{display:none}
 .line{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--g3);align-items:center;font-size:var(--f2);min-height:var(--ctl)}.line a.go{font-size:var(--f2)}.line .go,.line .meta,.line .gist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line .gist{margin:0}.line .gist,.line .acts,.line .of,.line .who{display:none}.line .mark{margin:0;font-size:var(--f1)}.line .acts{flex-wrap:nowrap}.line .acts>div{gap:var(--g1) var(--g2)}.of{color:var(--dim);font-size:var(--f2);white-space:nowrap}
 @container (min-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.line .acts{display:flex}.line .who{display:inline}}
 @container (min-width:960px){.line{grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,5fr) 34px 240px}.line .gist,.line .of{display:block}.line .acts,.line .acts>div{justify-content:flex-end}}
@@ -175,7 +177,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.6</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.7</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -190,7 +192,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="module">{
-// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw}
+// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt, machine:"connected"|"disconnected" (0.15)}], raw}
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
@@ -350,7 +352,19 @@ const actOf=id=>party(id)?{pose:"party",v:0}:acts.get(id)||{pose:"idle",v:allowe
 const paint=(c,n)=>{const g=c.getContext("2d"),s=c.sheet,f=((s.slow?n>>1:n)+c.off)%8;g.clearRect(0,0,32,32);g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 const beat=()=>still?0:Math.floor(Date.now()/200);
 const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
-const pet=t=>{const n=nameOf(t.id),b=el("button",{type:"button",className:"pet",title:n+". Click to rename.",ariaLabel:`Rename ${n}, the robot for ${t.title}`},portrait(t.id),el("span",{className:"plate"},el("span",{textContent:n})));b.style.setProperty("--skin",SKINS[hash(t.id)%8][0]);b.addEventListener("click",()=>rename(t));return b};
+// A thread's machine: "on", "off" or "" when not known. A machine that was off stays off until its thread runs, which reports it.
+// One that was on can stop without a word, so that is believed only while the project's reports are fresh. They come every 5 minutes while a thread is active.
+const machineOf=t=>t.machine==="disconnected"?"off":t.machine==="connected"&&Date.now()-new Date(t.p.at)<15*6e4?"on":"";
+// Power climbs the cable, goes behind the name plate, then spreads across the pad.
+const CUES={
+  pad:[6,(R,on,n)=>{const p=n%8-4;R(3,0,30,1,on?"#eaffb0":"#7d8794");R(1,1,34,2,on?"#a6e22e":"#4a5464");R(3,3,30,1,on?"#5f8f0c":"#333b47");
+    if(on){R(6,4,24,1,"#a6e22e66");R(11,5,14,1,"#a6e22e33");if(p>=0){R(20+p*4,1,2,2,"#fff");R(14-p*4,1,2,2,"#fff")}}}],
+  plug:[13,(R,on,n)=>{const p=n%8,W="#6b7685",M="#c9d3df",K="#16202c";R(12,7,12,6,"#4a5464");R(13,8,10,4,on?"#1d2a10":M);
+    if(on){R(17,0,2,5,"#8fc723");R(15,4,6,4,M);R(15,7,6,1,"#8797a8");R(13,9,10,2,p<2?"#eaffb0":"#a6e22e");if(p<4)R(17,3-p,2,2,"#fff")}
+    else{R(15,9,1,2,K);R(20,9,1,2,K);R(17,0,2,2,W);R(19,1,8,1,W);R(26,1,2,3,W);R(25,4,4,3,M);R(25,7,1,2,M);R(28,7,1,2,M)}}]};
+const paintCue=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);CUES[c.kind][1]((x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},c.on,n+c.off)};
+const cue=(t,kind)=>{const m=machineOf(t);if(!m)return;const c=el("canvas",{width:36,height:CUES[kind][0],className:"cue "+kind});c.kind=kind;c.on=m==="on";c.off=hash(t.id)%8;paintCue(c,beat());return c};
+const pet=t=>{const n=nameOf(t.id),m=machineOf(t),says=m&&` Its cloud machine is ${m}.`,b=el("button",{type:"button",className:"pet"+(m&&" "+m),title:n+"."+says+" Click to rename.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));b.style.setProperty("--skin",SKINS[hash(t.id)%8][0]);b.addEventListener("click",()=>rename(t));return b};
 const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
 const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
 
@@ -519,7 +533,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.14.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.15.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -657,7 +671,7 @@ const card=(t,shown)=>{
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;
-const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,.toast .bot,dialog[open] .bot"))paint(c,n)};
+const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1283,5 +1297,5 @@ else{
       $("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
   db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
-    const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
+    const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name,at:p.checkedAt}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
 }</script></body></html>

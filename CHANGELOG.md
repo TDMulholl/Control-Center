@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.7
+
+- Each robot stands on a power pad with a cable under its name plate, which show whether the thread's cloud machine is on. On: the pad is green, the cable is plugged in and power runs up it. Off: the pad is grey and the plug hangs beside its socket. Compact view has the pad only.
+- Pointing at a robot says it in words.
+- The pad and cable are left out when the state is not known, or when "on" comes from a report older than 15 minutes. This needs plugin 0.15.0 in one of the project's threads. [What it can tell](plugin/README.md#whether-a-machine-is-on)
+
+Plugin 0.15.0 ships this page and reports whether each thread's machine is connected.
+
 ## 2.6
 
 - Cards are in order of urgency, with rules for each status. For example, Waiting on you starts with threads that have waited over 24 hours, then those closest to done. Threads where nothing has started come last. [All rules](plugin/README.md#the-order-of-the-cards)
