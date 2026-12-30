@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits with a forecast. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
@@ -21,7 +21,7 @@ h1{margin:0;line-height:0}#sign{display:block;width:auto;height:39px;overflow:vi
 #rail{background:var(--k1);border-top:3px solid var(--k2)}#rail>div{display:flex;align-items:center;gap:var(--g2);min-height:46px}
 dt{font-size:var(--f1)}dd{margin:0}
 #fu:not(:empty)::before{content:" · "}
-footer{margin-top:32px;font-size:var(--f1);color:var(--dim);display:flex;flex-wrap:wrap;gap:var(--g1) var(--g4);align-items:center}footer .text{margin:0 -8px}
+footer{margin-top:32px;font-size:var(--f1);color:var(--dim);display:flex;flex-wrap:wrap;gap:var(--g1) var(--g4);align-items:center}footer .text{margin:0 -8px}#tolib{color:inherit;font-weight:600;display:flex;align-items:center;min-height:var(--ctl);padding:0 8px;margin:0 -8px}
 .need{margin:6px 0 0;font-size:var(--f3);overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:var(--f2)}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:var(--r1);padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:var(--g2);background:var(--k0);color:var(--on);border:0;border-bottom:4px solid var(--k2);border-radius:var(--r2);min-height:var(--ctl);padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
@@ -130,6 +130,23 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 .foot{display:flex;align-content:start;flex-wrap:wrap;align-items:center;gap:0 var(--g3)}.foot .prog{flex:1 0 100%}.foot .steps{flex:1 1 auto}.foot .steps[open]{flex-basis:100%}
 .mark{min-height:var(--ctl);padding:0 12px;margin-top:8px;font-size:var(--f2);flex:none}
 
+#libhead{display:flex;flex-wrap:wrap;gap:var(--g2);align-items:center;margin-bottom:16px}#libhead h2{font-size:var(--f5);flex:1 1 200px;outline:0}
+#lib{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g4) var(--g6);align-items:start}
+/* The stage stays in sight while the animations scroll beside it, or under it on a phone. */
+#stage{position:sticky;top:calc(var(--h,84px));z-index:3;background:var(--bg);padding:8px 0 12px;border-bottom:4px solid var(--c);display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--g2) var(--g3)}
+#stage canvas{display:block;image-rendering:pixelated;width:100%;aspect-ratio:1;object-fit:contain;background:var(--k1);border-radius:var(--r2)}#stage canvas.wide{object-fit:contain}
+#stage h3{margin:0;font-size:var(--f4);font-weight:800;line-height:1.2}#stage p{margin:2px 0 0;font-size:var(--f2);line-height:1.35;color:var(--dim)}#stage .of{font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:var(--g2);margin-top:8px}.keys button{padding:0 4px;font-size:var(--f2);flex:1 1 0}#lprev,#lnext{flex:0 1 40px;font-size:var(--f4)}#shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px var(--g6)}#lib>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g3)}
+.trips,.sounds,.shelf:has(li:nth-child(4)){grid-column:1/-1}#uses{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);font-size:var(--f2);margin-top:4px}#uses[hidden]{display:none}#uses button{display:flex;align-items:center;gap:var(--g2);padding:0;border:0;background:none;color:inherit;font-size:var(--f2)}#uses button::before{content:"";width:40px;height:22px;border:2px solid var(--idle);border-radius:var(--r2);background:linear-gradient(var(--idle) 0 0) 3px 50%/14px 12px no-repeat}#uses button[aria-checked=true]::before{border-color:var(--done);background:linear-gradient(var(--bg) 0 0) 19px 50%/14px 12px no-repeat var(--done)}#uses span{color:var(--dim)}
+.shelf .off canvas{opacity:.3;filter:grayscale(1)}.shelf .off::after{content:"Off";position:absolute;top:6px;right:6px;background:var(--bg);font-size:var(--f1);border:1px solid var(--idle);border-radius:var(--r1);padding:0 6px}
+#dressup{font-size:var(--f2)}#dressup summary{display:flex;align-items:center;min-height:var(--ctl);font-weight:600}#skins{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--g1);margin:4px 0 8px}#skins button{padding:0;border:2px solid #0000}#skins button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+#kinds{display:flex;gap:var(--g2);overflow-x:auto;padding:3px}#kinds button{flex:none;font-size:var(--f2);padding:0 14px}#kinds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shelf h3{display:flex;margin:0 0 8px;font-size:var(--f4);font-weight:800;border-bottom:4px solid var(--c);padding:6px 0}.shelf h3 span{margin-left:auto}
+.shelf ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:var(--g2)}.shelf li button{position:relative;scroll-margin:calc(var(--h,84px) + 200px) 0 20px;width:100%;height:100%;padding:8px 4px 10px;display:grid;justify-items:center;align-content:start;gap:6px;background:none;color:inherit;border:2px solid var(--line);font-size:var(--f2);line-height:1.25}.shelf li button:hover{background:var(--hover)}.shelf li button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.shelf canvas{display:block;image-rendering:pixelated;height:80px;max-width:100%;object-fit:contain}
+.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:560px){#libhead h2{flex:1 0 100%}#libhead>*{flex:1;justify-content:center}}
+@media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Control Center"><svg id="sign" aria-hidden="true" shape-rendering="crispEdges"></svg></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div></header>
@@ -141,9 +158,14 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.2</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.3</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
+<main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
+<div id="lib"><section id="stage" aria-label="Selected animation"><canvas id="big"></canvas><div><h3 id="tname"></h3><p id="twhen"></p><p class="of" id="tof"></p><div class="keys"><button id="lprev" class="quiet" type="button" aria-label="Previous animation" title="Previous">←</button><button id="lplay" class="quiet" type="button">Pause</button><button id="lnext" class="quiet" type="button" aria-label="Next animation" title="Next">→</button><button id="lslow" class="quiet" type="button" aria-pressed="false">Slow</button></div></div>
+<div id="uses"><button id="use" type="button" role="switch" aria-checked="true">Robots use this</button><span id="usenote"></span></div>
+<details id="dressup"><summary>Try another robot</summary><div id="skins" role="group" aria-label="Robot colour"></div><div class="keys"><button id="hat" class="quiet" type="button">Change antenna</button><button id="feet" class="quiet" type="button">Change feet</button></div></details></section>
+<div><div id="kinds" role="group" aria-label="Show"></div><div id="shelves"></div></div></div></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
 <dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
@@ -155,7 +177,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, idleAt:when Idle was last open, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, idleAt:when Idle was last open, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
@@ -171,7 +193,7 @@ const span=d=>ago(d).replace(" ago","").replace("just now","under 1 min");
 const SKINS=[["#ff8a5c","#c9552d","#ffc2a3"],["#4fc3a1","#26856a","#a5ead6"],["#6aa8ff","#3569c0","#b9d6ff"],["#c48bff","#8450c4","#e4c9ff"],["#ffd04f","#c78f14","#ffeaa8"],["#ff86b3","#c74a79","#ffc6dc"],["#d0dae4","#8797a8","#f4f8fb"],["#a6dc5b","#6a9c2a","#d6f3a8"]];
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const GLYPH={"?":["011110","110011","000011","000110","001100","000000","001100"],"!":["11","11","11","11","00","11"],ok:["0000001","0000011","1000110","1101100","0111000","0010000"],heart:["01010","11111","11111","01110","00100"],note:["0011","0010","0010","1110","1110"],star:["00100","01110","11111","01110","01010"]};
-// Each pose is a list of animations. An animation draws frame f with the pens in p; slow ones run at half speed.
+// Each pose is a list of animations. Add new ones at the end: the library saves the ones switched off by number. An animation draws frame f with the pens in p; slow ones run at half speed.
 const POSES={
   waiting:[
     ({f,R,bot,G})=>{const j=[0,1,2,1,0,0,0,0][f],w=f%2;R(3,31,14,1,"#8886");bot({x:1,air:j,face:f===6?"blink":"open",r:[18+w*2,13-j-w]});R(20,0,12,11,"#ffb400");R(19,1,14,9,"#ffb400");R(20,11,3,2,"#ffb400");G("?",23,2,"#20202c")},
@@ -295,16 +317,19 @@ const sheet=(pose,v,id)=>{
 // Which animation each robot performs. A newcomer to a status gets one nobody there is using, at random; once all are taken, the least used.
 const acts=new Map(),partying=new Map();
 const poseOf=t=>{const k=group(t);return k==="failed"&&t.state==="stopped"?"stopped":building(t)?"build":k};
+const isOff=(pose,v)=>!!more.off[pose]?.includes?.(v),onesOn=(pose,n=POSES[pose].length)=>Array.from({length:n},(_,v)=>v).filter(v=>!isOff(pose,v));
+// The animations a status may use. There is always one.
+const allowed=pose=>{const l=onesOn(pose);return l.length?l:POSES[pose].map((_,v)=>v)};
 const cast=list=>{
   const now=new Map(list.map(t=>[t.id,poseOf(t)]));
-  for(const[id,a]of acts)if(now.get(id)!==a.pose)acts.delete(id);
+  for(const[id,a]of acts)if(now.get(id)!==a.pose||!allowed(a.pose).includes(a.v))acts.delete(id);
   for(const[id,pose]of now)if(!acts.has(id)){
     const used=POSES[pose].map(()=>0);for(const a of acts.values())if(a.pose===pose)used[a.v]++;
-    const min=Math.min(...used),open=used.flatMap((n,v)=>n===min?[v]:[]);
+    const can=allowed(pose),min=Math.min(...can.map(v=>used[v])),open=can.filter(v=>used[v]===min);
     acts.set(id,{pose,v:open[Math.floor(Math.random()*open.length)]})}
 };
 const party=id=>(partying.get(id)||0)>Date.now();
-const actOf=id=>party(id)?{pose:"party",v:0}:acts.get(id)||{pose:"idle",v:0};
+const actOf=id=>party(id)?{pose:"party",v:0}:acts.get(id)||{pose:"idle",v:allowed("idle")[0]};
 const paint=(c,n)=>{const g=c.getContext("2d"),s=c.sheet,f=((s.slow?n>>1:n)+c.off)%8;g.clearRect(0,0,32,32);g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 const beat=()=>still?0:Math.floor(Date.now()/200);
 const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
@@ -467,10 +492,10 @@ const markIdle=list=>{
 let reviewed={};
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck:"sweep"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true,stay:10};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.10.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.11.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -616,7 +641,7 @@ const room=()=>{
 setInterval(()=>{if(!document.hidden&&(!still||[...actors.values()].some(a=>a.trick)))room()},100);
 // Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
 const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2;return[...actors.values()].filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
-$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return;const all=POSES.trick.map((_,v)=>v).filter(v=>v!==a.trick?.v);a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()});
+$("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return;const can=onesOn("trick"),other=can.filter(v=>v!==a.trick?.v),all=other.length?other:can;if(!all.length)return;a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()});
 $("crew").addEventListener("pointermove",e=>{$("crew").style.cursor=robotAt(e)?"pointer":""});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
 setInterval(step,200);
@@ -781,9 +806,9 @@ const tell=(k,rolls)=>{
   const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
   glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
 const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect(),b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
-let lastHow="",flights=0;
+let lastHow="",flights=0;const ways=()=>Object.keys(HOW).filter((_,v)=>!isOff("trip",v));
 const fly=async(id,from,to,land)=>{
-  const pick=Object.keys(HOW).filter(h=>h!==lastHow),h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],p=spot(from),q=spot(to),same=Math.abs(p.y-q.y)<4,px=p.at,qx=q.at,d=Math.abs(qx-px),dir=qx>=px?1:-1,PAD=46;
+  const can=ways(),other=can.filter(h=>h!==lastHow),pick=other.length?other:can,h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],p=spot(from),q=spot(to),same=Math.abs(p.y-q.y)<4,px=p.at,qx=q.at,d=Math.abs(qx-px),dir=qx>=px?1:-1,PAD=46;
   const glow=el("div",{className:"fx glow"}),lamp=el("div",{className:"fx lamp"}),c=el("canvas",{width:56,height:56}),slot=el("div",{className:"fx slot"},c),g=c.getContext("2d"),s=sheet(h.pose,0,id),all=[glow,lamp,slot],color=k=>`var(--${S.find(s=>s[0]===k)[2]})`;
   for(const e of all)e.ariaHidden="true";g.imageSmoothingEnabled=false;$("counts").append(...all);
   const robot=(x,y,up,t)=>{
@@ -809,7 +834,7 @@ const trips=new Map();
 const depart=()=>{
   if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);return}
   const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed");trips.clear();
-  const n=$("counts"),free=!still&&!n.hidden&&n.offsetWidth&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
+  const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
   // At most three robots at a time. Any more threads are only counted.
   for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
   for(const[k]of S)if(k!=="snoozed")tell(k,true)};
@@ -843,7 +868,7 @@ const announce=news=>{
   if(top&&!hush())play(a.sound[top])};
 const toast=(t,k)=>{
   const close=el("button",{type:"button",className:"text",textContent:"Close",ariaLabel:"Close message about "+t.title}),pose=k==="failed"&&t.state==="stopped"?"stopped":k==="stuck"?"build":k;
-  const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:hash(t.id)%3})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),toProject(t.p.id,t.p.name)),close);
+  const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:allowed(pose)[hash(t.id)%allowed(pose).length]})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),toProject(t.p.id,t.p.name)),close);
   n.style.setProperty("--c",`var(--${alertOf(k)[2]})`);n.dataset.id=t.id;n.dataset.k=k;close.addEventListener("click",()=>n.remove());
   $("toasts").append(n);while($("toasts").children.length>3)$("toasts").firstChild.remove();
   // The time left runs on a timer, not CSS (see the frames above). It holds while the message is pointed at or focused, or the page is out of sight.
@@ -969,7 +994,7 @@ addEventListener("pointermove",e=>{
   if(!e.buttons){endDrag();return}
   if(!drag.ghost){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    getSelection()?.removeAllRanges();drag.ghost=el("div",{id:"ghost"},portrait(drag.t.id,{pose:"trick",v:0}),el("span",{textContent:drag.t.title}));document.body.append(drag.ghost);document.body.classList.add("dragging");$("drops").hidden=false;
+    getSelection()?.removeAllRanges();drag.ghost=el("div",{id:"ghost"},portrait(drag.t.id,onesOn("trick").length?{pose:"trick",v:onesOn("trick")[0]}:actOf(drag.t.id)),el("span",{textContent:drag.t.title}));document.body.append(drag.ghost);document.body.classList.add("dragging");$("drops").hidden=false;
     document.querySelector(`li.t[data-id="${drag.t.id}"]`)?.classList.add("lifted")}
   drag.ghost.style.transform=`translate(${Math.min(e.clientX-32,innerWidth-200)}px,${e.clientY-70}px)`;
   const to=targetAt(e.clientX,e.clientY);if(to!==drag.to){drag.to?.classList.remove("over");to?.classList.add("over");drag.to=to}});
@@ -1017,7 +1042,66 @@ const drawDay=()=>{
   $("log").replaceChildren(...list.length?list.map(e=>tint(el("li",{},el("time",{dateTime:e.at,textContent:clock(e.at)}),el("b",{textContent:KINDS[e.kind]?.[0]||e.kind}),el("p",{className:"what"},el("a",{className:"go",href:linkTo({id:e.id,p:{id:e.p}}),target:"_blank",rel:"noopener",textContent:e.title})," ",toProject(e.p,e.pn)),el("p",{className:"say2",textContent:e.text||""})),KINDS[e.kind]?.[1]||"idle")):[el("li",{},el("p",{className:"what",textContent:back?"Nothing was saved for this day.":"Nothing has happened yet today."}))]);
 };
 $("prev").addEventListener("click",()=>{back++;drawDay()});$("next").addEventListener("click",()=>{back=Math.max(0,back-1);drawDay()});
-const view=()=>{const a=location.hash==="#activity",was=!$("activity-view").hidden;$("activity-view").hidden=!a;$("threads-view").hidden=a;if(a!==was){back=0;scrollTo(0,0);if(a){drawDay();$("dayname").focus({preventScroll:true})}}};
+// ---- Library: every animation and sound, one on the stage and all of them on shelves
+let library=()=>{},restage=()=>{};{
+// [part, title, colour, when it is used, names in the order of POSES]
+const SHELVES=[
+  ["status","Waiting on you","wait","A thread is waiting on you.","waiting",["Question sign","Raised sign","Ringing a bell"]],
+  ["status","Working","work","A thread is working.","working",["Typing","Hammering","Packing boxes"]],
+  ["status","Waiting on a build","build","A thread in Working waits on a build.","build",["Hourglass","Progress screen","Coffee break"]],
+  ["status","Ready for review","review","A thread has something for you to review.","review",["Trophy","Checked page","Waving a flag"]],
+  ["status","Failed","fail","A thread has failed.","failed",["Smoking","Dizzy","Lost its head"]],
+  ["status","Stopped","fail","A thread's machine has stopped.","stopped",["Powered down","Flat battery","Spider web"]],
+  ["status","Idle","idle","A thread has nothing to do.","idle",["Sipping a drink","Bouncing a ball","Watering a flower"]],
+  ["status","Snoozed","idle","You snoozed a thread.","snoozed",["In bed","Charging","Counting sheep"]],
+  ["status","Resolved","done","A thread is resolved.","resolved",["Dancing","Medal","Beach day"]],
+  ["trick","Header tricks","build","You click a robot in the header.","trick",["Spin","Hearts","Side dance","Juggling","Peekaboo"]],
+  ["trick","Celebration","done","A thread finishes.","party",["Confetti jump"]],
+  ["trip","Trips between statuses","work","A thread moves to another status.","trip",["Walk","Skateboard","Jetpack","Hop","Cartwheel","Moonwalk"]],
+  ["sound","Alert sounds","wait","A sound you can pick under Alerts.","sound",["Robot chatter","Chime","Alarm","Power up","Coin"]]];
+const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["sound","Sounds"]];
+const ITEMS=SHELVES.flatMap(([part,title,c,when,pose,names])=>names.map((name,v)=>({part,title,c,when,pose,v,name,how:pose==="trip"&&Object.keys(HOW)[v],tune:pose==="sound"&&Object.keys(TUNES)[v]})));
+let shelf="all",at=0,running=true,slow=false,touring=0,wear=[2,0,0],libT=0,libLast=0,sung=0;
+const wearer=()=>{for(let n=0;;n++){const h=hash("w"+n);if(h%8===wear[0]&&(h>>>5)%4===wear[1]&&(h>>>9)%3===wear[2])return"w"+n}};let who=wearer();
+const shown=()=>ITEMS.filter(i=>shelf==="all"||i.part===shelf);
+// ms is the library's own clock, so that it can pause and run slowly.
+const show=(c,i,ms)=>{
+  const g=c.getContext("2d");g.imageSmoothingEnabled=false;
+  if(i.how){
+    const h=HOW[i.how],W=c.width,d=W-44,run=320+d*h.ms*1.6,lap=run+700,back=Math.floor(ms/lap)%2,t=Math.min(1,ms%lap/run),dir=back?-1:1,x=back?W-22-d*t:22+d*t,f=Math.floor(ms/110)%8,lift=Math.round((h.lift?h.lift(t,d,f):0)+(h.base||0));
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,48);const from=back?W-22:22;
+    const gr=g.createLinearGradient(from,0,x+dir*.1,0);gr.addColorStop(0,"#5b95ff00");gr.addColorStop(1,"#b9d6ff");g.fillStyle="#5b95ff55";g.fillRect(0,46,W,2);g.fillStyle=gr;g.fillRect(Math.min(from,x),45,Math.abs(x-from),3);
+    g.translate(Math.round(x),46);g.scale(dir,1);h.back?.(g,f,lift);h.under?.(g,f);if(h.flip)g.scale(-1,1);g.translate(0,-lift-15);g.rotate(h.turn?h.turn(t,d):0);g.drawImage(sheet(h.pose,0,who),f*32,0,32,32,-16,-17,32,32);return}
+  if(i.tune){
+    const T=TUNES[i.tune],end=Math.max(...T.map(n=>n[1]+n[2])),p=(performance.now()-sung)/1e3,on=singing===i.tune&&p<end,H=48,W=c.width,y=q=>H-6-Math.log2(q/200)/3*(H-14);g.clearRect(0,0,W,H);
+    for(const[,s,l,a,b]of T){const x0=4+s/end*(W-8),w=l/end*(W-8);for(let k=0;k<w-1;k+=3){const q=k/w,here=on&&p>=s+l*q;g.fillStyle=here?"#5b95ff":"#ffb400";const v=y(a+(b-a)*q);g.fillRect(Math.round(x0+k),Math.round(v),2,Math.round(H-2-v))}}return}
+  g.clearRect(0,0,32,32);const s=sheet(i.pose,i.v,who),f=Math.floor(ms/(i.pose==="trick"?170:s.slow?400:200))%8;g.drawImage(s,f*32,0,32,32,0,0,32,32)};
+let singing="";
+const sing=i=>{wakeAudio();singing=i.tune;setTimeout(()=>{sung=performance.now();play(i.tune)},audio?.state==="running"?0:150)};
+const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:32;c.height=i.how||i.tune?48:32};
+const uses=i=>i.part==="sound"||i.pose==="party"?null:!isOff(i.pose,i.v);
+const stage=()=>{const i=ITEMS[at],l=shown();$("stage").style.setProperty("--c",`var(--${i.c})`);size($("big"),i,true);$("tname").textContent=i.name;$("twhen").textContent=i.when;$("tof").textContent=`${l.indexOf(i)+1} of ${l.length}`;
+  $("lplay").textContent=i.tune?"Play":running?"Pause":"Play";$("lslow").disabled=!!i.tune;$("lslow").ariaPressed=String(slow);
+  const u=uses(i),last=i.part==="status"&&u&&onesOn(i.pose).length<2;$("uses").hidden=u===null;$("use").ariaChecked=String(u);$("use").disabled=!moreRead||last;$("usenote").textContent=last?"Each status keeps at least one.":"";
+  for(const b of $("shelves").querySelectorAll("button")){b.ariaPressed=String(+b.dataset.n===at);b.classList.toggle("off",uses(ITEMS[b.dataset.n])===false)}show($("big"),i,libT)};
+const choose=(n,auto)=>{at=n;libT=0;if(!auto)stopTour();stage();if(ITEMS[n].tune)sing(ITEMS[n]);if(auto||auto===0)$("shelves").querySelector(`[data-n="${n}"]`)?.scrollIntoView({block:"nearest"})};
+const go=(by,auto)=>{const l=shown(),n=(l.indexOf(ITEMS[at])+by+l.length)%l.length;choose(ITEMS.indexOf(l[n]),auto??0)};
+const stopTour=()=>{clearInterval(touring);touring=0;$("tour").textContent="Play all";$("tour").ariaPressed="false"};
+const shelves=()=>{
+  $("kinds").replaceChildren(...PARTS.map(([k,n])=>{const b=el("button",{type:"button",className:"quiet",textContent:`${n} ${k==="all"?ITEMS.length:ITEMS.filter(i=>i.part===k).length}`,ariaPressed:String(k===shelf)});b.addEventListener("click",()=>{stopTour();shelf=k;if(!shown().includes(ITEMS[at])){at=ITEMS.indexOf(shown()[0]);libT=0}shelves();stage()});return b}));
+  $("shelves").replaceChildren(...SHELVES.filter(s=>shelf==="all"||s[0]===shelf).map(([part,title,c])=>{const mine=ITEMS.filter(i=>i.title===title),s=el("section",{className:"shelf "+part+"s"},el("h3",{},title,el("span",{textContent:mine.length})),el("ul",{},...mine.map(i=>{const cv=el("canvas"),b=el("button",{type:"button"},cv,i.name);size(cv,i);cv.item=i;b.dataset.n=ITEMS.indexOf(i);b.addEventListener("click",()=>choose(ITEMS.indexOf(i)));return el("li",{},b)})));s.style.setProperty("--c",`var(--${c})`);return s}))};
+$("lprev").addEventListener("click",()=>{stopTour();go(-1)});$("lnext").addEventListener("click",()=>{stopTour();go(1)});
+$("lplay").addEventListener("click",()=>{if(ITEMS[at].tune)return sing(ITEMS[at]);running=!running;stage()});$("lslow").addEventListener("click",()=>{slow=!slow;stage()});
+$("tour").addEventListener("click",()=>{if(touring)return stopTour();running=true;touring=setInterval(()=>go(1,true),3200);$("tour").textContent="Stop";$("tour").ariaPressed="true";stage()});
+const dressing=()=>{who=wearer();$("skins").replaceChildren(...SKINS.map(([c],n)=>{const b=el("button",{type:"button",ariaLabel:"Colour "+(n+1),ariaPressed:String(n===wear[0])});b.style.background=c;b.addEventListener("click",()=>{wear[0]=n;dressing()});return b}));stage()};
+$("hat").addEventListener("click",()=>{wear[1]=(wear[1]+1)%4;dressing()});$("feet").addEventListener("click",()=>{wear[2]=(wear[2]+1)%3;dressing()});
+addEventListener("keydown",e=>{if($("library-view").hidden||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.("input,select,textarea,dialog"))return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();stopTour();go(e.key==="ArrowRight"?1:-1)}});
+setInterval(()=>{const n=performance.now(),d=n-libLast;libLast=n;if(document.hidden||$("library-view").hidden)return;if(running)libT+=Math.min(d,100)*(slow?.35:1);show($("big"),ITEMS[at],libT);for(const c of $("shelves").querySelectorAll("canvas"))show(c,c.item,running?c.item===ITEMS[at]?libT:n:libT)},50);
+const wide=matchMedia("(min-width:900px)"),place=()=>{$("dressup").open=wide.matches;wide.matches?$("stage").append($("dressup")):$("kinds").before($("dressup"))};wide.addEventListener("change",place);place();
+shelves();dressing();
+$("use").addEventListener("click",()=>{const i=ITEMS[at],o=(more.off[i.pose]||[]).filter(v=>v!==i.v);if(uses(i))o.push(i.v);more={...more,off:{...more.off,[i.pose]:o}};saveMore();draw();stage()});
+restage=stage;library=on=>{if(on){shelves();stage();$("libname").focus({preventScroll:true})}else stopTour()}}
+const view=()=>{const a=location.hash==="#activity",was=!$("activity-view").hidden;const l=location.hash==="#library",wasL=!$("library-view").hidden;$("activity-view").hidden=!a;$("library-view").hidden=!l;$("threads-view").hidden=a||l;if(l!==wasL){scrollTo(0,0);library(l)}if(a!==was){back=0;scrollTo(0,0);if(a){drawDay();$("dayname").focus({preventScroll:true})}}};
 addEventListener("hashchange",view);view();
 $("f").addEventListener("submit",e=>e.preventDefault());
 const panel=(b,p,on)=>{$(p).hidden=!on;$(b).ariaExpanded=String(on)};
@@ -1044,8 +1128,8 @@ else{
   db.doc("prefs/more").onSnapshot(s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme}};moreRead=true;dress();$("look").disabled=false;
-    $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage()},()=>{});
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
+    $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   watchUsage();

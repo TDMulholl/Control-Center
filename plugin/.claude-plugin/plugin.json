@@ -1,8 +1,8 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.10.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.10.0: open checklists, name tags for the robots, and project labels that open their project.",
+  "version": "0.11.0",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.11.0: an animation library, with a switch for each robot animation.",
   "author": {
     "name": "TDMulholl"
   },
