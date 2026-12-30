@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.9.5: clearer Waiting colour in light mode, larger text and buttons on phones, and one consistent set of sizes.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.9.6: one slim bar for statuses and tools, so threads start higher, and Waiting and Failed stand out.",
       "displayName": "Control Center Dashboard"
     }
   ]
