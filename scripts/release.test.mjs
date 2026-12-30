@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
@@ -123,6 +123,10 @@ for (const [what, sample] of Object.entries({
   'Windows folder': ['C:', 'Users', 'Someone'].join('\\'),
   'Mac folder': ['', 'Users', 'someone'].join('/'),
   'Linux folder': ['', 'home', 'someone'].join('/'),
+  'lower-case Windows folder': ['c:', 'users', 'someone'].join('\\'),
+  'Git Bash folder': ['', 'c', 'Users', 'someone'].join('/'),
+  'WSL folder': ['', 'mnt', 'c', 'Users', 'someone'].join('/'),
+  'id inside a name': ['thread', 'cmsg', id].join('_'),
 })) {
   test(`finds a private ${what}, without repeating it`, () => {
     const root = copy()
@@ -131,6 +135,26 @@ for (const [what, sample] of Object.entries({
     assert.ok(!check(root).join().includes(sample))
   })
 }
+test('reads UTF-16 files, which Windows PowerShell writes', () => {
+  const root = copy()
+  writeFileSync(join(root, 'log.txt'), `\uFEFFfirst\n${['a', 'mail.net'].join('@')}`, 'utf16le')
+  finds(root, 'log.txt:2', /private/)
+})
+test('finds a private detail in a file name', () => {
+  const root = copy()
+  writeFileSync(join(root, `${['cmsg', id].join('_')}.md`), 'fine')
+  assert.match(check(root).join(), /a file name looks like a private Claude id/)
+})
+test('finds a link to a private folder', () => {
+  const root = copy()
+  symlinkSync(['', 'home', 'someone', 'x'].join('/'), join(root, 'link'))
+  finds(root, 'link', /private folder path/)
+})
+test('accepts Windows line endings', () => {
+  const root = copy()
+  for (const file of FILES.filter(f => /\.(md|json|ts|html)$/.test(f))) writeFileSync(join(root, file), read(root, file).replaceAll('\n', '\r\n'))
+  assert.deepEqual(check(root), [])
+})
 test('skips binary files', () => {
   const root = copy()
   writeFileSync(join(root, 'x.bin'), `\0${['a', 'mail.net'].join('@')}`)
@@ -209,4 +233,13 @@ test('the bump command updates the files', () => {
   const run = spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), 'bump', NEXT.page, NEXT.plugin, 'a test'], { encoding: 'utf8' })
   assert.equal(run.status, 0, run.stderr)
   assert.equal(JSON.parse(read(root, MANIFEST)).version, NEXT.plugin)
+})
+test('the bump command refuses news without quotes and changes nothing', () => {
+  const root = copy()
+  cpSync(SCRIPT, join(root, 'scripts/release.mjs'))
+  const before = snapshot(root)
+  const run = spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), 'bump', NEXT.page, NEXT.plugin, 'a', 'test'], { encoding: 'utf8' })
+  assert.equal(run.status, 1)
+  assert.match(run.stderr, /quotes/)
+  assert.deepEqual(snapshot(root), before)
 })

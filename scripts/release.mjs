@@ -2,8 +2,8 @@
 //   node scripts/release.mjs check
 //   node scripts/release.mjs bump <page version> <plugin version> ["what is new"]
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const MANIFEST = 'plugin/.claude-plugin/plugin.json'
@@ -28,26 +28,39 @@ export const PLACES = [
 const everywhere = pattern => new RegExp(pattern.source, 'gm')
 
 const PRIVATE = {
-  'Claude id': /\b(?:chan|cmsg|cse|session|user|org|env|file|trig|toolu|msg)_[0-9A-Za-z]{18,}/,
+  'Claude id': /(?<![0-9A-Za-z])(?:chan|cmsg|cse|session|user|org|env|file|trig|toolu|msg)_[0-9A-Za-z]{18,}/,
   'UUID': /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i,
   'artifact link': /claude\.ai\/(?:code\/|public\/)?artifacts?\/[0-9A-Za-z-]{20,}/,
   'email address': /[\w.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/,
-  'folder path': /\b[A-Za-z]:[\\/]+Users[\\/]+\w|(?<![\w.])\/(?:Users|home)\/\w/,
+  'folder path': /\b[a-z]:[\\/]+users[\\/]+\w|(?<![\w.])(?:\/mnt)?(?:\/[a-z])?\/(?:users|home)\/\w/i,
 }
 
 /** The files git has or would add, or all of them outside a repository. */
 function list(root) {
-  if (!existsSync(join(root, '.git'))) return readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => join(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
-  return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(f => f && existsSync(join(root, f)))
+  if (!existsSync(join(root, '.git'))) return readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => !f.isDirectory()).map(f => relative(root, join(f.parentPath, f.name)).replaceAll('\\', '/'))
+  const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0')
+  return listed.filter(f => f && lstatSync(join(root, f), { throwIfNoEntry: false }))
+}
+
+/** A file's text, a link's target, or nothing for a binary file. Windows PowerShell writes UTF-16. */
+function textOf(path) {
+  const status = lstatSync(path)
+  if (status.isSymbolicLink()) return readlinkSync(path)
+  if (!status.isFile()) return ''
+  const bytes = readFileSync(path)
+  const text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8').decode(bytes)
+  return text.includes('\0') ? '' : text
 }
 
 function privateDetails(root) {
-  return list(root).flatMap(file => {
-    const text = readFileSync(join(root, file), 'utf8')
-    if (text.includes('\0')) return []
-    return text.split('\n').flatMap((line, i) => Object.entries(PRIVATE).filter(([, pattern]) => pattern.test(line)).map(([what]) => `${file}:${i + 1}: looks like a private ${what}`))
-  })
+  const kinds = text => Object.entries(PRIVATE).filter(([, pattern]) => pattern.test(text)).map(([what]) => what)
+  return list(root).flatMap(file => [
+    ...kinds(file).map(what => `${dirname(file)}: a file name looks like a private ${what}`),
+    ...textOf(join(root, file)).split('\n').flatMap((line, i) => kinds(line).map(what => `${kinds(file).length ? dirname(file) : file}:${i + 1}: looks like a private ${what}`)),
+  ])
 }
+
+const reader = root => file => readFileSync(join(root, file), 'utf8').replaceAll('\r\n', '\n')
 
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
@@ -96,7 +109,7 @@ export function bump(root, page, plugin, news = '') {
   if (!/^\d+\.\d+(\.\d+)?$/.test(page ?? '')) throw new Error(`The page version needs two or three numbers, such as 2.8, not ${page}`)
   if (!/^\d+\.\d+\.\d+$/.test(plugin ?? '')) throw new Error(`The plugin version needs three numbers, such as 0.16.0, not ${plugin}`)
   const texts = new Map()
-  const read = file => texts.get(file) ?? readFileSync(join(root, file), 'utf8')
+  const read = file => texts.get(file) ?? reader(root)(file)
 
   const old = JSON.parse(read(MANIFEST))
   const oldPage = /^## (\S+)$/m.exec(read(CHANGELOG))?.[1] ?? '0.0'
@@ -122,12 +135,13 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(file => readFileSync(join(root, file), 'utf8')), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)))
   if (command === 'bump') {
+    if (args.length > 3) throw new Error('Put what is new in quotes')
     bump(root, ...args)
     console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, then run the check.`)
     return
