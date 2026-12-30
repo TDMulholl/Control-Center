@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { after, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { bump, check, PLACES } from './release.mjs'
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
+const SCRIPT = join(ROOT, 'scripts/release.mjs')
+const MANIFEST = 'plugin/.claude-plugin/plugin.json'
+const MARKET = '.claude-plugin/marketplace.json'
+const FILES = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
+const temp = mkdtempSync(join(tmpdir(), 'release-'))
+after(() => rmSync(temp, { recursive: true }))
+
+let copies = 0
+function copy() {
+  const root = join(temp, String(copies++))
+  for (const file of FILES) cpSync(join(ROOT, file), join(root, file))
+  return root
+}
+const read = (root, file) => readFileSync(join(root, file), 'utf8')
+function edit(root, file, from, to) {
+  const old = read(root, file)
+  const text = old.replace(from, to)
+  assert.notEqual(text, old, `the test changed nothing in ${file}`)
+  writeFileSync(join(root, file), text)
+}
+const manifest = JSON.parse(read(ROOT, MANIFEST))
+/** The one problem found names the file and says what is wrong. */
+function finds(root, file, words) {
+  const problems = check(root)
+  assert.ok(problems.some(p => p.startsWith(file) && words.test(p)), `${file} ${words} not in ${JSON.stringify(problems)}`)
+}
+
+test('this repository passes', () => {
+  assert.deepEqual(check(ROOT), [])
+  assert.deepEqual(check(copy()), [])
+})
+
+for (const { file, pattern, kind } of PLACES) {
+  test(`finds a different ${kind} version in ${file} at ${pattern.source}`, () => {
+    const root = copy()
+    edit(root, file, new RegExp(pattern.source, 'm'), (_, before) => `${before}9.9.9`)
+    // plugin.json and the page's footer are what the others are compared with, so it is the others that differ.
+    const compared = file === MANIFEST ? 'plugin/hooks/register.ts' : kind === 'page' && file.endsWith('.html') ? 'README.md' : file
+    finds(root, compared, /9\.9\.9/)
+  })
+  test(`finds a missing ${kind} version in ${file} at ${pattern.source}`, () => {
+    const root = copy()
+    edit(root, file, new RegExp(pattern.source, 'gm'), '$1x')
+    finds(root, file, /found 0/)
+  })
+}
+
+test('finds a changelog without an entry for the version', () => {
+  const root = copy()
+  edit(root, 'CHANGELOG.md', /^## .+$/m, '## 1.0')
+  finds(root, 'CHANGELOG.md', /newest section is 1\.0/)
+})
+test('finds a changelog entry that says nothing', () => {
+  const root = copy()
+  edit(root, 'CHANGELOG.md', /^(## .+\n)[^]*?(?=^## )/m, `$1\nPlugin ${manifest.version} ships this page.\n\n`)
+  finds(root, 'CHANGELOG.md', /what changed/)
+})
+test('finds a changelog entry without the plugin version', () => {
+  const root = copy()
+  edit(root, 'CHANGELOG.md', `Plugin ${manifest.version}`, 'The plugin')
+  finds(root, 'CHANGELOG.md', /plugin version/)
+})
+
+/** Puts the same description in both files. */
+function describe(root, description) {
+  for (const file of [MANIFEST, MARKET]) edit(root, file, JSON.stringify(manifest.description), () => JSON.stringify(description))
+}
+test('finds descriptions that differ', () => {
+  const root = copy()
+  edit(root, MARKET, 'No model calls', 'Few model calls')
+  finds(root, MARKET, /description differs/)
+})
+test('finds a description over 500 characters, and allows 500', () => {
+  const long = copy()
+  describe(long, manifest.description.padEnd(501, '.'))
+  finds(long, MANIFEST, /501 characters/)
+  const fits = copy()
+  describe(fits, manifest.description.padEnd(500, '.'))
+  assert.deepEqual(check(fits), [])
+})
+test('finds a description about an older version', () => {
+  const root = copy()
+  describe(root, manifest.description.replace(/New in [\d.]+/, 'New in 0.1'))
+  finds(root, MANIFEST, /New in/)
+})
+
+for (const file of [MANIFEST, MARKET]) {
+  test(`finds changed names in ${file}`, () => {
+    const root = copy()
+    edit(root, file, '"control-center-sync"', '"control-centre-sync"')
+    finds(root, file, /name must stay/)
+    const shown = copy()
+    edit(shown, file, '"displayName": "Control Center Dashboard"', '"displayName": "Other"')
+    finds(shown, file, /displayName must stay/)
+  })
+}
+test('finds an icon, which claude.ai rejects', () => {
+  const root = copy()
+  edit(root, MANIFEST, '{', '{ "icon": "a.png",')
+  finds(root, MANIFEST, /icon/)
+})
+
+// Joined from pieces, so this file passes the check itself.
+const id = 'Ab1'.repeat(8)
+for (const [what, sample] of Object.entries({
+  'project id': ['chan', id].join('_'),
+  'thread id': ['cmsg', id].join('_'),
+  'session id': ['session', id].join('_'),
+  'user id': ['user', id].join('_'),
+  UUID: ['12345678', '1234', '4abc', '8abc', '1234567890ab'].join('-'),
+  'artifact link': ['https://claude.ai', 'artifact', id].join('/'),
+  'email address': ['someone', 'mail.net'].join('@'),
+  'Windows folder': ['C:', 'Users', 'Someone'].join('\\'),
+  'Mac folder': ['', 'Users', 'someone'].join('/'),
+  'Linux folder': ['', 'home', 'someone'].join('/'),
+})) {
+  test(`finds a private ${what}, without repeating it`, () => {
+    const root = copy()
+    writeFileSync(join(root, 'notes.md'), `first line\nsee ${sample} here\n`)
+    finds(root, 'notes.md:2', /private/)
+    assert.ok(!check(root).join().includes(sample))
+  })
+}
+test('skips binary files', () => {
+  const root = copy()
+  writeFileSync(join(root, 'x.bin'), `\0${['a', 'mail.net'].join('@')}`)
+  assert.deepEqual(check(root), [])
+})
+
+test('the check command exits 1 on a problem and 0 without', () => {
+  const root = copy()
+  const run = () => spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), 'check'], { encoding: 'utf8' })
+  cpSync(SCRIPT, join(root, 'scripts/release.mjs'))
+  assert.equal(run().status, 0)
+  edit(root, 'plugin/README.md', /^Version [\d.]+/m, 'Version 0.0.1')
+  const failed = run()
+  assert.equal(failed.status, 1)
+  assert.match(failed.stderr, /plugin\/README\.md/)
+})
+
+const [major, minor] = manifest.version.split('.').map(Number)
+const NEXT = { page: '98.1', plugin: `${major}.${minor + 1}.0` }
+const snapshot = root => FILES.map(file => readFileSync(join(root, file), 'latin1'))
+
+test('bump updates every place and passes the check', () => {
+  const root = copy()
+  bump(root, NEXT.page, NEXT.plugin, 'each robot costs $& less.')
+  assert.deepEqual(check(root), [])
+  for (const { file, pattern, kind, count } of PLACES) {
+    const found = [...read(root, file).matchAll(new RegExp(pattern.source, 'gm'))].map(m => m[2])
+    assert.deepEqual(found, Array(count).fill(NEXT[kind]), file)
+  }
+  for (const text of [JSON.parse(read(root, MANIFEST)).description, JSON.parse(read(root, MARKET)).plugins[0].description])
+    assert.ok(text.endsWith(` New in ${major}.${minor + 1}: each robot costs $& less.`), text)
+  assert.ok(read(root, 'CHANGELOG.md').includes(`\n\n## 98.1\n\n- Each robot costs $& less.\n\nPlugin ${NEXT.plugin} ships this page.\n\n## `))
+})
+test('bump leaves history alone', () => {
+  const root = copy()
+  const old = read(root, 'CHANGELOG.md')
+  const mentions = text => text.match(/\(0\.\d+\.\d+\)/g)
+  const before = mentions(read(root, 'plugin/page/index.html'))
+  bump(root, NEXT.page, NEXT.plugin, 'a test')
+  assert.ok(read(root, 'CHANGELOG.md').endsWith(old.slice(old.indexOf('\n## '))))
+  assert.ok(before.length)
+  assert.deepEqual(mentions(read(root, 'plugin/page/index.html')), before)
+})
+test('a patch without news keeps the description and leaves the changelog line to write', () => {
+  const root = copy()
+  const patch = `${major}.${minor}.${Number(manifest.version.split('.')[2]) + 1}`
+  bump(root, '98.1.2', patch)
+  assert.equal(JSON.parse(read(root, MANIFEST)).description, manifest.description)
+  assert.deepEqual(check(root), ['CHANGELOG.md: the newest section has no "- " line saying what changed'])
+})
+for (const [why, words, ...args] of [
+  ['a new minor version without news', /what is new/, NEXT.page, NEXT.plugin],
+  ['a plugin version that is not newer', /not newer/, NEXT.page, manifest.version, 'a test'],
+  ['a page version that is not newer', /not newer/, '1.0', NEXT.plugin, 'a test'],
+  ['a malformed plugin version', /three numbers/, NEXT.page, '99.0', 'a test'],
+  ['a malformed page version', /two or three numbers/, 'v98', NEXT.plugin, 'a test'],
+  ['a description that gets too long', /at most 500/, NEXT.page, NEXT.plugin, 'x'.repeat(500)],
+]) {
+  test(`bump refuses ${why} and changes nothing`, () => {
+    const root = copy()
+    const before = snapshot(root)
+    assert.throws(() => bump(root, ...args), words)
+    assert.deepEqual(snapshot(root), before)
+  })
+}
+test('bump refuses when a place is missing and changes nothing', () => {
+  const root = copy()
+  edit(root, 'plugin/README.md', 'As of plugin', 'With plugin')
+  const before = snapshot(root)
+  assert.throws(() => bump(root, NEXT.page, NEXT.plugin, 'a test'), /plugin\/README\.md.*found 0/)
+  assert.deepEqual(snapshot(root), before)
+})
+test('the bump command updates the files', () => {
+  const root = copy()
+  cpSync(SCRIPT, join(root, 'scripts/release.mjs'))
+  const run = spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), 'bump', NEXT.page, NEXT.plugin, 'a test'], { encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr)
+  assert.equal(JSON.parse(read(root, MANIFEST)).version, NEXT.plugin)
+})

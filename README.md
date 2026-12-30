@@ -50,8 +50,17 @@ No tokens: neither the plugin nor the page asks Claude for anything. Each thread
 ## Checking the plugin
 
 ```
+node scripts/release.mjs check
 claude plugin validate plugin
 claude plugin test plugin
+```
+
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name and private details in a file.
+
+To raise the version everywhere, with the page's version first and the plugin's second:
+
+```
+node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 ```
 
 ## Privacy
