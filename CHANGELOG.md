@@ -2,6 +2,10 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.5.2
+
+- Corrected again how updates arrive: a running thread keeps its version until its cloud machine restarts, which can take hours. Plugin 0.9.2 carries the same change, and its README explains how to update by hand.
+
 ## 1.5.1
 
 - Corrected how updates reach a thread, on the page and in the README: a running thread updates by itself after a quiet spell, so no new thread is needed. Plugin 0.9.1 carries the same change.
