@@ -53,7 +53,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.8.0')
+  expect(op.data.plugin).toBe('0.9.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -102,14 +102,14 @@ for (const refuses of [false, true]) {
 }
 
 // One session in the project, with a store that lasts and answers a test can change.
-async function run($: any, on: any, answer: (tool: string, args: any) => { texts: string[]; isError?: boolean } | undefined): Promise<{ tool: string; args: any }[]> {
+async function run($: any, on: any, answer: (tool: string, args: any) => { texts: string[]; isError?: boolean } | undefined, page = '<!DOCTYPE html><title>Control Center</title>'): Promise<{ tool: string; args: any }[]> {
   const calls: { tool: string; args: any }[] = []
   const held = new Map<string, any>()
   on('clock.now', () => ({ value: Date.parse('2026-12-29T05:00:30Z') }))
   on('clock.after', () => ({ value: undefined }) as any)
   on('clock.every', () => ({ value: undefined }) as any)
   on('fs.exists', () => ({ value: true }))
-  on('fs.read', () => ({ value: '<!DOCTYPE html><title>Control Center</title>' }) as any)
+  on('fs.read', () => ({ value: page }) as any)
   on('session.usage', () => ({ value: { startedAt: 0, context: {}, rateLimits: [] } }) as any)
   on('store.get', (_: any, e: any) => ({ value: held.get(e.key) }) as any)
   on('store.set', (_: any, e: any) => { held.set(e.key, e.value); return { value: undefined } as any })
@@ -159,5 +159,17 @@ for (const [name, list] of [['a deleted page', { texts: ['{"artifacts":[{"slug":
   test(`does not create a page after ${name}`, async ($, on) => {
     const calls = await run($, on, tool => (tool === 'list_artifacts' ? { texts: [...list.texts] } : undefined))
     expect(calls.some(c => c.tool === 'publish_version')).toBe(false)
+  })
+}
+
+const PAGE = (v: string) => `<title>Control Center</title><span id="ver" title="x">Version ${v}</span>`
+for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'owner', '', 0], ['1.4', 'public', '', 0], ['1.4', 'owner', '1.5', 0]] as const) {
+  test(`page ${live}, read by ${read}, noted "${noted}": ${updates} updates to 1.5`, async ($, on) => {
+    const calls = await run($, on, (tool, args) => tool === 'read_artifact' ? { texts: ['{"slug":"page-1"}', `<x>${PAGE(live)}</x>`] } : tool === 'get_artifact' ? { texts: [`{"slug":"page-1","version":"v7","read":"${read}"}`] } : tool === 'db_get' && args.path === 'sync/page' && noted ? { texts: ['{"exists":true,"version":1}', `{"version":"${noted}"}`] } : undefined, PAGE('1.5'))
+    const made = calls.filter(c => c.tool === 'publish_version').map(c => c.args)
+    expect(made.length).toBe(updates)
+    if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
+    const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.9.0')
   })
 }

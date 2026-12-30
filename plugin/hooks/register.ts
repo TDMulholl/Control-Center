@@ -2,13 +2,17 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.8.0'
+const VERSION = '0.9.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
 let pageId = ''
 let lookedAt = 0
 let creating: Promise<string> | undefined
+// The page's own version, as it shows in its footer.
+const PAGE_VERSION = /id="ver"[^>]*>Version (\d+(?:\.\d+)*)</
+let pageTries = 3
+let isUpdating = false
 // A thread's state settles a little after its turn starts or ends.
 const DELAYS_MS = [2_000, 25_000]
 // How often to look for a press of the page's Sync now button, and for how long after the last turn.
@@ -143,6 +147,39 @@ async function findPage($: EngineInterface, canCreate = false): Promise<string> 
   return pageId
 }
 
+export const isOlder = (a: string, b: string): boolean => {
+  const [x, y] = [a.split('.').map(Number), b.split('.').map(Number)]
+  for (let n = 0; n < Math.max(x.length, y.length); n++) if ((x[n] ?? 0) !== (y[n] ?? 0)) return (x[n] ?? 0) < (y[n] ?? 0)
+  return false
+}
+
+// Replaces the page with the one this plugin ships when that is newer. What the person set is in the
+// database, which stays. A page that is shared, or that has no version this plugin knows, is left alone.
+async function updatePage($: EngineInterface): Promise<void> {
+  if (pageTries <= 0 || isUpdating) return
+  isUpdating = true
+  pageTries--
+  await comparePage($).then(() => { pageTries = 0 }).finally(() => { isUpdating = false })
+}
+
+async function comparePage($: EngineInterface): Promise<void> {
+  const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
+  const shipped = PAGE_VERSION.exec(content)?.[1]
+  if (shipped) {
+    const slug = await findPage($)
+    const noted = str((await readDoc($, 'sync/page')).data.version)
+    if (!noted || isOlder(noted, shipped)) {
+      const texts = await call($, 'claude-artifacts', 'read_artifact', { slug })
+      const live = PAGE_VERSION.exec(texts.join('\n'))?.[1]
+      if (live && isOlder(live, shipped)) {
+        const page = parseJson((await call($, 'claude-artifacts', 'get_artifact', { slug })).join('\n'))
+        // The version makes this fail when another session has just updated the page.
+        if (page.read === 'owner') await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label: shipped })
+      }
+    }
+  }
+}
+
 async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; data: Rec }> {
   const texts = await call($, 'claude-artifacts', 'db_get', { slug: await findPage($), path })
   return { head: parseJson(texts[0] ?? ''), data: parseJson(texts[1] ?? '') }
@@ -275,11 +312,13 @@ export async function report($: EngineInterface): Promise<string> {
   }
   await merge($, path, async exists => {
     const data: Rec = { threads, raw, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
   })
   projectId = id
+  await updatePage($).catch(() => undefined)
   return `reported ${threads.length} threads`
 }
 

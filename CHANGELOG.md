@@ -2,6 +2,16 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 1.5
+
+- "Plugin by project" no longer switches between versions. It shows the newest version in each project and names threads that still run an older one.
+
+Plugin 0.9.0:
+
+- Updates the page by itself when it ships a newer one. Settings are kept.
+- Each thread reports its own version.
+- The README lists expected resource use, including tokens (none).
+
 ## 1.4
 
 - Moving a card into or out of Resolved resolves or reopens the thread in Claude. Other statuses can't be changed from outside, so those moves still show only on the page. Needs plugin 0.8.0.

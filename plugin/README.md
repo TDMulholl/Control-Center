@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.8.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.9.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -25,8 +25,29 @@ Each project appears on the page once a new thread has run there with the plugin
 
 - **Keep the title** `Control Center`. The plugin finds the page by it, and creates a new one if no page of yours has that title.
 - **If you delete the page**, the plugin does not create it again while Claude still lists it as deleted.
-- **To update the page**, ask Claude in a thread: "Update my Control Center artifact with plugin/page/index.html from github.com/TDMulholl/Control-Center". Your settings are kept. The plugin updates itself, but it does not change a page that exists.
+- **The page updates itself.** When a thread runs with a plugin that ships a newer page, the plugin replaces yours. Your settings are in the page's database and stay. It leaves the page alone if you share it with anyone, or if you changed the version in its footer.
 - **To set it up by hand**, publish `page/index.html` as a private artifact titled `Control Center` that declares the `db` capability, with reading and writing limited to the owner.
+
+## Versions
+
+A thread keeps the plugin version it started with, so several versions can run in one project at the same time. An update reaches new threads only. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features. To move a long-running thread to the new version, continue its work in a new thread.
+
+## Resource use
+
+As of plugin 0.9.0, for one thread:
+
+| What | How much |
+| --- | --- |
+| Tokens | None. Neither the plugin nor the page asks Claude for anything, and the plugin adds nothing to what Claude reads. |
+| After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report |
+| Idle, first hour | 1 small request every 15 seconds, plus a report every 5 minutes: about 300 requests in the hour |
+| Idle, hours 2 to 12 | 1 small request every 5 minutes |
+| After that | Nothing until the thread runs again |
+| Usage limits | At most 3 small requests a minute, only while a thread is active |
+| Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
+| Page update | About 130 KB, once per new page version |
+
+The request counts come from the code and vary with how many threads changed. Things you do can still use tokens: starting a new thread to pick up an update uses whatever its first message costs.
 
 ## What it saves
 

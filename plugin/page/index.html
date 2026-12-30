@@ -68,7 +68,7 @@ select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;backg
 .name a.go{display:inline}.pen{flex:none;display:inline-grid;vertical-align:middle;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin:-1px 0 -3px;background:none;border:0;border-radius:4px;color:var(--dim)}.pen:hover{background:var(--hover);color:var(--ink)}.line .name{display:flex;align-items:center;gap:2px}.line .name a.go{display:block;flex:0 1 auto}@container (max-width:639px){.line .pen{display:none}}@media(pointer:coarse){.pen{width:40px;height:36px;margin:-5px 0 -7px}}
 .pend{font-size:13px;border:1px dashed var(--idle);border-radius:4px;padding:1px 7px}
 .get{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin-top:8px;padding:0 12px;border-radius:6px;background:var(--k0);color:#f2fbf8;text-decoration:none;font-weight:600;font-size:14px}.get:hover{background:var(--k3)}.line .get{flex:none;margin:0 0 0 6px;min-height:28px;padding:0 8px;font-size:13px;white-space:nowrap}
-#vers summary{display:flex;align-items:center;gap:4px;min-height:44px}#vers ul{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:4px 16px;padding:0 0 8px 16px}#vers li{display:contents}#vers[open]{flex:1 0 100%;order:9}#vers b{color:var(--ink);font-weight:600}
+#vers summary{display:flex;align-items:center;gap:4px;min-height:44px}#vers ul{display:grid;grid-template-columns:auto auto minmax(0,1fr);justify-content:start;gap:4px 16px;padding:0 0 8px 16px}#vers li{display:contents}#vers[open]{flex:1 0 100%;order:9}#vers b{color:var(--ink);font-weight:600}
 #sign.blink .eyes{opacity:0}
 .uses{margin:0 0 18px}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:4px 10px;min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:16px;font-weight:600}
 .mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
@@ -126,7 +126,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <nav id="counts" aria-label="Sections"></nav>
 <form id="f"><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button></form>
-<div id="board"></div><footer><span id="ver">Version 1.4</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
+<div id="board"></div><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 1.5</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -141,6 +141,7 @@ dialog h2{font-size:22px;margin:0 0 4px}dialog form{display:block}#alf>div,#alf 
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
 // "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, compact, usage:{wide,slim: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}}
+// "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
@@ -423,6 +424,18 @@ let reviewed={};
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",build:"off"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true};
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
+// Which plugin version runs in a project. Every thread keeps the version it started with, so one project can run several at once.
+// From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
+const LATEST="0.9.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
+const versions=p=>{
+  const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
+  let best=tops[p.id]||last;for(const v of[last,...Object.values(p.reporters||{}).map(r=>r?.v||"0")])if(older(best,v))best=v;
+  if(tops[p.id]!==best){tops[p.id]=best;try{localStorage.ccTops=JSON.stringify(tops)}catch{}}
+  const old=reps.filter(([id,r])=>older(r.v,best)&&name(id)).map(([id,r])=>`${name(id)} (${r.v})`);
+  if(older(last,best)&&older(last,"0.9.0")){const open=p.threads.filter(t=>!t.resolved&&!reps.some(([id])=>id===t.id));old.push((open.length===1?open[0].title:"an older thread")+` (${last==="0.4"?"before 0.5":last})`)}
+  const late=older(best,LATEST);
+  return{best:best==="0.4"?"before 0.5":best,late,text:(late?`Behind ${LATEST}. Once the plugin has updated, start a new thread there.`:"Up to date.")+(old.length?` Still running an older version: ${old.join(", ")}. A thread keeps the version it started with.`:"")}};
 // A snooze ends at its time, or as soon as the thread says something new.
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
@@ -643,8 +656,8 @@ const draw=()=>{
   const waits=all.filter(t=>group(t)==="waiting").map(since).sort((a,b)=>new Date(a)-new Date(b));
   $("fp").textContent=shown.length;$("ft").textContent=all.filter(t=>!t.resolved).length;$("fw").textContent=waits.length?span(waits[0]):"None";
   $("fu").textContent=ago(newest);$("fu").className=Date.now()-new Date(newest)<36e4?"on":"";$("facts").title="A project updates while its threads are active.";
-  const LATEST=[0,8,0],behind=p=>{const v=(p.plugin||"0").split(".").map(Number);for(let n=0;n<3;n++)if((v[n]||0)!==LATEST[n])return(v[n]||0)<LATEST[n];return false},late=projects.filter(behind).length;
-  $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map(p=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:p.plugin||"before 0.5"}),el("span",{textContent:behind(p)?"Behind "+LATEST.join(".")+". Update the plugin, then start a new thread there.":"Up to date"}))));
+  const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
+  $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);apply();
   const live=new Set();
@@ -911,6 +924,7 @@ else{
   db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   watchUsage();
+  const VER=$("ver").textContent.replace("Version ","");db.doc("sync/page").get().then(s=>{if(s.metadata?.fromCache||s.exists&&s.data().version===VER)return;return db.doc("sync/page").set({version:VER})}).catch(()=>{});
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
   readSeen();
   $("sync").disabled=false;

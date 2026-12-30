@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 1.4 (plugin 0.8.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 1.5 (plugin 0.9.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -31,7 +31,11 @@ The page and the plugin have separate version numbers. Most changes only touch t
 
 In a terminal: `/plugin install control-center-sync --marketplace TDMulholl/Control-Center`
 
-[plugin/README.md](plugin/README.md) covers updating the page and setting it up by hand.
+The page updates itself when the plugin ships a newer one. [plugin/README.md](plugin/README.md) covers versions and setting the page up by hand.
+
+## Resource use
+
+No tokens: neither the plugin nor the page asks Claude for anything. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour, 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
