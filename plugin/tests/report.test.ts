@@ -53,7 +53,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.9.2')
+  expect(op.data.plugin).toBe('0.9.3')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -170,6 +170,6 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(made.length).toBe(updates)
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.9.2')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.9.3')
   })
 }

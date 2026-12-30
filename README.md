@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 1.5.2 (plugin 0.9.2). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 1.6 (plugin 0.9.3). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -13,7 +13,7 @@ Current version: 1.5.2 (plugin 0.9.2). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
 - Shows the 5-hour and weekly usage limits with a forecast.
-- Alerts, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
+- Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
 
 ## What is here
 
