@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 1.6 (plugin 0.9.4). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 1.7 (plugin 0.9.5). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -19,6 +19,8 @@ Current version: 1.6 (plugin 0.9.4). See [CHANGELOG.md](CHANGELOG.md) and [ROADM
 
 - `plugin/`: Control Center Dashboard (`control-center-sync`), a Claude Code plugin. Each project's threads report their own status to the page's database.
 - `plugin/page/index.html`: the page, a single file that runs as a Claude artifact with a database. The plugin creates it on first use.
+
+The page's text sizes, corners, gaps and control heights are named once at the top of its styles. Use those names in new styles instead of numbers.
 
 The page and the plugin have separate version numbers. Most changes only touch the page.
 
