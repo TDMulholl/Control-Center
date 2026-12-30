@@ -9,7 +9,12 @@ Versions are the page's. The plugin version is named where it changed.
 - Waiting on a build needs a job that is running now or an open checklist step. A promise about a later job no longer counts.
 - Ready for review needs something to check or a request. Other replies go to Idle, whose header shows how many are new.
 
-Plugin 0.9.3 ships this page. Its README explains the sorting, and that merged releases arrive by themselves.
+Plugin 0.9.4 ships this page:
+
+- Fixed: the page had stopped updating itself. It had grown past what one read returns, and Claude refuses to replace a page that was not read to its end. The plugin now reads all of it.
+- The README explains the sorting, and that merged releases arrive by themselves.
+
+Plugin 0.9.3 shipped the same page without the fix.
 
 ## 1.5.2
 
