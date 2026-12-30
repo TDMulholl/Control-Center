@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.1
+
+- When a thread changes status, its robot carries it to the new one along the top of the numbers. A light trail follows under the robot with a soft spotlight around it, then spreads across the new status.
+- Six ways to travel, picked at random and never the same twice in a row: walk, skateboard, jetpack, big hops, cartwheels and moonwalk.
+- The old number drops when the robot leaves, and the new one rises when it lands.
+- The numbers sit 14 px lower (16 px on phones), so the robots have room.
+
+Plugin 0.9.9 ships this page.
+
 ## 2.0
 
 - Waiting on a build is no longer a status. Those threads are under Working, after the active ones, with "Waiting on a build" and the time in teal on the card. They keep their builder robots.

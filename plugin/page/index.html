@@ -11,7 +11,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1760px;margin:auto;padding:20px 16px 48px}
+main{max-width:1760px;margin:auto;padding:34px 16px 48px}
 #top{position:sticky;top:0;z-index:5;color-scheme:dark;background:var(--k0);color:var(--on);--ink:var(--on);--bg:var(--k1);--dim:var(--k6);--hover:var(--k4);--idle:var(--k5)}
 #band,#rail>*{max-width:1760px;margin:auto;padding:0 16px}
 #band{display:flex;align-items:center;gap:var(--g5);height:84px}
@@ -31,14 +31,17 @@ button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
 main[hidden],#one[hidden],nav[hidden]{display:none!important}
 /* A tint marks Waiting and Failed while they hold threads, because they need the person. Empty statuses, Idle and Resolved are quiet. */
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g1);margin-bottom:14px}
-nav a{border-top:8px solid var(--c);padding:6px 0;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--hover)}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g1);margin-bottom:14px;position:relative}
+nav a{border-top:8px solid var(--c);padding:6px 0;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;width:max-content;transform-origin:0 80%;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--hover)}
 nav a.zero{border-color:var(--line)}nav a.zero,nav a.calm,nav a.zero b,nav a.calm b{color:var(--dim)}nav a.zero b{font-weight:400}nav a.calm b{font-weight:600}
 nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}
+/* A robot carries a thread that changes status along the top of the numbers. It passes in front of the header's edge, so it needs little room. */
+.fx{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.fx canvas{display:block;image-rendering:pixelated}.lamp{height:12px}.slot{width:56px;height:56px;overflow:hidden}.glow{width:112px;height:58px}
+.roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
 /* One row under the numbers. On a phone the search and the view buttons open from icons. */
 #one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#view{display:none}
 .tool[aria-expanded=true]{background:var(--k3)}
-@media(max-width:560px){main{padding-top:14px}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav a.hot{padding-left:6px}
+@media(max-width:560px){main{padding-top:30px}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav a.hot{padding-left:6px}
 #find,#view{display:flex}#one .tool{flex:1 1 40px;justify-content:center;padding-inline:0}#one .tool span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#f,#v{order:1;display:flex;flex:1 0 100%;gap:var(--g2)}#f[hidden],#v[hidden]{display:none}#v button{flex:1}}
 form{display:flex;flex-wrap:wrap;gap:var(--g2)}
 input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);min-height:var(--ctl);padding:0 12px;flex:1 1 180px}
@@ -134,7 +137,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.0</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.1</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
@@ -210,6 +213,12 @@ const POSES={
     ({f,R,bot})=>{R(8,31,16,1,"#8886");bot({x:8,hy:3,face:"up",mouth:"smile",l:[3,f%2?20:18],r:[27,f%2?18:20]});for(let n=0;n<3;n++){const t=((f+n*8/3)%8)/8*Math.PI*2,x=15+Math.cos(t)*12,y=10+Math.sin(t)*8;R(x-1,y,4,2,["#ff5a52","#ffcf5a","#5bd68a"][n]);R(x,y-1,2,4,["#ff5a52","#ffcf5a","#5bd68a"][n]);R(x,y,1,1,"#fff")}},
     ({f,R,bot,X})=>{R(8,31,16,1,"#8886");const hid=f<4;if(!hid)X();bot({x:8,air:f===4||f===5?3:0,hy:hid?2:0,face:hid?"blink":"happy",mouth:hid?"none":"open",l:hid?[11,13]:[3,14],r:hid?[18,13]:[27,14]})}],
   walk:[({f,R,bot})=>{const s=f%4;R(9,31,14,1,"#8886");bot({x:8,y:s%2?0:1,face:f===6?"blink":"side",l:[8+[0,-2,0,2][s],23],r:[22+[0,2,0,-2][s],23],feet:[s<2?1:0,s>1?1:0],stride:[0,2,0,-2][s],roll:f})}],
+  // Rides and tricks for the way between two statuses. See HOW.
+  ride:[({f,bot})=>bot({x:8,face:f===5?"blink":"side",l:[4,17+f%4/2],r:[26,15-f%4/2]})],
+  fly:[({f,bot})=>bot({x:8,face:f===6?"blink":"happy",mouth:"open",l:[5,25],r:[27,15+f%2],feet:[1,0]})],
+  hop:[({f,bot})=>bot({x:8,face:"happy",l:[4,14-f%2],r:[27,14-f%2]})],
+  wheel:[({bot})=>bot({x:8,face:"open",l:[3,11],r:[28,11]})],
+  moon:[({f,bot})=>{const s=f%4;bot({x:8,hx:-1,face:"side",l:[7,24],r:[23,13],stride:[0,2,0,-2][s],feet:[s<2?1:0,s>1?1:0],roll:f})}],
   party:[({f,R,bot,X})=>{const a=[0,3,5,5,3,0,0,0][f];R(9,31,14,1,"#8886");X();bot({x:8,air:a,y:f===0||f===6?1:0,face:"happy",mouth:"open",l:[4,12-a+(f%2)],r:[27,12-a+(f%2)]})}]};
 const sheets=new Map();
 const sheet=(pose,v,id)=>{
@@ -454,7 +463,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.9.8",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.9.9",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -690,8 +699,8 @@ const draw=()=>{
   arrivals();for(const[k]of S)sizes[k]=count(k);$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
   const live=new Set();
   for(const[k]of S){
-    const list=all.filter(t=>group(t)===k).sort((a,b)=>k==="waiting"?new Date(since(a))-new Date(since(b)):k==="snoozed"?more.snooze[a.id].until-more.snooze[b.id].until:k==="working"?building(a)-building(b):0),{a,s}=secs[k],box=s.lastElementChild;
-    a.className=!list.length?"zero":k==="waiting"||k==="failed"?"hot":k==="idle"||k==="resolved"?"calm":"";a.firstChild.textContent=s.querySelector("summary span").textContent=list.length;
+    const list=all.filter(t=>group(t)===k).sort((a,b)=>k==="waiting"?new Date(since(a))-new Date(since(b)):k==="snoozed"?more.snooze[a.id].until-more.snooze[b.id].until:k==="working"?building(a)-building(b):0),{s}=secs[k],box=s.lastElementChild;
+    s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
       live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
@@ -702,6 +711,9 @@ const draw=()=>{
     let ul=box.querySelector("ul");if(!ul){ul=el("ul");box.replaceChildren(ul)}
     if(nodes.length!==ul.children.length||nodes.some((n,i)=>ul.children[i]!==n))ul.replaceChildren(...nodes);
   }
+  // Only threads that the search and the filter leave in view travel.
+  for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
+  if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   columns();titleCount();keepLog(every);drawDay();
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
 };
@@ -725,6 +737,7 @@ const moves=list=>{
   for(const t of list){
     const k=stuck(t)?"stuck":group(t),from=was.get(t.id);now.set(t.id,k);
     if(from===k)continue;
+    if(!first&&from){const flat=x=>x==="stuck"?"working":x;trips.set(t.id,[flat(from),flat(k)])}
     const own=mine.delete(t.id);if(own)continue;
     if(from&&from!=="snoozed"&&(k==="resolved"||k==="review"&&from!=="resolved")&&!(from==="review"&&k==="review")&&more.alerts.party&&!still){partying.set(t.id,Date.now()+7e3);cheered=t}
     if(!first)news.push([t,k])}
@@ -732,6 +745,57 @@ const moves=list=>{
   if(cheered&&party(cheered.id)){clearTimeout(moves.t);moves.t=setTimeout(draw,7100)}
   for(const[id,e]of partying)if(e<Date.now())partying.delete(id);
   announce(news)};
+
+// ---- A thread that changes status is carried there by its robot, along the top of the numbers
+const bit=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},stamp=(g,n,x,y,c)=>GLYPH[n].forEach((l,j)=>[...l].forEach((b,i)=>b==="1"&&bit(g,x+i,y+j,1,1,c)));
+// How a robot travels: ms for each pixel, and by the way t from 0 to 1 over d pixels how high it is and how far it has turned. under and back draw what it rides or wears, with the floor at 0.
+const HOW={
+  walk:{pose:"walk",ms:3},
+  skate:{pose:"ride",ms:2.1,base:4,under:(g,f)=>{bit(g,-12,-4,24,2,"#ff5a52");bit(g,-13,-5,2,1,"#ff5a52");bit(g,11,-5,2,1,"#ff5a52");for(const x of[-9,6]){bit(g,x,-2,3,2,"#c9d3df");bit(g,x+f%2,-2,1,1,"#4a5464")}for(let n=0;n<3;n++)bit(g,-20-(f*3+n*4)%8,-10-n*7,5,1,"#8fd3ff")}},
+  jet:{pose:"fly",ms:2,lift:(t,d,k)=>9*Math.min(1,Math.sin(Math.PI*t)*2.2)+k%2,back:(g,f,up)=>{bit(g,-14,-up-17,5,9,"#8d99a8");bit(g,-14,-up-17,5,1,"#f4f8fb");bit(g,-13,-up-8,3,2,"#4a5464");bit(g,-13,-up-6,3,3+f%3,"#ffb400");bit(g,-12,-up-6,1,2+f%2,"#fff2c4");for(let n=0;n<3;n++)bit(g,-15-(f*2+n*5)%10,-up+2-(n*3+f)%6,2,2,"#9fb0bf99")}},
+  hop:{pose:"hop",ms:3.2,lift:(t,d)=>11*Math.abs(Math.sin(Math.PI*t*Math.max(2,Math.round(d/62))))},
+  wheel:{pose:"wheel",ms:3,lift:t=>5*Math.min(1,Math.sin(Math.PI*t)*4),turn:(t,d)=>Math.round(t*Math.max(1,Math.round(d/95))*16)/16*2*Math.PI},
+  moon:{pose:"moon",ms:3.6,flip:true,under:(g,f)=>{stamp(g,"note",-20,-26-f%4,"#c48bff");stamp(g,"note",-26,-14-(f+2)%4,"#6aa8ff")}}};
+const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,out=t=>1-(1-t)**3,mix=(a,b,t)=>a+(b-a)*t;
+const glide=(ms,fn)=>new Promise(done=>{const t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms);fn(t);t<1?requestAnimationFrame(f):done()};f()});
+const coming={};// threads on their way to a status, which its number leaves out until they land
+const tell=(k,rolls)=>{
+  const b=secs[k].a.firstChild,n=Math.max(0,(sizes[k]||0)-(coming[k]||0)),old=b.dataset.n;if(old===String(n))return;b.dataset.n=n;
+  secs[k].a.className=!n?"zero":k==="waiting"||k==="failed"?"hot":k==="idle"||k==="resolved"?"calm":"";
+  if(!rolls||old===undefined){b.textContent=n;return}
+  const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
+  glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
+const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect(),b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
+let lastHow="",flights=0;
+const fly=async(id,from,to,land)=>{
+  const pick=Object.keys(HOW).filter(h=>h!==lastHow),h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],p=spot(from),q=spot(to),same=Math.abs(p.y-q.y)<4,px=p.at,qx=q.at,d=Math.abs(qx-px),dir=qx>=px?1:-1,PAD=46;
+  const glow=el("div",{className:"fx glow"}),lamp=el("div",{className:"fx lamp"}),c=el("canvas",{width:56,height:56}),slot=el("div",{className:"fx slot"},c),g=c.getContext("2d"),s=sheet(h.pose,0,id),all=[glow,lamp,slot],color=k=>`var(--${S.find(s=>s[0]===k)[2]})`;
+  for(const e of all)e.ariaHidden="true";g.imageSmoothingEnabled=false;$("counts").append(...all);
+  const robot=(x,y,up,t)=>{
+    const f=Math.floor(performance.now()/110)%8,air=h.lift?h.lift(t,d,f):0,lift=Math.round(air+(h.base||0));slot.style.transform=`translate(${Math.round(x-28)}px,${y-58}px)`;
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,56,56);g.translate(28,56+Math.round(36*(1-up)));g.scale(dir,1);h.back?.(g,f,lift);h.under?.(g,f);if(h.flip)g.scale(-1,1);g.translate(0,-lift-15);g.rotate(h.turn?h.turn(t,d):0);g.drawImage(s,f*32,0,32,32,-16,-17,32,32);return air};
+  const tone=t=>`color-mix(in srgb,${color(to)} ${t*100}%,${color(from)})`,lit=t=>`color-mix(in srgb,${tone(t)} 40%,#fff)`;
+  const light=(l,r,y,t,tail)=>{lamp.style.width=Math.max(0,r-l)+"px";lamp.style.transform=`translate(${l}px,${y-2}px)`;lamp.style.background=tail?`linear-gradient(${dir>0?90:270}deg,transparent,${lit(t)} 85%)`:lit(t)};
+  const pad=(x,y,t,w)=>light(x-PAD/2*w,x+PAD/2*w,y,t);
+  // A soft pool of light around the robot, with no edge.
+  const shine=(x,y,t,on)=>{glow.style.transform=`translate(${x-56}px,${y-60}px)`;glow.style.background=`radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,light-dark(${tone(t)},${lit(t)}) 38%,transparent),color-mix(in srgb,light-dark(${tone(t)},${lit(t)}) 12%,transparent) 55%,transparent)`;glow.style.opacity=on};
+  await glide(280,t=>{const e=out(t);pad(px,p.y,0,e);shine(px,p.y,0,e);robot(px,p.y,e,0)});
+  if(same){
+    await glide(Math.min(1900,320+d*h.ms),t=>{const x=mix(px,qx,t),w=1-robot(x,p.y,1,t)/36;dir>0?light(px-PAD/2,x+PAD/2*w,p.y,t,true):light(x-PAD/2*w,px+PAD/2,p.y,t,true);shine(x,p.y,t,1)});
+    await glide(260,t=>{robot(qx,q.y,1,1);const e=mix(px,qx,ease(t))-dir*PAD/2;dir>0?light(e,qx+PAD/2,q.y,1,t<1):light(qx-PAD/2,e,q.y,1,t<1)})}
+  else{// the other row on a phone
+    await glide(240,t=>{robot(px,p.y,1-t*t,0);pad(px,p.y,t/2,1-t*t);shine(px,p.y,t/2,1-t)});
+    await glide(280,t=>{const e=out(t);robot(qx,q.y,e,0);pad(qx,q.y,.5+t/2,e);shine(qx,q.y,.5+t/2,e)});await glide(320,()=>robot(qx,q.y,1,0))}
+  land();
+  await glide(240,t=>{robot(qx,q.y,1-t*t,1);shine(qx,q.y,1,1-t);light(mix(qx-PAD/2,q.x,out(t)),mix(qx+PAD/2,q.x+q.w,out(t)),q.y,1)});slot.remove();glow.remove();
+  const b=secs[to].a.firstChild;await glide(360,t=>{lamp.style.opacity=1-t;b.style.transform=t<1?`scale(${1+.3*Math.sin(Math.PI*t)})`:""});lamp.remove()};
+const trips=new Map();
+const depart=()=>{
+  const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed");trips.clear();
+  const n=$("counts"),free=!still&&!document.hidden&&!n.hidden&&n.offsetWidth&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
+  // At most three robots at a time. Any more threads are only counted.
+  for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
+  for(const[k]of S)if(k!=="snoozed")tell(k,true)};
 
 // ---- Alerts
 const WHAT={waiting:"is waiting on you",failed:"has failed or stopped",review:"has something to review",stuck:"has waited on a build for over 2 hours"};
