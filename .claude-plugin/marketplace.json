@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.15.0: each robot stands on a pad with a cable that shows whether the thread's cloud machine is on.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. No model calls, so no tokens. New in 0.15: each robot stands on a pad with a cable that shows whether the thread's cloud machine is on.",
       "displayName": "Control Center Dashboard"
     }
   ]

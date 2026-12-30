@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.15.0'
+const VERSION = '0.15.1'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -269,23 +269,22 @@ async function findOwn($: EngineInterface, sessions: Map<string, string>, thread
 }
 
 // Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
-// machine that was off stays off until its thread does something. Returns what Claude is doing in each one asked.
-async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, before: Map<string, Rec>): Promise<Map<string, string>> {
+// machine that was off stays off until its thread does something. The answers have a field of their own, because threads
+// on an older plugin replace the whole list of threads.
+async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, before: Rec): Promise<{ doing: Map<string, string>; machines: Rec }> {
   const doing = new Map<string, string>()
+  const machines: Rec = {}
+  const at = new Date(await $.clock.now()).toISOString()
   await Promise.all(threads.slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    const old = before.get(id)
-    if (!session) return
-    if (t.state !== 'working' && old?.machine === 'disconnected' && old.lastActivity === t.lastActivity && old.state === t.state) {
-      t.machine = old.machine
-      return
-    }
+    const old = obj(before[id])
+    if (!session || (t.state !== 'working' && old.is === 'disconnected' && old.active === t.lastActivity)) return
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
-    if (str(now.connection_status)) t.machine = str(now.connection_status)
+    if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
     doing.set(id, clip(str(now.task_summary), 200))
   }))
-  return doing
+  return { doing, machines }
 }
 
 async function projectName($: EngineInterface, id: string): Promise<string> {
@@ -323,8 +322,7 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
-  const before = new Map((Array.isArray(stored.threads) ? stored.threads.map(obj) : []).map(t => [str(t.id), t]))
-  const doing = await lookAtMachines($, threads, sessions, before)
+  const { doing, machines } = await lookAtMachines($, threads, sessions, obj(stored.machines))
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
   let reads = 0
@@ -352,7 +350,7 @@ export async function report($: EngineInterface): Promise<string> {
     }
   }
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    const data: Rec = { threads, raw, machines, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`

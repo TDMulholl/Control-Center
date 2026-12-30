@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.15.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.15.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -79,13 +79,13 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected. A grey pad and a loose plug mean that it is disconnected. Compact view shows the pad only.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
-- A project reports for about an hour after its last turn, so "on" is shown only while the newest report is under 15 minutes old. "Off" stays, because a machine that starts again reports it.
+- A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
 - Each report asks about the 30 threads with the latest activity. The others show no pad.
-- No pad also means that the project's threads still run a plugin older than 0.15.0. While both versions run in one project, the pads can come and go.
+- No pad also means that no thread with plugin 0.15.1 or newer has reported in the project lately. Older threads can keep running beside it.
 
 ## Resource use
 
-As of plugin 0.15.0, for one thread:
+As of plugin 0.15.1, for one thread:
 
 | What | How much |
 | --- | --- |

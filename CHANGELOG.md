@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.7.1
+
+- The pads and cables no longer disappear when a thread on an older plugin reports. This needs plugin 0.15.1 in one of the project's threads. Plugin 0.15.0 alone shows none.
+
+Plugin 0.15.1 ships this page and saves machine states apart from the list of threads, which older plugins replace.
+
 ## 2.7
 
 - Each robot stands on a power pad with a cable under its name plate, which show whether the thread's cloud machine is on. On: the pad is green, the cable is plugged in and power runs up it. Off: the pad is grey and the plug hangs beside its socket. Compact view has the pad only.
