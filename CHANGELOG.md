@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.3
+
+- Animation library, opened at the bottom of the page beside "Pause robots": all 27 status animations, 6 tricks, 6 trips between statuses and 5 alert sounds, each with a name and when it is used.
+- Play all, previous and next (arrow keys too), pause, slow, and a choice of robot colour, antenna and feet.
+- A switch for each status animation, trick and trip. Robots stop using the ones switched off, on every device. Each status keeps at least one.
+
+Plugin 0.11.0 ships this page.
+
 ## 2.2
 
 - Checklists are open by default. Finished steps fold under the last one, with a button such as "+2 done", and every unfinished step shows.

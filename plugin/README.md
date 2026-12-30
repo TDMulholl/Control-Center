@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
 
-Version 0.10.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.11.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -48,11 +48,13 @@ The page judges this from the wording, so it can be wrong. Drag a card to correc
 
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when the numbers are out of sight. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
+"Animation library" at the bottom of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
+
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
 ## Resource use
 
-As of plugin 0.10.0, for one thread:
+As of plugin 0.11.0, for one thread:
 
 | What | How much |
 | --- | --- |
