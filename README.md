@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.3 (plugin 0.11.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.4 (plugin 0.12.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -15,7 +15,8 @@ Current version: 2.3 (plugin 0.11.0). See [CHANGELOG.md](CHANGELOG.md) and [ROAD
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
-- Shows the 5-hour and weekly usage limits with a forecast.
+- Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast.
+- Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
 
 ## What is here
