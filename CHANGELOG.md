@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.9.3
+
+- A held robot no longer stays stuck when the page is not told that you let go. The page now listens for a second sign of it, the next press puts everything back, and so does leaving the page.
+
+Plugin 0.17.3 only ships this page.
+
 ## 2.9.2
 
 - Press and hold a robot to move its card, by touch or mouse. Every section closes to one row, also the empty ones, and you drop the robot on the one you want. After that the sections are as they were. Until now cards could not be dragged by touch.

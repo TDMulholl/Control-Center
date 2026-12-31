@@ -211,7 +211,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.9.2</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.9.3</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -572,7 +572,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.17.2",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.17.3",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1171,7 +1171,9 @@ let drag=null,wasHeld=false;const HOLD=350;
 const holdable=b=>{
   b.addEventListener("touchstart",()=>{wasHeld=false},{passive:true});
   b.addEventListener("touchmove",e=>{if(drag?.ghost&&e.cancelable)e.preventDefault()},{passive:false});
-  b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false});
+  // The end of a press can go missing as a pointer event. The touch event is a second chance to hear it.
+  b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false;if(drag?.touch&&!e.targetTouches.length)letGo()});
+  b.addEventListener("touchcancel",()=>{if(drag?.touch)endDrag()});
   b.addEventListener("contextmenu",e=>{if(drag&&(drag.touch||drag.ghost))e.preventDefault()})};
 const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a:not([href='#sparks'])");return d||(s&&s.id!=="snoozed"&&s.id!=="spark"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
 $("board").addEventListener("dragstart",e=>e.preventDefault());
@@ -1201,11 +1203,15 @@ addEventListener("pointermove",e=>{
   const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag.at={x:e.clientX,y:e.clientY};
   if(!drag.ghost){if(far<(drag.touch?10:7))return;if(drag.touch){endDrag();return}lift()}
   if(far>=10)drag.moved=true;follow()});
+const noClick=ms=>{const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),ms)};
+const letGo=()=>{const{t,to,ghost}=drag,k=goal(to);endDrag();if(ghost&&k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)};
 addEventListener("pointerup",e=>{
   // The click that follows a drop, or a drag ended with Escape, must not open the thread or the name box.
-  if(wasHeld&&e.pointerType!=="touch"){wasHeld=false;const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0)}
-  if(!drag||e.pointerId!==drag.id)return;const{t,to,ghost}=drag,k=goal(to);endDrag();if(!ghost)return;
-  if(k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)});
+  if(wasHeld&&e.pointerType!=="touch"){wasHeld=false;noClick(0)}
+  if(drag&&e.pointerId===drag.id)letGo()});
+// A first finger or a mouse press means nothing else is pressed, so a robot still held was let go without the page hearing it. That press only puts the page back.
+addEventListener("pointerdown",e=>{if(!drag||!e.isPrimary)return;const was=drag.ghost;endDrag();if(was){e.stopPropagation();noClick(500)}},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)endDrag()});
 addEventListener("pointercancel",e=>{if(e.pointerId===drag?.id)endDrag()});addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
 setInterval(()=>{if(drag?.ghost)paint(drag.ghost.firstChild,beat())},100);
 // Where the closed sections don't all fit, holding the robot near the top or bottom of them scrolls.
