@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.20.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.21.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -123,7 +123,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
-- **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
+- **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
 - **Start and hand off** starts a spark's thread and hands it to [Claude](#claude-handoff) once that thread has said what the work is. The message has 8 seconds to cancel and a note. A spark without details waits for your press, because Claude makes every choice you don't note. Keep the page open until the thread appears: if you close it, the thread waits for you, as with Start. The button shows only while a thread of that project can pass the handoff on. It uses the tokens of a start, plus those of the work.
 - **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
@@ -141,7 +141,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.20.0, for one thread:
+As of plugin 0.21.0, for one thread:
 
 | What | How much |
 | --- | --- |
