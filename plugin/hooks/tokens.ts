@@ -1,7 +1,8 @@
 // Counts the tokens in a thread's own record of its conversation. Only names and counts leave this file, never any text.
 type Rec = Record<string, unknown>
 // key: model, effort, skill, plugin, connector, agent. counts: input, cache write, cache read, output, written again after
-// a break, read in a very long conversation, requests.
+// a break, read in a very long conversation, requests, and how much of the cache write was for five minutes only, if any.
+// That costs less than the usual hour. Subagents do it.
 export type Use = { at: number; key: string[]; counts: number[] }
 export type Row = { n: number; c: unknown[][] }
 
@@ -9,6 +10,7 @@ export type Row = { n: number; c: unknown[][] }
 const BREAK_MS = 60 * 60_000
 const LONG = 200_000
 const SERVER = 4
+const REQUESTS = 12
 const NAME_LENGTH = 100
 const obj = (v: unknown): Rec => (v !== null && typeof v === 'object' ? (v as Rec) : {})
 const name = (v: unknown): string => (typeof v === 'string' ? v.slice(0, NAME_LENGTH) : '')
@@ -41,7 +43,7 @@ export class Tally {
     this.uses.set(id, {
       at,
       key: [name(message.model), name(e.effort), name(e.attributionSkill), name(e.attributionPlugin), server, name(e.attributionAgent)],
-      counts: [input, write, read, count(usage.output_tokens), cold, size > LONG ? read : 0, 1],
+      counts: [input, write, read, count(usage.output_tokens), cold, size > LONG ? read : 0, 1, count(obj(usage.cache_creation).ephemeral_5m_input_tokens)],
     })
   }
 
@@ -55,8 +57,8 @@ export class Tally {
       found.set(k, [...key, ...counts.map((n, i) => n + (old ? Number(old[key.length + i]) : 0))])
     }
     return new Map([...hours].map(([hour, found]) => {
-      const c = [...found.values()]
-      return [hour, { n: c.reduce((n, x) => n + Number(x.at(-1)), 0), c }]
+      const c = [...found.values()].map(x => (x.at(-1) ? x : x.slice(0, -1)))
+      return [hour, { n: c.reduce((n, x) => n + Number(x[REQUESTS]), 0), c }]
     }))
   }
 

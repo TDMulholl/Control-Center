@@ -11,6 +11,10 @@ test('counts a request once, however many lines it has', () => {
   expect([...r.keys()]).toEqual(['2030-01-15 13'])
   expect(r.get('2030-01-15 13')).toEqual({ n: 1, c: [['claude-opus-5-6', 'medium', '', '', '', '', 1, 10, 100, 5, 0, 0, 1]] })
 })
+test('tells what was saved for five minutes only', () => {
+  const r = rows(line('a', T + '10:00.000Z', { usage: { cache_creation: { ephemeral_5m_input_tokens: 7, ephemeral_1h_input_tokens: 3 } } }) + line('b', T + '11:00.000Z'))
+  expect(r.get('2030-01-15 13')).toEqual({ n: 2, c: [['claude-opus-5-6', 'medium', '', '', '', '', 2, 20, 200, 10, 0, 0, 2, 7]] })
+})
 test('puts each request in its own hour', () => {
   const r = rows(line('a', T + '59:59.000Z') + line('b', '2030-01-15T14:01:00.000Z'))
   expect([...r.keys()]).toEqual(['2030-01-15 13', '2030-01-15 14'])
