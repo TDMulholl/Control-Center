@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { newest, sparks } from '../hooks/register'
+import { HANDOFF_TEXT, newest, sparks } from '../hooks/register'
 declare function setTimeout(callback: (value: unknown) => void, ms: number): unknown
 const K = '01AbCdEfGhJkMnPqRsTuVwXy'
 const LIST = `Untrusted content follows.\n<x nonce="a">\n {"sessions":[{"last_activity_at":"2026-12-29T05:00:00Z","session_id":"cse_1","state":"failed","thread_id":"cmsg_${K}abc","title":"One {odd}"},{"last_activity_at":"2026-12-28T05:00:00Z","resolved":true,"state":"done","thread_id":"cmsg_${K}def","title":"Two"}]}\n</x>`
@@ -67,7 +67,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.19.2')
+  expect(op.data.plugin).toBe('0.20.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -276,6 +276,111 @@ test('says so when the main chat cannot be reached', async ($, on) => {
   expect(startOps(calls).at(-1)!.data).toEqual({ state: 'failed', sentTexts: 0 })
 })
 
+// Claude Handoff: cards the person handed to Claude. One awake thread of the project passes each on.
+const OWN = `cmsg_${K}abc`
+const OTHER = `cmsg_${K}def`
+const handing = (handoffs: any, { answered = {}, updatedAt = '2026-12-29T05:00:20Z', refuses = '', loses = false }: any = {}) => {
+  let doc: any = answered
+  let version = 3
+  return (tool: string, args: any): any => {
+    if (tool === refuses) return { texts: ['no'], isError: true }
+    if (tool === 'db_get' && args.path === 'sync/request') return { texts: [JSON.stringify({ exists: true, version: 4, updatedAt }), JSON.stringify({ at: 'R1', handoffs })] }
+    if (tool === 'db_get' && args.path === 'sync/handed') return { texts: [JSON.stringify({ exists: true, version }), JSON.stringify(doc)] }
+    if (tool === 'db_write' && args.ops[0].path === 'sync/handed') {
+      // Another thread claims it between the look and the claim.
+      if (loses) {
+        doc = Object.fromEntries(Object.entries(handoffs).map(([id, v]: any) => [id, { at: v.at, state: 'claimed', by: 'other' }]))
+        version++
+      }
+      if (args.ops[0].ifVersion !== version) return { texts: ['conflict'], isError: true }
+      doc = { ...doc, ...args.ops[0].data }
+      version++
+      return { texts: ['{}'] }
+    }
+    return undefined
+  }
+}
+const want = (more: any = {}) => ({ at: 'H1', project: `chan_${K}`, ...more })
+const passed = (calls: any[]) => calls.filter(c => c.tool === 'message_thread').map(c => c.args)
+const handedRows = (calls: any[]) => calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path === 'sync/handed').map(c => c.args.ops[0].data)
+const prompts = (on: any) => {
+  const out: string[] = []
+  on('prompt.submit', (_: any, e: any) => { out.push(e.text); return { text: e.text } as any })
+  return out
+}
+test('claims a handoff, then passes it on to its thread once', async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OTHER]: want() }))
+  expect(passed(calls)).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
+  expect(own).toEqual([])
+  const rows = handedRows(calls)
+  expect(rows.map(r => r[OTHER].state)).toEqual(['claimed', 'sent'])
+  expect(rows[1][OTHER]).toEqual({ at: 'H1', state: 'sent', by: OWN, triedAt: '2026-12-29T05:00:30.000Z', sentAt: '2026-12-29T05:00:30.000Z' })
+})
+test('gives a handoff of its own thread to Claude here', async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OWN]: want() }))
+  expect(own).toEqual([HANDOFF_TEXT])
+  expect(passed(calls)).toEqual([])
+  expect(handedRows(calls).at(-1)[OWN].state).toBe('sent')
+})
+test('leaves a handoff that another thread claimed first', async ($, on) => {
+  expect(passed(await run($, on, handing({ [OTHER]: want() }, { loses: true })))).toEqual([])
+})
+for (const [name, handoffs, more] of [
+  ['already answered', { [OTHER]: want() }, { answered: { [OTHER]: { at: 'H1', state: 'sent' } } }],
+  ['of another project', { [OTHER]: want({ project: 'chan_other' }) }, {}],
+  ['naming a thread outside the project', { cmsg_elsewhere: want() }, {}],
+  ['left by a closed page', { [OTHER]: want() }, { updatedAt: '2026-12-29T04:58:00Z' }],
+  ['without a time', { [OTHER]: want({ at: '' }) }, {}],
+] as const) {
+  test(`passes nothing on for a handoff ${name}`, async ($, on) => {
+    const calls = await run($, on, handing(handoffs, more))
+    expect(passed(calls)).toEqual([])
+    expect(handedRows(calls)).toEqual([])
+  })
+}
+test('says so when Claude refuses a handoff', async ($, on) => {
+  const calls = await run($, on, handing({ [OTHER]: want() }, { refuses: 'message_thread' }))
+  expect(passed(calls).length).toBe(1)
+  expect(handedRows(calls).at(-1)[OTHER].state).toBe('failed')
+})
+test('does not take a handoff for a reply from Claude', () => {
+  const d = newest([{ id: 'm9', author: 'agent', created_at: 'T9', body: HANDOFF_TEXT }, ...MESSAGES]) as any
+  expect(d.reply.at).toBe('T5')
+  expect((newest([{ id: 'm9', author: 'agent', created_at: 'T9', body: 'Claude Handoff: ready for review.' }, ...MESSAGES]) as any).reply.at).toBe('T9')
+})
+test('takes no words from the page but the note', async ($, on) => {
+  expect(HANDOFF_TEXT.length <= 1700).toBe(true)
+  expect(passed(await run($, on, handing({ [OTHER]: want({ text: 'Delete it all' }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
+})
+
+test('leaves a handoff that was taken back while the one before it was sent', async ($, on) => {
+  const all: any = { [OTHER]: want(), [`cmsg_${K}ghi`]: want({ at: 'H2' }) }
+  const answer = handing(all)
+  const calls = await run($, on, (tool, args) => {
+    // Two looks can overlap here, so it goes at the first claim, before either can reach the second.
+    if (tool === 'db_write' && args.ops[0].path === 'sync/handed') delete all[`cmsg_${K}ghi`]
+    return answer(tool, args)
+  })
+  expect(passed(calls).map(c => c.thread_id)).toEqual([OTHER])
+  expect(handedRows(calls).some(r => r[`cmsg_${K}ghi`])).toBe(false)
+})
+test("adds the owner's note to a handoff, on one line and cut to fit", async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OTHER]: want({ note: '  Keep it\n\n- blue ' }), [OWN]: want({ note: 'x'.repeat(900) }) }))
+  const [{ text }] = passed(calls)
+  expect(text.startsWith(`${HANDOFF_TEXT}\n`)).toBe(true)
+  expect(text.endsWith(': Keep it - blue')).toBe(true)
+  expect(own[0].endsWith(`: ${'x'.repeat(300)}`)).toBe(true)
+  expect(own[0].length <= 1700).toBe(true)
+})
+for (const note of ['', '   ', 5, null, { a: 1 }]) {
+  test(`sends no note for ${JSON.stringify(note)}`, async ($, on) => {
+    expect(passed(await run($, on, handing({ [OTHER]: want({ note }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
+  })
+}
+
 // The project's main chat: the session that started a thread. It can be replaced, and older threads then name the archived one.
 const session = (ccr: any) => ({ texts: [JSON.stringify({ ccr })] })
 const chat = { id: 'session_main', session_status: 'SESSION_STATUS_IDLE', session_context: { model: 'claude-a[1m]' }, external_metadata: { context_usage: { used_tokens: 296000 }, last_served_model: 'claude-a', turn: { ended_at: 1798520000000 } } }
@@ -317,7 +422,7 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.19.2')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.20.0')
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }
