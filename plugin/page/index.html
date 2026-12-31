@@ -1292,11 +1292,11 @@ const say=(text,undo)=>{let left=1e4;const n=el("div",{className:"toast sp"},el(
   for(const o of document.querySelectorAll(".toast.sp"))if(o!==trouble)o.remove();$("toasts").append(n)};
 
 // ---- Reading and saving. A change shows at once, and goes back if it can't be saved.
-let docs=null,refused=false;const held=new Map(),busy=new Map();
+let docs=null,refused=false,again=()=>{};const held=new Map(),busy=new Map();
 // Changes that could not be saved, by spark. One message holds them all, and stays until it is answered.
 const lost=new Map();let trouble=null;
 const warn=()=>{trouble?.remove();trouble=null;if(!lost.size)return;const[[,{doc,was}]]=lost;
-  trouble=el("div",{className:"toast sp"},el("p",{textContent:lost.size>1?`${lost.size} changes could not be saved.`:`"${(doc||was)?.title}" could not be ${doc?"saved":"deleted"}.`}),btn("Try again","text",()=>{const all=[...lost];lost.clear();warn();for(const[id,x]of all)put(id,x.doc)}),btn("Discard","text",()=>{lost.clear();warn()}));$("toasts").append(trouble)};
+  trouble=el("div",{className:"toast sp"},el("p",{textContent:lost.size>1?`${lost.size} changes could not be saved.`:`"${(doc||was)?.title}" could not be ${doc?"saved":"deleted"}.`}),btn("Try again","text",()=>{const all=[...lost];lost.clear();warn();for(const[id,x]of all)x.was?.state==="waiting"&&x.doc?.by==="plugin"?again({...x.was,id}):put(id,x.doc)}),btn("Discard","text",()=>{lost.clear();warn()}));$("toasts").append(trouble)};
 const known=s=>s&&typeof s.title==="string"&&s.title.trim()&&ID.test(s.id)?{...s,text:typeof s.text==="string"?s.text:"",kind:KIND[s.kind]?s.kind:"other",project:String(s.project||""),from:s.from||{},priority:PRI[s.priority]?s.priority:undefined,state:s.state==="starting"&&s.startedAt||s.state==="started"&&s.thread?s.state:"waiting"}:null;
 const sparks=()=>{const m=new Map((docs||[]).map(s=>[s.id,s]));for(const[id,{doc}]of held)doc?m.set(id,{...doc,id}):m.delete(id);return[...m.values()].map(known).filter(Boolean)};
 const put=async(id,doc)=>{
@@ -1309,7 +1309,7 @@ readSparks=()=>db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
 const add=(project,words)=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim(),now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);
   return put(id,{title:line.length>100?line.slice(0,99)+"…":line,text,kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
-const back=s=>{const{startedAt,thread,twins,by,...x}=s;return put(s.id,{...x,state:"waiting"})};
+const back=s=>{const{startedAt,thread,twins,by,sent,...x}=s;return put(s.id,{...x,state:"waiting"})};
 const remove=async list=>{picked.clear();const ok=await Promise.all(list.map(s=>put(s.id,null))),gone=list.filter((_,n)=>ok[n]);if(gone.length)say(gone.length>1?`Deleted ${gone.length} sparks.`:`Deleted "${gone[0].title}".`,()=>{for(const s of gone)put(s.id,s)})};
 
 // ---- Starting one, and finding its thread
@@ -1323,34 +1323,38 @@ const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`
 const begin=s=>{if(s.state==="starting")return copy(s);
   const next={...s,state:"starting",startedAt:new Date().toISOString(),...twinsOf(s)};copy(next);shown="";put(s.id,next);grow(s.id,kid(0,s.kind,s.id),kid(1,s.kind,s.id))};
 // Start without pasting: "starts/<project id>" asks the plugin in any awake thread of that project to send the sparks to its main chat.
-// A plugin that can do that reports every 5 minutes for an hour after its thread's last turn.
+// For an hour after its thread's last turn ("until") such a plugin looks every 15 seconds and reports every 5 minutes.
 const starts=new Map(),queue=new Map(),filing=new Set(),saving=new Set(),WAIT=3e4,GONE=6e4,HOUR=36e5;
-const awake=id=>Object.values(projects?.find(p=>p.id===id)?.reporters||{}).some(r=>typeof r?.v==="string"&&!older(r.v,"0.17.0")&&Date.now()-new Date(r.at)<=6*6e4);
+const awake=id=>Object.values(projects?.find(p=>p.id===id)?.reporters||{}).some(r=>typeof r?.v==="string"&&!older(r.v,"0.17.0")&&Date.now()-new Date(r.at)<=6*6e4&&new Date(r.until)>Date.now());
 // The main chat's size, and until when a turn there is cheap: an hour after its last one, on the same model.
 const chatOf=id=>{const c=projects?.find(p=>p.id===id)?.chat,end=new Date(c?.endedAt).getTime()+HOUR;return c&&c.size>0&&end?{size:c.size,until:c.isSameModel&&end>Date.now()?new Date(end):null}:null};
 const ageOf=r=>Date.now()-new Date(r.at),atWork=r=>r&&(r.state==="asked"&&ageOf(r)<WAIT||r.state==="claimed"&&ageOf(r)<GONE);
 // Where a spark's start is: "send", "asleep", "bad", "unsure" or "sent". Empty when its text was copied.
+// The project's next request replaces the last one, so before that each spark keeps its own answer in "sent".
 const phase=s=>{if(s.state!=="starting"||s.by!=="plugin")return"";if(saving.has(s.id)||queue.get(s.project)?.has(s.id))return"send";
-  const r=starts.get(s.project),n=r?.groups?.findIndex(g=>g.sparks.includes(s.id))??-1;if(n<0||r.at<s.startedAt)return"sent";
-  return r.state==="asked"||r.state==="claimed"?atWork(r)?"send":r.state==="asked"?"bad":"unsure":r.state==="failed"?n>=(r.sentTexts||0)?"bad":"sent":r.state==="withdrawn"?r.why==="asleep"?"asleep":"bad":"sent"};
+  const r=starts.get(s.project),n=r?.groups?.findIndex(g=>g.sparks.includes(s.id))??-1;if(n<0||r.at<s.startedAt)return s.sent||(Date.now()-new Date(s.startedAt)<GONE*1.5?"send":"bad");
+  return r.state==="asked"||r.state==="claimed"?atWork(r)?"send":r.state==="asked"?"bad":"unsure":r.state==="failed"||r.state==="unsure"?n<(r.sentTexts||0)?"sent":r.state==="unsure"&&n===(r.sentTexts||0)?"unsure":"bad":r.state==="withdrawn"?r.why==="asleep"?"asleep":"bad":"sent"};
 const isStuck=s=>["asleep","bad","unsure"].includes(phase(s)),isSlow=s=>phase(s)==="sent"&&Date.now()-new Date(s.startedAt)>GONE;
 const later=ms=>setTimeout(()=>{watch();draw()},ms+200);
 // Takes back a request that nobody claimed, so that it can't be sent late, then sends what waited for it.
-const watch=()=>{for(const[id,r]of starts)if(r.state==="asked"&&ageOf(r)>=WAIT)db.doc("starts/"+id).set({...r,state:"withdrawn"}).catch(()=>{});for(const id of queue.keys())file(id)};
+const takeBack=async(id,at)=>{try{const ref=db.doc("starts/"+id),r=(await ref.get()).data();if(r?.at===at&&r.state==="asked")await ref.set({...r,state:"withdrawn"})}catch{}};
+const watch=()=>{for(const[id,r]of starts)if(r.state==="asked"&&ageOf(r)>=WAIT)takeBack(id,r.at);for(const id of queue.keys())file(id)};
 const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const want=queue.get(id),list=sparks().filter(s=>want?.has(s.id)&&s.state==="starting"&&s.project===id);if(!list.length){queue.delete(id);return}
-  filing.add(id);const at=new Date().toISOString(),all=startTexts(list),groups=all.slice(0,5).map(({sparks})=>({sparks})),texts=all.slice(0,5).map(g=>g.text),r={at,groups,texts,...awake(id)?{state:"asked"}:{state:"withdrawn",why:"asleep"}};
+  filing.add(id);await Promise.all(sparks().filter(s=>s.project===id&&s.by==="plugin"&&!s.sent&&!want.has(s.id)&&!saving.has(s.id)&&phase(s)!=="send").map(s=>put(s.id,{...s,sent:phase(s)})));
+  const at=new Date().toISOString(),all=startTexts(list),groups=all.slice(0,5).map(({sparks})=>({sparks})),texts=all.slice(0,5).map(g=>g.text),r={at,groups,texts,...awake(id)?{state:"asked"}:{state:"withdrawn",why:"asleep"}};
   let isSaved=true;try{await db.doc("starts/"+id).set(r)}catch{isSaved=false}
   starts.set(id,isSaved?starts.get(id)?.at===at?starts.get(id):r:{...r,state:"withdrawn"});for(const g of groups)for(const x of g.sparks)want.delete(x);if(!want.size)queue.delete(id);filing.delete(id);later(WAIT);later(GONE);draw()};
 const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.title)===alike(s.title)).map(t=>t.id);return twins.length?{twins}:{}};
 const send=async(id,list)=>{const at=new Date().toISOString();shown="";
-  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const job=put(s.id,{...s,state:"starting",by:"plugin",startedAt:at,...twinsOf(s)});grow(s.id,kid(0,s.kind,s.id),kid(1,s.kind,s.id));return job}));
+  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...twinsOf(s)});grow(s.id,kid(0,s.kind,s.id),kid(1,s.kind,s.id));return job}));
   const q=queue.get(id)||new Set();queue.set(id,q);list.forEach((s,n)=>{saving.delete(s.id);if(ok[n])q.add(s.id)});await file(id);draw()};
+again=s=>send(s.project,[s]);
 // Copies sparks that could not be sent, for their project's chat.
-const copyAll=list=>{const next=list.map(({by,...s})=>s);copy(next[0],next.length>1?startTexts(next,true)[0].text:undefined);for(const s of next)put(s.id,s)};
+const copyAll=list=>{const next=list.map(({by,sent,...s})=>s);copy(next[0],next.length>1?startTexts(next,true)[0].text:undefined);for(const s of next)put(s.id,s)};
 readStarts=()=>db.collection("starts").onSnapshot(s=>{starts.clear();for(const d of s.docs){const r=d.data();if(typeof r.at==="string"&&Array.isArray(r.groups)&&r.groups.every(g=>Array.isArray(g?.sparks)))starts.set(d.id,r)}watch();draw()},()=>{});
 const joining=new Map();// spark id to thread id, while the link is being saved
 // The thread's robot is the spark's, grown up: it keeps the name and the looks.
-const join=(s,t)=>{const{twins,by,...x}=s;born.set(t.id,s.id);joining.set(s.id,t.id);more={...more,names:{...more.names,[t.id]:nameOf(s.id)}};saveMore();trips.set(t.id,["spark",group(t)]);
+const join=(s,t)=>{const{twins,by,sent,...x}=s;born.set(t.id,s.id);joining.set(s.id,t.id);more={...more,names:{...more.names,[t.id]:nameOf(s.id)}};saveMore();trips.set(t.id,["spark",group(t)]);
   if(onSparks())say(`"${s.title}" has its thread. It is now under Started.`);setTimeout(async()=>{const ok=await put(s.id,{...x,state:"started",thread:t.id});setTimeout(()=>joining.delete(s.id),ok?0:3e4)})};
 
 growUp=()=>{

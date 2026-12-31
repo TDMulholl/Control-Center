@@ -219,6 +219,8 @@ async function checkRequest($: EngineInterface): Promise<void> {
   const quiet = now - lastTurnAt
   if (quiet > SLOW_POLL_FOR_MS || (quiet > POLL_FOR_MS && now - lastPollAt < SLOW_POLL_MS)) return
   lastPollAt = now
+  // First and by itself, so that a rename or a move that fails can't hold it up.
+  await sendStarts($).catch(() => undefined)
   const { data } = await readDoc($, 'sync/request')
   const at = str(data.at)
   const isNew = seenRequest !== undefined && at !== seenRequest
@@ -226,7 +228,6 @@ async function checkRequest($: EngineInterface): Promise<void> {
   await rename($, obj(data.names))
   const isMoved = await move($, obj(data.moves))
   if (isNew || isMoved) await report($)
-  await sendStarts($)
 }
 
 // Sparks the person started on the page: starts/<project id> holds the messages for the project's main chat, which
@@ -236,16 +237,24 @@ async function sendStarts($: EngineInterface): Promise<void> {
   if (!projectId || !ownThread) return
   const path = `starts/${projectId}`
   const { head, data } = await readDoc($, path)
-  const age = (await $.clock.now()) - Date.parse(str(data.at))
+  // The time Claude saved it, because the clock of the person's computer can be wrong.
+  const age = (await $.clock.now()) - Date.parse(str(head.updatedAt) || str(data.at))
   if (data.state !== 'asked' || typeof head.version !== 'number' || !(age <= START_FOR_MS)) return
-  const save = async (state: Rec, version: Rec = {}): Promise<unknown> => call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data: state, ...version }] })
+  const save = async (state: Rec, ifVersion: unknown): Promise<unknown> => call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data: state, ifVersion }] })
+  // The page may have written since the claim, and a newer request is not this one's to answer.
+  const finish = async (state: Rec): Promise<void> => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const now = await readDoc($, path)
+      if (now.data.at !== data.at) return
+      if (await save(state, now.head.version).then(() => true, () => false)) return
+    }
+  }
   const texts: unknown[] = Array.isArray(data.texts) ? data.texts : []
-  const version = { ifVersion: head.version }
   if (!texts.length || texts.length > MAX_START_TEXTS || !texts.every(t => typeof t === 'string' && t.trim() && t.length <= MAX_START_TEXT)) {
-    await save({ state: 'failed', sentTexts: 0 }, version)
+    await save({ state: 'failed', sentTexts: 0 }, head.version)
     return
   }
-  const isMine = await save({ state: 'claimed', by: ownThread }, version).then(() => true, () => false)
+  const isMine = await save({ state: 'claimed', by: ownThread }, head.version).then(() => true, () => false)
   if (!isMine) return
   let sentTexts = 0
   try {
@@ -253,16 +262,18 @@ async function sendStarts($: EngineInterface): Promise<void> {
       await call($, 'hearthbot', 'message_coordinator', { text })
       sentTexts++
     }
-  } catch {
-    await save({ state: 'failed', sentTexts })
+  } catch (error) {
+    // An answer from the tool is a refusal. Without one the message may have arrived all the same.
+    await finish({ state: String(error).includes('message_coordinator: ') ? 'failed' : 'unsure', sentTexts })
     return
   }
-  await save({ state: 'sent' })
+  await finish({ state: 'sent' })
 }
 
 // How large the project's main chat is and when it was last used, which decides what starting a thread costs.
+// Nothing (undefined) when it can't be told now, so the last answer stays.
 // A thread's parent is the main chat that started it. A main chat can be replaced, and older threads then name the old one.
-async function mainChat($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>): Promise<Rec | null> {
+async function mainChat($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>): Promise<Rec | null | undefined> {
   const ask = async (id: string): Promise<Rec> => obj(parseJson((await call($, 'claude-code-remote', 'get_session', id ? { session_id: id } : {})).join('\n')).ccr)
   const isGone = (chat: Rec): boolean => chat.session_status === 'SESSION_STATUS_ARCHIVED'
   let id = str(await $.store.get('chat')) || str((await ask('')).parent_session_id)
@@ -275,11 +286,13 @@ async function mainChat($: EngineInterface, threads: Rec[], sessions: Map<string
   }
   const meta = obj(chat.external_metadata)
   const size = obj(meta.context_usage).used_tokens
-  const endedAt = obj(meta.turn).ended_at
-  if (isGone(chat) || typeof size !== 'number' || typeof endedAt !== 'number') return null
+  // In milliseconds. A chat that is working now has none.
+  const endedAt = obj(meta.turn).ended_at ?? (chat.session_status === 'SESSION_STATUS_RUNNING' ? await $.clock.now() : undefined)
+  if (!id || isGone(chat)) return null
+  if (typeof size !== 'number' || typeof endedAt !== 'number') return undefined
   await $.store.set('chat', id)
   const bare = (model: unknown): string => str(model).replace(/\[.*\]$/, '')
-  return { size, endedAt: new Date(endedAt * 1000).toISOString(), isSameModel: bare(obj(chat.session_context).model) === bare(meta.last_served_model) }
+  return { size, endedAt: new Date(endedAt).toISOString(), isSameModel: bare(obj(chat.session_context).model) === bare(meta.last_served_model) }
 }
 
 // The page keeps the names the person gave there: {thread id: {title, at}}. A thread can only rename itself,
@@ -386,7 +399,6 @@ export async function report($: EngineInterface): Promise<string> {
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
   const { doing, machines } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines))
-  // When the question fails, the last answer stays.
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
@@ -417,7 +429,7 @@ export async function report($: EngineInterface): Promise<string> {
   await merge($, path, async exists => {
     const data: Rec = { threads, raw, machines, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (chat !== undefined) data.chat = chat
-    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt } }
+    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(lastTurnAt + POLL_FOR_MS).toISOString() } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
