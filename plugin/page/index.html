@@ -2408,7 +2408,9 @@ const pack=(c,g,list)=>{const key=g.keys[0]+" "+g.part;let o=c.packs.get(key);if
 // A project's cards in their order. A group takes the place of its first one.
 const packed=(c,list,groups)=>{const seen=new Map();for(const g of groups){const l=list.filter(s=>g.ids.includes(s.id));if(l.length>1){seen.set(g,l);for(const s of l)packOf.set(s.id,g)}}
   const units=[],used=new Set();for(const s of list){const g=packOf.get(s.id);if(!g)units.push({of:[s]});else if(!used.has(g)){used.add(g);units.push({g,of:seen.get(g)})}}
-  units.forEach((u,i)=>u.of.forEach((s,k)=>{const text=(d,inside,beside)=>inside?"Move "+d:beside?`Move ${u.g?"group ":""}${d}`:"";spots.set(s.id,{units,i,k,up:text("up",k,i),down:text("down",k<u.of.length-1,i<units.length-1)})}));
+  units.sort((a,b)=>!a.g-!b.g);// every group above every single spark, each kind in the sort's order
+  const same=(i,n)=>!!units[i+n]&&!units[i+n].g===!units[i].g;
+  units.forEach((u,i)=>u.of.forEach((s,k)=>{const text=(d,inside,beside)=>inside?"Move "+d:beside?`Move ${u.g?"group ":""}${d}`:"";spots.set(s.id,{units,i,k,up:text("up",k,same(i,-1)),down:text("down",k<u.of.length-1,same(i,1))})}));
   const out=units.map(u=>u.li=u.g?pack(c,u.g,u.of):keep(u.of[0],"page"));
   const lis=new Set(out);for(const[k,o]of c.packs)if(!lis.has(o.li))c.packs.delete(k);return out};
 const card=(s,main)=>{
@@ -2498,7 +2500,7 @@ const step=(s,d)=>{if(!layoutRead)return noLayout();const p=spots.get(s.id);if(!
   const now=spots.get(s.id),li=nodeOf(s.id);if(!now||!li)return;inView(li);const flat=now.units.flatMap(idsOf);heard.textContent=`${s.title} is now ${flat.indexOf(s.id)+1} of ${flat.length}`};
 const pullSpark=(project,ids,name)=>{let ghost,li,timer,from,to=null;const c=cols.get(project),first=()=>spots.get(ids()[0]);
   // Inside its own frame a spark moves among the others there. Anywhere else it moves among the cards and frames, which takes it out of its frame.
-  const aim=at=>{ghostAt(ghost,at);const mine=ids(),p=first();to=null;dropline.hidden=true;if(!p)return;const own=p.units[p.i],box=own.li.getBoundingClientRect(),framed=own.g&&!name,inside=framed&&at.x>=box.left&&at.x<=box.right&&at.y>=box.top&&at.y<=box.bottom,list=inside?own.of.map(s=>({ids:[s.id],li:nodeOf(s.id)})):p.units.map(u=>({ids:idsOf(u),li:u.li}));
+  const aim=at=>{ghostAt(ghost,at);const mine=ids(),p=first();to=null;dropline.hidden=true;if(!p)return;const own=p.units[p.i],box=own.li.getBoundingClientRect(),framed=own.g&&!name,inside=framed&&at.x>=box.left&&at.x<=box.right&&at.y>=box.top&&at.y<=box.bottom,kind=p.units.filter(u=>!u.g===!name),list=inside?own.of.map(s=>({ids:[s.id],li:nodeOf(s.id)})):(kind.length?kind:p.units).map(u=>({ids:idsOf(u),li:u.li}));
     const{near,flat,after}=nearest(list.filter(x=>x.li).map(x=>({...x,b:x.li.getBoundingClientRect()})),at,(inside?own.li:c.ul).clientWidth*.75);if(near.ids.every(x=>mine.includes(x)))return;
     const next=putBy(p.units,mine,near.ids,after),out=framed&&!inside;if(!out&&next.join()===p.units.flatMap(idsOf).join())return;to={ref:near.ids,after,out:out&&own.g};dropline.hidden=false;lineAt(near.b,flat,after,flat?4:-2)};
   return{start(){const id=ids()[0];li=name?first()?.units[first().i].li:nodeOf(id);ghost=el("div",{id:"ghost"},el("span",{textContent:name||inPin(id)?.title||""}));if(!name){const k=el("canvas",{width:32,height:32}),art=li?.querySelector("canvas");if(art)k.getContext("2d").drawImage(art,0,0);ghost.prepend(k)}document.body.append(ghost);li?.classList.add("lifted");
