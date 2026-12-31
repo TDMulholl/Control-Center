@@ -4,12 +4,12 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.8 (plugin 0.16.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.9 (plugin 0.17.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
 - Groups threads into Waiting on you, Working, Ready for review, Failed or stopped, Idle and Resolved, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
-- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. [How sparks work](plugin/README.md#sparks)
+- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat, and start one or several with one press. [How sparks work](plugin/README.md#sparks)
 - Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Shows a thread that Claude's task limit kept from starting at the top of Failed, instead of under Working.
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
@@ -46,7 +46,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. Only saving a spark from a project's main chat takes a short Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour (plus up to 12 for each other thread whose machine is on), 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
+No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 600 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
