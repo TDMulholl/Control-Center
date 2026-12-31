@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.27. 65 in all: 0 critical, 4 high, 25 medium, 36 low.
+Checked for version 2.28. 66 in all: 0 critical, 4 high, 26 medium, 36 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -210,6 +210,15 @@ A thread stopped by the task limit is tried again, and Release and Bring back wo
 - **What you can do:** Release something in another project, or write in the thread again.
 - **Who can fix it:** Claude or the browser
 - **Area:** Task limit
+
+### Urgent cards can be below others when their machine is off
+
+From 2.28 threads whose machine is on come first in every section. So a thread that waited over 24 hours, hit the task limit, has a build over 2 hours or is a handoff that was not sent can be further down when its machine is off. A machine that is on without a report in the last 15 minutes counts as off.
+
+- **What you can do:** Scroll past the cards with a lit pad: the most urgent of the rest come next.
+- **Possible fix:** Keep the urgent cards above the ones that are on.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Low
 
