@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.22 (plugin 0.30.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.23 (plugin 0.31.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -13,7 +13,7 @@ Current version: 2.22 (plugin 0.30.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Shows a thread that Claude's task limit kept from starting at the top of Failed, instead of under Working.
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
-- Shows how many threads each status has at the top, with Waiting and Failed tinted, and search, view and tools in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
+- Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. Search, view and tools are in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
@@ -25,7 +25,7 @@ Current version: 2.22 (plugin 0.30.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
-- Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast.
+- Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast, and stays in sight as one line while you scroll.
 - Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
