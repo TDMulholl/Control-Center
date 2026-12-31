@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 84 in all: 0 critical, 4 high, 24 medium, 56 low.
+Checked for version 2.29. 89 in all: 0 critical, 4 high, 24 medium, 61 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -644,6 +644,46 @@ The low header for an unfolded phone goes by a touch screen held sideways that i
 
 - **Who can fix it:** Control Center
 - **Area:** Phone
+
+### "While you wait" can put a hard question before an easy one
+
+What is quick is judged from the kind of question and the length of the reply. Its message that Claude is back comes only while the page is open.
+
+- **What you can do:** Press "Next one", or "Show all" to pick another.
+- **Possible fix:** None planned: a better guess would use tokens.
+- **Who can fix it:** Control Center
+- **Area:** Usage limits
+
+### A spark can't be dragged to another project
+
+Dragging puts sparks in order within their project only.
+
+- **What you can do:** Open the spark, press Edit and pick the project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Two devices ordering sparks at once keep only the last order
+
+If you move sparks on two devices at the same moment, the order saved last replaces the other one.
+
+- **What you can do:** Drag again.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### Time per project leaves out main chats
+
+Time in a project's main chat, in chats outside projects and in background commands is not counted. The plugin doesn't run in those chats.
+
+- **What you can do:** Work in threads for time that should count.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Your own time per project is an estimate
+
+It is worked out from when you write in threads. Reading or testing for more than 10 minutes before the next message counts as 2 minutes. Days before threads ran a plugin that times turns are estimated from usage readings, without your own time.
+
+- **Who can fix it:** Control Center
+- **Area:** What is shown
 
 ## Without tokens, at a usage limit
 
