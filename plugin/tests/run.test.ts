@@ -71,3 +71,17 @@ test('a new machine does not repeat what an earlier one did', async () => {
   expect(set()).toEqual([])
   expect(answer()).toEqual([])
 })
+test('a look that comes while the change is being made does not say that it was refused', async () => {
+  const { $, set, answer } = world()
+  const quick = $.mcp.call
+  $.mcp.call = async (server: string, tool: string, args: any) => {
+    if (tool === 'switch_model') await new Promise(r => setTimeout(r, 30))
+    return quick(server, tool, args)
+  }
+  const first = setRun($, { [OWN]: { at, model: 'haiku' } }, OWN)
+  await new Promise(r => setTimeout(r, 10))
+  expect(await setRun($, { [OWN]: { at, model: 'haiku' } }, OWN)).toBe(false)
+  expect(await first).toBe(true)
+  expect(set()).toEqual([['switch_model', { model: 'haiku' }]])
+  expect(answer()).toEqual([['sync/ran', { [OWN]: { at, isDone: true, no: [] } }]])
+})

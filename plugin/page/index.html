@@ -407,7 +407,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"run-switch-cost","severity":"low","area":"Cards","title":"Changing the model of a long thread costs tokens first","what":"Another model can't use what the first one kept in its cache, so its next message reads the whole thread again at full rate. A change of effort does not do that on recent models.","around":"Change the model of a new or short thread, or change only the effort of a long one.","cause":"Claude","found":"2026-12-31"},
 {"id":"run-guess","severity":"low","area":"Sparks","title":"The suggested level can be wrong","what":"It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.","around":"Pick the level yourself, or turn suggestions off under Change levels.","cause":"choice","found":"2026-12-31"},
 {"id":"run-no-fable","severity":"low","area":"Sparks","title":"Fable can't be picked","what":"It is left out because it can bill usage credits on top of the plan.","around":"Pick it inside the thread.","cause":"choice","found":"2026-12-31"},
-{"id":"add-by-hand","severity":"low","area":"What is shown","title":"You can't add or change a limitation on the page","what":"The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.","around":"Tell a thread in the Control Center project what you found.","fix":"An Add button on the page.","cause":"choice","found":"2026-12-31"}
+{"id":"add-by-hand","severity":"low","area":"What is shown","title":"You can't add or change a limitation on the page","what":"The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.","around":"Tell a thread in the Control Center project what you found.","fix":"An Add button on the page.","cause":"choice","found":"2026-12-31"},
+{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"}]}</script>
@@ -950,7 +951,7 @@ const runAsks=()=>Object.fromEntries((projects||[]).flatMap(p=>p.threads).filter
 // Without a change, it takes back the one that waits, or puts away the note about a refused one.
 const askRun=(t,x)=>{const old=runPhase(t)==="ask"?more.runs[t.id]:{},keep={};for(const y of projects.flatMap(p=>p.threads))if(runPhase(y)&&y.id!==t.id)keep[y.id]=more.runs[y.id];more={...more,runs:{...keep,...x?{[t.id]:{...old,...x,at:new Date().toISOString()}}:{}}};saveMore();draw();askSync().catch(()=>{})};
 // Asks before anything above Standard is set. Cancel changes nothing.
-const askHeavy=(title,text,yes,go)=>{const d=$("heavy");$("heh").textContent=title;$("hep").textContent=text;$("hey").textContent=yes;$("hec").onclick=()=>d.close();$("hey").onclick=()=>{d.close();go()};d.showModal()};
+const askHeavy=(title,text,yes,go,no)=>{const d=$("heavy");let isYes=false;d.onclose=()=>{if(!isYes)no?.()};$("heh").textContent=title;$("hep").textContent=text;$("hey").textContent=yes;$("hec").onclick=()=>d.close();$("hey").onclick=()=>{isYes=true;d.close();go()};d.showModal()};
 // In a thread that runs, above Standard is more than the thread has now and more than Standard is set to. The page can't see the project's usual, so where Standard is that, only what the thread has now counts.
 const WEIGHT={model:["haiku","sonnet","opus","fable"],effort:["low","medium","high","xhigh","max"]};
 const changeRun=(t,k,v)=>{const now=setOn(t),std=runs.levels.standard[k],at=x=>WEIGHT[k].indexOf(x),has=at(k==="model"?/^claude-([a-z]+)/.exec(now.model)?.[1]:now.effort),to=k==="model"?MODELS[v]:EFFORTS[v]+" effort",go=()=>askRun(t,{[k]:v});
@@ -963,10 +964,13 @@ let runsBusy=0,runsMissed=false,refill=()=>{};
 const takeRuns=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;if(runsBusy){runsMissed=true;return}const next=readRuns(s.exists&&s.data());if(JSON.stringify(next)===JSON.stringify(runs))return;runs=next;refill();draw()};
 const openRunner=()=>{const d=$("runner"),say=x=>$("rus").textContent=x;let saves=Promise.resolve();
   const set=next=>{const was=runs;runs=next;runsBusy++;say("");draw();saves=saves.then(()=>db.doc("prefs/runs").set(next)).catch(()=>{runs=was;fill();draw();say("That could not be saved. Try again.")}).then(()=>{if(!--runsBusy&&runsMissed){runsMissed=false;db.doc("prefs/runs").get().then(takeRuns).catch(()=>{})}})};
-  const list=(name,opts,val,fn,p={})=>{const s=el("select",{className:"mark",...p},...opts.map(([value,textContent])=>el("option",{value,textContent})));if(name)s.ariaLabel=name;s.value=val;s.addEventListener("change",()=>fn(s.value));return s};
+  const list=(name,opts,val,fn,p={})=>{const s=el("select",{className:"mark",...p},...opts.map(([value,textContent])=>el("option",{value,textContent})));if(name)s.ariaLabel=name;s.value=val;s.addEventListener("change",()=>fn(s.value,s));return s};
+  // Above Standard is more than the level has now and more than Standard has. Where that is the usual, which the page can't see, it is more than Sonnet or medium effort.
+  const raise=(k,x,v,s)=>{const at=y=>WEIGHT[x].indexOf(y),was=runs.levels[k][x],save=()=>set({...runs,levels:{...runs.levels,[k]:{...runs.levels[k],[x]:v}}});
+    if(k==="deep"||at(v)<=Math.max(1,at(was),at(runs.levels.standard[x])))return save();askHeavy(`Set ${RUNS[k][0]} to ${x==="model"?MODELS[v]:EFFORTS[v]+" effort"}?`,`Every spark at ${RUNS[k][0]} then uses more of your limits, without asking again.`,"Set it",save,()=>{s.value=runs.levels[k][x]})};
   const SAYS={careful:"Small, clear jobs are suggested as Light, and risky ones get a hint to use Deep, which you confirm. The rest stays Standard.",thrifty:"Everything that is not a bug, a build or a design is suggested as Light. Saves more, and checks its work less.",off:"Every spark is Standard until you pick a level."};
   const fill=()=>{const why=el("p",{className:"meta",textContent:SAYS[runs.suggest]});$("rub").replaceChildren(el("p",{className:"meta",textContent:"Each spark starts its thread at one of these levels. A smaller model uses less of your limits. Suggestions use no tokens."}),el("div",{className:"sug"},el("label",{htmlFor:"rsug",textContent:"Suggest a level"}),list("",Object.entries(SUGGEST),runs.suggest,v=>{why.textContent=SAYS[v];set({...runs,suggest:v})},{id:"rsug"}),why),
-    ...RUNKEYS.map(k=>{const save=x=>set({...runs,levels:{...runs.levels,[k]:{...runs.levels[k],...x}}});return el("div",{className:"lvl"},el("b",{},el("span",{className:"memo",ariaHidden:"true"},...RUNKEYS.map((_,n)=>el("i",{className:n<=RUNKEYS.indexOf(k)?"on":""}))),RUNS[k][0]),el("p",{textContent:RUNS[k][1]}),list("Model for "+RUNS[k][0],[["","Usual model"],...Object.entries(MODELS)],runs.levels[k].model,model=>save({model})),list("Effort for "+RUNS[k][0],[["","Usual effort"],...Object.entries(EFFORTS).map(([v,n])=>[v,n[0].toUpperCase()+n.slice(1)])],runs.levels[k].effort,effort=>save({effort})))}))};
+    ...RUNKEYS.map(k=>el("div",{className:"lvl"},el("b",{},el("span",{className:"memo",ariaHidden:"true"},...RUNKEYS.map((_,n)=>el("i",{className:n<=RUNKEYS.indexOf(k)?"on":""}))),RUNS[k][0]),el("p",{textContent:RUNS[k][1]}),list("Model for "+RUNS[k][0],[["","Usual model"],...Object.entries(MODELS)],runs.levels[k].model,(v,s)=>raise(k,"model",v,s)),list("Effort for "+RUNS[k][0],[["","Usual effort"],...Object.entries(EFFORTS).map(([v,n])=>[v,n[0].toUpperCase()+n.slice(1)])],runs.levels[k].effort,(v,s)=>raise(k,"effort",v,s)))))};
   refill=()=>{if(!d.open)return;const i=[...d.querySelectorAll("select")].indexOf(document.activeElement);fill();d.querySelectorAll("select")[i]?.focus()};$("rur").onclick=()=>{set(readRuns());fill()};say("");fill();d.showModal()};
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
   for(const[k,v]of Object.entries({viewBox:"0 0 9 9",width:"14",height:"14","aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(k,v);p.setAttribute("fill","currentColor");p.setAttribute("d","M6 0h2v1H6zM5 1h1v1H5zM8 1h1v2H8zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM7 3h1v1H7zM2 4h1v1H2zM6 4h1v1H6zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v3H0zM4 6h1v1H4zM3 7h1v1H3zM1 8h2v1H1z");s.append(p);b.append(s);b.addEventListener("click",()=>askTitle(t));return b};
@@ -1584,7 +1588,7 @@ $("room").addEventListener("click",()=>{sureOf="";if(!asked.some(id=>letNow(id)=
 
 // ---- Closing a thread
 // Its card goes at once. When the time to undo is over, a thread of its project archives it in Claude, as Release does. Nothing is deleted.
-const CLOSE_UNDO=8e3,CLOSE_OPEN=6e4,CLOSE_AGAIN=6e5;
+const CLOSE_UNDO=8e3,CLOSE_OPEN=6e4,CLOSE_AGAIN=6e5,CLOSE_SURE=3e5;
 const shutting=new Set();// threads whose close can still be undone here. Other open pages know it by "open"
 const restoring=new Set();// threads that are to be restored in Claude, until that is known to have worked
 // What comes back while a save is on its way is older than what this page holds, so it is read again after.
@@ -1614,6 +1618,8 @@ const shutThread=(t,sure)=>{
 const finishShut=ids=>{
   gone={...gone,...Object.fromEntries(ids.map(id=>{const{open,...g}=gone[id];return[id,g]}))};saveGone();
   const had=ids.filter(id=>more.handoffs[id]);if(had.length){had.forEach(dropHand);saveMore()}};
+// What was confirmed as working when it was closed may be stopped, but not what is at work much later. So it is asked for again sooner.
+const isSure=g=>!!g.sure&&Date.now()-new Date(g.at)<CLOSE_SURE;
 // Runs with every redraw: forgets threads that came back, and has the rest archived once a thread of their project is awake.
 const tendGone=list=>{
   if(!goneRead||!releasedRead)return;
@@ -1630,9 +1636,8 @@ const tendGone=list=>{
   // A page that was shut before the time to undo was over never finished it.
   const cut=list.filter(t=>gone[t.id]?.open&&!shutting.has(t.id)&&Date.now()-new Date(gone[t.id].at)>CLOSE_OPEN).map(t=>t.id);if(cut.length)finishShut(cut);
   if([...letting.keys()].some(id=>letPhase(id)==="ask"))return;
-  const ts=list.filter(t=>{const g=gone[t.id],x=letting.get(t.id);return g&&!g.open&&!isPutAway(t)&&awake(t.p.id,ROOM_FROM)&&!(x&&Date.now()-new Date(x.at)<CLOSE_AGAIN&&!(new Date(x.at)<new Date(g.at)))});
-  // What was confirmed as working when it was closed may be stopped, but not what is at work much later.
-  if(ts.length)askReleases(ts.map(t=>[t,"off",gone[t.id].sure&&Date.now()-new Date(gone[t.id].at)<3e5||undefined]))};
+  const ts=list.filter(t=>{const g=gone[t.id],x=letting.get(t.id);return g&&!g.open&&!isPutAway(t)&&awake(t.p.id,ROOM_FROM)&&!(x&&Date.now()-new Date(x.at)<(isSure(g)?12e4:CLOSE_AGAIN)&&!(new Date(x.at)<new Date(g.at)))});
+  if(ts.length)askReleases(ts.map(t=>[t,"off",isSure(gone[t.id])||undefined]))};
 const drawGone=list=>{
   const ts=list.filter(t=>gone[t.id]).sort((a,b)=>new Date(gone[b.id].at)-new Date(gone[a.id].at)),b=$("shutgo");b.hidden=!ts.length;b.textContent=`${ts.length} closed thread${ts.length===1?"":"s"}`;
   if(!$("shut").open)return;if(!ts.length)return $("shut").close();

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 80 in all: 0 critical, 4 high, 24 medium, 52 low.
+Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -612,6 +612,15 @@ The Known limitations page only shows the list. New ones are saved by a thread t
 - **Possible fix:** An Add button on the page.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
+
+### A closed thread can stay hidden when your computer's clock is wrong
+
+A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.
+
+- **What you can do:** Set your computer's clock by itself. Closed threads are always in the list under the last section.
+- **Possible fix:** Use only Claude's times.
+- **Who can fix it:** Control Center
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 

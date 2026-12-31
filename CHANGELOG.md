@@ -15,7 +15,7 @@ Threads
 Sparks
 
 - Each spark has a level: Quick, Light, Standard or Deep. It says which model and effort its thread starts on, so that small jobs use less of your limits. The page suggests one from the spark's words, for no tokens, and you can pick another. "Change levels" sets the model and effort of each level, and how much is suggested: Careful, Thrifty or Off.
-- Anything above Standard asks first. A risky spark says "Deep suggested" and runs on Standard until you confirm Deep.
+- Anything above Standard asks first. A risky spark says "Deep suggested" and runs on Standard until you confirm Deep. Raising a level above Standard under "Change levels" asks too.
 - Sparks of one project that are about the same thing now sit together in a dashed frame on the Sparks page, such as "3 alike: map". The page goes by the words they share, so it uses no tokens. Each frame has Combine into 1, Hand off as 1 and Not alike, and Take out of group, in a spark's details, takes out one. Group alike, beside Select several, turns the frames off and on.
 - When you start one spark, or combine several into one, its thread opens by itself as soon as it appears. Claude or your browser may block that, so the message about it now has an Open thread link too. Hand off and several threads at once show only the link.
 

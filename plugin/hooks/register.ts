@@ -677,7 +677,17 @@ export async function rename($: EngineInterface, names: Rec): Promise<void> {
 const MODELS = ['opus', 'sonnet', 'haiku']
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const RUN_FOR_MS = 30 * 24 * 60 * 60_000 // a thread may sleep for days before it runs again
+let isSettingRun = false // looks can overlap, and one that comes in between would say that the change was refused
 export async function setRun($: EngineInterface, runs: Rec, own = ownThread): Promise<boolean> {
+  if (isSettingRun) return false
+  isSettingRun = true
+  try {
+    return await changeRun($, runs, own)
+  } finally {
+    isSettingRun = false
+  }
+}
+async function changeRun($: EngineInterface, runs: Rec, own: string): Promise<boolean> {
   const want = obj(runs[own])
   const at = str(want.at)
   const model = MODELS.find(m => m === want.model)
@@ -983,9 +993,12 @@ function read($: EngineInterface): void {
 
 // The newest reading that any thread saved: when the limits that it says are used up reset.
 async function learnFull($: EngineInterface, now: number): Promise<void> {
-  const { data } = await readDoc($, `usage/${new Date(now).toISOString().slice(0, 10)}`)
-  const last = Object.values(data).map(obj).sort((a, b) => Date.parse(str(b.at)) - Date.parse(str(a.at)))[0]
-  noteFull(last && Array.isArray(last.limits) ? last.limits.map(obj) : [])
+  // Yesterday's too, because during a limit there may be no new one after midnight.
+  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readDoc($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
+  const rows = days.flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
+  // The newest of each kind: a thread that has just started saves a reading without limits.
+  const newest = new Map(rows.flatMap(row => (Array.isArray(row.limits) ? row.limits.map(obj) : [])).map(l => [str(l.kind), l]))
+  noteFull([...newest.values()])
 }
 
 export async function refresh($: EngineInterface): Promise<void> {
