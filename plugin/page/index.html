@@ -109,7 +109,7 @@ li.panel.found{outline-offset:-10px}
 .panel .facts:not(.all)>p:not(.told){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.panel .facts.all>.say{display:block}.panel .card:has(.steps[open]) .facts>p.rep{display:none}
 .showall{display:block;min-height:28px;margin-top:2px;padding:0;border:0;background:none;color:inherit;font-size:var(--f2);text-decoration:underline;text-underline-offset:3px}.showall[hidden]{display:none}@media(pointer:coarse){.showall{min-height:44px}}
 /* With a mouse the buttons wait beside the time until the card is pointed at or reached by keyboard. Without room there they get a line of their own (low) and always show, so they never cover any text. */
-.meta>.own{display:flex;flex-wrap:wrap;gap:var(--g1) 6px;margin-left:auto;opacity:0;pointer-events:none}.meta>.own.low{margin-left:0}.panel:is(:hover,:focus-within) .own,.own.low{opacity:1;pointer-events:auto}.own .mark{min-height:28px;margin:0;padding:0 8px}.own select.mark{width:82px;padding:0 4px}
+.meta>.own{display:flex;flex-wrap:wrap;gap:var(--g1) 6px;margin-left:auto;opacity:0;pointer-events:none}.meta>.own.low{margin-left:0}.panel:is(:hover,:focus-within) .own,.own:is(.low,.stay){opacity:1;pointer-events:auto}.own .mark{min-height:28px;margin:0;padding:0 8px}.own select.mark{width:82px;padding:0 4px}
 /* A light runs along the outline while the thread's machine is on. */
 .ring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 12px);pointer-events:none}.ring rect{x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);fill:none;stroke:light-dark(#4d8500,#a6e22e);stroke-width:4;stroke-dasharray:9 91}
 /* The sign under a robot whose thread's context is nearly full. */
@@ -820,7 +820,7 @@ const card=(t,shown)=>{
   if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
       checklist(t,steps,n));
   for(const u of i.sum?[]:i.prs||[]){const m=/^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)$/.exec(u);if(m&&k!=="resolved")foot.append(el("a",{className:"pr",href:u,target:"_blank",rel:"noopener",textContent:`${m[1]} PR ${m[2]}`}))}
-  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div",{className:"own"}),one=[],sets=[];
+  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div",{className:hand?"own stay":"own"}),one=[],sets=[];
   const button=(text,fn)=>{one.push([text,fn]);const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);own.append(m)};
   const f=["waiting","review","idle"].includes(k)&&i.file;
   if(f)buttons.append(el("a",{className:"get",href:f.u||linkTo(t),target:"_blank",rel:"noopener",title:`${f.label} From ${ago(f.at)}.`,ariaLabel:`${f.t}: ${t.title}`},f.t));
