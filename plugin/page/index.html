@@ -1002,7 +1002,8 @@ const moreText=(t,mid)=>{const b=el("button",{type:"button",className:"showall",
   b.addEventListener("click",()=>{whole.has(t.id)?whole.delete(t.id):whole.add(t.id);say();findCuts()});say();return b};
 const findCuts=()=>{
   // Close loses its word where that keeps the buttons beside the time.
-  const own=[...document.querySelectorAll(".meta>.own")].filter(o=>o.offsetHeight),isLow=o=>o.offsetTop>=o.previousElementSibling.offsetTop+o.previousElementSibling.offsetHeight,set=(l,c,on)=>{for(const o of l)o.classList.toggle(c,on)};
+  // Move grows while it is reached by keyboard, so that row stays as it is until the focus leaves.
+  const own=[...document.querySelectorAll(".meta>.own")].filter(o=>o.offsetHeight&&!o.querySelector(".mv:focus")),isLow=o=>o.offsetTop>=o.previousElementSibling.offsetTop+o.previousElementSibling.offsetHeight,set=(l,c,on)=>{for(const o of l)o.classList.toggle(c,on)};
   set(own,"tight",false);const wide=own.filter(isLow);set(wide,"tight",true);const low=wide.filter(isLow);set(low,"tight",false);for(const o of own)o.classList.toggle("low",low.includes(o));
   const cut=[...document.querySelectorAll(".showall")].filter(b=>b.parentNode.offsetHeight).map(b=>[b,b.parentNode.classList.contains("all")||[...b.parentNode.children].some(p=>p.scrollHeight>p.clientHeight+2&&p.localName==="p")]);for(const[b,is]of cut)b.hidden=!is};
 const checklist=(t,steps,n)=>{
