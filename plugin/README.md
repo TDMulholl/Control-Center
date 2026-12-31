@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.35.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.36.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -41,7 +41,7 @@ Until then, several versions can run in one project at the same time. The footer
 
 The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
-- **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
+- **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
@@ -50,6 +50,8 @@ The statuses are in order of how much they need you: Waiting on you, Failed or s
 The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
 ### The order of the cards
+
+In every section the urgent threads come first, whether their cloud machine is on or off: waiting over 24 hours, stopped by the task limit, or a handoff that Claude did not get or has not started. Then come the threads whose machine is on, the ones with a [lit pad](#whether-a-machine-is-on), and then the rest. Each of these parts is in this order:
 
 | Status | From top to bottom |
 | --- | --- |
@@ -61,15 +63,15 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
 
-Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. Cards keep their places while you point at their list, or while a card's actions are open.
+Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A build over 2 hours can be below other threads when its machine is off. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
 
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when you have scrolled down. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
 The header shows the robot of every active thread, as many as fit, with the waiting and failed ones first. Point at one, or tap it, for a label with its name, thread and status. Clicking the label goes to its card. Flags go up when no thread in any project is waiting or failed.
 
-Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. Wide pages also have a Usage limits section with the forecast. Phones show the screens only, in a strip under the title.
+Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. Wide pages also have a framed Usage limits panel, with one half for each limit. It says whether the limit lasts until its reset or when it runs out, and tints a half that runs out or is at least 90% used. "Change" sets how far back the pace is measured. Phones show the screens only, in a strip under the title.
 
-The numbers and the Usage limits section stay under the header while you scroll. There the section is one line, two on narrow pages or when a limit is about to run out. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight.
+The numbers and the Usage limits section stay under the header while you scroll. There the panel is one row. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight.
 
 On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
@@ -96,12 +98,31 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
 
+### Closing a thread
+
+Resolved is for work that is finished and that you still want to see. **Close** is for a thread you are done with: its card leaves the page and the thread is archived in Claude.
+
+- **Where:** Close is beside Snooze when you point at a card. Where there is no room for the word it is only an x. On a phone it is "Close thread" in the card's "..." menu.
+- **Undo:** you have 8 seconds. The time waits while you point at the message. Nothing is asked of Claude before it is over.
+- **A thread that is working** or waits on a build asks first, because closing stops it, and work it has not saved may be lost.
+- **Closed threads:** the button under the last section lists them, with **Bring back**. A closed thread also comes back by itself when you write in it, when it asks or replies something new, or when it is reopened.
+- **Nothing is deleted.** Archiving takes a thread out of Claude's own list and keeps its messages. To [delete one for good](https://code.claude.com/docs/en/claude-code-on-the-web), use its menu in Claude.
+- **Tokens:** none.
+
+Known limits:
+
+- Archiving and bringing back need this page open and an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. Until then the thread is closed only here, and the list says so.
+- A thread you archive in Claude yourself keeps its card here until you close it.
+
 ### Claude's limit on tasks at the same time
 
 Claude limits how many cloud machines can be on at once. Over the limit, a thread answers "Too many tasks at once" and does nothing. A machine can stay on for over an hour after its thread's last turn, so finished threads use up room too.
 
 - **The counter** beside Sync now, such as "9 on, room for about 3", adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, the counter says that the limit is not known yet.
-- **What's using the room:** press the counter for the list, the least useful to keep on first. **Release** archives a thread, which turns its machine off. A working thread needs a second press, because work it has not saved may be lost. A released thread keeps its messages and its card, and **Bring back** restores it for a day from the same list. To write in it later, unarchive it in Claude.
+- **Release agents:** press the counter for the list of what is on. **Release** archives a thread, which turns its machine off. A released thread keeps its messages and its card.
+  - **Safe to release** holds resolved threads, and idle ones that have been quiet for 30 minutes, left nothing open and have no reply you haven't seen. **Release all** releases them without a second question, up to four at a time in each project and the awake ones last. Keep the page open until it says that they are released.
+  - **Check first** holds the other threads that are not at work, each with the reason. While threads of a project wait for room, that includes the awake thread that starts them again. **Keep on** holds the ones at work and main chats. A thread at work needs a second press, because work it has not saved may be lost.
+  - **Released in the last day** is apart from the rest, and **Bring back** restores a thread from there. To write in it later, unarchive it in Claude.
 - **Waiting in line:** the plugin sends a stopped thread a short message to go on, and Claude then answers what you wrote before. The oldest goes first, one a minute in the whole account. With room it tries at once, then after 2, 5, 10, 20 and 30 minutes. While it looks full it tries after 5, 10, 20, 40 and 60 minutes. After 12 hours it stops and the card goes to Failed.
 - **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. No other thread is ever archived by itself.
 - **Tokens:** none for counting, releasing and refused tries. A try that works uses what your message would have used.
@@ -109,6 +130,8 @@ Claude limits how many cloud machines can be on at once. Over the limit, a threa
 Known limits:
 
 - The number is an estimate. It can be too low when a project has not reported for a while, and it corrects itself when more machines work together. Work outside projects, such as other cloud sessions, is not counted.
+- "Safe to release" is judged from each thread's last report. It can't see files that a thread changed and never saved or pushed.
+- Releasing every thread of a project leaves none awake there, so Bring back needs you to open one of its threads first.
 - Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
 - That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
 
@@ -117,13 +140,16 @@ Known limits:
 The page and the plugin use no tokens, so they go on working when your 5-hour or weekly limit is used up. Only Claude's own work stops, and by default it [goes on by itself after the reset](https://code.claude.com/docs/en/claude-projects). That can be turned off in Project settings > General.
 
 - **Works as always:** reading, search, snoozing, moving and reviewing cards, and adding and editing sparks on the Sparks page.
-- **Works while a thread is awake:** Sync now, Rename, Resolved, Release, Bring back, and "Spark:" in a thread. Threads take no turns at the limit, so after about an hour none may be awake. A message you write in one should wake it, and Claude answers it after the reset.
+- **Works while a thread is awake:** Sync now, Rename, Resolved, archiving what you close, Release, Bring back, and "Spark:" in a thread. From 0.36 a thread stays awake until 15 minutes after the reset, at most 12 hours after its last turn, if Claude keeps its machine on that long. When none is awake, a message you write in one should wake it, and Claude answers it after the reset.
 - **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
+- **Paused threads** are under Working with "paused until" and the time, without an alert. You don't need to restart them. If Claude has not gone on 15 minutes after the reset, the thread is under Failed. It is also there when Claude says that it won't go on by itself.
+- **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 
 Known limits:
 
-- A thread that the limit stopped shows under Failed with an alert, although it goes on by itself. You don't need to restart it.
-- A spark started at the limit says "No thread found yet" after 15 minutes. Wait until just after the reset before you start it again, or you may get two threads.
+- A project on a plugin older than 0.36 doesn't pass on the reset time, so its paused threads are under Failed, with the usage limit as the reason.
+- The page knows that a limit is reached from the last usage reading, or from a paused thread. With usage credits on, Claude may go on past 100% while the buttons say Line up.
+- All lined up work starts at about the same time, which uses the new limit faster.
 - Nothing can be planned for a chosen time.
 
 ### Whether a machine is on
@@ -141,7 +167,7 @@ Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." men
 
 - **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
 - **A note** can go with it: type it in the message that has Undo, up to 300 characters. Once you begin one, nothing is sent until you press Send now or Enter. It adds to what Claude is told, but does not approve anything that can't be undone.
-- **When a usage limit is near**, nothing is sent until you press "Hand off anyway". That is when 80% of the 5-hour limit or 90% of the weekly limit is used, or when one runs out within the hour at the current pace. The page goes by the last usage reading, so it can't warn you before the first one or after a reset.
+- **When a usage limit is near**, nothing is sent until you press "Hand off anyway". That is when 80% of the 5-hour limit or 90% of the weekly limit is used, or when one runs out within the hour at the current pace. Once one is used up, the button says "Line it up" instead. The page goes by the last usage reading, so it can't warn you before the first one or after a reset.
 - **Several at once.** Press "Select several" above the cards (in the menu on a phone), tick up to 6 cards in any projects, then "Hand off". One message has the undo and one note for all of them.
 - **How it gets there. The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
 - **What Claude is told:** start from where the thread stands, don't stop to ask, take the option it recommends and note it, check the work, and end with one reply that asks for your review.
@@ -194,7 +220,18 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
   - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
+- **Alike sparks** of one project sit together in a dashed frame, with the words they share: "3 alike: map". **Combine into 1** and **Hand off as 1** then take one press for the whole group. The frame stands where its first spark would be. No tokens are used.
+  - Two to six sparks make a group when their titles share a telling word. Words that fit any spark, such as "add", "page" or "button", don't count, nor does a word in nearly all sparks of the project. "Maps" counts as "map", and a few words for one thing count as one, such as "guide" and "readme".
+  - A spark with that word only in its text joins once two titles share it.
+  - It goes by words, not meaning, and knows English best. So it can miss sparks that say the same in other words, and can put two together that only share a word.
+  - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
+  - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
+  - Search and filters come first: a frame shows and sends only the sparks you see.
+  - **Group alike** turns the frames off, on all your devices. The button shows only when something is alike. The Sparks section on the main page has no frames.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
+- **The thread of the spark you started last opens by itself** when it appears, also for sparks combined into one. This uses no tokens.
+  - Claude or your browser may block it, and the page can't tell. So the message about the thread has an **Open thread** link, which works everywhere.
+  - Only that link shows after Hand off, after starting several threads at once, on another device than the one you pressed Start on, while you type or have clicked outside the page, or when the thread takes over 2 minutes.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
   - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
   - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
@@ -204,23 +241,49 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 - **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
+## Model and effort
+
+Each spark starts its thread at one of four levels:
+
+| Level | For | Model and effort |
+| --- | --- | --- |
+| Quick | Look something up | Haiku, medium |
+| Light | Small, clear jobs | Sonnet, medium |
+| Standard | Most work | The project's usual |
+| Deep | Hard or risky work | Opus, high |
+
+- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. A dashed border means that the level is suggested.
+- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs. A risky one says "Deep suggested", but runs on Standard until you pick Deep. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
+- **Anything above Standard asks first.** Picking Deep opens a popup, and nothing changes until you confirm. So does raising a running thread's model or effort above Standard. If Standard is the project's usual, the page can't see what that is, so it asks about any raise above what the thread has now.
+- **Change levels**, at the bottom of the list, sets the model and effort of each level. It asks before one goes above Standard.
+- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none.
+- **A thread that already runs** shows its model and effort on its card. Pick another there and the thread's own plugin changes it, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it.
+
+What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 5.6 per token ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Claude does not publish how plan limits weigh each model, only that the model and the effort count ([usage limits](https://support.claude.com/en/articles/11647753-understanding-usage-limits)).
+
+Changing the model of a long thread first costs tokens, because the new model reads the whole thread again. Changing only the effort does not on recent models ([prompt caching](https://code.claude.com/docs/en/prompt-caching)).
+
 ## Resource use
 
-As of plugin 0.35.0, for one thread:
+As of plugin 0.36.0, for one thread:
 
 | What | How much |
 | --- | --- |
 | Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
-| Idle, hours 2 to 12 | 3 small requests every 5 minutes |
+| Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 360 KB, once per new page version |
+| Page update | About 380 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
+
+### Levels and tokens
+
+Suggesting, showing and changing a level uses no tokens. A spark that starts at another level than Standard adds about 40 tokens to the message for the main chat.
 
 ### Sparks and tokens
 
@@ -251,14 +314,15 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, how full its context is, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
+- For each open thread: title, state, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
-- For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
+- For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended. For one that a usage limit stopped, when the limit resets and whether Claude goes on by itself.
 - The size of each project's main chat, when it last answered and whether its model changed since.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
-- What it learned about Claude's limit on machines, the threads waiting for room, and the threads released or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
-- Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
+- What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
+- Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
+- The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
 ## What it changes
@@ -267,14 +331,16 @@ When you rename a thread on the page, the plugin in that thread gives it the new
 
 When you move a card into or out of Resolved, the plugin in that thread resolves or reopens it in Claude. This is the only status Claude lets a thread change. Other moves show only on the page. If the thread is no longer running, the page says that the move applies only there.
 
+When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
+
 When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
 When you hand a thread to Claude, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
 
-When you press Release or Bring back, the plugin in one of that project's threads archives or unarchives that thread, once, and nothing older than 2 minutes. When Claude's limit is reached and a thread waits for room, it also archives resolved threads by itself, and sends the waiting thread, or the project's main chat, a short message to go on.
+When you press Close, Release or Bring back, the plugin in one of that project's threads archives or unarchives that thread, once, and nothing older than 2 minutes. When Claude's limit is reached and a thread waits for room, it also archives resolved threads by itself, and sends the waiting thread, or the project's main chat, a short message to go on.
 
 ## When it runs
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
-- Every 5 minutes, for an hour after a thread's last turn.
-- When you press Start or Sync now, rename a thread, move a card, hand one to Claude or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
+- Every 5 minutes, for an hour after a thread's last turn. While a usage limit is reached, until 15 minutes after the reset, at most 12 hours after that turn.
+- When you press Start or Sync now, rename a thread, change its model, move a card, hand one to Claude, close one or release one on the page (checked every 15 seconds in that same time, then every 5 minutes for up to 12 hours, while the thread's machine is up).

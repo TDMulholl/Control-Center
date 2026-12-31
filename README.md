@@ -4,14 +4,15 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.27 (plugin 0.35.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.28 (plugin 0.36.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
 - Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
-- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
-- Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
-- Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is using the room, with a button to free it, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
+- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. The thread of the last one you start opens by itself where Claude allows it. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
+- Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard or Deep), suggested from its words for no tokens and yours to change. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
+- In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
+- Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. Search, view and tools are in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
@@ -20,13 +21,14 @@ Current version: 2.27 (plugin 0.35.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has an animation library, opened from the footer: view every robot animation and alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
-- On a phone, keeps Snooze, Move to and Mark reviewed behind the "..." button on each card. They open inside the card.
+- On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
+- Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
-- Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast, and stays in sight as one line while you scroll.
-- Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
+- Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
+- Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
