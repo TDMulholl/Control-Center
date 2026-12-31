@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.11
+
+- Combine into 1: tick 2 to 6 sparks of one project on the Sparks page to start one thread that holds all of them. Start 3 threads, beside it, still gives each its own.
+- Under Started, a shared thread is one entry with the titles of its sparks. They also go back together.
+- The alert for a thread that grew from a spark now shows the name and robot its card has.
+
+Plugin 0.19.0 only ships this page.
+
 ## 2.10
 
 - A real footer in the header's colours, below the last section. You see it only after scrolling down, also when the page is short.
