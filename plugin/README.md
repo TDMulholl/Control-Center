@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.31.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.32.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -161,11 +161,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Press the dots for a menu that does the same, and to reset the layout.
   - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
   - Until you move one, the project you used last comes first. After that, new projects come last.
+- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
 ## Resource use
 
-As of plugin 0.31.0, for one thread:
+As of plugin 0.32.0, for one thread:
 
 | What | How much |
 | --- | --- |
