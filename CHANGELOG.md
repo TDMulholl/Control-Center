@@ -2,6 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.27
+
+- "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.
+- A limitation found after a release shows there at once, marked "New".
+
+Plugin 0.35.0 ships this page.
+
 ## 2.26
 
 - A counter beside Sync now says how many cloud machines are on in all projects, and about how many more fit under Claude's limit ("Too many tasks at once"). Claude doesn't say the number, so the plugin learns it from starts that work and starts that are refused.

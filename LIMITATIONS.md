@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.26. 64 in all: 0 critical, 4 high, 25 medium, 35 low.
+Checked for version 2.27. 64 in all: 0 critical, 4 high, 25 medium, 35 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
