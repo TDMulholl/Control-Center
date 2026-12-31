@@ -1200,7 +1200,9 @@ let drag=null,wasHeld=false;const HOLD=350;
 const holdable=b=>{
   b.addEventListener("touchstart",()=>{wasHeld=false},{passive:true});
   b.addEventListener("touchmove",e=>{if(drag?.ghost&&e.cancelable)e.preventDefault()},{passive:false});
-  b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false});
+  // The end of a press can go missing as a pointer event. The touch event is a second chance to hear it.
+  b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false;if(drag?.touch&&!e.targetTouches.length)letGo()});
+  b.addEventListener("touchcancel",()=>{if(drag?.touch)endDrag()});
   b.addEventListener("contextmenu",e=>{if(drag&&(drag.touch||drag.ghost))e.preventDefault()})};
 const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a:not([href='#sparks'])");return d||(s&&s.id!=="snoozed"&&s.id!=="spark"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
 $("board").addEventListener("dragstart",e=>e.preventDefault());
@@ -1230,11 +1232,15 @@ addEventListener("pointermove",e=>{
   const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag.at={x:e.clientX,y:e.clientY};
   if(!drag.ghost){if(far<(drag.touch?10:7))return;if(drag.touch){endDrag();return}lift()}
   if(far>=10)drag.moved=true;follow()});
+const noClick=ms=>{const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),ms)};
+const letGo=()=>{const{t,to,ghost}=drag,k=goal(to);endDrag();if(ghost&&k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)};
 addEventListener("pointerup",e=>{
   // The click that follows a drop, or a drag ended with Escape, must not open the thread or the name box.
-  if(wasHeld&&e.pointerType!=="touch"){wasHeld=false;const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0)}
-  if(!drag||e.pointerId!==drag.id)return;const{t,to,ghost}=drag,k=goal(to);endDrag();if(!ghost)return;
-  if(k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)});
+  if(wasHeld&&e.pointerType!=="touch"){wasHeld=false;noClick(0)}
+  if(drag&&e.pointerId===drag.id)letGo()});
+// A first finger or a mouse press means nothing else is pressed, so a robot still held was let go without the page hearing it. That press only puts the page back.
+addEventListener("pointerdown",e=>{if(!drag||!e.isPrimary)return;const was=drag.ghost;endDrag();if(was){e.stopPropagation();noClick(500)}},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)endDrag()});
 addEventListener("pointercancel",e=>{if(e.pointerId===drag?.id)endDrag()});addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
 setInterval(()=>{if(drag?.ghost)paint(drag.ghost.firstChild,beat())},100);
 // Where the closed sections don't all fit, holding the robot near the top or bottom of them scrolls.
