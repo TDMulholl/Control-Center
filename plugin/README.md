@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.21.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.22.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -105,7 +105,7 @@ Move a card to Claude Handoff, by holding its robot or with "Move to", and Claud
 
 ### Known limits of Claude Handoff
 
-- Start and hand off works only while the page stays open until the thread appears.
+- For a handed-off spark, the main chat might ask you before it starts the thread, most of all if a project rule says that new threads wait. The message tells it that this is your go-ahead, but that has not been tried in real use yet.
 - A thread of the same project must have been used in the last hour to pass it on.
 - A thread that waits for your approval might still ask for it, because the handoff can reach it as a message from another thread. This has not been tried in real use yet.
 - "Don't merge, release, delete or message anyone" is an instruction, not a lock.
@@ -125,7 +125,11 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 - **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
-- **Start and hand off** starts a spark's thread and hands it to [Claude](#claude-handoff) once that thread has said what the work is. The message has 8 seconds to cancel and a note. A spark without details waits for your press, because Claude makes every choice you don't note. Keep the page open until the thread appears: if you close it, the thread waits for you, as with Start. The button shows only while a thread of that project can pass the handoff on. It uses the tokens of a start, plus those of the work.
+- **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
+  - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects, and "Hand off as 1" puts sparks of one project in one thread.
+  - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
+  - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under [Claude Handoff](#claude-handoff), with the same limits on what Claude may do.
+  - It uses the tokens of a start plus those of the work, which nobody can tell in advance.
 - **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
   - Claude names the thread. It posts the gist of each spark, then waits for you.
   - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
@@ -141,7 +145,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.21.1, for one thread:
+As of plugin 0.22.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -200,7 +204,7 @@ When you rename a thread on the page, the plugin in that thread gives it the new
 
 When you move a card into or out of Resolved, the plugin in that thread resolves or reopens it in Claude. This is the only status Claude lets a thread change. Other moves show only on the page. If the thread is no longer running, the page says that the move applies only there.
 
-When you press Start on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
+When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
 When you move a card to Claude Handoff, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
 
