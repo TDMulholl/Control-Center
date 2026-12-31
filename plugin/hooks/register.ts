@@ -585,7 +585,7 @@ export async function workQueue($: EngineInterface): Promise<void> {
     return hasStep
   }
   const rested = isFull ? resting(now).filter(t => obj(moves[str(t.id)]).resolved !== false) : []
-  if (rested.length) {
+  if (rested.length && (await mayMakeRoom($))) {
     if (!(await step({})) || (await makeRoom($, rested, at))) return
   }
   const gaps = refused > 0 && !isFull ? ROOM_GAPS : FULL_GAPS
@@ -613,6 +613,9 @@ export async function workQueue($: EngineInterface): Promise<void> {
 // The threads of this project that may be archived to make room, the one resolved longest ago first.
 const resting = (now: number): Rec[] => seen.threads.filter(t => t.resolved === true && t.state !== 'working' && t.id !== ownThread && !seen.archived.has(str(t.id)) && obj(seen.machines[str(t.id)]).is === 'connected' && now - Date.parse(str(t.resolvedAt)) >= RESTED_MS)
   .sort((a, b) => str(a.resolvedAt).localeCompare(str(b.resolvedAt)))
+
+// The person can switch this off in the page's options. When that can't be read, nothing is archived this time.
+const mayMakeRoom = ($: EngineInterface): Promise<boolean> => readDoc($, 'prefs/options').then(x => x.data.room !== false, () => false)
 
 // Archives one of them. The page can bring it back.
 async function makeRoom($: EngineInterface, rested: Rec[], at: string): Promise<boolean> {
