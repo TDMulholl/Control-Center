@@ -309,8 +309,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button><button id="several" class="quiet" type="button" aria-pressed="false" disabled>Select several</button></div>
 <button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
-<button id="bell" class="tool" type="button" hidden><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
-<a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a>
+<button id="bell" class="tool" type="button" hidden><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button></div>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><a id="totokens" href="#tokens" hidden>Token use</a><div id="gauges"></div></details><div id="shade"></div>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p><button id="shutgo" class="quiet" type="button" aria-haspopup="dialog" hidden></button></main>
 <footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.28</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
@@ -1461,7 +1461,9 @@ let audio=null,lastSound=0;
 const wakeAudio=()=>{try{if(!audio){audio=new AudioContext();audio.onstatechange=()=>hearing()}if(audio.state!=="running")audio.resume().then(hearing,()=>{})}catch{}};
 for(const e of["pointerdown","keydown"])addEventListener(e,wakeAudio);
 // The button shows only when it has something to say: sound is blocked, or alerts are off.
-const hearing=()=>{const b=$("bell"),say=!moreRead?"":!more.alerts.on?"Alerts off":audio?.state!=="running"?"Turn on sound":"";if(!say&&b===document.activeElement)$("sync").focus({preventScroll:true});b.hidden=!say;b.title=b.lastChild.textContent=say};
+const hearing=()=>{const b=$("bell"),say=!moreRead?"":!more.alerts.on?"Alerts off":audio?.state!=="running"?"Turn on sound":"";if(!say&&b===document.activeElement)$("sync").focus({preventScroll:true});
+  // It is the last in its row, and keeps its place there while the page is in use, so that the first click moves nothing.
+  const stays=!say&&!b.hidden&&!phone.matches&&!$("threads-view").hidden;b.hidden=!say&&!stays;b.style.visibility=stays?"hidden":"";if(say)b.title=b.lastChild.textContent=say};
 const play=name=>{const t=TUNES[name];if(!t||audio?.state!=="running")return;
   const v=(more.alerts.vol/100)**2*.5;lastSound=Date.now();
   for(const[type,at,len,a,b]of t){const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+.02+at;o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+len);
@@ -2710,7 +2712,7 @@ const jump=k=>{const s=$("op-"+k);if(!s)return;s.scrollIntoView();s.firstChild.f
 const build=()=>{if(syncs.length||!moreRead||!loaded)return;$("opbody").replaceChildren(...SECTIONS.map(([k,name,parts])=>el("section",{className:"opt1",id:"op-"+k,ariaLabel:name},el("h3",{tabIndex:-1},pic(k),name),el("div",{},...parts(),RESETS[k]&&el("div",{className:"rst"},btn("Reset "+name,()=>reset(RESETS[k](),`${name} is back to how it was at first.`),{className:"text"}))))));
   $("opnav").replaceChildren(...SECTIONS.map(([k,name])=>{const b=btn("",()=>jump(k),{className:""});b.append(pic(k),name);b.dataset.k=k;return b}));sync(true)};
 syncOptions=()=>{if($("opts-view").hidden)return;build();sync();$("oplost").textContent=optsLost||sparkOptions.isLost?"Some options could not be loaded, so they can't be changed now. Reopen this page to try again.":"";if(want&&syncs.length){const k=want;want="";jump(k)}};
-showOptions=on=>{if(!on)return;if(!want)$("opname").focus({preventScroll:true});syncOptions();mark()};
+showOptions=on=>{hearing();if(!on)return;if(!want)$("opname").focus({preventScroll:true});syncOptions();mark()};
 openOptions=(k="")=>{want=k;if(location.hash!=="#preferences")location.hash="preferences";else syncOptions()};
 $("opts-view").addEventListener("focusout",()=>setTimeout(sync));addEventListener("scroll",mark,{passive:true})}
 const onSparks=()=>location.hash==="#sparks";
@@ -2728,7 +2730,7 @@ $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)
 // On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
 const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
 const fit=()=>{menu(false);const[find,sync,bell,today,all,compact,several]=["find","sync","bell","today","all","compact","several"].map($);
-  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact,several);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
+  if(phone.matches)$("tray").append(find,sync,today,all,compact,several,bell);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),today,bell)}};
 phone.addEventListener("change",()=>{fit();draw()});fit();
 $("menu").addEventListener("click",()=>menu($("tray").hidden));
 $("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
