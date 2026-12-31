@@ -254,7 +254,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .landed{animation:land 1.6s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--spark) 30%,var(--bg))}}@media(prefers-reduced-motion:reduce){.landed{animation:none}}
 @container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.pri){padding-inline:6px}.pend .hoff svg{display:none}.pend .pri{flex:1 1 120px}.rest{grid-template-columns:1fr}}
 .stt::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}.leap{position:fixed;left:0;top:0;z-index:8;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform-origin:0 0}
-.toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.sp p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}.toast.sp a{flex:none;display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2)}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
+.toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.us{padding:12px 12px 12px 16px}:is(.toast.sp,.toast.us) p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}.toast.sp a{flex:none;display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2)}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
 /* The title opens the same details, so a narrow column can go without the "..." button. */
 @container (max-width:340px){.col .kdots{display:none}}
 @media(max-width:960px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
@@ -858,7 +858,7 @@ const readOpts=v=>{v??={};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.o
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
 const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved)};
-const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw()};
+const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw();tellUsage()};
 // True when it was saved. Until the saved ones were read nothing is written, so that they are not lost.
 const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push(change);mixOpts();syncOptions();
   return savingOpts=savingOpts.then(async()=>{const v=readOpts({...optsSaved,...change});try{await db.doc("prefs/options").set(v);optsSaved=v;return true}catch{notSaved();return false}finally{optsAhead.splice(optsAhead.indexOf(change),1);mixOpts();syncOptions()}})};
@@ -1480,11 +1480,25 @@ const toast=(t,k)=>{
   const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:allowed(pose)[hash(t.id)%allowed(pose).length]})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),toProject(t.p.id,t.p.name)),close);
   n.style.setProperty("--c",`var(--${alertOf(k)[2]})`);n.dataset.id=t.id;n.dataset.k=k;close.addEventListener("click",()=>n.remove());
   $("toasts").append(n);for(const old of[...$("toasts").querySelectorAll(".toast:not(.hd)")].slice(0,-3))old.remove();
+  fade(n,close)};
+// Closes a message after the time picked in the options.
+const fade=(n,close)=>{
   // The time left runs on a timer, not CSS (see the frames above). It holds while the message is pointed at or focused, or the page is out of sight.
   const all=more.alerts.stay*1e3;if(!all)return;
   const bar=el("i",{className:"time",ariaHidden:"true"}),num=el("span",{ariaHidden:"true"});n.append(bar);close.append(" ",num);let left=all,at=Date.now();
   const tick=()=>{const now=Date.now();if(!n.isConnected){clearInterval(timer);return}if(!document.hidden&&!n.matches(":hover,:focus-within"))left-=Math.min(now-at,1e3);// a computer that slept does not use up the time
     at=now;if(left<=0){clearInterval(timer);n.remove();return}bar.style.width=left/all*100+"%";num.textContent=`(${Math.ceil(left/1e3)})`},timer=setInterval(tick,100);tick()};
+// Which usage limits passed the percentage and were not told yet. "told" holds the reset time of each one that was. A reset time can move by moments, and the next period is hours away.
+const usageNews=(now,told,at)=>Object.entries(now).filter(([k,f])=>f&&!f.over&&f.used>=at&&!(k in told&&Math.abs(told[k]-f.reset)<36e5)).map(([k])=>k);
+let told={};try{told={...JSON.parse(localStorage.ccTold)}}catch{}
+const keepTold=v=>{told=v;try{localStorage.ccTold=JSON.stringify(v)}catch{}};
+const tellUsage=()=>{if(!moreRead||!(optsRead||optsLost)||!opts.use.on||!more.alerts.on)return;
+  const now=Object.fromEntries(Object.keys(LIMITS).map(k=>[k,forecast(k)])),news=usageNews(now,told,opts.use.at);if(!news.length)return;keepTold({...told,...Object.fromEntries(news.map(k=>[k,now[k].reset]))});
+  for(const k of news){const f=now[k],name=LIMITS[k][0],close=el("button",{type:"button",className:"text",textContent:"Close",ariaLabel:`Close message about your ${name}`}),n=el("div",{className:"toast us"},el("p",{textContent:`Your ${name.replace("Weekly","weekly")} is ${Math.round(f.used)}% used.${f.reset?` It resets ${new Date(f.reset).toDateString()===new Date().toDateString()?"at ":""}${until(f.reset)}.`:""}`}),close);
+    n.style.setProperty("--c","var(--wait)");close.addEventListener("click",()=>n.remove());$("toasts").append(n);fade(n,close)}
+  if(!hush())play("chime")};
+// With a higher percentage, a limit that has not passed it yet is told again when it does.
+const setUse=v=>{const use={...opts.use,...v},was=told;keepTold(Object.fromEntries(Object.entries(told).filter(([k])=>use.at<=opts.use.at||forecast(k)?.used>=use.at)));const saved=setOpts({use});tellUsage();return saved.then(ok=>{if(!ok)keepTold(was);return ok})};
 const linkTo=t=>`https://claude.ai/code/project/${encodeURIComponent(t.p.id)}?thread=${encodeURIComponent(t.id)}`;
 setInterval(()=>{const a=more.alerts;if(!a.on||!a.again||!projects||hush()||Date.now()-lastSound<a.again*6e4-5e3)return;
   if(projects.some(p=>!a.mute.includes(p.id)&&p.threads.some(t=>group(t)==="waiting"))&&a.sound.waiting!=="off")play(a.sound.waiting)},3e4);
@@ -1683,7 +1697,7 @@ const meter=()=>el("span",{className:"bar",ariaHidden:"true"},el("i",{className:
 const setPace=(k,n,unit)=>{const saved=setMore({pace:{...more.pace,[k]:Math.min(k==="five_hour"?72:168,Math.max(1,Math.round(+n||1)*(unit==="d"?24:1)))}});drawUsage();return saved};
 const paceOf=k=>{const n=more.pace[k];return n>=24&&n%24===0?[n/24,"d"]:[n,"h"]};
 const drawUsage=()=>{
-  gaugeAt=0;room();
+  gaugeAt=0;room();tellUsage();
   const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;$("totokens").hidden=!$("tokens-view");if(!got.length)return measure();const minis=[];
   for(const[k,f]of got){
     let g=box.querySelector(`[data-k=${k}]`);
@@ -2599,6 +2613,7 @@ const look=()=>{const own=field("color","Your own colour",()=>more.theme.accent|
 const robots=()=>[line("Robots move","Also stops the light on cards and the getaway truck when off.",sw("Robots move",()=>!still,v=>setStill(!v))),line("Celebrate when a thread finishes","",sw("Celebrate when a thread finishes",()=>more.alerts.party,party=>setAlerts({party}))),line("Animations","Pick which ones your robots use.",el("a",{className:"quiet",href:"#library",textContent:"Open the animation library"}))];
 const alerts=()=>{const a=()=>more.alerts;return[line("Alerts","They work while this page is open.",sw("Alerts",()=>a().on,on=>setAlerts({on}))),
   ...["waiting","failed","review","stuck"].map(k=>{const n=alertOf(k)[1],s=list("Sound: "+n,Object.entries(SOUNDS),()=>a().sound[k],v=>{play(v);return setAlerts({sound:{...a().sound,[k]:v}})});return line(n,"",s,btn("Play",()=>{wakeAudio();setTimeout(()=>play(s.value),60)},{ariaLabel:"Play the sound for "+n}))}),
+  line("Usage passes a percentage","Once for each limit, until it resets.",field("number","Percentage",()=>opts.use.at,v=>+v>0&&setUse({at:readOpts({use:{at:+v}}).use.at}),{min:1,max:100,step:1},can),"%",sw("Say when usage passes a percentage",()=>opts.use.on,on=>setUse({on}),can)),
   line("Volume","",field("range","Volume",()=>a().vol,v=>{const p=setAlerts({vol:+v});play("chime");return p},{min:5,max:100,step:5})),
   line("Repeat while something waits on you","",list("Repeat while something waits on you",[[0,"Never"],[2,"Every 2 minutes"],[5,"Every 5 minutes"],[15,"Every 15 minutes"],[30,"Every 30 minutes"]],()=>a().again,v=>setAlerts({again:+v}))),
   line("Messages close after","",list("Messages close after",[[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[60,"1 minute"],[0,"I close them"]],()=>a().stay,v=>setAlerts({stay:+v}))),
@@ -2673,7 +2688,7 @@ const slow=setTimeout(()=>fail("Threads are taking a while to load. Reopen this 
 db=await window.claude?.use("db");
 if(!db){clearTimeout(slow);fail("The saved thread list isn't available in this view. Open the page on claude.ai while signed in.")}
 else{
-  db.doc("prefs/options").onSnapshot(takeOpts,()=>{optsLost=true;syncOptions();draw()});
+  db.doc("prefs/options").onSnapshot(takeOpts,()=>{optsLost=true;draw();tellUsage()});
   db.doc("prefs/view").onSnapshot(readView=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(viewBusy){viewMissed=true;return}
     const v=s.exists&&s.data();
