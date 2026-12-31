@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 71 in all: 0 critical, 4 high, 23 medium, 44 low.
+Checked for version 2.28. 74 in all: 0 critical, 4 high, 23 medium, 47 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -538,6 +538,31 @@ The page follows the thread's link for you, but Claude or your browser can block
 - **What you can do:** Press Open thread in the message, or the thread's title under Started.
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
+
+### A closed thread may not be archived in Claude yet
+
+Closing takes the card off this page at once. Archiving it in Claude, or restoring it, needs this page open and a thread of the same project that was used in the last hour. Until then the thread is still in Claude's own list, and a machine that is on stays on.
+
+- **What you can do:** The list of closed threads says which ones are not archived. Archive or unarchive it from its menu in Claude, or write in any thread of that project with this page open.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### A thread can't be deleted for good from here
+
+Close archives a thread. The plugin has no way to delete one.
+
+- **What you can do:** Use Delete in the thread's menu in Claude.
+- **Who can fix it:** Claude or the browser
+- **Area:** Cards
+
+### A thread you archive in Claude keeps its card here
+
+The page isn't told that you archived a thread in Claude. Its card stays in the section it was in.
+
+- **What you can do:** Press Close on its card.
+- **Possible fix:** The plugin sees which threads are archived, so it could pass that on.
+- **Who can fix it:** Control Center
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 
