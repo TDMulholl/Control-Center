@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.27.0'
+const VERSION = '0.28.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -405,24 +405,35 @@ async function findOwn($: EngineInterface, sessions: Map<string, string>, thread
   ownActiveAt = Date.parse(str(own.lastActivity)) || 0
 }
 
+// How full a context is, in percent of the point where Claude shortens it by itself, or of its whole size when it doesn't.
+function fullness(meta: Rec): { full?: number } {
+  const { used_tokens: used, max_tokens: max } = obj(meta.context_usage)
+  const { enabled, threshold } = obj(meta.autocompact_state)
+  const limit = enabled !== false && Number(threshold) > 0 ? Number(threshold) : Number(max)
+  return typeof used === 'number' && limit > 0 ? { full: Math.min(100, Math.round((used / limit) * 100)) } : {}
+}
+
 // Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
 // machine that was off stays off until its thread does something. The answers have a field of their own, because threads
 // on an older plugin replace the whole list of threads. An archived thread has no machine, and needs no question.
-async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>, before: Rec): Promise<{ doing: Map<string, string>; machines: Rec }> {
+// The same answer says how full the thread's context is. That can't change while the machine is off, so one reading is kept.
+async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>, before: Rec, read: Rec): Promise<{ doing: Map<string, string>; machines: Rec; contexts: Rec }> {
   const doing = new Map<string, string>()
   const machines: Rec = {}
+  const contexts: Rec = {}
   const at = new Date(await $.clock.now()).toISOString()
   const isKnownOff = (t: Rec): boolean => obj(before[str(t.id)]).is === 'disconnected' && obj(before[str(t.id)]).active === t.lastActivity
   for (const t of threads) if (archived.has(str(t.id)) && !isKnownOff(t)) machines[str(t.id)] = { is: 'disconnected', at, active: t.lastActivity }
   await Promise.all(threads.filter(t => !archived.has(str(t.id))).slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    if (!session || (t.state !== 'working' && isKnownOff(t))) return
+    if (!session || (t.state !== 'working' && isKnownOff(t) && read[id])) return
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
+    if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)) } // null clears an older reading, because the write is a merge
     doing.set(id, clip(str(now.task_summary), 200))
   }))
-  return { doing, machines }
+  return { doing, machines, contexts }
 }
 
 async function projectName($: EngineInterface, id: string): Promise<string> {
@@ -462,7 +473,7 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
-  const { doing, machines } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines))
+  const { doing, machines, contexts } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines), obj(stored.contexts))
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
@@ -491,7 +502,7 @@ export async function report($: EngineInterface): Promise<string> {
     }
   }
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw, machines, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    const data: Rec = { threads, raw, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(lastTurnAt + POLL_FOR_MS).toISOString() } }
     if (name) data.name = name
