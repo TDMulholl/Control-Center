@@ -22,6 +22,13 @@ test('keeps the newest message of each kind, and only an open question', () => {
   expect(d.file.url).toBe('https://github.com/a/b/actions/runs/12/artifacts/34')
   expect(d.file.at).toBe('T1b')
 })
+test('keeps the code of the spark a thread began with, also after later replies and past the cut', () => {
+  const say = (id: string, body: string) => ({ id, author: 'agent', created_at: id, body })
+  const first = say('a', `${'Gist. '.repeat(900)}\n\n**Spark 1a2b3c**`)
+  expect((newest([say('c', 'Done'), say('b', 'As for Spark zzzzzz'), first]) as any).spark).toBe('Spark 1a2b3c')
+  expect((newest([say('c', 'Another ends so. Spark zzzzzz')], 'Spark 1a2b3c') as any).spark).toBe('Spark 1a2b3c')
+  expect((newest([say('c', 'I saved Spark 9z9z9z for later'), { ...first, author: 'user' }]) as any).spark).toBe(undefined)
+})
 test('passes on an error Claude left in the thread, such as its task limit', () => {
   const error = { id: 'm6', author: 'agent', created_at: 'T6', body: JSON.stringify({ kind: 'error', code: 'init_container_limit', text: 'Too many tasks at once.' }) }
   const d = newest([error, ...MESSAGES]) as any
@@ -60,7 +67,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.19.0')
+  expect(op.data.plugin).toBe('0.20.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -389,7 +396,7 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.19.0')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.20.0')
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }

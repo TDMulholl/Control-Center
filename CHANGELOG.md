@@ -2,14 +2,23 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.11
+## 2.12
 
 - A Claude Handoff status: move a card there and Claude finishes that thread alone, then asks for your review. You have 8 seconds to undo it.
 - The card says how far it is: sent, with Claude, waiting on a build, or not sent and why, with a way to copy the words.
 - When Claude is done the card moves by itself to Ready for review, Waiting on you or Failed, with a "From Claude Handoff" tag.
 - Three new robot animations: Relay run, Captain and Serving tray.
 
-Plugin 0.19.0 passes the handoff on to its thread, which can start Claude there. Older plugins can't, so the card then says "Not sent".
+Plugin 0.20.0 passes the handoff on to its thread, which can start Claude there. Older plugins can't, so the card then says "Not sent".
+
+## 2.11
+
+- Combine into 1: tick 2 to 6 sparks of one project on the Sparks page to start one thread that holds all of them. Start 3 threads, beside it, still gives each its own.
+- Under Started, a shared thread is one entry with the titles of its sparks. They also go back together.
+- The alert for a thread that grew from a spark now shows the name and robot its card has.
+- A thread started from a spark is still found when it has said more since, or when its first message was long.
+
+Plugin 0.19.0 ships this page, and saves the code of the spark a thread grew from.
 
 ## 2.10
 

@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.19.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.20.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -113,6 +113,11 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 - **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
+- **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
+  - Claude names the thread. It posts the gist of each spark, then waits for you.
+  - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
+  - Its robot is that of the spark with the highest priority.
+  - Its message holds one code for all its sparks. Only that code links them, not a title. If no thread is found after 15 minutes, you can pick it from a list.
   - The page saves your request. The plugin in any awake thread of that project picks it up within about 15 seconds and sends it to the project's main chat, which starts the threads. Claude in the thread that sends it is not interrupted and uses no tokens. You have nothing to set up.
   - A thread is awake for about an hour after its last turn. When none is, the project's box says so, and Start copies the text and opens the project instead: paste it in the project's chat and send it. The page offers the same when no thread could send a request within 30 seconds.
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
@@ -123,7 +128,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.19.0, for one thread:
+As of plugin 0.20.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -134,7 +139,7 @@ As of plugin 0.19.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 220 KB, once per new page version |
+| Page update | About 240 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -158,6 +163,7 @@ To use fewer tokens:
 
 - **Start sparks while the project's box says "Cheap to start until"** a time. That is within an hour of the main chat's last turn. The box also shows how large the main chat is.
 - **Start several at once.** Sparks of one project go in one message, so the main chat reads itself fewer times. Each thread still costs its own first message.
+- **Combine sparks that belong together.** They share one thread, so there is one first message instead of one for each spark: in the measurement above, about 53,000 fewer new tokens for each thread you avoid. That thread then reads all its sparks each time it answers, so keep unrelated work apart.
 - **Add sparks on the page or in a thread**, not in the main chat.
 - **Choose a smaller model for the main chat.** In Project settings > General, set Coordinator to Sonnet 5.6. The tokens stay about the same, at half the price of Opus 5.6. Haiku 5.5 costs less still, but suits simple tasks. Neither has been tested as a main chat with this plugin. Threads keep their own model. Switch after a quiet hour, because the first message on a new model reads the whole chat at full rate.
 - **Keep long discussions in threads.** The main chat gets larger with everything said in it, and every later answer reads it again. In testing it also woke for each message in a thread and for each reply.
@@ -166,13 +172,13 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length).
+- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
 - The size of each project's main chat, when it last answered and whether its model changed since.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
-- Your sparks: title, text, project, where each came from, priority, and the thread it became.
+- Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
 ## What it changes
