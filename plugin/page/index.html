@@ -153,7 +153,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 #go{display:flex;gap:var(--g2);overflow-x:auto;scrollbar-width:none;padding:6px 0;flex:0 1 auto}#go::-webkit-scrollbar{display:none}#go.editing{flex-wrap:wrap}
 #go .proj{display:flex;flex:none;align-items:center;background:var(--k3);border-radius:var(--r2);max-width:100%}
 #go a{min-height:var(--ctl);color:inherit;text-decoration:none;font-weight:600;font-size:var(--f2);line-height:20px;padding:6px 10px;display:flex;gap:var(--g1);align-items:center;border-radius:var(--r2);white-space:nowrap}#go a:hover{background:var(--hover)}
-.out{display:flex;opacity:.75;margin-left:4px}#go .n{font-size:var(--f1);font-weight:800;line-height:18px;min-width:18px;text-align:center;padding:0 4px;border-radius:var(--r1);color:#0a2226}.n.wait{background:var(--wait)}.n.work{background:var(--work)}.n.review{background:var(--review)}.n.fail{background:var(--fail)}
+.out{display:flex;opacity:.75;margin-left:4px}
 #go .proj button{background:none;border:0;color:inherit;padding:0 8px;font-weight:400;font-size:var(--f2)}#edit{color:var(--dim);flex:none}#look{margin-left:auto;flex:none;display:flex;align-items:center;gap:var(--g2);background:none;border:0;color:inherit;font-size:var(--f2);min-height:var(--ctl);padding:0 8px}#look:hover:not(:disabled){background:var(--hover)}#rail>div:has(.editing) #look{display:none}@media(max-width:560px){#look span{display:none}#look{padding:0 5px}#edit{padding:0 4px}#rail>div{gap:var(--g2)}}#go .proj button:hover{background:var(--hover)}
 #add{padding-bottom:12px!important}#add input,#add button{min-height:var(--ctl)}#add[hidden]{display:none}#add p{flex:1 1 100%;margin:0;font-size:var(--f2);color:var(--dim)}
 .foot{display:flex;align-content:start;flex-wrap:wrap;align-items:center;gap:0 var(--g3)}.foot .prog{flex:1 0 100%}.foot .steps{flex:1 1 auto}.foot .steps[open]{flex-basis:100%}
@@ -222,7 +222,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><p id="nil" class="none" hidden>No threads match.</p></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.11.1</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.11.2</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
@@ -585,7 +585,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.19.1",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.19.2",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -903,12 +903,11 @@ let bar={order:[],hidden:[],extra:[]},editing=false;
 const drawBar=()=>{
   const seen=projects||[],list=[...seen.map(p=>({id:p.id,name:p.name,p})),...bar.extra.filter(x=>!seen.some(p=>p.id===x.id))],at=id=>{const n=bar.order.indexOf(id);return n<0?1e3:n};
   list.sort((a,b)=>at(a.id)-at(b.id));
-  const on=list.filter(x=>editing||!bar.hidden.includes(x.id)),sig=JSON.stringify([editing,bar,on.map(x=>[x.id,x.name,lookOf(x.id),(x.p?.threads||[]).map(group)])]);
+  const on=list.filter(x=>editing||!bar.hidden.includes(x.id)),sig=JSON.stringify([editing,bar,on.map(x=>[x.id,x.name,lookOf(x.id),!!x.p])]);
   if($("go").dataset.sig===sig)return;$("go").dataset.sig=sig;
   const act=(text,name,fn)=>{const b=el("button",{type:"button",textContent:text,ariaLabel:name,title:name});b.addEventListener("click",()=>{fn();save();drawBar()});return b};
   $("go").replaceChildren(...on.map((x,n)=>{
-    const c=k=>(x.p?.threads||[]).filter(t=>group(t)===k).length,tally=(k,cls,word)=>c(k)?el("span",{className:"n "+cls,textContent:c(k),title:`${c(k)} ${word}`,ariaLabel:`${c(k)} ${word}`}):null;
-    const d=el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener",title:`Open ${x.name} in Claude`},chip(x.id),x.name,tally("waiting","wait","waiting on you"),tally("working","work","working"),tally("review","review","ready for review"),tally("failed","fail","failed or stopped"),el("span",{className:"out",ariaHidden:"true",innerHTML:'<svg viewBox="0 0 7 7" width="10" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v5H6V2H5V1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></svg>'})));
+    const d=el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener",title:`Open ${x.name} in Claude`},chip(x.id),x.name,el("span",{className:"out",ariaHidden:"true",innerHTML:'<svg viewBox="0 0 7 7" width="10" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v5H6V2H5V1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></svg>'})));
     if(editing){
       d.append(act("Icon",`Change the icon of ${x.name}`,()=>chooseIcon(x)));
       if(n)d.prepend(act("←",`Move ${x.name} left`,()=>{const o=on.map(y=>y.id);[o[n-1],o[n]]=[o[n],o[n-1]];bar.order=o}));
