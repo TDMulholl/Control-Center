@@ -646,7 +646,7 @@ const awake=(id,from="0.17.0")=>Object.values(projects?.find(p=>p.id===id)?.repo
 // Handing off: Claude finishes the thread's work alone. It is not a status: the card stays where it is until Claude has it, and is then under Working until Claude's turn ends.
 // The page asks through sync/request, and the plugin in any awake thread of the project passes it on and answers in sync/handed.
 const HAND_UNDO=8e3,HAND_WAIT=45e3,HAND_BOOT=12e4,HAND_QUIET=18e4;
-let drawChoosing=()=>{};// set with the moves
+let drawChoosing=()=>{},tellAstray=()=>{};// set with the moves
 let handed=null,handLost=false;const undoing=new Map();// thread id to its batch: the cards that one message can still undo or add a note to
 // Selecting several cards to hand off together.
 const HAND_MOST=6;let choosing=false;const chosen=new Set(),choosable=t=>!t.resolved&&!handing(t);
@@ -720,13 +720,15 @@ const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastA
 const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
 const RANK={
   waiting:t=>{const at=+new Date(since(t));return unstarted(t)?[3,-at]:Date.now()-at>864e5?[0,at]:[1,-share(t),at]},
-  working:t=>{const n=share(t);return handing(t)&&handPhase(t)==="quiet"?[0]:building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)?[4]:n<0?[2]:[1,-n]},
+  working:t=>{const n=share(t);return building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)&&!handing(t)?[4]:n<0?[2]:[1,-n]},
   review:t=>{const i=t.info||{};return[unstarted(t)?3:i.todo&&!OFFER.test(i.todo)?0:i.file&&i.file.at===i.lastAt?1:2,+new Date(since(t))]},
   failed:t=>{const n=share(t);return limited(t)?[0,+new Date(t.info.limitAt)]:n<0?[2]:n<1?[1,-n]:[3]},
   idle:t=>[unstarted(t)?3:isNew(t,idleFrom||more.idleAt)?0:t.info?.raw&&left(t.info)?1:2],
   snoozed:t=>[more.snooze[t.id].until],
   resolved:t=>[-doneAt(t)]};
-const ranked=(list,k)=>{const m=new Map(list.map(t=>[t.id,RANK[k](t)]));return[...list].sort((a,b)=>{const x=m.get(a.id),y=m.get(b.id);for(let n=0;n<Math.min(x.length,y.length);n++){const d=(x[n]||0)-(y[n]||0);if(d)return d}return 0})};
+// One that Claude did not get, or has not started, comes first in its section.
+const astray=t=>handing(t)&&["asleep","bad","unsure","quiet"].includes(handPhase(t));
+const ranked=(list,k)=>{const m=new Map(list.map(t=>[t.id,[astray(t)?0:1,...RANK[k](t)]]));return[...list].sort((a,b)=>{const x=m.get(a.id),y=m.get(b.id);for(let n=0;n<Math.min(x.length,y.length);n++){const d=(x[n]||0)-(y[n]||0);if(d)return d}return 0})};
 // Cards keep their places while the pointer is on their list, or one is reached by keyboard or has its actions open. New ones go where they belong.
 const points=matchMedia("(hover:hover)");// a tap leaves :hover on
 const inUse=ul=>!!ul&&(points.matches&&ul.matches(":hover")||!!ul.querySelector("li.t :focus-visible,li.t select:focus,.drawer"));let waits=false;
@@ -809,7 +811,7 @@ const card=(t,shown)=>{
   if((k==="review"||k==="waiting"||k==="failed")&&!moved&&!hand&&backFrom(t))head.lastChild.append(el("span",{className:"tag",textContent:"Handed off",title:"You handed this to Claude."}));
   const item=(...k)=>{const li=el("li",{className:"t"},choosing&&choosable(t)&&chooser(t),...k);li.dataset.id=t.id;if(building(t))li.classList.add("building");return li};
   if(more.compact){
-    const g=mid.firstElementChild;if(g)g.className="gist";const got=buttons.querySelector(".get");if(got)head.firstChild.append(got);
+    const g=mid.firstElementChild;if(g)g.className="gist";const got=[...buttons.querySelectorAll(".get")].at(-1);if(got)head.firstChild.append(got);
     return item(pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
   if(buttons.childNodes.length)foot.append(buttons);
   if(slim)slimCard(t,head,foot,one,sets);
@@ -1046,7 +1048,7 @@ const draw=()=>{
   packed=every.filter(t=>group(t)==="resolved").map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);
-  for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();
+  for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
   drawSparks();$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
   const live=new Set();waits=false;
   for(const[k]of S){
@@ -1316,6 +1318,11 @@ const handBatch=(list,note,why,had)=>{
     show:()=>{const ts=[...b.ids].map(find).filter(Boolean);ask.p.textContent=(why?why+" ":"")+`${why?"Hand":"Handing"} ${ts.length===1?`"${ts[0].title}"`:ts.length+" threads"} to Claude${why?"?":"."}`}},
     ask=askNote({note,hold:!!why,yes:why?"Hand off anyway":"Send now",go:text=>{const ids=[...b.ids];for(const id of ids)undoing.delete(id);passOn(ids,text)},undo:()=>{for(const id of[...b.ids])undoHand(id)}});
   b.end=ask.end;for(const id of b.ids)undoing.set(id,b);b.show()};
+// The card of one that did not arrive can be in a closed section, so a message says it too, once.
+const sending=new Set();
+tellAstray=list=>{
+  const l=[];for(const id of sending){const t=list.find(t=>t.id===id),s=t&&handing(t)?handPhase(t):"";if(s==="send")continue;sending.delete(id);if(s==="bad"||s==="unsure")l.push(t)}
+  if(l.length)tellHand(`${l.length>1?l.length+" threads":`"${l[0].title}"`} may not have reached Claude. ${l.length>1?"Their cards say":"Its card says"} what to do.`)};
 const undoHand=id=>{
   const t=projects.flatMap(p=>p.threads).find(t=>t.id===id),had=undoing.get(id)?.had.get(id);if(!t)return void dropHand(id);
   setMove(t,"");if(!had||!had.move&&!had.snooze)return;
@@ -1334,7 +1341,7 @@ const handOff=(...ts)=>{
   if(on.length)handBatch(on,note,tight(),had);
   saveMore();draw();if(asked)askSync().catch(()=>{})};
 const passOn=async(ids,note)=>{
-  ids=ids.filter(id=>more.handoffs[id]);if(!ids.length)return;const at=new Date().toISOString();
+  ids=ids.filter(id=>more.handoffs[id]);if(!ids.length)return;for(const id of ids)sending.add(id);const at=new Date().toISOString();
   more={...more,handoffs:{...more.handoffs,...Object.fromEntries(ids.map(id=>[id,{at,...note?{note}:{},...more.handoffs[id].busy?{busy:true}:{}}]))}};saveMore();draw();
   // A plugin claims it by the version of this document, so it has to be there first.
   try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
