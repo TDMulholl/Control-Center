@@ -20,7 +20,7 @@ A spark is an idea, a bug or other work the user wants to keep for later. It wai
 
 ## Save
 
-1. Find the page: call `list_artifacts` on the claude-artifacts server with `query: "Control Center"`. Use the slug of the artifact titled exactly "Control Center" with `rel` "mine". If there is none, say so and stop. Never create one.
+1. Find the page: call `list_artifacts` on the claude-artifacts server with `query: "Control Center"`. Use the slug of the artifact titled exactly "Control Center" with `rel` "mine", leaving out any with `soft_deleted: true`. If there are several, use the slug that sorts first. If there is none, say so and stop. Never create one.
 2. Call `db_write` once with that slug and one op for each spark, at most 50. Leave out `ifVersion`:
 
 ```json

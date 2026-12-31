@@ -405,20 +405,18 @@ const MAX_SPARKS = 50
 
 const plain = (text: string): string => text.replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 
-// The items of a list, each with the lines under it. A new paragraph after the list is something else, so nothing is taken.
+// The items of a list, each with the indented lines under it. Any other line is something else, so nothing is taken.
 function listed(lines: string[]): string[] | null {
   const first = BULLET.exec(lines.find(l => l.trim()) ?? '')
   if (!first) return [lines.join('\n')]
   const indent = (first[1] ?? '').length
   const out: string[] = []
-  let isAfterGap = false
   for (const line of lines) {
-    if (!line.trim()) { isAfterGap = true; continue }
+    if (!line.trim()) continue
     const bullet = BULLET.exec(line)
     if (bullet && (bullet[1] ?? '').length <= indent) out.push(bullet[2] ?? '')
-    else if (isAfterGap && line.search(/\S/) <= indent) return null
+    else if (line.search(/\S/) <= indent) return null
     else out[out.length - 1] += `\n${line.trim()}`
-    isAfterGap = false
   }
   return out
 }

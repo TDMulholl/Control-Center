@@ -222,6 +222,7 @@ for (const [name, body, want] of [
   ['text as it was typed', 'Spark: &lt;b&gt; &amp;amp; &#34;x&#34; it&#39;s \u2728', ['<b> &amp; "x" it\'s \u2728']],
   ['a message that only mentions the word', 'Can you fix the Spark: prefix', null],
   ['a word that starts the same', 'Sparkling: new', null],
+  ['a request right under the list', 'Sparks:\n- one\n- two\nAlso, can you fix the build?', null],
   ['a request after the list', 'Sparks:\n- one\n- two\n\nAlso, can you fix the build?', null],
   ['nothing after the trigger', 'Spark:', null],
   ['an empty item', 'Spark: one\nSpark:', null],
