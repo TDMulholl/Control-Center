@@ -12,11 +12,13 @@ const PERSON = prompt(`trigger="true" from="human" trust="principal" author="Sam
 let now = Date.parse('2027-02-01T10:00:00Z')
 const at = () => String(Math.floor(now / SEC))
 // A thread of a project. "late" holds what the plugin planned for later, "rows" the usage rows it saved.
+let finish = async (_: number): Promise<void> => undefined
 async function start() {
+  await finish(5 * MIN) // what the last test planned, because the plugin remembers that it did
   now += 60 * MIN
   const handlers: Record<string, any> = {}
   const rows: any[] = []
-  let late: { due: number; run: () => void }[] = []
+  const late: { due: number; run: () => void }[] = []
   const state = { isRefused: false }
   const answers: Record<string, (args: any) => string[]> = {
     list_artifacts: () => ['{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}'],
@@ -42,13 +44,7 @@ async function start() {
   const rest = () => new Promise(r => setTimeout(r, 15))
   const fire = async (name: string, e: object = {}) => { await handlers[name]($, e, async () => undefined); await rest() }
   const measure = () => fire('session.measure', { changed: ['cost'] })
-  // Clears what an earlier test left.
-  await fire('turn.complete', { durationMs: 0 })
-  await measure()
-  rows.length = 0
-  late = []
-  now += 5 * MIN
-  return { rows, state, fire, measure, later: async (ms: number) => {
+  const later = async (ms: number): Promise<void> => {
     const end = now + ms
     for (;;) {
       const next = late.filter(x => x.due <= end).sort((a, b) => a.due - b.due)[0]
@@ -59,7 +55,13 @@ async function start() {
       await rest()
     }
     now = end
-  } }
+  }
+  finish = later
+  // Clears what an earlier test left, such as a turn that still ran.
+  await fire('turn.complete', { durationMs: 0 })
+  await later(5 * MIN)
+  rows.length = 0
+  return { rows, state, fire, measure, later }
 }
 
 test('saves when a turn started and how long it took', async () => {
