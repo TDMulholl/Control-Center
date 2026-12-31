@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.15
+
+- Every spark has a category: Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from the title, for no tokens, and a dashed edge marks a guess. Yours always wins.
+- The spark you add last opens under its box, in a speech bubble of its baby robot. Change the text, category, priority, project or skill there, start it or hand it off. It saves as you type.
+- Each category has an icon on the cards and a toy for the robot. The filter "All types" is now "All categories".
+
+Plugin 0.23.0 ships this page.
+
 ## 2.14
 
 - Hand off, beside Start on every spark: Claude does the work in a new thread and then asks for your review. It replaces "Start and hand off" and no longer needs the page to stay open or a thread with the newest plugin.
