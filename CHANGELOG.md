@@ -2,6 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.13
+
+- Sparks have a fourth level, Critical, above High. Only you can set it: the page suggests High at most.
+- The priority list opens around its button, with the current level on the button and a few words on what each level means.
+
+Plugin 0.21.0 ships this page.
+
 ## 2.12
 
 - A Claude Handoff status: move a card there and Claude finishes that thread alone, then asks for your review. You have 8 seconds to undo it.
