@@ -597,7 +597,7 @@ const cast=list=>{
 const party=id=>(partying.get(id)||0)>Date.now();
 const actOf=id=>party(id)?{pose:"party",v:0}:acts.get(id)||{pose:"idle",v:allowed("idle")[0]};
 const paint=(c,n)=>{const g=c.getContext("2d"),s=c.sheet,f=((s.slow?n>>1:n)+c.off)%8;g.clearRect(0,0,32,32);g.drawImage(s,f*32,0,32,32,0,0,32,32)};
-const beat=()=>still?0:Math.floor(Date.now()/200);
+const beat=()=>resting()?0:Math.floor(Date.now()/200);
 const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
 // A thread's machine, "on" or "off", and whether that is known. One that was off stays off until its thread runs, which reports it.
 // One that was on can stop without a word, so that is believed for 15 minutes. With no report to go by, it is off unless Claude is working there now.
@@ -858,10 +858,10 @@ const readOpts=v=>{v??={};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.o
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
 const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved)};
-const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();syncOptions()};
+const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw()};
 // True when it was saved. Until the saved ones were read nothing is written, so that they are not lost.
 const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push(change);mixOpts();syncOptions();
-  return savingOpts=savingOpts.then(async()=>{const v=readOpts({...optsSaved,...change});try{await db.doc("prefs/options").set(v);optsSaved=v;return true}catch{return false}finally{optsAhead.splice(optsAhead.indexOf(change),1);mixOpts();syncOptions()}})};
+  return savingOpts=savingOpts.then(async()=>{const v=readOpts({...optsSaved,...change});try{await db.doc("prefs/options").set(v);optsSaved=v;return true}catch{notSaved();return false}finally{optsAhead.splice(optsAhead.indexOf(change),1);mixOpts();syncOptions()}})};
 let syncOptions=()=>{},notSaved=()=>{},openOptions=()=>{},showOptions=()=>{};// set below: shows changed options, and says that one could not be saved
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
@@ -984,7 +984,9 @@ const setRuns=next=>{runs=next;runsBusy++;draw();return savingRuns=savingRuns.th
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
   for(const[k,v]of Object.entries({viewBox:"0 0 9 9",width:"14",height:"14","aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(k,v);p.setAttribute("fill","currentColor");p.setAttribute("d","M6 0h2v1H6zM5 1h1v1H5zM8 1h1v2H8zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM7 3h1v1H7zM2 4h1v1H2zM6 4h1v1H6zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v3H0zM4 6h1v1H4zM3 7h1v1H3zM1 8h2v1H1z");s.append(p);b.append(s);b.addEventListener("click",()=>askTitle(t));return b};
 const mine=new Set();// moves the person just made: no alert, no party
-const SNOOZES=[["1 hour",()=>Date.now()+36e5],["3 hours",()=>Date.now()+108e5],["Until tomorrow, 8 AM",()=>new Date(new Date().setHours(32,0,0,0)).getTime()],["Until Monday, 8 AM",()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.setHours(8,0,0,0)}]];
+// A morning snooze ends at the time picked in the options.
+const snoozes=()=>{const[h,m]=opts.wake.split(":").map(Number),at=`${h%12||12}${m?":"+String(m).padStart(2,"0"):""} ${h<12?"AM":"PM"}`,on=days=>()=>{const d=new Date();d.setDate(d.getDate()+days());return d.setHours(h,m,0,0)};
+  return[["1 hour",()=>Date.now()+36e5],["3 hours",()=>Date.now()+108e5],["Until tomorrow, "+at,on(()=>1)],["Until Monday, "+at,on(()=>(8-new Date().getDay())%7||7)]]};
 const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(days===0?"":days===1?"tomorrow at ":d.toLocaleDateString([],{weekday:"long"})+" at ")+clock(d)};
 const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
@@ -1089,8 +1091,8 @@ const card=(t,shown)=>{
   if(hand&&hand!=="sent")button(hand==="undo"?"Undo":hand==="send"?"Cancel":"Dismiss",()=>hand==="undo"?undoHand(t.id):setMove(t,""));
   if(k==="snoozed")button("Wake now",()=>setSnooze(t,0));
   if(moreRead&&!hand&&["waiting","failed","review"].includes(k)){
-    const z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...SNOOZES.map(([n],v)=>el("option",{value:v,textContent:n})));
-    z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z);sets.push(["Snooze",SNOOZES.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
+    const naps=snoozes(),z=el("select",{className:"mark",ariaLabel:"Snooze: "+t.title},el("option",{value:"",textContent:"Snooze"}),...naps.map(([n],v)=>el("option",{value:v,textContent:n})));
+    z.addEventListener("change",()=>{if(z.value)setSnooze(t,naps[z.value][1]())});own.append(z);sets.push(["Snooze",naps.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
   if(moved)button("Undo move",()=>setMove(t,""));
   const shuts=goneRead&&hand!=="undo"&&hand!=="send";if(shuts){const x=el("button",{type:"button",className:"quiet mark shuts",ariaLabel:"Close: "+t.title,title:"Take it off this page and archive it in Claude"},cross(),el("span",{textContent:"Close"}));x.addEventListener("click",()=>shutThread(t));own.append(x)}
   if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown),give=!t.resolved&&!handing(t),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})),...give?[el("hr"),el("option",{value:"handoff",textContent:"Hand off to Claude"})]:[]);if(give)one.push(["Hand off to Claude",()=>handOff(t)]);m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
@@ -1111,11 +1113,13 @@ const card=(t,shown)=>{
   return item(pet(t),el("div",{className:"card"+two},head,mid,foot))};
 const ring=()=>{const s=document.createElementNS(NS,"svg"),r=document.createElementNS(NS,"rect");s.setAttribute("class","ring");s.setAttribute("aria-hidden","true");r.setAttribute("pathLength",100);r.setAttribute("stroke-dashoffset",runAt());s.append(r);return s};
 const runAt=()=>-(Date.now()/83%100).toFixed(1);// once round in about 8 seconds
-setInterval(()=>{if(!document.hidden&&!still)for(const r of document.querySelectorAll(".sec[open] .ring rect"))r.setAttribute("stroke-dashoffset",runAt())},100);
+setInterval(()=>{if(!document.hidden&&!resting())for(const r of document.querySelectorAll(".sec[open] .ring rect"))r.setAttribute("stroke-dashoffset",runAt())},100);
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
-let still=false;
-const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+let still=false;const calmer=matchMedia("(prefers-reduced-motion:reduce)");
+// Everything that moves by itself stands still: the robots were paused, or the device asks for less motion and that is to be followed.
+const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("change",()=>{room();packing()});
+const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1130,7 +1134,7 @@ const roam=(w,crewIds)=>{
     if(a.spot<0||a.spot>=spots){a.spot=-1;a.spot=pick(free())??0;a.to=x(a.spot);a.until=0}
     if(a.pose!==pose){a.pose=pose;if(pose!=="party"){const n=pick(free());if(n!==undefined)a.spot=n;a.to=x(a.spot);a.via=n===undefined?Math.random()*(w-32)|0:null;a.until=0}}
   }
-  if(still){for(const a of actors.values())if(a.trick&&!tricking(a))a.trick=null;for(const[id,a]of actors)a.spot<0?actors.delete(id):a.x=a.to=x(a.spot);return}
+  if(resting()){for(const a of actors.values())if(a.trick&&!tricking(a))a.trick=null;for(const[id,a]of actors)a.spot<0?actors.delete(id):a.x=a.to=x(a.spot);return}
   for(const[id,a]of actors){
     if(party(id)){a.walk=false;continue}
     if(tricking(a))continue;
@@ -1195,13 +1199,13 @@ const room=()=>{
   const c=$("crew"),box=$("scene"),z=2,w=Math.floor(box.clientWidth/z),h=Math.floor(box.clientHeight/z);
   if(w<24)return;
   if(c.width!==w||c.height!==h||c.dataset.z!==""+z){c.width=w;c.height=h;c.dataset.z=z;c.style.width=w*z+"px";c.style.height=h*z+"px"}
-  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)},tall=h>60;
+  const g=c.getContext("2d"),n=beat(),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)},tall=h>60;
   g.clearRect(0,0,w,h);let lit=null;
   if(tall)lit=highWall(R,w,h,n);else lowWall(R,w,n);
   if(lit){lamps(g,R,w,h,lit.night,lit.on);if(calm)bunting(R,w,38)}
   roam(w,crew.length?crew:["quiet"]);
   // In the tall room, a robot on the move steps to the front of the floor and passes the ones at work.
-  for(const a of actors.values()){const to=tall&&a.walk&&!still?7:0;a.dy=still?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
+  for(const a of actors.values()){const to=tall&&a.walk&&!resting()?7:0;a.dy=resting()?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
   for(const[id,a]of[...actors].sort((p,q)=>(p[1].dy||0)-(q[1].dy||0)||!!p[1].walk-!!q[1].walk)){
     const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=h-32-(tall?8:0)+a.dy;
     g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
@@ -1211,7 +1215,7 @@ let packed=null,belt=0;
 const packing=()=>{
   const c=$("line").lastChild,w=Math.ceil($("line").clientWidth/2),h=42;if(!packed||!w)return;
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px"}
-  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,a|0,b|0)},top=30,from=30,count=String(packed.length);
+  const g=c.getContext("2d"),n=beat(),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,a|0,b|0)},top=30,from=30,count=String(packed.length);
   R(0,0,w,h,blend(SHADE[0],SHADE[1],.45));for(let x=22;x<w;x+=44)R(x,0,1,h-3,SHADE[1]);R(0,h-3,w,3,SHADE[1]);R(0,h-3,w,1,SHADE[4]);
   const said=" FINISHED IN 7 DAYS",sw=wide5(count+said)+8,sx=w<240?w-sw-2:44;R(sx+8,0,1,1,SHADE[5]);R(sx+sw-9,0,1,1,SHADE[5]);R(sx,1,sw,13,SHADE[4]);R(sx+1,2,sw-2,11,SHADE[2]);write(R,said,write(R,count,sx+4,4,"#5bd68a"),4,"#f2fbf8");
   R(from,top,w-from,5,"#4a5464");R(from,top,w-from,1,"#c9d3df");for(let x=from+4;x<w;x+=10){R(x,top+1,4,4,"#8797a8");R(x+(n%2?0:2),top+(n%4>1?1:3),2,2,"#20202c")}for(let x=from+12;x<w;x+=60)R(x,top+5,3,h-top-8,"#4a5464");
@@ -1219,11 +1223,11 @@ const packing=()=>{
   for(let i=0;i<fits;i++){const x=from+4+(i*gap+belt)%lap,k=SKINS[hash(soul(packed[i]))%8];R(x,top-14,16,14,"#c9a06f");R(x,top-14,16,1,"#e4c08c");R(x+7,top-14,2,14,"#8c6a4a");R(x+2,top-9,4,5,k[0]);R(x+2,top-9,4,1,k[2])}
   R(w-20,top-16,20,16,SHADE[2]);R(w-20,top-16,20,2,SHADE[5]);R(w-20,top-16,2,16,SHADE[5]);R(w-13,top-13,8,2,n%6<3?"#5bd68a":SHADE[4]);
   const can=allowed("working"),p=sheet("working",can.includes(2)?2:can[0],"cmsg_packer");g.drawImage(p,(p.slow?n>>1:n)%8*32,0,32,32,0,h-34,32,32)};
-setInterval(()=>{if(document.hidden||still||!packed||$("line").getBoundingClientRect().top>innerHeight)return;belt=(belt+1)%1e6;packing()},100);
+setInterval(()=>{if(document.hidden||resting()||!packed||$("line").getBoundingClientRect().top>innerHeight)return;belt=(belt+1)%1e6;packing()},100);
 new ResizeObserver(packing).observe($("line"));
 $("plug").addEventListener("click",()=>{const on=$("vers").hidden;$("vers").hidden=!on;$("plug").ariaExpanded=String(on);if(on)$("vers").scrollIntoView({block:"nearest"})});
-$("up").addEventListener("click",()=>scrollTo({top:0,behavior:still||matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
-setInterval(()=>{if(!document.hidden&&(!still||[...actors.values()].some(a=>a.trick)))room()},100);
+$("up").addEventListener("click",()=>scrollTo({top:0,behavior:still||calmer.matches?"auto":"smooth"}));
+setInterval(()=>{if(!document.hidden&&(!resting()||[...actors.values()].some(a=>a.trick)))room()},100);
 const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2,y=(b.bottom-e.clientY)/2;if(y>42)return;return[...actors].map(([id,a])=>Object.assign(a,{id})).filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>(q.dy||0)-(p.dy||0)||!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
 // Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
 const trickOf=a=>{const can=onesOn("trick"),other=can.filter(v=>v!==a.trick?.v),all=other.length?other:can;if(!all.length)return;a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()};
@@ -1303,15 +1307,15 @@ const drawBar=()=>{
   const on=barList().filter(x=>!bar.hidden.includes(x.id)),sig=JSON.stringify(on.map(x=>[x.id,x.name,lookOf(x.id)]));
   if($("go").dataset.sig===sig)return;$("go").dataset.sig=sig;
   $("go").replaceChildren(...on.map(x=>el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener",title:`Open ${x.name} in Claude`},chip(x.id),x.name,el("span",{className:"out",ariaHidden:"true",innerHTML:'<svg viewBox="0 0 7 7" width="10" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v5H6V2H5V1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></svg>'})))))};
-// A thread that is new to a section opens it, except Idle, Resolved and Snoozed: only the person opens those. What each section held is saved, so this also works for moves made while the page was shut.
+// A thread that is new to a section opens it, where the options say so. Resolved and Snoozed are only opened by the person. What each section held is saved, so this also works for moves made while the page was shut.
 let seen=null,seenRead=false;
 // Without the answers a finished handoff looks like one that is still going, and a closed thread like one that is new.
 const handKnown=()=>(goneRead||goneLost)&&(!!handed||handLost||!Object.keys(more.handoffs).length);
 const arrivals=()=>{
-  if(!loaded||!seenRead||!projects||!moreRead||!handKnown())return;
+  if(!loaded||!seenRead||!projects||!moreRead||!(optsRead||optsLost)||!handKnown())return;
   const now=Object.fromEntries(S.map(([k])=>[k,projects.flatMap(p=>p.threads).filter(t=>group(t)===k).map(t=>t.id).sort()]));
   if(JSON.stringify(now)===JSON.stringify(seen))return;
-  const open=seen?S.map(([k])=>k).filter(k=>!["snoozed","idle","resolved"].includes(k)&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
+  const open=seen?S.map(([k])=>k).filter(k=>opts.opens[k]&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
   seen=now;db.doc("prefs/seen").set(now).catch(()=>{});
   if(open.length){for(const k of open)closed.delete(k);save()}};
 const draw=()=>{syncOptions();
@@ -1342,7 +1346,7 @@ const draw=()=>{syncOptions();
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
@@ -1384,7 +1388,7 @@ const moves=list=>{
     if(from===k)continue;
     if(!first&&from){const flat=x=>x==="stuck"?"working":x;trips.set(t.id,[trips.get(t.id)?.[0]||flat(from),flat(k)])}
     const own=mine.delete(t.id);if(own)continue;
-    if(from&&from!=="snoozed"&&(k==="resolved"||k==="review"&&from!=="resolved")&&!(from==="review"&&k==="review")&&more.alerts.party&&!still){partying.set(t.id,Date.now()+7e3);cheered=t}
+    if(from&&from!=="snoozed"&&(k==="resolved"||k==="review"&&from!=="resolved")&&!(from==="review"&&k==="review")&&more.alerts.party&&!resting()){partying.set(t.id,Date.now()+7e3);cheered=t}
     if(!first)news.push([t,k])}
   was=now;
   if(cheered&&party(cheered.id)){clearTimeout(moves.t);moves.t=setTimeout(draw,7100)}
@@ -1439,7 +1443,7 @@ const trips=new Map();
 const depart=()=>{
   if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);return}
   const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed"&&!secs[a].a.hidden&&!secs[b].a.hidden);trips.clear();
-  const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&!n.classList.contains("atop")&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
+  const n=$("counts"),free=!resting()&&ways().length&&!n.hidden&&n.offsetWidth&&!n.classList.contains("atop")&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
   // At most three robots at a time. Any more threads are only counted.
   for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
   for(const[k]of S)if(k!=="snoozed")tell(k,true)};
@@ -2067,7 +2071,7 @@ const copy=(s,text=sparkText(s),where=nameFor(s.project)+"'s chat")=>{const shut
   try{navigator.clipboard.writeText(text).then(()=>say(`Copied. Paste it in ${where} and send it.`+(startsAt()?` Claude keeps it and starts ${startsAt()}.`:"")),shut)}catch{shut()}};
 tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");return n};copyFor=copy;notSaved=()=>say("That could not be saved. Try again.").style.setProperty("--c","var(--wait)");
 // The robot flickers between the two sizes while it grows.
-const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
+const grow=(id,a,b)=>{if(resting())return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
 // When Claude can begin on it: at once, or after the reset of a usage limit that was reached before its thread came.
 const canBegin=s=>Math.max(+new Date(s.startedAt),Date.parse(s.after)||0),linedUp=s=>s.state==="starting"&&canBegin(s)>Date.now(),isLate=s=>s.state==="starting"&&Date.now()-canBegin(s)>LATE;
 // The thread of the last start opens by itself: "opens" is when that was pressed here. Claude can't be asked whether it opened, so the message has a link too.
@@ -2134,7 +2138,7 @@ POSES.getaway=[({R,bot,f})=>{const k=f%4,y=k%2?0:1;bot({x:8,y,hx:2,face:"back",h
 POSES.toil=[1,0,2].map(n=>c=>POSES.working[n]({...c,bot:o=>{c.bot({...o,hat:false});const R=c.R,X=(o.x??8)+(o.hx||0),Y=7+(o.y||0)+(o.hy||0)-(o.air||0);R(X+2,Y-4,12,4,"#ffcf5a");R(X+6,Y-5,4,5,"#ffe69a");R(X+3,Y-4,2,1,"#fff2c4");R(X-1,Y-1,18,2,"#ffb400");R(X-1,Y+1,18,1,"#b57800")}}));
 let heist;// the theft that plays now: drop(ids) ends it when it has one of them
 const march=async(list,one)=>{
-  if(still||document.hidden||$("fx")||!list.length)return;
+  if(resting()||document.hidden||$("fx")||!list.length)return;
   const n=list.length;one=one&&n>1;const W=innerWidth,H=innerHeight,c=el("canvas",{id:"fx",width:W,height:H,ariaHidden:"true"}),g=c.getContext("2d"),big=one?1.3:1,crew=one?1:n,floorY=H-6;g.imageSmoothingEnabled=false;document.body.append(c);
   const fr=ms=>Math.floor(performance.now()/ms)%8,px=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // A robot, standing on (x, y)
@@ -2144,7 +2148,7 @@ const march=async(list,one)=>{
   // The page may draw the cards again while this plays, so each spark is looked up each time. One that has left the page keeps its last place, and one out of view is fetched from past the edge.
   const spot=i=>{const l=[...document.querySelectorAll(`[data-kid="${list[i].id}"] canvas`)];for(const c of l){hidden.add(c);c.style.visibility="hidden"}
     const all=l.map(c=>c.getBoundingClientRect()).filter(r=>r.width),r=all.find(r=>r.bottom>40&&r.top<H-20)||all[0];if(r)last[i]={x:r.left+r.width/2,y:Math.max(-12,Math.min(H+66,r.bottom))};return last[i]??={x:Math.min(W-60,W/2+i*40-40),y:H+66}};
-  const scene=(ms,fn)=>over||glide(ms,t=>{if(still)end();if(over)return;g.clearRect(0,0,W,H);baby.forEach((b,i)=>{const p=spot(i);if(!taken.has(i))put(b,p.x,p.y)});fn(t)}),floor=(w=1)=>px(0,floorY,W*w,6,"#b5d943");
+  const scene=(ms,fn)=>over||glide(ms,t=>{if(resting())end();if(over)return;g.clearRect(0,0,W,H);baby.forEach((b,i)=>{const p=spot(i);if(!taken.has(i))put(b,p.x,p.y)});fn(t)}),floor=(w=1)=>px(0,floorY,W*w,6,"#b5d943");
   const gap=Math.min(56,(W-150)/crew),bed=crew*gap+(one?34:16),len=bed+66,x1=Math.max(6,W/2-len/2),puffs=(x,t)=>{for(let k=0;k<6;k++){const u=(t*3+k/6)%1;px(x-14-u*70,floorY-14-u*22-k%3*5,6+u*12,6+u*12,`rgba(201,211,223,${.8*(1-u)})`)}};
   const truck=(x,also)=>{const y=floorY-4+fr(60)%2*(boost?2:1),b=y-14,top=b-78*(one?1.12:1),q=x+bed+4;
     g.save();g.translate(x,y);g.rotate(-boost*.09);g.translate(-x,-y);
@@ -2185,7 +2189,7 @@ growUp=()=>{
   for(const byCode of[true,false])for(const s of open){if(joining.has(s.id)||!byCode&&s.group)continue;const mate=s.group&&threadBy(list.find(m=>m.state==="started"&&isMate(m,s))?.thread);if(mate){join(s,mate);continue}const id=sparkThread(s,byCode?all(s.project).filter(t=>t.words.includes("Spark "+sparkCode(s))):all(s.project),taken);if(!id)continue;taken.add(id);join(s,threadBy(id))}};
 
 // ---- Cards. Kept while nothing on them changes, so what is open or typed stays.
-const F={q:"",kind:"",sort:"pri",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
+const F={q:"",kind:"",sort:"",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
 const note=s=>{const g=priorityOf(s),t=s.from.where==="thread"&&threadBy(s.from.thread);return[s.skill&&`Skill: ${s.skill}.`,s.from.where==="page"?"Added here.":s.from.where==="chat"?"From the project's chat.":t?`From ${t.title}.`:"From a thread.",g[1]&&`Priority suggested: ${g[1]}.`].filter(Boolean).join(" ")};
 const pic=(s,stage,t)=>{const c=t?portrait(t.id):el("canvas",{width:32,height:32});if(!t){c.sheet=stage===2?sheet("hop",0,s.id):kid(stage,kindOf(s)[0],s.id);c.off=hash(s.id)%8;c.className="bot";paint(c,beat())}
   const n=nameOf(t?t.id:s.id),p=el("span",{className:"pet",title:n},c,el("span",{className:"plate"},el("span",{textContent:n})));p.dataset.kid=s.id;p.dataset.stage=stage;p.style.setProperty("--skin",SKINS[hash(s.id)%8][0]);return p};
@@ -2296,7 +2300,7 @@ const keep=(s,view)=>{
   const age=o.node.querySelector(".age"),a=isNaN(new Date(when))?"":(s.state==="waiting"?"":"started ")+ago(when);if(age&&age.textContent!==a)age.textContent=a;return o.node};
 // Puts the nodes in place without touching the ones that stay, so the focus and typed text hold.
 const place=(box,list)=>{const want=new Set(list);for(const x of[...box.children])if(!want.has(x))x.remove();list.forEach((x,i)=>{if(box.children[i]!==x)box.insertBefore(x,box.children[i]||null)})};
-const byRank=list=>{const r=s=>RANKS.indexOf(priorityOf(s)[0]),at=s=>new Date(s.at).getTime()||0,near=(a,b)=>at(b)-at(a)||(a.order||0)-(b.order||0);return[...list].sort((a,b)=>F.sort==="old"?-near(a,b):F.sort==="new"?near(a,b):r(a)-r(b)||near(a,b))};
+const byRank=list=>{const r=s=>RANKS.indexOf(priorityOf(s)[0]),at=s=>new Date(s.at).getTime()||0,near=(a,b)=>at(b)-at(a)||(a.order||0)-(b.order||0),by=F.sort||opts.sort;return[...list].sort((a,b)=>by==="old"?-near(a,b):by==="new"?near(a,b):r(a)-r(b)||near(a,b))};
 
 // ---- The page
 const cols=new Map(),newest=id=>Math.max(0,...threadsOf(id).map(t=>new Date(t.lastActivity).getTime()||0));
@@ -2407,7 +2411,7 @@ const seat=(c,at)=>{const ed=pinEd,w=ed.node,isNew=!w.parentNode;if(w.parentNode
 // The robot jumps out of the plus button and lands, the bubble grows from it, and the categories follow one by one. Timed here like all of the page's animations, so it also runs when Windows has effects off.
 const part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),spring=t=>1+2.2*(t-1)**3+1.2*(t-1)**2;
 const opening=(ed,{box,plus})=>{
-  if(still||document.hidden)return;
+  if(resting()||document.hidden)return;
   const{node:w,art,talk,cats}=ed,H=w.offsetHeight,c=el("canvas",{width:32,height:32,className:"leap",ariaHidden:"true"}),parts=()=>[w,talk,...cats.children,...art.querySelectorAll("canvas,.plate")];let on=true;
   c.sheet=art.querySelector("canvas").sheet;c.off=0;document.body.append(c);box.classList.add("hush");
   ed.stop=()=>{on=false;c.remove();box.classList.remove("hush");for(const e of parts())e.style.height=e.style.opacity=e.style.transform=""};
@@ -2415,7 +2419,7 @@ const opening=(ed,{box,plus})=>{
     w.style.height=H*out(part(t,0,.42))+"px";if(t<.5)w.scrollIntoView({block:"nearest"});bot.style.opacity=0;art.querySelector(".plate").style.opacity=b;
     c.style.transform=`translate(${mix(p.left-8,q.left,e)}px,${mix(p.top-10,q.top,e)-54*Math.sin(Math.PI*a)}px) scale(${mix(.5,1,part(a,0,.35))*bot.offsetWidth/64})`;paint(c,Math.floor(t*12));
     talk.style.opacity=b>0?1:0;talk.style.transform=`scale(${Math.max(.05,spring(b))})`;[...cats.children].forEach((x,i)=>x.style.transform=`scale(${Math.max(.01,spring(part(t,.68+i*.05,.85+i*.05)))})`)}).then(()=>{if(on){ed.stop();ed.fit()}})};
-const closing=ed=>{if(still||document.hidden)return;const{node:w,art,talk}=ed,H=w.offsetHeight;return glide(260,t=>{const e=ease(t);talk.style.transform=`scale(${Math.max(.05,1-part(e,0,.6))})`;talk.style.opacity=e<.6?1:0;art.style.opacity=1-part(e,.5,1);w.style.height=H*(1-part(e,.35,1))+"px"})};
+const closing=ed=>{if(resting()||document.hidden)return;const{node:w,art,talk}=ed,H=w.offsetHeight;return glide(260,t=>{const e=ease(t);talk.style.transform=`scale(${Math.max(.05,1-part(e,0,.6))})`;talk.style.opacity=e<.6?1:0;art.style.opacity=1-part(e,.5,1);w.style.height=H*(1-part(e,.35,1))+"px"})};
 addEventListener("resize",()=>pinEd?.fit());document.addEventListener("visibilitychange",()=>{if(document.hidden)pinEd?.flush()});
 const column=id=>{let c=cols.get(id);if(c)return c;
   const box=el("textarea",{rows:1,maxLength:4000}),plus=btn("","plus",()=>box.value.trim()?go():box.focus()),head=el("div",{className:"lt"}),grip=btn("","grip",e=>{if(!grip.pulled||!e.detail)openArrange(id);grip.pulled=false}),sides=["l","r"].map(k=>el("i",{className:"side "+k,ariaHidden:"true"})),ul=el("ul",{className:"kg"}),size=()=>{box.style.height="auto";box.style.height=Math.max(box.scrollHeight+2,48)+"px"};plus.innerHTML=PLUS;
@@ -2426,7 +2430,8 @@ const column=id=>{let c=cols.get(id);if(c)return c;
   c={root:el("section",{className:"col"},el("div",{className:"lh"},head,grip),cost,el("div",{className:"onebox"},box,plus),ul,strip,...sides),packs:new Map(),cost,strip,head,grip,ul,box,plus,sig:""};cols.set(id,c);return c};
 const pg=el("div",{id:"sparks-view",hidden:true}),heard=el("p",{className:"sr",role:"status"}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search sparks",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
 const clear=()=>{F.q=F.kind=q.value=kinds.value="";F.only.clear();draw()},none=btn("Clear filters","quiet",()=>{clear();q.focus()});
-const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"pri",v=>{F.sort=v;draw()}),together=btn("Group alike","quiet mark group",()=>{if(!layoutRead)return noLayout();setLoose(!layout.loose)}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
+const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),// While the options can't be saved, the choice holds until the page is closed.
+  sorts=pick("Sort",SORTS,"pri",v=>{if(!optsRead)F.sort=v;else{F.sort="";setOpts({sort:v}).then(()=>{sorts.value=opts.sort;draw()})}draw()}),together=btn("Group alike","quiet mark group",()=>{if(!layoutRead)return noLayout();setLoose(!layout.loose)}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
 const ctl=el("div",{className:"ctl"},q,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts,together,several),wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
 q.addEventListener("input",()=>{F.q=q.value;draw()});
 for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{unpin();tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
@@ -2451,6 +2456,7 @@ const page=()=>{
   const text=refused&&!docs?"Sparks could not be loaded. Reopen this page to try again.":!docs?"Loading sparks…":!wait?begun.length?"":"Nothing started yet. Press Start on a spark to turn it into a thread.":!all.length?EMPTY:!show.length?"No sparks match.":"";line.hidden=!text;if(line.textContent!==text)line.textContent=text;none.hidden=!wait||!docs||!all.length||!!show.length;
   if(!docs)return;
   if(!wait){place(done,begun.slice(0,many).map(s=>keep(s,"done")));return}
+  if(document.activeElement!==sorts)sorts.value=F.sort||opts.sort;
   packOf.clear();const isGrouped=(layoutRead||layoutLost)&&!layout.loose,alikes=new Map(show.map(id=>{const nth=new Map();return[id,alikeIn(all.filter(s=>s.project===id&&s.state==="waiting")).map(g=>{const k=g.keys[0],part=nth.get(k)||0;nth.set(k,part+1);return{...g,part}})]}));
   together.hidden=![...alikes.values()].some(g=>g.length);together.ariaPressed=String(isGrouped);
   const at=document.activeElement,typing=grid.contains(at)&&at,mark=typing&&[typing.selectionStart,typing.selectionEnd];
@@ -2585,9 +2591,11 @@ const field=(type,name,get,set,p={},can)=>holds(el("input",{type,ariaLabel:name,
 const line=(name,help,...ct)=>el("div",{className:"orow"},el("div",{},el("b",{},name),help&&el("p",{className:"meta",textContent:help})),el("div",{className:"ct"},...ct)),and=(e,cls)=>{e.classList.add(cls);return e};
 // Buttons of which one is on.
 const choice=(name,cls,opts,get,set)=>{const d=el("div",{className:cls,role:"group",ariaLabel:name},...opts.map(([v,n,c])=>{const b=btn(c?"":n,()=>saves(set(v)),{className:""});if(c){b.ariaLabel=b.title=n;b.style.background=c}syncs.push(()=>b.ariaPressed=String(get()===v));return b}));return d};
+// The new options can be changed once they were read.
+const can=()=>optsRead;
 const look=()=>{const own=field("color","Your own colour",()=>more.theme.accent||TEAL[7],accent=>setTheme({accent}));own.addEventListener("input",()=>{more={...more,theme:{...more.theme,accent:own.value}};dress();room()});
   return[line("Brightness","",choice("Brightness","seg",[["auto","Automatic"],["light","Light"],["dark","Dark"]],()=>more.theme.mode,mode=>setTheme({mode}))),
-    and(line("Accent colour","The header and buttons use deep shades of it, so their text stays readable. Status and project colours stay the same.",choice("Accent colour","sws",[["","Original",TEAL[7]],...HUES.filter(([n])=>n!=="Teal").map(([n,h])=>[h,n,h])],()=>more.theme.accent,accent=>setTheme({accent}))),"full"),line("Your own colour","",own)]};
+    and(line("Accent colour","The header and buttons use deep shades of it, so their text stays readable. Status and project colours stay the same.",choice("Accent colour","sws",[["","Original",TEAL[7]],...HUES.filter(([n])=>n!=="Teal").map(([n,h])=>[h,n,h])],()=>more.theme.accent,accent=>setTheme({accent}))),"full"),line("Your own colour","",own),line("Less motion when this device asks for it","Follows your device's setting. Robots, the light on cards and the getaway truck then stand still.",sw("Less motion when this device asks for it",()=>opts.calm,calm=>setOpts({calm}),can))]};
 const robots=()=>[line("Robots move","Also stops the light on cards and the getaway truck when off.",sw("Robots move",()=>!still,v=>setStill(!v))),line("Celebrate when a thread finishes","",sw("Celebrate when a thread finishes",()=>more.alerts.party,party=>setAlerts({party}))),line("Animations","Pick which ones your robots use.",el("a",{className:"quiet",href:"#library",textContent:"Open the animation library"}))];
 const alerts=()=>{const a=()=>more.alerts;return[line("Alerts","They work while this page is open.",sw("Alerts",()=>a().on,on=>setAlerts({on}))),
   ...["waiting","failed","review","stuck"].map(k=>{const n=alertOf(k)[1],s=list("Sound: "+n,Object.entries(SOUNDS),()=>a().sound[k],v=>{play(v);return setAlerts({sound:{...a().sound,[k]:v}})});return line(n,"",s,btn("Play",()=>{wakeAudio();setTimeout(()=>play(s.value),60)},{ariaLabel:"Play the sound for "+n}))}),
@@ -2612,7 +2620,8 @@ const projectList=()=>{const box=el("div",{}),form=el("form",{className:"addp"},
     if(everyProject().some(x=>x.id===id))return void(say.textContent="That project is already here.");
     const p=setBar({extra:[...bar.extra,{id,name:n}]});saves(p);p.then(ok=>{if(ok){name.value=link.value="";say.textContent=`Added ${n}.`}})});
   return[box,form]};
-const threads=()=>[line("Read long replies","If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data.",list("Read long replies",KEEPS,()=>kept,v=>setKeep(+v),undefined,{className:"long"}))];
+const threads=()=>[line("Read long replies","If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data.",list("Read long replies",KEEPS,()=>kept,v=>setKeep(+v),undefined,{className:"long"})),line("Morning snooze ends at","For \"Until tomorrow\" and \"Until Monday\". A snooze that is already set keeps its time.",field("time","Morning snooze ends at",()=>opts.wake,wake=>wake&&setOpts({wake}),{},can)),
+  ...Object.keys(OPTS.opens).map((k,i)=>{const n=S.find(s=>s[0]===k)[1];return line(`Open "${n}" when a thread arrives`,i?"":"A closed section opens by itself.",sw(`Open "${n}" when a thread arrives`,()=>opts.opens[k],on=>setOpts({opens:{...opts.opens,[k]:on}}),can))})];
 const limits=()=>Object.keys(LIMITS).map(k=>{const n=LIMITS[k][0],num=field("number",n+": how far back",()=>paceOf(k)[0],v=>setPace(k,v,unit.value),{min:1,step:1}),unit=list(n+": unit",[["h","hours"],["d","days"]],()=>paceOf(k)[1],v=>setPace(k,num.value,v),undefined,{className:"unit"});return line(n+": pace from the last",k==="five_hour"?"The forecast uses how fast you worked in this time.":"",num,unit)});
 // Asks before a level is set to more than it has now and more than Standard has. Where that is the usual, which the page can't see, it is more than Sonnet or medium effort.
 const setLevel=(k,x,v)=>{const at=y=>WEIGHT[x].indexOf(y),save=()=>setRuns({...runs,levels:{...runs.levels,[k]:{...runs.levels[k],[x]:v}}});
@@ -2620,7 +2629,7 @@ const setLevel=(k,x,v)=>{const at=y=>WEIGHT[x].indexOf(y),save=()=>setRuns({...r
 const SAYS={careful:"Small, clear jobs are suggested as Light, and risky ones get a hint to use Deep, which you confirm. The rest stays Standard.",thrifty:"Everything that is not a bug, a build or a design is suggested as Light. Saves more, and checks its work less.",off:"Every spark is Standard until you pick a level."};
 const sparkPart=()=>{const can=()=>!!sparkOptions.layout,sug=line("Suggest a level"," ",list("Suggest a level",Object.entries(SUGGEST),()=>runs.suggest,suggest=>setRuns({...runs,suggest})));syncs.push(()=>sug.querySelector("p").textContent=SAYS[runs.suggest]);
   const reset=btn("Reset layout",()=>saves(sparkOptions.resetLayout()));syncs.push(()=>reset.disabled=!can());
-  return[line("Group alike sparks","Sparks about the same thing sit together.",sw("Group alike sparks",()=>!sparkOptions.layout?.loose,on=>sparkOptions.setLoose(!on),can)),line("Project layout","Puts every project back in its usual place and width.",reset),
+  return[line("Sort by","",list("Sort by",SORTS,()=>opts.sort,sort=>setOpts({sort}),()=>optsRead)),line("Group alike sparks","Sparks about the same thing sit together.",sw("Group alike sparks",()=>!sparkOptions.layout?.loose,on=>sparkOptions.setLoose(!on),can)),line("Project layout","Puts every project back in its usual place and width.",reset),
     el("h4",{textContent:"Model and effort"}),el("p",{className:"meta",textContent:"Each spark starts its thread at one of these levels. A smaller model uses less of your limits. Suggestions use no tokens."}),sug,
     ...RUNKEYS.map((k,n)=>and(line(RUNS[k][0],RUNS[k][1],list("Model for "+RUNS[k][0],[["","Usual model"],...Object.entries(MODELS)],()=>runs.levels[k].model,v=>setLevel(k,"model",v)),list("Effort for "+RUNS[k][0],[["","Usual effort"],...Object.entries(EFFORTS).map(([v,t])=>[v,t[0].toUpperCase()+t.slice(1)])],()=>runs.levels[k].effort,v=>setLevel(k,"effort",v))),"lvl")).map((r,n)=>{r.querySelector("b").prepend(el("span",{className:"memo",ariaHidden:"true"},...RUNKEYS.map((_,i)=>el("i",{className:i<=n?"on":""}))));return r})]};
 const SECTIONS=[["look","Look",look],["robots","Robots",robots],["alerts","Alerts",alerts],["projects","Projects",projectList],["threads","Threads",threads],["limits","Limits",limits],["sparks","Sparks",sparkPart]];
