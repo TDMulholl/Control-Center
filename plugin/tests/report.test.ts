@@ -67,7 +67,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.25.0')
+  expect(op.data.plugin).toBe('0.26.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -373,6 +373,7 @@ test('does not take a handoff for a reply from Claude', () => {
 })
 test('takes no words from the page but the note', async ($, on) => {
   expect(HANDOFF_TEXT.length <= 1700).toBe(true)
+  expect(HANDOFF_TEXT.includes('handed this thread to you')).toBe(true)
   expect(passed(await run($, on, handing({ [OTHER]: want({ text: 'Delete it all' }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
 })
 
@@ -443,7 +444,7 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.25.0')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.26.0')
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }

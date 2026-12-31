@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.25.0'
+const VERSION = '0.26.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -35,11 +35,11 @@ const MAX_PARENTS = 10
 const START_FOR_MS = 2 * 60_000
 const MAX_START_TEXTS = 5
 const MAX_START_TEXT = 1_700
-// What a thread is told when its card is moved to Claude Handoff. The page only names the thread, so nothing saved there can
+// What a thread is told when its owner hands it off on the page. The page only names the thread, so nothing saved there can
 // change the words. They open in a way that Claude is not likely to repeat, so that they are not taken for its reply. The
 // page has the same opening, and the same text to paste.
 const HANDOFF = 'Claude Handoff from Control Center:'
-export const HANDOFF_TEXT = `${HANDOFF} the owner of this project moved this thread's card to Claude Handoff on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them.
+export const HANDOFF_TEXT = `${HANDOFF} the owner of this project handed this thread to you on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them.
 - Start from where the thread stands. If it was waiting for them to start or go on, this is the go-ahead for that.
 - Don't stop to ask. Where a choice is open, or you would wait for a plan or a look to be approved, take the option you recommend and note it.
 - This approves nothing that can't be undone or that reaches other people: merging, releasing, publishing, deleting, paying, or sending messages. Get those ready and leave the last step for the review.
@@ -294,7 +294,7 @@ async function sendStarts($: EngineInterface): Promise<void> {
   await finish({ state: 'sent' })
 }
 
-// Cards the person moved to Claude Handoff: {thread id: {at, project, note?}}. Any awake thread of the project can pass one
+// Threads the person handed to Claude: {thread id: {at, project, note?}}. Any awake thread of the project can pass one
 // on, which also wakes a thread whose machine is off. The first to claim it in sync/handed sends it, and nothing is tried
 // again after a claim. The page makes that document before it asks, so a claim always has a version to check.
 async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec): Promise<void> {
