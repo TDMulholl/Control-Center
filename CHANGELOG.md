@@ -2,14 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.27
+## 2.29
 
 - Sparks of one project that are about the same thing now sit together in a dashed frame on the Sparks page, such as "3 alike: map". The page goes by the words they share, so it uses no tokens.
 - Each frame has Combine into 1 and Hand off as 1. Not alike splits it, and Take out of group, in a spark's details, takes out one. The page remembers both.
 - With Select several on, the frame selects all its sparks at once.
 - Group alike, beside Select several, turns the frames off and on.
 
-Plugin 0.35.0 ships this page.
+Plugin 0.37.0 ships this page.
 
 ## 2.26
 
