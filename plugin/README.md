@@ -50,6 +50,8 @@ Until then, several versions can run in one project at the same time. The footer
 
 The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
+Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
+
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.

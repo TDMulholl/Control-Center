@@ -49,10 +49,12 @@ button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
 main[hidden],#one[hidden],nav[hidden],nav a[hidden]{display:none!important}
 /* A tint marks Waiting and Failed while they hold threads, because they need the person. Empty statuses, Idle and Resolved are quiet. */
-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--g1);margin-bottom:14px;position:relative}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--g1);margin-bottom:14px;position:relative}
 nav a{border-top:8px solid var(--c);padding:6px 0;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;width:max-content;transform-origin:0 80%;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--hover)}
 nav a.zero{border-color:var(--line)}nav a.zero,nav a.calm,nav a.zero b,nav a.calm b{color:var(--dim)}nav a.zero b{font-weight:400}nav a.calm b{font-weight:600}
-nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}
+nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}@media(min-width:561px){nav a.hot+a[hidden]+a:not(.hot){padding-left:6px}}
+/* While a status slides in or out, each column has a set width with its gap in it. */
+nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 /* A robot carries a thread that changes status along the top of the numbers. It passes in front of the header's edge, so it needs little room. */
 .fx{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.fx canvas{display:block;image-rendering:pixelated}.lamp{height:12px}.slot{width:56px;height:56px;overflow:hidden}.glow{width:112px;height:58px}
 .roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
@@ -280,7 +282,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 @media(max-width:960px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
 /* The bar no longer holds search, "Group alike" and Filter beside the tabs. */
 @media(max-width:699px){.bar1 .ctl{order:3;flex:1 0 100%}}
-@media(max-width:560px){nav{grid-template-columns:repeat(7,minmax(28px,auto))}nav a[aria-current]{padding-left:4px!important}.ctl{order:3;flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;padding-block:var(--g3) 3px;scrollbar-width:none}.pchip{flex:none}}
+@media(max-width:560px){nav{grid-auto-columns:minmax(28px,auto)}nav a[aria-current]{padding-left:4px!important}.ctl{order:3;flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;padding-block:var(--g3) 3px;scrollbar-width:none}.pchip{flex:none}}
 .mc{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--g2);margin:0;padding:7px var(--g3) 0;font-size:var(--f1);color:var(--dim);line-height:1.4}.mc b{color:var(--ink);font-weight:600}.mc i{width:9px;height:9px;flex:none;background:var(--done)}.mc.cold i{background:none;border:2px solid var(--wait)}
 /* These two stay in view at the bottom: a project's sparks that were not sent, and the bar for the selected ones. */
 .stuck.on{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);padding:10px var(--g3);background:var(--hover);border-top:3px solid var(--spark);font-size:var(--f2)}.stuck p{flex:1 0 100%;margin:0;font-weight:600}.stuck .mark{margin:0;width:auto}
@@ -1384,6 +1386,7 @@ const draw=()=>{
   }
   // Only threads that the search and the filter leave in view travel.
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
+  for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   columns();titleCount();keepLog(every);drawDay();if(held)fillLabel();
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
@@ -1406,7 +1409,7 @@ let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
 const moves=list=>{
   if(!loaded||!moreRead||!seenRead||!handKnown())return;
-  const first=!was;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
+  const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
     const k=stuck(t)?"stuck":group(t),from=was.get(t.id);now.set(t.id,k);
@@ -1432,6 +1435,7 @@ const HOW={
   moon:{pose:"moon",ms:3.6,flip:true,under:(g,f)=>{stamp(g,"note",-20,-26-f%4,"#c48bff");stamp(g,"note",-26,-14-(f+2)%4,"#6aa8ff")}}};
 const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,out=t=>1-(1-t)**3,mix=(a,b,t)=>a+(b-a)*t;
 const glide=(ms,fn)=>new Promise(done=>{const t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms);fn(t);t<1?requestAnimationFrame(f):done()};f()});
+const glideOn=glide;
 const coming={};// threads on their way to a status, which its number leaves out until they land
 const tell=(k,rolls)=>{
   const b=secs[k].a.firstChild,n=Math.max(0,(sizes[k]||0)-(coming[k]||0)),old=b.dataset.n;if(old===String(n))return;b.dataset.n=n;
@@ -1440,9 +1444,31 @@ const tell=(k,rolls)=>{
   const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
   glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
 const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect(),b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
+// ---- Statuses that come and go
+// These have a place in the row only while a thread in any project has them, or while a robot is on its way to or from them. A search or a project filter does not move the row.
+const RARE=["failed"],some={},busyWith={};
+let slide=0,shift=0,settled=false,colW=null;// the width of each column with its gap, while the row changes
+const fullW=new Map(),cells=()=>[...$("counts").querySelectorAll("a")],gapW=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--g1"));
+const widths=()=>new Map(cells().map(a=>[a,a.hidden?0:a.getBoundingClientRect().width+gapW()]));
+const fitRow=()=>{
+  const on=k=>!!some[k]||!!busyWith[k]||[...trips.values()].some(([from])=>from===k)||secs[k].a.matches(":focus-visible"),news=RARE.filter(k=>on(k)===!!secs[k].out);if(!news.length)return;
+  const nav=$("counts"),moves=settled&&!still&&!document.hidden&&nav.offsetWidth>0,from=colW||moves&&widths(),id=++slide;
+  const rest=()=>{colW=null;shift++;nav.classList.remove("sliding");nav.style.gridTemplateColumns="";for(const a of cells())a.style.width=a.style.clipPath=a.style.justifySelf="";for(const k of RARE)secs[k].a.hidden=!!secs[k].out};
+  for(const k of news)secs[k].out=!secs[k].out;rest();if(!moves)return;
+  const to=widths(),part=new Set(cells().filter(a=>!from.get(a)||!to.get(a)||fullW.has(a)));
+  // A status that slides keeps its full width and is cut off, so its words don't wrap on the way.
+  for(const a of part){fullW.set(a,to.get(a)||fullW.get(a)||from.get(a));a.hidden=false}
+  nav.classList.add("sliding");
+  glide(360,t=>{
+    if(id!==slide)return;const e=ease(t);shift++;colW=new Map(cells().map(a=>[a,mix(from.get(a),to.get(a),e)]));nav.style.gridTemplateColumns=[...colW.values()].map(w=>w+"px").join(" ");
+    for(const a of part){const w=fullW.get(a)-gapW();a.style.justifySelf="start";a.style.width=w+"px";a.style.clipPath=`inset(0 ${Math.max(0,w-Math.max(0,colW.get(a)-gapW()))}px 0 0)`}
+    if(t===1){rest();fullW.clear()}})};
+$("counts").addEventListener("focusout",()=>setTimeout(fitRow));
 let lastHow="",flights=0;const ways=()=>Object.keys(HOW).filter((_,v)=>!isOff("trip",v));
 const fly=async(id,from,to,land)=>{
-  const can=ways(),other=can.filter(h=>h!==lastHow),pick=other.length?other:can,h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],p=spot(from),q=spot(to),same=Math.abs(p.y-q.y)<4,px=p.at,qx=q.at,d=Math.abs(qx-px),dir=qx>=px?1:-1,PAD=46;
+  const can=ways(),other=can.filter(h=>h!==lastHow),pick=other.length?other:can,h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],PAD=46;let p=spot(from),q=spot(to),px=p.at,qx=q.at,seen=shift;const same=Math.abs(p.y-q.y)<4,d=Math.abs(qx-px),dir=qx>=px?1:-1;
+  // The row can change on the way, so the places are looked up again.
+  const glide=(ms,fn)=>glideOn(ms,t=>{if(seen!==shift){seen=shift;p=spot(from);q=spot(to);px=p.at;qx=q.at}fn(t)});
   const glow=el("div",{className:"fx glow"}),lamp=el("div",{className:"fx lamp"}),c=el("canvas",{width:56,height:56}),slot=el("div",{className:"fx slot"},c),g=c.getContext("2d"),s=sheet(h.pose,0,id),all=[glow,lamp,slot],color=k=>k==="spark"?"var(--spark)":`var(--${S.find(s=>s[0]===k)[2]})`;
   for(const e of all)e.ariaHidden="true";g.imageSmoothingEnabled=false;$("counts").append(...all);
   const robot=(x,y,up,t)=>{
@@ -1466,12 +1492,12 @@ const fly=async(id,from,to,land)=>{
 // Moves made while the page is out of sight wait here until it is looked at again. A thread then travels from where it first was to where it is now.
 const trips=new Map();
 const depart=()=>{
-  if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);return}
+  if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);fitRow();return}
   const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed"&&!secs[a].a.hidden&&!secs[b].a.hidden);trips.clear();
   const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&!n.classList.contains("atop")&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
   // At most three robots at a time. Any more threads are only counted.
-  for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
-  for(const[k]of S)if(k!=="snoozed")tell(k,true)};
+  for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;for(const k of[a,b])busyWith[k]=(busyWith[k]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;for(const k of[a,b])busyWith[k]--;land();fitRow()}),wait)}
+  for(const[k]of S)if(k!=="snoozed")tell(k,true);fitRow()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{if(trips.size)depart()},500)});
 
 // ---- Alerts
