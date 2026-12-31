@@ -2,13 +2,22 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.8.1
+## 2.9.1
 
 - Press and hold a robot to move its card, by touch or mouse. Every section closes to one row, also the empty ones, and you drop the robot on the one you want. After that the sections are as they were. Until now cards could not be dragged by touch.
 - A swipe that starts on a robot still scrolls, and a tap still opens its name.
 - Escape during a drag no longer opens the name box.
 
-Plugin 0.16.1 only ships this page.
+Plugin 0.17.1 only ships this page.
+
+## 2.9
+
+- Start sends a spark to its project's main chat by itself, so there is nothing to paste. It needs a thread in that project that was used in the last hour. Otherwise it copies the text, as before, and the project's box says so.
+- Select several has a Start for all the ticked sparks. Sparks of one project go in one message. The bar now stays in view at the bottom.
+- Each project's box shows how large its main chat is and whether starting is cheap now.
+- A spark says where its start is: sending, waiting for its thread, or not sent, with a way to copy it or put it back.
+
+Plugin 0.17.0 ships this page, sends the start requests and saves each main chat's size.
 
 ## 2.8
 
