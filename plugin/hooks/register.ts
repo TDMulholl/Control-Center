@@ -29,6 +29,12 @@ const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
 const MAX_READS = 12
 // Most threads whose machine one report asks about, newest first.
 const MAX_LOOKS = 30
+// Most threads asked for the main chat that started them.
+const MAX_PARENTS = 10
+// A start request older than this was left by a page that closed. A message to the main chat holds 1,700 characters.
+const START_FOR_MS = 2 * 60_000
+const MAX_START_TEXTS = 5
+const MAX_START_TEXT = 1_700
 let lastTurnAt = 0
 let seenRequest: string | undefined
 // Usage readings: at most one a minute, and one row per session for every 5 minutes.
@@ -220,6 +226,60 @@ async function checkRequest($: EngineInterface): Promise<void> {
   await rename($, obj(data.names))
   const isMoved = await move($, obj(data.moves))
   if (isNew || isMoved) await report($)
+  await sendStarts($)
+}
+
+// Sparks the person started on the page: starts/<project id> holds the messages for the project's main chat, which
+// starts the threads. Every awake thread of the project sees the request. The first to claim it sends it, and nothing
+// is tried again after a claim, so nothing is sent twice. Claude in this thread takes no turn.
+async function sendStarts($: EngineInterface): Promise<void> {
+  if (!projectId || !ownThread) return
+  const path = `starts/${projectId}`
+  const { head, data } = await readDoc($, path)
+  const age = (await $.clock.now()) - Date.parse(str(data.at))
+  if (data.state !== 'asked' || typeof head.version !== 'number' || !(age <= START_FOR_MS)) return
+  const save = async (state: Rec, version: Rec = {}): Promise<unknown> => call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data: state, ...version }] })
+  const texts: unknown[] = Array.isArray(data.texts) ? data.texts : []
+  const version = { ifVersion: head.version }
+  if (!texts.length || texts.length > MAX_START_TEXTS || !texts.every(t => typeof t === 'string' && t.trim() && t.length <= MAX_START_TEXT)) {
+    await save({ state: 'failed', sentTexts: 0 }, version)
+    return
+  }
+  const isMine = await save({ state: 'claimed', by: ownThread }, version).then(() => true, () => false)
+  if (!isMine) return
+  let sentTexts = 0
+  try {
+    for (const text of texts) {
+      await call($, 'hearthbot', 'message_coordinator', { text })
+      sentTexts++
+    }
+  } catch {
+    await save({ state: 'failed', sentTexts })
+    return
+  }
+  await save({ state: 'sent' })
+}
+
+// How large the project's main chat is and when it was last used, which decides what starting a thread costs.
+// A thread's parent is the main chat that started it. A main chat can be replaced, and older threads then name the old one.
+async function mainChat($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>): Promise<Rec | null> {
+  const ask = async (id: string): Promise<Rec> => obj(parseJson((await call($, 'claude-code-remote', 'get_session', id ? { session_id: id } : {})).join('\n')).ccr)
+  const isGone = (chat: Rec): boolean => chat.session_status === 'SESSION_STATUS_ARCHIVED'
+  let id = str(await $.store.get('chat')) || str((await ask('')).parent_session_id)
+  let chat = id ? await ask(id) : {}
+  if (!id || isGone(chat)) {
+    const others = threads.filter(t => !archived.has(str(t.id)) && t.id !== ownThread).map(t => sessions.get(str(t.id)) ?? '').filter(Boolean).slice(0, MAX_PARENTS)
+    const found = (await Promise.all(others.map(x => ask(x).catch(() => ({}) as Rec)))).filter(x => str(x.parent_session_id)).sort((a, b) => str(b.created_at).localeCompare(str(a.created_at)))
+    id = str(found[0]?.parent_session_id)
+    chat = id ? await ask(id) : {}
+  }
+  const meta = obj(chat.external_metadata)
+  const size = obj(meta.context_usage).used_tokens
+  const endedAt = obj(meta.turn).ended_at
+  if (isGone(chat) || typeof size !== 'number' || typeof endedAt !== 'number') return null
+  await $.store.set('chat', id)
+  const bare = (model: unknown): string => str(model).replace(/\[.*\]$/, '')
+  return { size, endedAt: new Date(endedAt * 1000).toISOString(), isSameModel: bare(obj(chat.session_context).model) === bare(meta.last_served_model) }
 }
 
 // The page keeps the names the person gave there: {thread id: {title, at}}. A thread can only rename itself,
@@ -326,6 +386,8 @@ export async function report($: EngineInterface): Promise<string> {
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
   const { doing, machines } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines))
+  // When the question fails, the last answer stays.
+  const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
   let reads = 0
@@ -354,6 +416,7 @@ export async function report($: EngineInterface): Promise<string> {
   }
   await merge($, path, async exists => {
     const data: Rec = { threads, raw, machines, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`

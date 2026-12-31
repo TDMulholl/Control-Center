@@ -194,6 +194,82 @@ test('reports an archived thread as off without asking', async ($, on) => {
   expect(rows[0].machines).toEqual({ [`cmsg_${K}abc`]: { is: 'disconnected', at: '2026-12-29T05:00:30.000Z', active: '2026-12-29T05:00:00Z' } })
 })
 
+// Sparks the page asked to start. One thread of the project sends them to its main chat.
+const START = `starts/chan_${K}`
+const starting = (doc: any, more: (tool: string, args: any) => any = () => undefined) => (tool: string, args: any) => more(tool, args) ?? (tool === 'db_get' && args.path === START ? { texts: ['{"exists":true,"version":7}', JSON.stringify({ at: '2026-12-29T05:00:20Z', state: 'asked', sparks: ['s1'], texts: ['One', 'Two'], ...doc })] } : undefined)
+// A database that refuses a write made from an old version, as the real one does.
+const live = (answer: (tool: string, args: any) => any = () => undefined) => {
+  let state = 'asked'
+  let version = 7
+  return (tool: string, args: any): any => {
+    if (tool === 'db_write' && args.ops[0].path === START) {
+      if ((args.ops[0].ifVersion ?? version) !== version) return { texts: ['conflict'], isError: true }
+      state = args.ops[0].data.state
+      version++
+    }
+    return starting({ state }, answer)(tool, args)
+  }
+}
+const startOps = (calls: any[]) => calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path === START).map(c => c.args.ops[0])
+const sent = (calls: any[]) => calls.filter(c => c.tool === 'message_coordinator').map(c => c.args)
+test('claims a start request, then sends each text once', async ($, on) => {
+  const calls = await run($, on, live())
+  expect(sent(calls)).toEqual([{ text: 'One' }, { text: 'Two' }])
+  expect(startOps(calls).filter((o, i, a) => !o.ifVersion || a.findIndex(x => x.ifVersion) === i)).toEqual([
+    { op: 'merge', path: START, data: { state: 'claimed', by: `cmsg_${K}abc` }, ifVersion: 7 },
+    { op: 'merge', path: START, data: { state: 'sent' } },
+  ])
+  const order = calls.filter(c => c.tool === 'message_coordinator' || (c.tool === 'db_write' && c.args.ops[0].path === START)).map(c => c.tool)
+  expect([order[0], order.at(-1)]).toEqual(['db_write', 'db_write'])
+  expect(order.filter(x => x === 'message_coordinator').length).toBe(2)
+})
+test('leaves a start request that another thread claimed first', async ($, on) => {
+  const calls = await run($, on, starting({}, (tool, args) => (tool === 'db_write' && args.ops[0].path === START ? { texts: ['conflict'], isError: true } : undefined)))
+  expect(sent(calls)).toEqual([])
+})
+for (const [name, doc] of [['old', { at: '2026-12-29T04:58:00Z' }], ['claimed', { state: 'claimed' }], ['sent', { state: 'sent' }], ['withdrawn', { state: 'withdrawn' }], ['undated', { at: 'soon' }]] as const) {
+  test(`ignores a start request that is ${name}`, async ($, on) => {
+    const calls = await run($, on, starting(doc))
+    expect(sent(calls)).toEqual([])
+    expect(startOps(calls)).toEqual([])
+  })
+}
+for (const [name, texts] of [['a text that is too long', ['x'.repeat(1701)]], ['too many texts', ['1', '2', '3', '4', '5', '6']], ['no text', []], ['something else than text', [{ a: 1 }]]] as const) {
+  test(`sends nothing for a start request with ${name}`, async ($, on) => {
+    const calls = await run($, on, starting({ texts }))
+    expect(sent(calls)).toEqual([])
+    expect(startOps(calls)[0]?.data.state).toBe('failed')
+  })
+}
+test('says so when the main chat cannot be reached', async ($, on) => {
+  const calls = await run($, on, live(tool => (tool === 'message_coordinator' ? { texts: ['no'], isError: true } : undefined)))
+  expect(sent(calls).length).toBe(1)
+  expect(startOps(calls).at(-1)!.data).toEqual({ state: 'failed', sentTexts: 0 })
+})
+
+// The project's main chat: the session that started a thread. It can be replaced, and older threads then name the archived one.
+const session = (ccr: any) => ({ texts: [JSON.stringify({ ccr })] })
+const chat = { id: 'session_main', session_status: 'SESSION_STATUS_IDLE', session_context: { model: 'claude-a[1m]' }, external_metadata: { context_usage: { used_tokens: 296000 }, last_served_model: 'claude-a', turn: { ended_at: 1798520000 } } }
+const chatIn = (calls: any[]) => calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data.chat)
+test("saves the main chat's size and last use", async ($, on) => {
+  const calls = await run($, on, (tool, args) => (tool !== 'get_session' ? undefined : args.session_id === 'session_main' ? session(chat) : session({ id: 'session_1', parent_session_id: 'session_main' })))
+  expect(chatIn(calls)[0]).toEqual({ size: 296000, endedAt: '2026-12-29T04:53:20.000Z', isSameModel: true })
+  expect(calls.filter(c => c.args.session_id === 'session_main').length).toBe(chatIn(calls).length)
+})
+test('sees that the main chat changes its model', async ($, on) => {
+  const calls = await run($, on, (tool, args) => (tool !== 'get_session' ? undefined : args.session_id === 'session_main' ? session({ ...chat, session_context: { model: 'claude-b' } }) : session({ id: 'session_1', parent_session_id: 'session_main' })))
+  expect(chatIn(calls)[0].isSameModel).toBe(false)
+})
+test("skips an archived main chat for a newer thread's", async ($, on) => {
+  const list = LIST.replace('"thread_id":"cmsg_' + K + 'def"', '"session_id":"cse_2","thread_id":"cmsg_' + K + 'def"')
+  const calls = await run($, on, (tool, args) => (tool === 'list_threads' ? { texts: [list] } : tool !== 'get_session' ? undefined : args.session_id === 'session_main' ? session(chat) : args.session_id === 'session_old' ? session({ ...chat, session_status: 'SESSION_STATUS_ARCHIVED' }) : args.session_id === 'session_2' ? session({ id: 'session_2', created_at: '2026-12-29T03:00:00Z', parent_session_id: 'session_main' }) : session({ id: 'session_1', created_at: '2026-12-28T03:00:00Z', parent_session_id: 'session_old' })))
+  expect(chatIn(calls)[0].size).toBe(296000)
+})
+test('leaves the size out when there is no main chat to ask', async ($, on) => {
+  const calls = await run($, on, () => undefined)
+  expect(chatIn(calls)[0]).toBe(null)
+})
+
 const PAGE = (v: string) => `<title>Control Center</title><span id="ver" title="x">Version ${v}</span>`
 for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'owner', '', 0], ['1.4', 'public', '', 0], ['1.4', 'owner', '1.5', 0]] as const) {
   test(`page ${live}, read by ${read}, noted "${noted}": ${updates} updates to 1.5`, async ($, on) => {
