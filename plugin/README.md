@@ -216,7 +216,8 @@ Each spark starts its thread at one of four levels:
 | Deep | Hard or risky work | Opus, high |
 
 - **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. A dashed border means that the level is suggested.
-- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs and Deep for risky ones. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
+- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs. A risky one says "Deep suggested", but runs on Standard until you pick Deep. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
+- **Anything above Standard asks first.** Picking Deep opens a popup, and nothing changes until you confirm. So does raising a running thread's model or effort above Standard. If Standard is the project's usual, the page can't see what that is, so it asks about any raise above what the thread has now.
 - **Change levels**, at the bottom of the list, sets the model and effort of each level.
 - **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none.
 - **A thread that already runs** shows its model and effort on its card. Pick another there and the thread's own plugin changes it, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it.
