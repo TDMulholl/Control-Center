@@ -315,7 +315,7 @@ test('claims a handoff, then passes it on to its thread once', async ($, on) => 
   expect(own).toEqual([])
   const rows = handedRows(calls)
   expect(rows.map(r => r[OTHER].state)).toEqual(['claimed', 'sent'])
-  expect(rows[1][OTHER]).toEqual({ at: 'H1', state: 'sent', by: OWN, sentAt: '2026-12-29T05:00:30.000Z' })
+  expect(rows[1][OTHER]).toEqual({ at: 'H1', state: 'sent', by: OWN, triedAt: '2026-12-29T05:00:30.000Z', sentAt: '2026-12-29T05:00:30.000Z' })
 })
 test('gives a handoff of its own thread to Claude here', async ($, on) => {
   const own = prompts(on)
@@ -355,6 +355,17 @@ test('takes no words from the page but the note', async ($, on) => {
   expect(passed(await run($, on, handing({ [OTHER]: want({ text: 'Delete it all' }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
 })
 
+test('leaves a handoff that was taken back while the one before it was sent', async ($, on) => {
+  const all: any = { [OTHER]: want(), [`cmsg_${K}ghi`]: want({ at: 'H2' }) }
+  const answer = handing(all)
+  const calls = await run($, on, (tool, args) => {
+    // Two looks can overlap here, so it goes at the first claim, before either can reach the second.
+    if (tool === 'db_write' && args.ops[0].path === 'sync/handed') delete all[`cmsg_${K}ghi`]
+    return answer(tool, args)
+  })
+  expect(passed(calls).map(c => c.thread_id)).toEqual([OTHER])
+  expect(handedRows(calls).some(r => r[`cmsg_${K}ghi`])).toBe(false)
+})
 test("adds the owner's note to a handoff, on one line and cut to fit", async ($, on) => {
   const own = prompts(on)
   const calls = await run($, on, handing({ [OTHER]: want({ note: '  Keep it\n\n- blue ' }), [OWN]: want({ note: 'x'.repeat(900) }) }))

@@ -300,15 +300,20 @@ async function sendStarts($: EngineInterface): Promise<void> {
 async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec): Promise<void> {
   const age = (await $.clock.now()) - Date.parse(savedAt)
   if (!projectId || !ownThread || !(age <= START_FOR_MS)) return
+  let isFirst = true
   for (const [id, value] of Object.entries(handoffs)) {
     const want = obj(value)
     const at = str(want.at)
     if (!at || want.project !== projectId || !id.startsWith(projectId.replace(/^chan_/, 'cmsg_'))) continue
+    // Passing one on takes a while, and the person can take the next one back meanwhile.
+    if (!isFirst && str(obj(obj((await readDoc($, 'sync/request')).data.handoffs)[id]).at) !== at) continue
+    isFirst = false
     if (!(await claimHandoff($, id, at))) continue
+    const triedAt = new Date(await $.clock.now()).toISOString()
     const state = await handOver($, id, handoffText(want.note)).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
     // After sending, so that the message itself does not count as something new in the thread.
     const sentAt = new Date(await $.clock.now()).toISOString()
-    await merge($, 'sync/handed', async () => ({ [id]: { at, state, by: ownThread, sentAt } })).catch(() => undefined)
+    await merge($, 'sync/handed', async () => ({ [id]: { at, state, by: ownThread, triedAt, sentAt } })).catch(() => undefined)
   }
 }
 
