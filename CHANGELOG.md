@@ -2,6 +2,21 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.23
+
+- The status numbers and usage limits stay in sight while you scroll.
+- While you scroll, the usage limits are one or two short lines. Click them to see the forecast over the cards, and click again to close it.
+- On a phone the numbers stay too. The header already has the limits there. A phone on its side keeps only the header, to leave room for the cards.
+- Jumping to a section or card, and holding a robot, take the new space at the top into account.
+
+Plugin 0.31.0 ships this page.
+
+## 2.22
+
+- Cards beside each other are the same height: a short card is as tall as the tallest in its row.
+
+Plugin 0.30.0 ships this page.
+
 ## 2.20
 
 - Thread cards have a new look: a thick outline in the status colour with cut corners, and less empty space.

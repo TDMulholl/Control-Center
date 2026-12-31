@@ -74,7 +74,7 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 form{display:flex;flex-wrap:wrap;gap:var(--g2)}
 input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);min-height:var(--ctl);padding:0 12px;flex:1 1 180px}
 :focus-visible{outline:3px solid var(--work);outline-offset:2px}
-.sec{margin-top:18px;scroll-margin-top:calc(var(--h,140px) + 8px)}
+.sec{margin-top:18px}.sec,:is(#board,#sparks-view) :is(a,button,summary,input,select,textarea){scroll-margin-top:calc(var(--h,140px) + var(--pin,0px) + 8px)}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 .sec>summary{display:flex;align-items:center;gap:var(--g2);min-height:44px;border-bottom:4px solid var(--c)}
 h2{font-size:var(--f4);font-weight:800;margin:0;flex:1}.sec>summary span{font-weight:800;font-size:var(--f4)}.sec>summary .tag{font-weight:600;font-size:var(--f1);border-color:var(--c)}
@@ -103,8 +103,8 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
 .acts,.acts>div{display:flex;flex-wrap:wrap;gap:0 var(--g2)}
 .row li.t{padding:3px 4px;align-items:center;gap:var(--g2)}.row .pet{width:32px;height:32px;padding:0}.row .pet canvas{width:32px;height:32px}.row .plate{display:none}
-/* A full card is a panel with an outline in its status colour. The corners are cut like the name plates and the lower edge is darker, like the buttons. */
-ul:has(>.panel){--g6:16px;row-gap:14px;margin:12px 0 4px;align-items:flex-start}
+/* A full card is a panel with an outline in its status colour. The corners are cut like the name plates and the lower edge is darker, like the buttons. Cards in a row are as tall as the tallest. */
+ul:has(>.panel){--g6:16px;row-gap:14px;margin:12px 0 4px}
 li.panel{--b:linear-gradient(var(--c) 0 0);position:relative;flex-grow:0;border:4px solid var(--c);border-bottom:8px solid color-mix(in srgb,var(--c) 58%,#000);padding:10px 12px;background:var(--b) 0 0/4px 4px,var(--b) 100% 0/4px 4px,var(--b) 0 100%/4px 4px,var(--b) 100% 100%/4px 4px;background-repeat:no-repeat;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
 li.panel.found{outline-offset:-10px}
 @media(max-width:560px){li.panel{padding-inline:4px;gap:var(--g2)}}.panel .need{margin-top:4px}.panel .steps li{padding-block:2px}
@@ -134,6 +134,11 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .uses{margin:4px 0 0}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:var(--g1) var(--g2);min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:var(--f3);font-weight:600}
 .mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g6);margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
 .uses[open] .mini{display:none}
+/* The numbers and the usage limits stay under the header while the page scrolls (see "What stays in view"). A phone on its side has no room for that. */
+.edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#usage{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + 8px)}#usage{top:calc(var(--h,140px) + var(--nums,76px) + 12px)}#counts:has(.fx){z-index:6}}
+:is(#counts,#usage).atop::before{content:"";position:absolute;z-index:-1;inset:-8px -16px -4px;background:var(--bg)}#usage.atop::before,#counts.atop:not(:has(~#usage.atop))::before{border-bottom:3px solid var(--line)}
+@media(min-width:740px) and (max-width:960px){#usage.atop .mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g4)}#usage.atop .mini>span{grid-template-columns:auto auto minmax(30px,1fr) auto}}
+#usage.atop[open]{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 28px)}#usage.atop[open] #gauges{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 80px);overflow:auto;padding-bottom:8px}
 /* Phones have the limits on the wall screens only. */
 @media(max-width:560px),(max-height:500px) and (pointer:coarse){#usage{display:none}}
 .mini>span{display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto;gap:0 var(--g2);align-items:center;align-content:center;font-size:var(--f2)}.mini b{font-weight:800;min-width:2.4em;text-align:right}.mini .bar{height:8px;margin:0}.mini small{font-size:var(--f2);color:var(--dim);white-space:nowrap}.mini em{grid-column:1/-1;font-style:normal;font-weight:600;font-size:var(--f2);color:var(--fail)}
@@ -261,16 +266,16 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div><button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg></button><div id="tray" hidden></div></header>
 <main id="threads-view">
-<nav id="counts" aria-label="Sections" hidden></nav>
+<div class="edge"></div><nav id="counts" aria-label="Sections" hidden></nav>
 <div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button>
 <form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button><button id="several" class="quiet" type="button" aria-pressed="false" disabled>Select several</button></div>
 <button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
-<details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
+<div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.20</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.23</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
@@ -665,7 +670,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.28.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.31.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1007,8 +1012,8 @@ $("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();un
 document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();if($("threads-view").hidden||onSparks()){location.hash="#threads";view();columns()}
-  const li=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);if(!li)return;setOpen(li.closest(".sec").id,true);
-  scrollTo(0,li.getBoundingClientRect().top+scrollY-$("top").offsetHeight-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)});
+  const li=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);if(!li)return;setOpen(li.closest(".sec").id,true);peek=false;measure();
+  scrollTo(0,li.getBoundingClientRect().top+scrollY-under()-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
 setInterval(step,200);
 let projects=null,note="",before=null,timer,db=null,closed=new Set(["idle","resolved","snoozed"]);
@@ -1208,7 +1213,7 @@ const trips=new Map();
 const depart=()=>{
   if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);return}
   const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed"&&!secs[a].a.hidden&&!secs[b].a.hidden);trips.clear();
-  const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
+  const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&!n.classList.contains("atop")&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
   // At most three robots at a time. Any more threads are only counted.
   for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
   for(const[k]of S)if(k!=="snoozed")tell(k,true)};
@@ -1331,7 +1336,7 @@ try{more.theme={...more.theme,...JSON.parse(localStorage.look||"{}")}}catch{}dre
 const LIMITS={five_hour:["5-hour limit","work","5-hour"],seven_day:["Weekly limit","review","Weekly"]};
 // Open or closed is remembered separately for phones, where it starts closed.
 const usageOpen=()=>more.usage.wide??true;
-$("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
+$("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map();let readings=[];
 const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
@@ -1354,7 +1359,7 @@ const big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n
 const inside=ms=>{const m=Math.max(1,Math.round((ms-Date.now())/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h"+(m%60&&m<600?" "+m%60+" min":""):Math.floor(m/1440)+" d"+(m%1440>=60?" "+Math.floor(m%1440/60)+" h":"")};
 const drawUsage=()=>{
   gaugeAt=0;room();
-  const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;if(!got.length)return;$("usage").open=usageOpen();const minis=[];
+  const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;if(!got.length)return measure();const minis=[];
   for(const[k,f]of got){
     let g=box.querySelector(`[data-k=${k}]`);
     if(!g){
@@ -1374,7 +1379,29 @@ const drawUsage=()=>{
     g.querySelector(".st").textContent=(f.known?`${+f.rate.toFixed(1)}% an hour`:"")+(f.known&&f.hours<f.look*.9?` (only ${inside(Date.now()+f.hours*36e5)} recorded)`:"")+(f.tokens?`${f.known?", ":""}${big(f.tokens)} new tokens`:"");
     g.title=`Last reading ${ago(f.at)}. Covers everything on your account. The token count covers threads on plugin 0.6 or later.`}
   const line=$("usage").querySelector(".mini"),sig=minis.map(m=>m.outerHTML).join("");if(line.dataset.sig!==sig){line.dataset.sig=sig;line.replaceChildren(...minis)}
+  measure();
 };
+// ---- What stays in view
+// The numbers and the usage limits stay under the header. There the limits are one line, which a click opens over the cards. A margin keeps the place they have in the page, so no card moves.
+let pinned=false,peek=false,fullH=0,lineH=0;
+const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").hidden&&!$("threads-view").hidden;
+const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0);
+const fitUsage=()=>{const u=$("usage");u.open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-u.getBoundingClientRect().height+"px":""};
+const stick=()=>{
+  if(!pins()){$("counts").classList.remove("atop");if(pinned){pinned=peek=false;$("usage").classList.remove("atop");fitUsage()}return}
+  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),on=!!$("usage").offsetHeight&&b+4<h+$("counts").offsetHeight+12;
+  $("counts").classList.toggle("atop",a<h+8);
+  // A pace that is being changed stays open.
+  if(on!==pinned){pinned=on;peek=on&&$("gauges").contains(document.activeElement);$("usage").classList.toggle("atop",on);fitUsage()}};
+const measure=()=>{
+  const u=$("usage"),nums=$("counts").getBoundingClientRect().height,shown=!u.hidden&&!!u.offsetParent,css=document.documentElement.style;
+  // Both heights are read by opening and closing it, which would take the focus from a pace that is being changed.
+  if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
+  else if(shown){u.classList.add("atop");u.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");u.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
+  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+12+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick()};
+{const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
+// A number leads to a section, which the open forecast would cover.
+$("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
 let watched="";
 const watchUsage=()=>{
   if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const first=!watched;watched=today;watchUsage.off?.();
@@ -1480,7 +1507,7 @@ const follow=()=>{const{x,y}=drag.at;drag.ghost.style.transform=`translate(${Mat
   let to=drag.moved?targetAt(x,y):null;if(goal(to)==="handoff"&&!choosable(drag.t))to=null;if(to!==drag.to){drag.to?.classList.remove("over");to?.classList.add("over");drag.to=to}};
 const fold=()=>{
   drag.from=scrollY;document.body.classList.add("folding");
-  const b=$("board").getBoundingClientRect(),top=$("top").getBoundingClientRect().bottom;
+  const b=$("board").getBoundingClientRect(),top=under();
   if(b.top<top||$("give").getBoundingClientRect().bottom>innerHeight)scrollTo({top:scrollY+b.top-top-4,behavior:"instant"})};
 const lift=()=>{
   const{t,robot}=drag;clearTimeout(drag.timer);drag.at??={x:drag.x,y:drag.y};wasHeld=true;
@@ -1506,7 +1533,7 @@ setInterval(()=>{if(drag?.ghost)paint(drag.ghost.firstChild,beat())},100);
 // Where the closed sections don't all fit, holding the robot near the top or bottom of them scrolls.
 setInterval(()=>{
   if(!drag?.moved||drag.from===undefined)return;
-  const top=$("top").getBoundingClientRect().bottom,b=$("board").getBoundingClientRect(),y=drag.at.y,up=y>=top&&y<top+36&&b.top<top,down=y>innerHeight-36&&$("give").getBoundingClientRect().bottom>innerHeight;
+  const top=under(),b=$("board").getBoundingClientRect(),y=drag.at.y,up=y>=top&&y<top+36&&b.top<top,down=y>innerHeight-36&&$("give").getBoundingClientRect().bottom>innerHeight;
   if(up||down){scrollBy({top:up?-6:6,behavior:"instant"});follow()}},16);
 
 // ---- The day's activity
@@ -1806,7 +1833,7 @@ const openLevels=(b,{p,own,choose,find,same,stays})=>{const again=levels?.b===b;
   if(own){const o=btn("Suggest","lv none",()=>pickOne(undefined));o.role="menuitem";o.title="Let the page suggest a priority";all.push(o)}
   const cur=rows[RANKS.indexOf(p)];box.append(...all);b.closest("main").append(box);
   // The level now goes on the button. A button that stays in view can't be scrolled clear of the edge, so there the list moves instead.
-  const set=()=>{const at=b.getBoundingClientRect();box.style.minWidth=at.width+"px";const z=box.getBoundingClientRect(),q=(cur||box).getBoundingClientRect(),head=$("top").offsetHeight+8,top=z.height+head+8>innerHeight?8:head,x=Math.max(6,Math.min(at.left-q.left+z.left,document.documentElement.clientWidth-z.width-6));let y=at.top+(at.height-q.height)/2-q.top+z.top;if(stays)y=Math.max(top,Math.min(y,innerHeight-z.height-8));
+  const set=()=>{const at=b.getBoundingClientRect();box.style.minWidth=at.width+"px";const z=box.getBoundingClientRect(),q=(cur||box).getBoundingClientRect(),head=under()+8,top=z.height+head+8>innerHeight?8:head,x=Math.max(6,Math.min(at.left-q.left+z.left,document.documentElement.clientWidth-z.width-6));let y=at.top+(at.height-q.height)/2-q.top+z.top;if(stays)y=Math.max(top,Math.min(y,innerHeight-z.height-8));
     box.style.left=x+scrollX+"px";box.style.top=y+scrollY+"px";b.ariaExpanded="true";return[y+z.height+8-innerHeight,y-top]};
   // The page was drawn again: the list stays on its button, or closes if that is gone or its level is another one now.
   const follow=()=>{const nb=find();if(!nb||!same())return back();levels.b=b=nb;set()};
@@ -1910,11 +1937,11 @@ const pullMove=id=>{let ghost,from,to=null,timer;
     to=near.id===id||moved(id,near.id,after).filter(x=>visible.includes(x)).join()===visible.join()?null:{id:near.id,after};dropline.hidden=!to;if(!to)return;
     const s=dropline.style;if(flat){s.width="4px";s.height=b.height+"px";s.top=b.top+"px";s.left=(after?b.right+6:b.left-10)+"px"}else{s.height="4px";s.width=b.width+"px";s.left=b.left+"px";s.top=(after?b.bottom+6:b.top-10)+"px"}};
   return{start(){const root=cols.get(id).root;ghost=el("div",{id:"ghost"},el("span",{textContent:nameFor(id)}));document.body.append(ghost);root.classList.add("lifted");from=scrollY;document.body.classList.add("arranging");
-      const b=grid.getBoundingClientRect(),top=$("top").getBoundingClientRect().bottom;if(b.top<top||b.bottom>innerHeight)scrollTo({top:scrollY+b.top-top-4,behavior:"instant"});
-      timer=setInterval(()=>{const at=pull?.at;if(!at)return;const b=grid.getBoundingClientRect(),top=$("top").getBoundingClientRect().bottom,up=at.y<top+36&&b.top<top,down=at.y>innerHeight-36&&b.bottom>innerHeight;if(up||down){scrollBy({top:up?-6:6,behavior:"instant"});aim(at)}},16)},
+      const b=grid.getBoundingClientRect(),top=under();if(b.top<top||b.bottom>innerHeight)scrollTo({top:scrollY+b.top-top-4,behavior:"instant"});
+      timer=setInterval(()=>{const at=pull?.at;if(!at)return;const b=grid.getBoundingClientRect(),top=under(),up=at.y<top+36&&b.top<top,down=at.y>innerHeight-36&&b.bottom>innerHeight;if(up||down){scrollBy({top:up?-6:6,behavior:"instant"});aim(at)}},16)},
     move:aim,
     end(drop){clearInterval(timer);ghost.remove();dropline.hidden=true;const root=cols.get(id).root;root.classList.remove("lifted");const go=drop&&to&&visible.includes(id)&&visible.includes(to.id);if(go)saveLayout({...layout,order:moved(id,to.id,to.after)});scrollTo({top:from,behavior:"instant"});if(go)inView(root)}}};
-const inView=root=>{const b=root.getBoundingClientRect(),top=$("top").getBoundingClientRect().bottom+8;if(b.top<top||b.top>innerHeight-120)scrollBy({top:b.top-top,behavior:"instant"})};
+const inView=root=>{const b=root.getBoundingClientRect(),top=under()+8;if(b.top<top||b.top>innerHeight-120)scrollBy({top:b.top-top,behavior:"instant"})};
 const pullSide=(id,sign)=>{let ghost,n,first,was;return{start(){const root=cols.get(id).root;n=fits();was=layout;first=unitsOf(id,n);root.classList.add("sizing");document.body.classList.add("resizing");ghost=el("div",{id:"ghost"},el("span"));document.body.append(ghost)},
     move(at,p){const u=Math.max(1,Math.min(n,first+Math.round(sign*(at.x-p.x)/((grid.clientWidth+GAP)/n))));ghost.firstChild.textContent=widthName(u,n);ghostAt(ghost,at);if(u!==unitsOf(id,n)){layout=u===first?was:widen(id,u===n?"full":u);arrange()}},
     end(drop){ghost.remove();cols.get(id).root.classList.remove("sizing");if(drop&&layout!==was){saveLayout(layout);inView(cols.get(id).root)}else{layout=was;arrange()}}}};
