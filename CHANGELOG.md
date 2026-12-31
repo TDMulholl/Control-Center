@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.32
+
+- When you start one spark, or combine several into one, its thread opens by itself as soon as it appears. Claude or your browser may block that, so the message about it now has an Open thread link too. Hand off and several threads at once show only the link.
+
+Plugin 0.40.0 ships this page.
+
 ## 2.27
 
 - "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.

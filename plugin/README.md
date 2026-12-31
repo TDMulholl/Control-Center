@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.35.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.40.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -195,6 +195,9 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
   - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
+- **The thread of the spark you started last opens by itself** when it appears, also for sparks combined into one. This uses no tokens.
+  - Claude or your browser may block it, and the page can't tell. So the message about the thread has an **Open thread** link, which works everywhere.
+  - Only that link shows after Hand off, after starting several threads at once, on another device than the one you pressed Start on, while you type or have clicked outside the page, or when the thread takes over 2 minutes.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
   - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
   - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
@@ -206,7 +209,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.35.0, for one thread:
+As of plugin 0.40.0, for one thread:
 
 | What | How much |
 | --- | --- |
