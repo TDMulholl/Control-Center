@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.28.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.30.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -77,7 +77,7 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 
 ### What a card shows
 
-The outline has the colour of the card's status, or teal for a thread waiting on a build. Each part of the text shows two lines. "Show more" opens the whole card and is there only when something is cut. With a mouse, Snooze and Mark reviewed appear when you point at the card or reach it by keyboard, or stay in sight on a line of their own when there is no room beside the time. Compact view has no outlines, light or context warning.
+The outline has the colour of the card's status, or teal for a thread waiting on a build. Cards beside each other are as tall as the tallest of them. Each part of the text shows two lines. "Show more" opens the whole card and is there only when something is cut. With a mouse, Snooze and Mark reviewed appear when you point at the card or reach it by keyboard, or stay in sight on a line of their own when there is no room beside the time. Compact view has no outlines, light or context warning.
 
 A sign under the robot warns when the thread's context is 75% full, and turns red at 90%. Full means the point where Claude shortens the conversation by itself, or the whole context when that is off.
 
@@ -163,7 +163,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.28.0, for one thread:
+As of plugin 0.30.0, for one thread:
 
 | What | How much |
 | --- | --- |
