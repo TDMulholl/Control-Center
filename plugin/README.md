@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.27.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.28.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -75,9 +75,18 @@ On a phone, the menu at the top right holds search, sync, alerts, today's activi
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
+### What a card shows
+
+The outline has the colour of the card's status, or teal for a thread waiting on a build. Each part of the text shows two lines. "Show more" opens the whole card and is there only when something is cut. With a mouse, Snooze and Mark reviewed appear when you point at the card or reach it by keyboard, or stay in sight on a line of their own when there is no room beside the time. Compact view has no outlines, light or context warning.
+
+A sign under the robot warns when the thread's context is 75% full, and turns red at 90%. Full means the point where Claude shortens the conversation by itself, or the whole context when that is off.
+
+- The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
+- It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
+
 ### Whether a machine is on
 
-Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
+Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
@@ -154,12 +163,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.27.0, for one thread:
+As of plugin 0.28.0, for one thread:
 
 | What | How much |
 | --- | --- |
 | Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
-| After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most) |
+| After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 600 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 2 small requests every 5 minutes |
 | After that | Nothing until the thread runs again |
@@ -198,7 +207,7 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
+- For each open thread: title, state, last activity, whether its machine is on, how full its context is, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
 - The size of each project's main chat, when it last answered and whether its model changed since.

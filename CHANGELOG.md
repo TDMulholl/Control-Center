@@ -2,6 +2,18 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.20
+
+- Thread cards have a new look: a thick outline in the status colour with cut corners, and less empty space.
+- A green light runs along the outline while the thread's machine is on. Pause robots stops it.
+- Long text shows two lines. Show more opens the whole card.
+- A card on its own is as wide as the others, and short cards no longer stretch.
+- With a mouse, Snooze and Mark reviewed wait beside the time until you point at the card.
+- A sign under the robot warns when a thread's context is 75% full, in red from 90%. For this the plugin now saves how full each thread's context is.
+- "Your part" no longer repeats a list from the reply.
+
+Plugin 0.28.0 ships this page.
+
 ## 2.19
 
 - Hand off a spark and Claude steals it: a truck drives in with a masked Claude at the wheel, its grabber pulls each robot off its card, and it speeds off with them at work in hard hats. It replaces the march.
