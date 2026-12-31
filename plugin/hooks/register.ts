@@ -26,6 +26,9 @@ let lastPollAt = 0
 // the person presses. So it goes on listening until shortly after the reset. Listening uses no tokens.
 const AFTER_RESET_MS = 15 * 60_000
 let limitUntil = 0
+const noteFull = (limits: Rec[]): void => {
+  for (const l of limits) if (Number(l.used) >= 100) limitUntil = Math.max(limitUntil, Date.parse(str(l.resetsAt)) || 0)
+}
 export const listenUntil = (turnAt: number, resetAt: number): number =>
   Math.max(turnAt + POLL_FOR_MS, Math.min(resetAt && resetAt + AFTER_RESET_MS, turnAt + SLOW_POLL_FOR_MS))
 // Catches changes that happen without a turn, such as a thread resolved by hand.
@@ -167,11 +170,12 @@ function fit(rows: Rec[]): Rec[] {
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
 const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i
 
-// When a usage limit resets, and whether Claude goes on by itself then. Once it did, or without a time, it does not.
+// When a usage limit resets, and whether Claude goes on by itself then, or that it already did.
 function usageStop(card: Rec): Rec {
   const at = new Date((Number(card.limit_resets_at) || NaN) * 1000)
   const resetsAt = isNaN(at.getTime()) ? '' : at.toISOString()
-  return { resetsAt, goesOn: !!resetsAt && card.resolved !== true && String(card.resumes_at_reset ?? card.follows_limit_auto_continue) === 'true' }
+  if (card.resolved === true) return { resolved: true }
+  return { resetsAt, goesOn: !!resetsAt && String(card.resumes_at_reset ?? card.follows_limit_auto_continue) === 'true' }
 }
 
 // The latest reset that a stopped thread waits for, or 0.
@@ -845,7 +849,7 @@ export async function reading($: EngineInterface): Promise<string> {
   if (now - lastReadingAt < READING_MS) return 'too soon'
   lastReadingAt = now
   const { rateLimits } = await $.session.usage()
-  for (const l of rateLimits) if (l.percentUsed >= 100) limitUntil = Math.max(limitUntil, Date.parse(l.resetsAt ?? '') || 0)
+  noteFull(rateLimits.map(l => ({ used: l.percentUsed, resetsAt: l.resetsAt })))
   const self = obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr)
   const used = obj(obj(self.external_metadata).usage)
   const row: Rec = { at: new Date(now).toISOString(), project: projectId, limits: rateLimits.map(l => ({ kind: l.kind, used: l.percentUsed, resetsAt: l.resetsAt ?? '' })) }
@@ -929,8 +933,20 @@ function read($: EngineInterface): void {
     .catch(() => undefined)
 }
 
-async function refresh($: EngineInterface): Promise<void> {
-  if ((await $.clock.now()) <= listenUntil(lastTurnAt, limitUntil)) await report($)
+// The newest reading that any thread saved: when the limits that it says are used up reset.
+async function learnFull($: EngineInterface, now: number): Promise<void> {
+  const { data } = await readDoc($, `usage/${new Date(now).toISOString().slice(0, 10)}`)
+  const last = Object.values(data).map(obj).sort((a, b) => Date.parse(str(b.at)) - Date.parse(str(a.at)))[0]
+  noteFull(last && Array.isArray(last.limits) ? last.limits.map(obj) : [])
+}
+
+export async function refresh($: EngineInterface): Promise<void> {
+  const now = await $.clock.now()
+  const end = listenUntil(lastTurnAt, limitUntil)
+  if (now > end) return
+  // Work in another project can use up the limit, so what the other threads read counts too. A look near the end is enough.
+  if (end - now <= 2 * REFRESH_MS) await learnFull($, now).catch(() => undefined)
+  await report($)
 }
 
 function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {

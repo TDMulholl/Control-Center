@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { listenUntil, newest, pausedUntil, register, report } from '../hooks/register'
+import { listenUntil, newest, pausedUntil, refresh, register, report } from '../hooks/register'
 
 const K = '01AbCdEfGhJkMnPqRsTuVwXy'
 const PROJECT = `chan_${K}`
@@ -16,7 +16,7 @@ test('keeps when a usage limit resets, and that Claude goes on by itself', () =>
   expect(errorOf()).toEqual({ at: AT, code: 'rate_limited', text: "I've hit my usage limit.", resetsAt: '2026-12-31T17:00:00.000Z', goesOn: true })
 })
 test('does not say that it goes on once it did, or when Claude says it will not', () => {
-  expect(errorOf({ resolved: true, resumes_at_reset: undefined }).goesOn).toBe(false)
+  expect(errorOf({ resolved: true, resumes_at_reset: undefined })).toEqual({ at: AT, code: 'rate_limited', text: "I've hit my usage limit.", resolved: true })
   expect(errorOf({ resumes_at_reset: 'false' }).goesOn).toBe(false)
   expect(errorOf({ resumes_at_reset: undefined, follows_limit_auto_continue: 'false' }).goesOn).toBe(false)
   expect(errorOf({ resumes_at_reset: undefined, follows_limit_auto_continue: undefined }).goesOn).toBe(false)
@@ -50,7 +50,7 @@ test('listens for an hour, or until shortly after a reset, and never over 12 hou
 // The page's database, and a project with this thread and one more that the limit stopped.
 let now = Date.parse(AT)
 const inHours = (n: number) => new Date(now + 2 * MIN + n * HOUR)
-async function until(messages: object[], limits: object[] = []): Promise<number> {
+async function until(messages: object[], limits: object[] = [], saved?: object[]): Promise<number> {
   now += 2 * MIN // the plugin takes one reading a minute
   const db = new Map<string, any>()
   const handlers: Record<string, any> = {}
@@ -74,12 +74,21 @@ async function until(messages: object[], limits: object[] = []): Promise<number>
   await handlers['turn.start']($, {}, async () => undefined)
   await report($)
   if (limits.length) { await handlers['session.measure']($, { changed: ['rateLimits'] }, async () => undefined); await new Promise(r => setTimeout(r, 20)); await report($) }
+  if (saved) {
+    db.set(`usage/${new Date(now).toISOString().slice(0, 10)}`, { a: { at: '2026-12-31T01:00:00Z', limits: [] }, b: { at: new Date(now).toISOString(), limits: saved } })
+    now += 52 * MIN
+    await refresh($)
+  }
   return Date.parse(db.get(`projects/${PROJECT}`).reporters[id('own')].until) - now
 }
 // In this order, because the plugin remembers a reset until it is over.
 test('listens for an hour when no limit is reached', async () => {
   expect(await until([])).toBe(HOUR)
   expect(await until([], [{ kind: 'five_hour', percentUsed: 99, resetsAt: inHours(3).toISOString() }])).toBe(HOUR)
+})
+test('learns from another thread that the limit is used up, before it stops listening', async () => {
+  expect(await until([], [], [{ kind: 'five_hour', used: 90, resetsAt: inHours(2).toISOString() }])).toBe(8 * MIN)
+  expect(await until([], [], [{ kind: 'five_hour', used: 100, resetsAt: inHours(2).toISOString() }])).toBe(2 * HOUR + 15 * MIN - 52 * MIN)
 })
 test('listens until after the reset when its own reading is at 100%', async () => {
   expect(await until([], [{ kind: 'five_hour', percentUsed: 100, resetsAt: inHours(3).toISOString() }, { kind: 'seven_day', percentUsed: 60, resetsAt: inHours(50).toISOString() }])).toBe(3 * HOUR + 15 * MIN)
