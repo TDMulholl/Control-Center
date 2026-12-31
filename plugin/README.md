@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.33.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.34.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -41,7 +41,7 @@ Until then, several versions can run in one project at the same time. The footer
 
 The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
-- **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is under Waiting on you.
+- **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
@@ -56,7 +56,7 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 | Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
 | Failed or stopped | Stopped by the task limit, longest wait first. Then steps left, the most progress first. Then no checklist. Every step done last |
 | Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
-| Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first. Not started last |
+| Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first, then threads that wait for room. Not started last |
 | Idle | New replies, then something outstanding, then the rest. Not started last |
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
@@ -94,6 +94,22 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
 
+### Claude's limit on tasks at the same time
+
+Claude limits how many cloud machines can be on at once. Over the limit, a thread answers "Too many tasks at once" and does nothing. A machine can stay on for over an hour after its thread's last turn, so finished threads use up room too.
+
+- **The counter** beside Sync now, such as "9 on, room for about 3", adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, the counter says that the limit is not known yet.
+- **What's using the room:** press the counter for the list, the least useful to keep on first. **Release** archives a thread, which turns its machine off. A working thread needs a second press, because work it has not saved may be lost. A released thread keeps its messages and its card, and **Bring back** restores it for a day from the same list. To write in it later, unarchive it in Claude.
+- **Waiting in line:** the plugin sends a stopped thread a short message to go on, and Claude then answers what you wrote before. The oldest goes first, one a minute in the whole account. With room it tries at once, then after 2, 5, 10, 20 and 30 minutes. While it looks full it tries after 5, 10, 20, 40 and 60 minutes. After 12 hours it stops and the card goes to Failed.
+- **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. No other thread is ever archived by itself.
+- **Tokens:** none for counting, releasing and refused tries. A try that works uses what your message would have used.
+
+Known limits:
+
+- The number is an estimate. It can be too low when a project has not reported for a while, and it corrects itself when more machines work together. Work outside projects, such as other cloud sessions, is not counted.
+- Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
+- That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
+
 ### Whether a machine is on
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
@@ -125,7 +141,7 @@ Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." men
 - A thread of the same project must have been used in the last hour to pass it on.
 - A thread that waits for your approval might still ask for it, because the handoff can reach it as a message from another thread. This has not been tried in real use yet.
 - "Don't merge, release, delete or message anyone" is an instruction, not a lock.
-- Nobody can say in advance how many tokens an item takes. Several at once use up a limit faster, and may reach Claude's limit for tasks at the same time. Those cards then go to Failed.
+- Nobody can say in advance how many tokens an item takes. Several at once use up a limit faster, and may reach Claude's limit for tasks at the same time. Those cards then [wait in line](#claudes-limit-on-tasks-at-the-same-time).
 
 ## Sparks
 
@@ -174,18 +190,19 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.33.0, for one thread:
+As of plugin 0.34.0, for one thread:
 
 | What | How much |
 | --- | --- |
 | Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
-| After a turn starts or ends | Two short reports each time, usually 5 to 11 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
-| Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 600 requests in the hour, plus up to 12 for each other thread whose machine is on |
-| Idle, hours 2 to 12 | 2 small requests every 5 minutes |
+| After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
+| Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
+| Idle, hours 2 to 12 | 3 small requests every 5 minutes |
+| While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 240 KB, once per new page version |
+| Page update | About 330 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -224,6 +241,7 @@ Everything goes to your own page's database.
 - The size of each project's main chat, when it last answered and whether its model changed since.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
+- What it learned about Claude's limit on machines, the threads waiting for room, and the threads released or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
@@ -237,8 +255,10 @@ When you press Start or Hand off on a spark, the plugin in one of that project's
 
 When you hand a thread to Claude, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
 
+When you press Release or Bring back, the plugin in one of that project's threads archives or unarchives that thread, once, and nothing older than 2 minutes. When Claude's limit is reached and a thread waits for room, it also archives resolved threads by itself, and sends the waiting thread, or the project's main chat, a short message to go on.
+
 ## When it runs
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn.
-- When you press Start or Sync now, rename a thread, move a card or hand one to Claude on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
+- When you press Start or Sync now, rename a thread, move a card, hand one to Claude or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).

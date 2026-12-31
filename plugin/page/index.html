@@ -56,6 +56,9 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 .roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
 /* One row under the numbers. On a phone these controls sit in the header's menu, and the search opens here. */
 #one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#menu,#tray[hidden]{display:none}
+/* How many cloud machines are on, and the list behind it. */
+#room[hidden]{display:none}#room i{flex:none;width:10px;height:10px;background:#5bd68a;box-shadow:0 0 0 2px var(--k2)}#room.full i{background:#ffb400}
+#using h3{font-size:var(--f3);margin:var(--g4) 0 0}#using ul{list-style:none;margin:0;padding:0;display:block}#using li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#using li>div{flex:1 1 170px}#using li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#using li p,#using .meta{margin:0;font-size:var(--f2);color:var(--dim)}#using li .ask{flex-basis:100%;color:inherit}
 .tool[aria-expanded=true]{background:var(--k3)}
 @media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
 #v,#f[hidden]{display:none}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
@@ -267,11 +270,12 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button>
 <form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button><button id="several" class="quiet" type="button" aria-pressed="false" disabled>Select several</button></div>
 <button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
+<button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.25</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.26</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
@@ -282,6 +286,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <div><div id="kinds" role="group" aria-label="Show"></div><div id="shelves"></div></div></div></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
+<dialog id="using" aria-labelledby="ush"><h2 id="ush">What's using the room</h2><div id="usb"></div><p id="uss" class="sr" role="status"></p><form method="dialog"><div class="ends"><button id="usd">Done</button></div></form></dialog>
 <dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
@@ -298,6 +303,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "sync/request" also has handoffs:{thread id:{at, project, note}}: threads handed to Claude that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, triedAt, sentAt}} (0.20)
+// "sync/request" also has release:{thread id:{at, project, to:"off"|"on", sure}}: threads to archive or to bring back. The answer is in "sync/released" = {thread id:{at, state:"claimed"|"done"|"busy"|"failed", to, by}}, by:"line" when the plugin did it to make room (0.34)
+// "sync/limit" = {worked, refused, at, seen}: the most machines seen on together, and how many were on when Claude refused one more, 0 while not known. "sync/queue" = {thread id, or project id for its main chat:{since, tries, triedAt, project}}: what waits for room (0.34)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
@@ -625,8 +632,24 @@ const UNSTARTED=/\bnothing(?: has|(?:'|’)s) (?:been )?started\b|\b(?:haven|has
 const unstarted=t=>{const i=t.info;return!!i?.raw&&!i.steps?.length&&!i.question&&!!i.lastAt&&!(new Date(i.since)>new Date(i.lastAt))&&UNSTARTED.test(i.text)};
 // Claude still calls a thread working when its task limit kept the turn from starting.
 const limited=t=>!t.resolved&&!!t.info?.limitAt;
+// Claude's limit on machines that are on at once. The plugin learns it and tries stopped threads again; it has the same waits.
+const ROOM_FROM="0.34.0",FULL_GAPS=[5,10,20,40,60],ROOM_GAPS=[0,2,5,10,20,30],GIVE_UP=432e5,LET_WAIT=6e4;
+let limit={},inQueue={},released={};const letting=new Map();// thread id to what was asked for it here: {at, to, sure}
+const lined=()=>Object.entries(inQueue).filter(([id,q])=>id[0]!=="_"&&q?.since&&Date.now()-new Date(q.since)<GIVE_UP&&(!id.startsWith("cmsg_")||(projects||[]).some(p=>p.threads.some(t=>t.id===id&&group(t)!=="resolved")))).sort((a,b)=>new Date(a[1].since)-new Date(b[1].since));
+// Such a thread needs nothing from the person while a thread of its project is awake to try again. The plugin notes it a moment after the refusal.
+const inLine=t=>limited(t)&&awake(t.p.id,ROOM_FROM)&&(inQueue[t.id]?Date.now()-new Date(inQueue[t.id].since)<GIVE_UP:Date.now()-new Date(t.info.limitAt)<12e4);
+const chatOn=p=>p.chat?.on===true&&fresh(p.chat.at);
+const roomOf=()=>{const ps=projects||[],on=ps.reduce((n,p)=>n+p.threads.filter(t=>machineOf(t)==="on").length+(chatOn(p)?1:0),0);
+  // A machine reported on some time ago may still be: they stay on for an hour or more.
+  const sure=!ps.some(p=>p.threads.some(t=>{const m=p.machines?.[t.id];return m?.is==="connected"&&!fresh(m.at)&&Date.now()-new Date(m.at)<72e5&&machineOf(t)==="off"}));
+  return{on,max:limit.refused||0,sure,waiting:lined().length}};
+const roomText=({on,max,sure,waiting}=roomOf())=>{const n=`${sure?"":"at least "}${on} on`,full=max&&on>=max;
+  return waiting?`${full?"Full":n}, ${waiting} waiting`:!max?n+", limit not known yet":full?n+", no room left":`${n}, room for about ${max-on}`};
+const nth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In line.":nth(n+1)+" in line."};
+const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
 const kind=t=>{
-  const b=limited(t)?unstarted(t)?"waiting":"failed":base(t),i=t.info;
+  const b=limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
@@ -650,7 +673,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.33.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.34.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -735,7 +758,7 @@ const nameKept=t=>{const e=more.titles[t.id];return e&&t.real!==e.title&&t.real=
 const retitle=list=>{for(const t of list){t.real??=t.title;t.title=nameKept(t)?.title??t.real}};
 const nameTag=t=>{const e=nameKept(t);if(!e)return null;const no=named[t.id]?.at===e.at&&named[t.id].isRenamed===false;
   return el("span",{className:"tag dash",textContent:no?"Renamed here only":"Not renamed in Claude yet",title:no?`Claude still calls it "${t.real}". You named it there yourself, so only you can change it, from the thread's menu.`:`Claude still calls it "${t.real}" until this thread next runs with plugin 0.7 or later.`})};
-const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}])),moves:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,toClaude(t)]).filter(([,m])=>m)),handoffs:Object.fromEntries((projects||[]).flatMap(p=>p.threads).filter(t=>handing(t)&&handPhase(t)==="send"&&handed?.[t.id]?.at!==more.handoffs[t.id].at).map(t=>[t.id,{at:more.handoffs[t.id].at,project:t.p.id,...more.handoffs[t.id].note?{note:more.handoffs[t.id].note}:{}}]))});
+const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}])),moves:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,toClaude(t)]).filter(([,m])=>m)),handoffs:Object.fromEntries((projects||[]).flatMap(p=>p.threads).filter(t=>handing(t)&&handPhase(t)==="send"&&handed?.[t.id]?.at!==more.handoffs[t.id].at).map(t=>[t.id,{at:more.handoffs[t.id].at,project:t.p.id,...more.handoffs[t.id].note?{note:more.handoffs[t.id].note}:{}}])),release:Object.fromEntries([...letting].filter(([id])=>letPhase(id)==="ask").map(([id,x])=>[id,{at:x.at,project:x.project,to:x.to,...x.sure?{sure:true}:{}}]))});
 const setTitle=(t,title)=>{const m={};for(const x of projects.flatMap(p=>p.threads))if(x.id!==t.id&&nameKept(x))m[x.id]=more.titles[x.id];
   if(title&&title!==t.real)m[t.id]={title,was:t.real,at:new Date().toISOString()};more={...more,titles:m};saveMore();draw();askSync().catch(()=>{})};
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
@@ -752,7 +775,7 @@ const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastA
 const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
 const RANK={
   waiting:t=>{const at=+new Date(since(t));return unstarted(t)?[3,-at]:Date.now()-at>864e5?[0,at]:[1,-share(t),at]},
-  working:t=>{const n=share(t);return building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)&&!handing(t)?[4]:n<0?[2]:[1,-n]},
+  working:t=>{const n=share(t);return inLine(t)?[3.5,+new Date(inQueue[t.id]?.since||t.info.limitAt)]:building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)&&!handing(t)?[4]:n<0?[2]:[1,-n]},
   review:t=>{const i=t.info||{};return[unstarted(t)?3:i.todo&&!OFFER.test(i.todo)?0:i.file&&i.file.at===i.lastAt?1:2,+new Date(since(t))]},
   failed:t=>{const n=share(t);return limited(t)?[0,+new Date(t.info.limitAt)]:n<0?[2]:n<1?[1,-n]:[3]},
   idle:t=>[unstarted(t)?3:isNew(t,idleFrom||more.idleAt)?0:t.info?.raw&&left(t.info)?1:2],
@@ -805,9 +828,9 @@ const card=(t,shown)=>{
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
-  const when=hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:more.compact||phone.matches?"not confirmed":"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?(more.compact||phone.matches?"with Claude ":"with Claude for ")+span(handAt(t)):more.compact||phone.matches?"sent":"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const when=hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:more.compact||phone.matches?"not confirmed":"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?(more.compact||phone.matches?"with Claude ":"with Claude for ")+span(handAt(t)):more.compact||phone.matches?"sent":"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"&&inLine(t)?"waiting for room "+span(i.limitAt):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
   const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
-  const say=k==="snoozed"||hand==="quiet"?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
+  const say=k==="snoozed"||hand==="quiet"||k==="working"&&inLine(t)?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
   const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
   const links=i.sum?.links.length?el("div",{className:"links"},...i.sum.links.map(l=>el("a",{href:l.u,target:"_blank",rel:"noopener",textContent:l.t}))):null;
   const twice=(e,text)=>{if(e&&show&&now&&text===now.t)e.classList.add("rep");return e};// also in the checklist, so hidden while that is open
@@ -821,6 +844,7 @@ const card=(t,shown)=>{
       links]
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
     :k==="failed"?[line("Reason:",limited(t)?"Claude was at its limit for tasks at the same time, so this did not start. Open the thread and send your message again.":i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t),limited(t)&&line("You asked:",i.ask)]
+    :k==="working"&&inLine(t)?[line("Waiting for room:",placeText(t.id)+" "+nextTry(t.id)),line("You asked:",i.ask)]
     :k==="working"&&show&&now&&i.doing?[twice(line("Step:",now.t),now.t),line("Now:",i.doing)]:[];
   const head=el("div",{className:"head"},el("div",{className:"name"},el("a",{className:"go",href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),moreRead&&pen(t),toProject(t.p.id,t.p.name)),el("p",{className:"meta"},more.compact&&el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:["asleep","bad","unsure","quiet"].includes(hand)||k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&stuck(t)?"late":k==="build"&&!moved?"job":"",textContent:when})));
   if(told)told.classList.add("told");
@@ -1088,7 +1112,7 @@ const draw=()=>{
   const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
   $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);$("plug").lastChild.textContent=late?`${late} project${late>1?"s":""} behind`:"All projects up to date";$("vers").firstChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
   packed=every.filter(t=>group(t)==="resolved").map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
-  drawBar();
+  drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
   drawSparks();$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
@@ -1098,7 +1122,7 @@ const draw=()=>{
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),handing(t)&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],handing(t)&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
@@ -1264,6 +1288,42 @@ const settings=()=>{
     el("div",{className:"ends"},done));
   hearing();$("alerts").showModal()};
 $("bell").addEventListener("click",settings);
+
+// ---- What is using the room under Claude's limit
+// "ask", "none" (nobody answered), or what the plugin answered: "done", "busy" or "failed".
+const letPhase=id=>{const x=letting.get(id),a=released[id];if(!x)return"";if(a?.at===x.at&&a.state!=="claimed")return a.state;return Date.now()-new Date(x.at)<LET_WAIT?"ask":"none"};
+const askRelease=async(t,to,sure)=>{
+  letting.set(t.id,{at:new Date().toISOString(),project:t.p.id,to,sure});sureOf="";drawRoom();
+  // The plugin claims it by the version of this document, so it has to be there first.
+  try{const ref=db.doc("sync/released"),s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({});await askSync()}catch{}
+  setTimeout(()=>{drawRoom();if(letPhase(t.id)==="none")askSync().catch(()=>{})},LET_WAIT+200)};
+let sureOf="";// the working thread whose Release waits for a second press
+const LEAST=["resolved","idle","snoozed","failed","review","waiting","working"];// the least useful to keep on first
+const useRow=(t,isOff)=>{
+  const k=group(t),phase=letPhase(t.id),asked=letting.get(t.id),mine=asked&&(asked.to==="on")===isOff,can=awake(t.p.id,ROOM_FROM),label=isOff?"Bring back":"Release",busy=!isOff&&(t.state==="working"&&!limited(t)||mine&&phase==="busy");
+  const btn=(text,f,fn)=>{const b=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});b.dataset.f=f+t.id;b.addEventListener("click",fn);return b};
+  const note=mine&&{ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase]||!asked&&isOff&&released[t.id].state==="failed"&&"Claude refused to bring it back.";
+  const li=el("li",{},el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · ${isOff?released[t.id].by==="line"?"archived by itself to make room":"released":S.find(s=>s[0]===k)[3]} · ${ago(isOff?released[t.id].at:t.lastActivity)}`}),note&&el("p",{className:"note",textContent:note})));
+  if(mine&&phase==="ask")return li;
+  if(!can)li.append(el("p",{textContent:`Needs an awake thread in ${t.p.name}`}));
+  else if(sureOf===t.id&&!isOff)li.append(el("p",{className:"ask",textContent:"Stop it? Work it hasn't saved may be lost."}),btn("Stop and release","y",()=>askRelease(t,"off",true)),btn("Keep it on","n",()=>{sureOf="";drawRoom();$("using").querySelector(`[data-f="r${t.id}"]`)?.focus()}));
+  else li.append(btn(label,"r",()=>{if(!busy)return askRelease(t,isOff?"on":"off");sureOf=t.id;drawRoom();$("using").querySelector(`[data-f="n${t.id}"]`)?.focus()}));
+  return li};
+const drawRoom=()=>{
+  const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;if(b.lastChild.textContent!==text)b.lastChild.textContent=text;b.title="What's using the room";b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
+  if(!$("using").open)return;
+  const heard=[...letting.keys()].map(id=>[id,letPhase(id)]).at(-1),about=heard&&projects.flatMap(p=>p.threads).find(t=>t.id===heard[0]);if(about){const back=letting.get(about.id).to==="on",tell=`${about.title}: ${{ask:back?"bringing it back":"releasing",done:back?"brought back":"released",busy:"it started working just now",failed:"Claude refused",none:"nobody answered"}[heard[1]]}`;if($("uss").textContent!==tell)$("uss").textContent=tell}
+  const every=projects.flatMap(p=>p.threads),off=every.filter(t=>released[t.id]&&(released[t.id].state==="done")===(released[t.id].to==="off")&&machineOf(t)==="off"&&Date.now()-new Date(released[t.id].at)<864e5).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
+    on=every.filter(t=>machineOf(t)==="on"&&!off.includes(t)).sort((a,b)=>LEAST.indexOf(group(a))-LEAST.indexOf(group(b))||new Date(a.lastActivity)-new Date(b.lastActivity)),
+    chats=projects.filter(chatOn),list=(name,items)=>items.length?[el("h3",{textContent:name}),el("ul",{},...items)]:[];
+  const body=[el("p",{className:"meta",textContent:text[0].toUpperCase()+text.slice(1)+". Claude limits how many cloud machines can be on at once, and doesn't say the number, so this is an estimate."+(r.max?` It last refused one with ${r.max} on.`:limit.worked?` The most seen on together is ${limit.worked}.`:"")}),
+    ...list("Waiting for room",lined().map(([id])=>{const t=every.find(t=>t.id===id),p=projects.find(p=>p.id===(t?t.p.id:id));return el("li",{},el("div",{},t?el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}):el("b",{textContent:"Main chat"}),el("p",{textContent:`${p?.name||"Another project"} · ${placeText(id)} ${awake(p?.id,ROOM_FROM)?nextTry(id):"No thread there is awake to try again."}`})))})),
+    ...list("On now",[...on.map(t=>useRow(t,false)),...chats.map(p=>el("li",{},el("div",{},el("b",{textContent:"Main chat"}),el("p",{textContent:p.name+" · can't be released here"}))))]),
+    ...list("Released in the last day",off.slice(0,10).map(t=>useRow(t,true)))];
+  // Unchanged rows stay, so a button isn't replaced under the pointer.
+  const box=$("usb"),html=body.map(x=>x.outerHTML).join("");if(box.dataset.sig===html)return;box.dataset.sig=html;
+  const was=$("using").contains(document.activeElement)&&document.activeElement.dataset.f;box.replaceChildren(...body);if(was)(box.querySelector(`[data-f="${was}"]`)||$("usd")).focus({preventScroll:true})};
+$("room").addEventListener("click",()=>{sureOf="";$("usb").dataset.sig="";$("using").showModal();drawRoom()});
 $("compact").addEventListener("click",()=>{more={...more,compact:!more.compact};saveMore();draw();lookMore()});
 const lookMore=()=>{$("compact").textContent=more.compact?"Full cards":"Compact view";$("compact").ariaPressed=String(more.compact);hearing()};
 let titling=null;
@@ -2086,7 +2146,7 @@ $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)
 // On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
 const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
 const fit=()=>{menu(false);const[find,sync,bell,today,all,compact,several]=["find","sync","bell","today","all","compact","several"].map($);
-  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact,several);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,bell,today)}};
+  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact,several);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
 phone.addEventListener("change",()=>{fit();draw()});fit();
 $("menu").addEventListener("click",()=>menu($("tray").hidden));
 $("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
@@ -2115,6 +2175,7 @@ else{
   db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/handed").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;handed=s.exists&&s.data()||{};handLost=false;draw()},()=>{handLost=true;draw()});
+  for(const[path,take]of[["limit",v=>{limit=v}],["queue",v=>{inQueue=v}],["released",v=>{released=v}]])db.doc("sync/"+path).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;take(s.exists&&s.data()||{});draw()},()=>{});
   watchUsage();
   const VER=$("ver").textContent.replace("Version ","");db.doc("sync/page").get().then(s=>{if(s.metadata?.fromCache||s.exists&&s.data().version===VER)return;return db.doc("sync/page").set({version:VER})}).catch(()=>{});
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;if(seen?.build){seen={...seen,working:[...seen.working||[],...seen.build]};delete seen.build}if(seen?.handoff){seen={...seen,working:[...seen.working||[],...seen.handoff]};delete seen.handoff}/* a status in 2.12 to 2.17 */seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
