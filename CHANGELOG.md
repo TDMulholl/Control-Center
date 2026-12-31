@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.8.1
+
+- Press and hold a robot to move its card, by touch or mouse. Every section closes to one row, also the empty ones, and you drop the robot on the one you want. After that the sections are as they were. Until now cards could not be dragged by touch.
+- A swipe that starts on a robot still scrolls, and a tap still opens its name.
+- Escape during a drag no longer opens the name box.
+
+Plugin 0.16.1 only ships this page.
+
 ## 2.8
 
 - Sparks: ideas, bugs and other work wait as baby robots until you start them, instead of in threads of their own. Their number is the first in the top row and opens the Sparks page.
