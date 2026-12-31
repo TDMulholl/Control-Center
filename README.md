@@ -4,11 +4,11 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.17 (plugin 0.25.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.18 (plugin 0.26.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
-- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Claude Handoff, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
+- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
 - Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Shows a thread that Claude's task limit kept from starting at the top of Failed, instead of under Working.
@@ -22,7 +22,7 @@ Current version: 2.17 (plugin 0.25.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
-- Hands a thread to Claude when you move its card to Claude Handoff. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#claude-handoff).
+- Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast.
 - Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
@@ -49,7 +49,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you move to Claude Handoff uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 600 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
+No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 600 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
