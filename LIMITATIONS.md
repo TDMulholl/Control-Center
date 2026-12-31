@@ -1,0 +1,562 @@
+# Known limitations
+
+What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
+
+Checked for version 2.29. 66 in all: 0 critical, 4 high, 25 medium, 37 low.
+
+<!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
+
+## High
+
+You could miss something that needs you, or Claude could do something you did not want.
+
+### Alerts work only while the page is open
+
+Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.
+
+- **What you can do:** Keep the page open.
+- **Who can fix it:** Control Center
+- **Area:** Alerts
+
+### Statuses of a quiet project can be old, and the page does not say so
+
+A project reports only while one of its threads is awake. The time in the header is that of the project that reported last, not of each one, so another project can be hours behind.
+
+- **What you can do:** Press Sync now, which says how many projects answered. Then open a thread in the quiet one.
+- **Possible fix:** Show each project's own last report when it is old.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Project main chats are not on the page
+
+Only threads have cards. A question or failure in a project's main chat does not show, count or alert.
+
+- **What you can do:** Check main chats in Claude.
+- **Possible fix:** The plugin already reads each main chat's size and last turn, so showing whether it is waiting may be possible. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Claude Handoff's "don't merge, release or delete" is an instruction, not a lock
+
+Claude is told to leave steps that can't be undone to you. Only the thread's own permission settings can stop it.
+
+- **What you can do:** Hand over only threads whose permissions you are happy with.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
+
+## Medium
+
+Something is wrong or missing, but you can see it or work around it.
+
+### Most buttons need an awake thread in the project
+
+Start, Sync now, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
+
+- **What you can do:** Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### Work outside projects is not on the page
+
+Ordinary chats, and Claude Code sessions that are not project threads, never appear.
+
+- **What you can do:** Do work you want to track in a project.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### A project appears only after a new thread has run there
+
+Threads that ran before the plugin was installed do not bring their project onto the page.
+
+- **What you can do:** Start one thread in each project.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Statuses are partly judged from wording
+
+Claude says only that a turn ended. Whether that means Ready for review, Idle or waiting on a build is worked out from the words of the last reply, so it can be wrong.
+
+- **What you can do:** Move the card by hand.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Status and priority rules know only English
+
+Finished work described in French or German went to Idle, not Ready for review. The page itself is in English only.
+
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The page does not show when the plugin fails to report
+
+A failed report is noted only inside the thread. On the page the project just stops updating.
+
+- **What you can do:** If a project looks stuck, start a new thread there.
+- **Possible fix:** Save the last error with the project and show it.
+- **Who can fix it:** Control Center
+- **Area:** Plugin
+
+### A change in Claude's own tools could stop the updates
+
+The plugin reads threads through Claude's project tools. Those answers have no published promise to stay the same that we found.
+
+- **What you can do:** Update the plugin.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### A setting, move or snooze that could not be saved gives no message
+
+The change shows, then is gone after a reload. Sparks do say so and offer Try again.
+
+- **What you can do:** Reload the page to check that an important change held.
+- **Possible fix:** Use the message that sparks have.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### There is no backup of sparks and settings
+
+They are kept only in the page's own database, with no export. The database is erased when the page is deleted, and the plugin does not create the page again while Claude lists it as deleted.
+
+- **What you can do:** Don't delete the page.
+- **Possible fix:** An export button.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### Any of your Claude sessions can change the page's data
+
+The database is private to you, but every session on your account that has the artifact tools can write to it. That includes a request to start a thread, which the plugin sends as if you had pressed Start.
+
+- **What you can do:** Be careful with untrusted files in any thread.
+- **Possible fix:** Have the plugin check that a request matches a saved spark. That narrows it but does not close it.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### At the account's task limit new work cannot start
+
+New threads can't start, and the main chat's spark skill failed to load once. Claude does not publish the number.
+
+- **What you can do:** Archive idle threads.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+### Starting a spark uses tokens in the main chat
+
+Only a main chat can start a thread, and it reads its whole conversation to do so. After a quiet hour that costs much more.
+
+- **What you can do:** Start several at once while the box says "Cheap to start".
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### Threads can run an old plugin for hours
+
+A thread loads a new version only when its cloud machine starts, and nothing found can force that. Its new features are missing until then.
+
+- **What you can do:** The footer names those threads. A new thread has the new version.
+- **Who can fix it:** Claude or the browser
+- **Area:** Updates
+
+### Only Resolved reaches Claude
+
+Every other move shows only on this page, and ends when the thread has something new.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Moving cards
+
+### Claude refuses some renames
+
+A thread that you named in Claude yourself keeps that name there, and the new one shows only on this page.
+
+- **What you can do:** Rename it from the thread's own menu.
+- **Who can fix it:** Claude or the browser
+- **Area:** Moving cards
+
+### No sound until you click on the page
+
+Browsers block sound on a page that was just opened.
+
+- **What you can do:** Click anywhere once after opening it.
+- **Who can fix it:** Claude or the browser
+- **Area:** Alerts
+
+### Claude Handoff may not get past a waiting approval
+
+The words can reach the thread as a message from another thread, and one that waits for your approval may still ask. Tested only with simulated threads.
+
+- **What you can do:** Answer the approval in the thread.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
+
+### Leaving the Sparks page drops an unsaved edit
+
+With a spark's edit form open, Back to threads or any number at the top leaves the page without saving or asking. The spark keeps its old text. Ticked sparks are unticked too. The speech bubble of a new spark does save.
+
+- **What you can do:** Press Save before you leave the page.
+- **Possible fix:** Save the open edit when leaving, as the speech bubble does.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### The room left under the task limit is an estimate
+
+Claude does not publish how many cloud machines can be on at once. The plugin learns it from starts that work and starts that are refused, so the counter says "limit not known yet" until the first refusal, and can be off by a few. Projects without the plugin are not counted, and reports can be 15 minutes old.
+
+- **What you can do:** Read the counter as "about".
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+### Releases and retries need an awake thread in the same project
+
+A thread stopped by the task limit is tried again, and Release and Bring back work, only while another thread of its project is awake with plugin 0.34 or newer. Otherwise the thread shows under Failed as before.
+
+- **What you can do:** Release something in another project, or write in the thread again.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+## Low
+
+Small, rare or cosmetic.
+
+### A question in the middle of a very long reply can be missed
+
+The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Alerts. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.
+
+- **What you can do:** Under Alerts, set "Read long replies" to More.
+- **Possible fix:** Look for questions in the whole reply before it is shortened.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A release does not reach the page by itself at once
+
+The plugin replaces the page only when a thread starts with the new version of the plugin.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Updates
+
+### Daily records are never deleted
+
+A busy day of usage and activity takes about 150 KB. The page's data can hold 100 MB, so at that pace it is full in roughly 2 years, and then nothing new saves.
+
+- **Possible fix:** Delete records older than a set number of days.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### The last save wins between two devices
+
+Settings are saved as a whole. Changes made on two devices at the same moment, or while one is offline, can undo each other.
+
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### Older checklists and questions drop off a card
+
+The plugin reads a thread's last 30 messages. A checklist, question or request before those is not shown.
+
+- **What you can do:** Open the thread.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Today's activity can miss events
+
+Events replaced while the page was closed are not saved, and a day holds at most 400.
+
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Search looks only at thread and project names
+
+Words inside messages are not found.
+
+- **What you can do:** Search in Claude.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Hiding a project hides only its button
+
+Its threads stay on the page and in the numbers. A project deleted in Claude also stays, because nothing removes it.
+
+- **What you can do:** Filter by project, or turn off its alerts.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Very large projects are not read in full
+
+One report covers up to 1,000 threads, reads the messages of 12, and asks about the machines of 30. Messages not read catch up in later reports.
+
+- **Who can fix it:** Made this way on purpose
+- **Area:** Plugin
+
+### The machine pad is partly a guess
+
+"On" means that Claude says connected, which can last over an hour after a turn. With no recent report a pad shows as off.
+
+- **What you can do:** Point at the robot to see whether it is an assumption.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Usage is read only while a thread is active
+
+Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on.
+
+- **What you can do:** Point at a limit on a wide page to see when it was read.
+- **Who can fix it:** Claude or the browser
+- **Area:** Usage limits
+
+### Phones show no usage forecast
+
+Only the two screens in the header show there.
+
+- **Who can fix it:** Made this way on purpose
+- **Area:** Usage limits
+
+### You cannot order the cards within a section
+
+They follow fixed rules for each status.
+
+- **Who can fix it:** Made this way on purpose
+- **Area:** Moving cards
+
+### Sparks have size limits
+
+A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main chat gets at most 1,700 characters in a message, so long texts are cut and the thread reads the rest later. A message with a file goes to Claude, not to Sparks.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### The main chat may ask before it starts a thread
+
+The request reaches it from a thread, not from you, so it may ask you first. Usually it doesn't.
+
+- **What you can do:** Answer it in the main chat.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A combined thread stopped by the task limit is linked late
+
+Its first message carries the code that links it to its sparks. If the task limit stops that message, the sparks wait under Starting until someone writes in the thread and its reply has the code. After 15 minutes the thread can also be picked from a list.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### Pinned projects and the app's icons are not known
+
+The page cannot read them, so its project order and icons are its own.
+
+- **What you can do:** Use Edit in the header.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Android asks "Open this website?" at each link
+
+It is the app's own check. Nothing found skips it.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Phone
+
+### The page must keep its title and stay private
+
+The plugin finds the page by the name "Control Center". A renamed page is replaced by a new one, and a shared page gets no updates.
+
+- **Who can fix it:** Made this way on purpose
+- **Area:** Updates
+
+### The usage guard goes by the last reading
+
+It asks first at 80% of the 5-hour limit, 90% of the weekly one, or when one would run out within the hour. Before the first reading, or after a reset, it can't warn.
+
+- **What you can do:** Look at the usage screens in the header.
+- **Who can fix it:** Control Center
+- **Area:** Claude Handoff
+
+### Several handoffs at once can reach Claude's task limit
+
+Up to 6 threads start at about the same time. Those over the limit go to Failed, and they use the 5-hour limit faster together. What an item costs can't be told in advance.
+
+- **What you can do:** Hand off a few at a time.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
+
+### The main chat may still ask before it starts a handed-off spark
+
+The handoff goes in the start message. A project rule that new threads wait, or the main chat's own caution, could win.
+
+- **What you can do:** Answer it in the main chat.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
+
+### A spark's guessed category can be missing or wrong
+
+The page guesses from English words in the title only, so some sparks stay without a category.
+
+- **What you can do:** Pick the category by hand. It then stays.
+- **Possible fix:** Add words to the rule. Asking Claude would cost tokens for each spark.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### A spark saved as "Other" before 2.15 is guessed again
+
+Earlier versions saved "Other" for every spark that was typed in, so the page can't tell a choice from none.
+
+- **What you can do:** Press the wrong category under Edit to take it off.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### A wide project can leave a gap beside it
+
+Projects on the Sparks page stay in your order, so when a wide one doesn't fit next to another it starts a new row and the space stays empty.
+
+- **What you can do:** Move a narrower project next to it.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### Project widths don't show on a phone
+
+A page with room for one column shows every project at its whole width, and its menu has no widths. The order is the same on all devices.
+
+- **What you can do:** Set widths on a computer.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### The getaway truck ignores a device's "less motion" setting
+
+Handing off a spark plays the truck even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
+
+- **What you can do:** "Pause robots" stops it, also halfway.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### The context warning can be old or missing
+
+How full a context is comes from the last report, for the 30 threads with the latest activity, and only once a thread in that project runs plugin 0.28.0 or newer.
+
+- **What you can do:** Open the thread to see the current number.
+- **Who can fix it:** Control Center
+- **Area:** Threads
+
+### The light on a card ignores a device's "less motion" setting
+
+The light that runs along the outline moves even when the device asks for less motion, like the robots.
+
+- **What you can do:** "Pause robots" stops it.
+- **Possible fix:** Follow the setting for all animations at once.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### A short card beside a tall one has blank space
+
+Cards in a row are as tall as the tallest. Opening Show more or a checklist on one makes its whole row taller.
+
+- **What you can do:** Close the tall card's checklist, or use Compact view.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### The pinned rows leave less room for cards
+
+With the header, the status numbers and usage limits keep about 330 to 370 pixels at the top of a computer window and about 270 on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.
+
+- **What you can do:** Use a taller window.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Layout
+
+### Automatic retries and making room are not yet seen in real use
+
+Release works in real use. Bring back, the retry of a thread that the limit stopped, and archiving by itself when it is full have only run in tests. That the freed room lets a refused thread start is likely, not proven.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+### Many long replies in one project are shortened
+
+A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, so "Read long replies" doesn't apply to them until there is room.
+
+- **What you can do:** Resolve threads you no longer need.
+- **Possible fix:** Save each thread's reply in a document of its own.
+- **Who can fix it:** Claude or the browser
+- **Area:** Data
+
+### Alike sparks are found by words, not meaning
+
+Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.
+
+- **What you can do:** Press "Not alike" or "Take out of group", or use Select several to combine others.
+- **Possible fix:** Letting Claude group them, which takes tokens each time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Alike sparks are framed only on the Sparks page
+
+The Sparks section of the main page shows them apart, and a group never spans two projects.
+
+- **What you can do:** Open the Sparks page.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+## Without tokens, at a usage limit
+
+What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.
+
+### No thread or main chat works until the limit resets
+
+Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings &gt; General, and the page does not know when it is.
+
+- **Severity:** medium
+- **What you can do:** Write your answers anyway. They wait for the reset.
+- **Who can fix it:** Claude or the browser
+- **Area:** Usage limits
+
+### A thread paused by the usage limit shows as Failed
+
+It lands under Failed or stopped with an alert, as if it needs you, although Claude goes on by itself after the reset. A thread you handed off leaves "with Claude" the same way. The card does not always say why, or when it goes on.
+
+- **Severity:** medium
+- **What you can do:** If the reason names a usage limit, or the usage screen says 100%, leave the thread alone until the reset.
+- **Possible fix:** Show it under Working as paused, with the time it goes on. Claude's own message holds the reset time, which the plugin leaves out today.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Start, Hand off and Combine make no thread until the reset
+
+The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The page does not say that it will wait. Hand off at least warns that the limit is reached; Start gives no warning.
+
+- **Severity:** medium
+- **What you can do:** Press it once and leave it. It should start after the reset.
+- **Possible fix:** Say "Lined up, starts after 7:00 AM" with the real time.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A spark started at the limit looks lost after 15 minutes
+
+It says "No thread found yet" and offers Copy again and Not started, while the request may still be waiting in the main chat. Starting it again could make two threads.
+
+- **Severity:** medium
+- **What you can do:** Wait until a few minutes after the reset before you press either one.
+- **Possible fix:** Count the 15 minutes from the reset.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### About an hour into a limit the buttons stop reaching Claude
+
+The plugin itself needs no tokens, but it listens for only about an hour after a thread's last turn, and at the limit no thread has turns. After that Sync now, Start, Hand off, Rename, Resolved, Release, Bring back and the retries for the task limit find nobody awake, and statuses and usage stay as they were.
+
+- **Severity:** medium
+- **What you can do:** Write a message in any thread of that project. Claude refuses it for now, but it should wake the plugin for about an hour.
+- **Possible fix:** Let the plugin go on listening until the reset. It is not known whether Claude keeps the machine on that long.
+- **Who can fix it:** Control Center
+- **Area:** Plugin
+
+### "Spark:" in a main chat is not saved until the reset
+
+There Claude itself saves the spark, which takes a reply. On the Sparks page and in a thread it takes no tokens.
+
+- **Severity:** low
+- **What you can do:** Add sparks on the Sparks page.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### Nothing can be planned for a chosen time
+
+You can't tell the page to start something after the reset, tonight or in a set order. Work sent during a limit goes on in the order Claude picks, and all at about the same time.
+
+- **Severity:** low
+- **What you can do:** Ask a thread, before the limit, to schedule its own work.
+- **Possible fix:** A "run later" list that the plugin passes to Claude's scheduled tasks. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Usage limits
