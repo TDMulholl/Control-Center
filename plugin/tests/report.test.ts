@@ -204,7 +204,7 @@ for (const [name, meta, full] of [
     const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: [JSON.stringify({ ccr: { id: 'session_1', connection_status: 'connected', external_metadata: meta } })] } : undefined)
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
     const at = '2026-12-29T05:00:30.000Z'
-    expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: full === undefined ? { at } : { at, full } })
+    expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: { at, full: full ?? null } })
   })
 }
 

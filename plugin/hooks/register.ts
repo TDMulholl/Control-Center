@@ -430,7 +430,7 @@ async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<
     if (!session || (t.state !== 'working' && isKnownOff(t) && read[id])) return
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
-    if (now.id) contexts[id] = { at, ...fullness(obj(now.external_metadata)) }
+    if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)) } // null clears an older reading, because the write is a merge
     doing.set(id, clip(str(now.task_summary), 200))
   }))
   return { doing, machines, contexts }

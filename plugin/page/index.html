@@ -106,10 +106,10 @@ li.panel{--b:linear-gradient(var(--c) 0 0);position:relative;flex-grow:0;border:
 li.panel.found{outline-offset:-10px}
 @media(max-width:560px){li.panel{padding-inline:4px;gap:var(--g2)}}.panel .need{margin-top:4px}.panel .steps li{padding-block:2px}
 /* Each part shows two lines until "Show more". What became of a hand-off always shows whole. */
-.panel .facts:not(.all)>p:not(.told){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.panel .facts:not(.all)>p:not(.told){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.panel .facts.all>.say{display:block}.panel .card:has(.steps[open]) .facts>p.rep{display:none}
 .showall{display:block;min-height:28px;margin-top:2px;padding:0;border:0;background:none;color:inherit;font-size:var(--f2);text-decoration:underline;text-underline-offset:3px}.showall[hidden]{display:none}@media(pointer:coarse){.showall{min-height:44px}}
-/* With a mouse the buttons wait beside the time until the card is pointed at or reached by keyboard. They never cover the title, and a download stays in sight. */
-.meta:has(>.own){position:relative}.meta>.own{position:absolute;right:0;top:0;z-index:3;display:flex;gap:var(--g2);padding-left:10px;background:var(--bg);opacity:0}.panel:is(:hover,:focus-within) .own{opacity:1}
+/* With a mouse the buttons wait beside the time until the card is pointed at or reached by keyboard. Without room there they get a line of their own (low) and always show, so they never cover any text. */
+.meta>.own{display:flex;flex-wrap:wrap;gap:var(--g1) 6px;margin-left:auto;opacity:0;pointer-events:none}.meta>.own.low{margin-left:0}.panel:is(:hover,:focus-within) .own,.own.low{opacity:1;pointer-events:auto}.own .mark{min-height:28px;margin:0;padding:0 8px}.own select.mark{width:82px;padding:0 4px}
 /* A light runs along the outline while the thread's machine is on. */
 .ring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 12px);pointer-events:none}.ring rect{x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);fill:none;stroke:light-dark(#4d8500,#a6e22e);stroke-width:4;stroke-dasharray:9 91}
 /* The sign under a robot whose thread's context is nearly full. */
@@ -546,7 +546,9 @@ const LETTERS={C:".######.|########|###...##|##......|##......|##......|###...##
 const plain=(t,max=1e9)=>{const f=String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
 const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
 // What the person has to do: a question, else a request, else the opening.
-const asks=t=>{const p=String(t||"").split(/\n(?=\s*(?:[-*]|\d+\.)\s)|\n\s*\n/).flatMap(sentences),q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i.test(x))||"",320)};
+const ASK=/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i;
+// The question or request in a reply. A list after "Tell me which:" belongs to that line; other list items stand alone.
+const asks=t=>{const b=String(t||"").replace(/```[\s\S]*?```/g," ").split(/\n(?=\s*(?:[-*]|\d+\.)\s)|\n\s*\n/),p=[],item=x=>/^\s*(?:[-*]|\d+\.)\s+(.*)/s.exec(x||"")?.[1].trim();for(let n=0;n<b.length;n++){const run=[];if(/:\W*$/.test(b[n]))while(item(b[n+1+run.length]))run.push(item(b[n+1+run.length]));if(run.length&&(ASK.test(sentences(b[n]).pop())||/^[a-z].*\?$/s.test(run.at(-1)))){p.push(...sentences(b[n]+" "+run.join("; ")));n+=run.length}else p.push(...sentences(b[n]))}const q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>ASK.test(x))||"",320)};
 const need=t=>asks(t)||plain(sentences(t).slice(0,2).join(" "),320);
 // Something to install or try: a link the plugin kept (0.7), one in the last reply, or word that a file is attached in the thread.
 const FILE=/\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i;
@@ -767,7 +769,8 @@ const shut=new Set(),past=new Set(),whole=new Set();
 // "Show more" is there only when a part of the card is cut, which depends on its width. A closed section can't be measured, so its cards stay as they were.
 const moreText=(t,mid)=>{const b=el("button",{type:"button",className:"showall",hidden:true}),say=()=>{const on=whole.has(t.id);mid.classList.toggle("all",on);b.textContent=on?"Show less":"Show more";b.ariaExpanded=String(on);b.ariaLabel=`${b.textContent}: ${t.title}`};
   b.addEventListener("click",()=>{whole.has(t.id)?whole.delete(t.id):whole.add(t.id);say();findCuts()});say();return b};
-const findCuts=()=>{const cut=[...document.querySelectorAll(".showall")].filter(b=>b.parentNode.offsetHeight).map(b=>[b,b.parentNode.classList.contains("all")||[...b.parentNode.children].some(p=>p.scrollHeight>p.clientHeight+2&&p.localName==="p")]);for(const[b,is]of cut)b.hidden=!is};
+const findCuts=()=>{const owns=[...document.querySelectorAll(".meta>.own")].filter(o=>o.offsetHeight).map(o=>[o,o.offsetTop>=o.previousElementSibling.offsetTop+o.previousElementSibling.offsetHeight]);for(const[o,is]of owns)o.classList.toggle("low",is);
+  const cut=[...document.querySelectorAll(".showall")].filter(b=>b.parentNode.offsetHeight).map(b=>[b,b.parentNode.classList.contains("all")||[...b.parentNode.children].some(p=>p.scrollHeight>p.clientHeight+2&&p.localName==="p")]);for(const[b,is]of cut)b.hidden=!is};
 const checklist=(t,steps,n)=>{
   const item=s=>el("li",{className:s.s,textContent:s.t}),done=steps.filter(s=>s.s==="done"),last=done.pop(),keep=(d,set,on)=>{d.addEventListener("toggle",()=>d.open===on?set.add(t.id):set.delete(t.id));return d};
   return keep(el("details",{className:"steps",open:!shut.has(t.id)},el("summary",{textContent:`${n} of ${steps.length} steps done`}),
