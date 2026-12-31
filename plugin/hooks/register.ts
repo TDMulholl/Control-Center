@@ -22,6 +22,12 @@ const POLL_FOR_MS = 60 * 60_000
 const SLOW_POLL_MS = 5 * 60_000
 const SLOW_POLL_FOR_MS = 12 * 60 * 60_000
 let lastPollAt = 0
+// While a usage limit holds work, Claude takes no turns, so an hour after the last one nothing would be left to pass on what
+// the person presses. So it goes on listening until shortly after the reset. Listening uses no tokens.
+const AFTER_RESET_MS = 15 * 60_000
+let limitUntil = 0
+export const listenUntil = (turnAt: number, resetAt: number): number =>
+  Math.max(turnAt + POLL_FOR_MS, Math.min(resetAt && resetAt + AFTER_RESET_MS, turnAt + SLOW_POLL_FOR_MS))
 // Catches changes that happen without a turn, such as a thread resolved by hand.
 const REFRESH_MS = 5 * 60_000
 const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
@@ -58,6 +64,8 @@ const handoffText = (note: unknown): string => {
 // is learned: "refused" is how many were on when Claude refused one more, "worked" the most that were seen on together.
 export type Limit = { worked: number; refused: number; at: string }
 const LIMIT_CODE = 'init_container_limit'
+// Claude's 5-hour or weekly usage limit. Claude goes on by itself after the reset, unless the person turned that off.
+const USAGE_CODE = 'rate_limited'
 // How long a report that a machine is on is believed, and how old a refusal can be to still tell the count.
 const COUNT_FOR_MS = 15 * 60_000
 const REFUSED_FOR_MS = 5 * 60_000
@@ -159,6 +167,17 @@ function fit(rows: Rec[]): Rec[] {
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
 const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i
 
+// When a usage limit resets, and whether Claude goes on by itself then. Once it did, or without a time, it does not.
+function usageStop(card: Rec): Rec {
+  const at = new Date((Number(card.limit_resets_at) || NaN) * 1000)
+  const resetsAt = isNaN(at.getTime()) ? '' : at.toISOString()
+  return { resetsAt, goesOn: !!resetsAt && card.resolved !== true && String(card.resumes_at_reset ?? card.follows_limit_auto_continue) === 'true' }
+}
+
+// The latest reset that a stopped thread waits for, or 0.
+export const pausedUntil = (rows: Rec[], now: number): number =>
+  Math.max(0, ...rows.map(r => obj(r.error)).filter(e => e.goesOn === true).map(e => Date.parse(str(e.resetsAt))).filter(at => at > now))
+
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
 // "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
@@ -182,7 +201,7 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       if (card.tool !== 'update_memory' && str(card.text)) out.event ??= { at, text: clip(str(card.text), 300) }
     } else if (card.kind === 'error') {
       // Such as Claude's limit for tasks at the same time, which leaves the thread's state at working.
-      out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
+      out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300), ...(card.code === USAGE_CODE ? usageStop(card) : {}) }
     } else if (card.kind === undefined && body.startsWith(NUDGE.slice(0, 40))) {
       // The plugin's own message to go on. Something happened, but Claude said nothing.
       out.event ??= { at, text: '' }
@@ -314,7 +333,7 @@ async function readDoc($: EngineInterface, path: string): Promise<{ head: Rec; d
 async function checkRequest($: EngineInterface): Promise<void> {
   const now = await $.clock.now()
   const quiet = now - lastTurnAt
-  if (quiet > SLOW_POLL_FOR_MS || (quiet > POLL_FOR_MS && now - lastPollAt < SLOW_POLL_MS)) return
+  if (quiet > SLOW_POLL_FOR_MS || (now > listenUntil(lastTurnAt, limitUntil) && now - lastPollAt < SLOW_POLL_MS)) return
   lastPollAt = now
   // First and by itself, so that a rename or a move that fails can't hold it up.
   await sendStarts($).catch(() => undefined)
@@ -786,10 +805,11 @@ export async function report($: EngineInterface): Promise<string> {
       if (old) raw.push(old)
     }
   }
+  limitUntil = Math.max(limitUntil, pausedUntil(raw, nowMs))
   await merge($, path, async exists => {
     const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (chat !== undefined) data.chat = chat
-    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(lastTurnAt + POLL_FOR_MS).toISOString() } }
+    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
@@ -825,6 +845,7 @@ export async function reading($: EngineInterface): Promise<string> {
   if (now - lastReadingAt < READING_MS) return 'too soon'
   lastReadingAt = now
   const { rateLimits } = await $.session.usage()
+  for (const l of rateLimits) if (l.percentUsed >= 100) limitUntil = Math.max(limitUntil, Date.parse(l.resetsAt ?? '') || 0)
   const self = obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr)
   const used = obj(obj(self.external_metadata).usage)
   const row: Rec = { at: new Date(now).toISOString(), project: projectId, limits: rateLimits.map(l => ({ kind: l.kind, used: l.percentUsed, resetsAt: l.resetsAt ?? '' })) }
@@ -909,7 +930,7 @@ function read($: EngineInterface): void {
 }
 
 async function refresh($: EngineInterface): Promise<void> {
-  if ((await $.clock.now()) - lastTurnAt <= POLL_FOR_MS) await report($)
+  if ((await $.clock.now()) <= listenUntil(lastTurnAt, limitUntil)) await report($)
 }
 
 function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
