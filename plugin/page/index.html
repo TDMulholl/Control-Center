@@ -2212,7 +2212,7 @@ const chore=(t,critical)=>{
     return links||size>SHORT?is([7,links,size],links?`${some(links,"link")} to check`:"a longer reply to read",head):is([6,at],"a short reply to read",head)};
   const r=own();return critical.has(t.id)&&r.rank[0]>0?{...r,rank:[0,...r.rank],why:"critical, "+r.why}:r};
 const seed=({s,name,level,isBare})=>{const at=when(s.at),x={id:s.id,key:s.id+s.title+s.text,s,name,isBare};
-  return level===0?{...x,rank:[0,isBare?10:4,at],why:isBare?"critical spark without details":"critical spark, not started",head:s.title}:isBare&&level<3?{...x,rank:[10,level,at],why:PRI_WORD[level]+" priority",head:s.title}:null};
+  return level===0?{...x,rank:[0,isBare?10:4,at],why:isBare?"critical spark without details":"critical spark, not started",head:s.title}:isBare&&level<3?{...x,rank:[10,level,at],why:"no details yet, "+PRI_WORD[level]+" priority",head:s.title}:null};
 const PRI_WORD=["critical","high","normal"];
 const sorted=list=>list.sort((a,b)=>{for(let n=0;n<Math.max(a.rank.length,b.rank.length);n++){const d=(a.rank[n]||0)-(b.rank[n]||0);if(d)return d}return 0});
 const isUrgent=x=>x.rank[0]<4,isExtra=x=>x.rank[0]===10;
