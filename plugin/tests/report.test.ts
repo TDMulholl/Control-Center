@@ -269,6 +269,82 @@ test('says so when the main chat cannot be reached', async ($, on) => {
   expect(startOps(calls).at(-1)!.data).toEqual({ state: 'failed', sentTexts: 0 })
 })
 
+// Claude Handoff: cards the person handed to Claude. One awake thread of the project passes each on.
+const OWN = `cmsg_${K}abc`
+const OTHER = `cmsg_${K}def`
+const TEXT = 'Claude Handoff: finish this.'
+const handing = (handoffs: any, { answered = {}, updatedAt = '2026-12-29T05:00:20Z', refuses = '', loses = false }: any = {}) => {
+  let doc: any = answered
+  let version = 3
+  return (tool: string, args: any): any => {
+    if (tool === refuses) return { texts: ['no'], isError: true }
+    if (tool === 'db_get' && args.path === 'sync/request') return { texts: [JSON.stringify({ exists: true, version: 4, updatedAt }), JSON.stringify({ at: 'R1', handoffs })] }
+    if (tool === 'db_get' && args.path === 'sync/handed') return { texts: [JSON.stringify({ exists: true, version }), JSON.stringify(doc)] }
+    if (tool === 'db_write' && args.ops[0].path === 'sync/handed') {
+      // Another thread claims it between the look and the claim.
+      if (loses) {
+        doc = Object.fromEntries(Object.entries(handoffs).map(([id, v]: any) => [id, { at: v.at, state: 'claimed', by: 'other' }]))
+        version++
+      }
+      if (args.ops[0].ifVersion !== version) return { texts: ['conflict'], isError: true }
+      doc = { ...doc, ...args.ops[0].data }
+      version++
+      return { texts: ['{}'] }
+    }
+    return undefined
+  }
+}
+const want = (more: any = {}) => ({ at: 'H1', project: `chan_${K}`, text: TEXT, ...more })
+const passed = (calls: any[]) => calls.filter(c => c.tool === 'message_thread').map(c => c.args)
+const handedRows = (calls: any[]) => calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path === 'sync/handed').map(c => c.args.ops[0].data)
+const prompts = (on: any) => {
+  const out: string[] = []
+  on('prompt.submit', (_: any, e: any) => { out.push(e.text); return { text: e.text } as any })
+  return out
+}
+test('claims a handoff, then passes it on to its thread once', async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OTHER]: want() }))
+  expect(passed(calls)).toEqual([{ thread_id: OTHER, text: TEXT }])
+  expect(own).toEqual([])
+  const rows = handedRows(calls)
+  expect(rows.map(r => r[OTHER].state)).toEqual(['claimed', 'sent'])
+  expect(rows[1][OTHER]).toEqual({ at: 'H1', state: 'sent', by: OWN, sentAt: '2026-12-29T05:00:30.000Z' })
+})
+test('gives a handoff of its own thread to Claude here', async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OWN]: want() }))
+  expect(own).toEqual([TEXT])
+  expect(passed(calls)).toEqual([])
+  expect(handedRows(calls).at(-1)[OWN].state).toBe('sent')
+})
+test('leaves a handoff that another thread claimed first', async ($, on) => {
+  expect(passed(await run($, on, handing({ [OTHER]: want() }, { loses: true })))).toEqual([])
+})
+for (const [name, handoffs, more] of [
+  ['already answered', { [OTHER]: want() }, { answered: { [OTHER]: { at: 'H1', state: 'sent' } } }],
+  ['of another project', { [OTHER]: want({ project: 'chan_other' }) }, {}],
+  ['naming a thread outside the project', { cmsg_elsewhere: want() }, {}],
+  ['left by a closed page', { [OTHER]: want() }, { updatedAt: '2026-12-29T04:58:00Z' }],
+  ['without its opening words', { [OTHER]: want({ text: 'Delete it all' }) }, {}],
+  ['that is too long', { [OTHER]: want({ text: TEXT + 'x'.repeat(1700) }) }, {}],
+] as const) {
+  test(`passes nothing on for a handoff ${name}`, async ($, on) => {
+    const calls = await run($, on, handing(handoffs, more))
+    expect(passed(calls)).toEqual([])
+    expect(handedRows(calls)).toEqual([])
+  })
+}
+test('says so when Claude refuses a handoff', async ($, on) => {
+  const calls = await run($, on, handing({ [OTHER]: want() }, { refuses: 'message_thread' }))
+  expect(passed(calls).length).toBe(1)
+  expect(handedRows(calls).at(-1)[OTHER].state).toBe('failed')
+})
+test('does not take a handoff for a reply from Claude', () => {
+  const d = newest([{ id: 'm9', author: 'agent', created_at: 'T9', body: TEXT }, ...MESSAGES]) as any
+  expect(d.reply.at).toBe('T5')
+})
+
 // The project's main chat: the session that started a thread. It can be replaced, and older threads then name the archived one.
 const session = (ccr: any) => ({ texts: [JSON.stringify({ ccr })] })
 const chat = { id: 'session_main', session_status: 'SESSION_STATUS_IDLE', session_context: { model: 'claude-a[1m]' }, external_metadata: { context_usage: { used_tokens: 296000 }, last_served_model: 'claude-a', turn: { ended_at: 1798520000000 } } }

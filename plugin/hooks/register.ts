@@ -35,6 +35,10 @@ const MAX_PARENTS = 10
 const START_FOR_MS = 2 * 60_000
 const MAX_START_TEXTS = 5
 const MAX_START_TEXT = 1_700
+// Every handoff message opens with these words, so that it is not taken for a reply from Claude.
+const HANDOFF = 'Claude Handoff:'
+// How long to wait for Claude here to take a handoff. One that is busy takes it after its turn.
+const TAKE_MS = 5_000
 let lastTurnAt = 0
 let seenRequest: string | undefined
 // Usage readings: at most one a minute, and one row per session for every 5 minutes.
@@ -91,7 +95,7 @@ export function newest(messages: Rec[]): Rec {
     } else if (card.kind === 'error') {
       // Such as Claude's limit for tasks at the same time, which leaves the thread's state at working.
       out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
-    } else if (card.kind === undefined && body) {
+    } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
       out.reply ??= { at, text: clip(body, 3000) }
       const file = FILE.exec(body)
       if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
@@ -221,7 +225,8 @@ async function checkRequest($: EngineInterface): Promise<void> {
   lastPollAt = now
   // First and by itself, so that a rename or a move that fails can't hold it up.
   await sendStarts($).catch(() => undefined)
-  const { data } = await readDoc($, 'sync/request')
+  const { head, data } = await readDoc($, 'sync/request')
+  await sendHandoffs($, str(head.updatedAt) || str(data.at), obj(data.handoffs)).catch(() => undefined)
   const at = str(data.at)
   const isNew = seenRequest !== undefined && at !== seenRequest
   seenRequest = at
@@ -268,6 +273,40 @@ async function sendStarts($: EngineInterface): Promise<void> {
     return
   }
   await finish({ state: 'sent' })
+}
+
+// Cards the person moved to Claude Handoff: {thread id: {at, project, text}}. Any awake thread of the project can pass one
+// on, which also wakes a thread whose machine is off. The first to claim it in sync/handed sends it, and nothing is tried
+// again after a claim. The page makes that document before it asks, so a claim always has a version to check.
+async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec): Promise<void> {
+  const age = (await $.clock.now()) - Date.parse(savedAt)
+  if (!projectId || !ownThread || !(age <= START_FOR_MS)) return
+  for (const [id, value] of Object.entries(handoffs)) {
+    const want = obj(value)
+    const [at, text] = [str(want.at), str(want.text)]
+    if (!at || want.project !== projectId || !id.startsWith(projectId.replace(/^chan_/, 'cmsg_')) || !text.startsWith(HANDOFF) || text.length > MAX_START_TEXT) continue
+    if (!(await claimHandoff($, id, at))) continue
+    const sentAt = new Date(await $.clock.now()).toISOString()
+    const state = await handOver($, id, text).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
+    await merge($, 'sync/handed', async () => ({ [id]: { at, state, by: ownThread, sentAt } })).catch(() => undefined)
+  }
+}
+
+// Threads of every project share the document, so a refused write may only mean that another card was answered.
+async function claimHandoff($: EngineInterface, id: string, at: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { head, data } = await readDoc($, 'sync/handed')
+    if (typeof head.version !== 'number' || head.exists !== true || obj(data[id]).at === at) return false
+    const ops = [{ op: 'merge', path: 'sync/handed', data: { [id]: { at, state: 'claimed', by: ownThread } }, ifVersion: head.version }]
+    if (await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops }).then(() => true, () => false)) return true
+  }
+  return false
+}
+
+// Claude lets a thread message any thread but its own, so its own gets the text as a prompt from this plugin.
+async function handOver($: EngineInterface, id: string, text: string): Promise<void> {
+  if (id !== ownThread) await call($, 'hearthbot', 'message_thread', { thread_id: id, text })
+  else await Promise.race([$.prompt.submit({ text }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
 }
 
 // How large the project's main chat is and when it was last used, which decides what starting a thread costs.
