@@ -11,6 +11,13 @@ Versions are the page's. The plugin version is named where it changed.
 
 Plugin 0.22.0 ships this page.
 
+## 2.13.1
+
+- Editing a spark and changing several at once now use the same priority list as the cards.
+- While you edit a spark, its suggested priority follows what you type. For several sparks, the button shows their level when they share one.
+
+Plugin 0.21.1 ships this page.
+
 ## 2.13
 
 - Sparks have a fourth level, Critical, above High. Only you can set it: the page suggests High at most.
