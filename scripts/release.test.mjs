@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { bump, check, PLACES } from './release.mjs'
+import { bump, check, list, PLACES } from './release.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const SCRIPT = join(ROOT, 'scripts/release.mjs')
@@ -155,6 +155,52 @@ test('accepts Windows line endings', () => {
   for (const file of FILES.filter(f => /\.(md|json|ts|html)$/.test(f))) writeFileSync(join(root, file), read(root, file).replaceAll('\n', '\r\n'))
   assert.deepEqual(check(root), [])
 })
+const LIST = 'limitations.json'
+/** Changes the list of limitations, and its copies too unless told not to. */
+function change(root, make, copies = true) {
+  const data = JSON.parse(read(root, LIST))
+  make(data)
+  writeFileSync(join(root, LIST), JSON.stringify(data))
+  if (copies) list(root)
+}
+test('finds limitations that were not looked at for this version', () => {
+  const root = copy()
+  change(root, d => { d.checked = '1.0' })
+  finds(root, LIST, /checked for 1\.0, expected .*Look through the list/)
+})
+for (const [what, make, words] of [
+  ['a limitation without a title', d => { delete d.items[0].title }, /: no title$/],
+  ['a limitation with an empty text', d => { d.items[0].what = ' ' }, /: no what$/],
+  ['an unknown severity', d => { d.items[0].severity = 'huge' }, /: unknown severity huge$/],
+  ['an unknown cause', d => { d.items[0].cause = 'moon' }, /: unknown cause moon$/],
+  ['an unknown group', d => { d.items[0].group = 'odd' }, /: unknown group odd$/],
+  ['a date that is none', d => { d.items[0].found = 'today' }, /: found should be a date/],
+  ['an id used twice', d => { d.items[1].id = d.items[0].id }, /: the id is used twice$/],
+  ['one that is both open and fixed', d => { d.fixed.push({ id: d.items[0].id, title: 'x', version: '1.0' }) }, /: is both open and fixed$/],
+]) {
+  test(`finds ${what} in the limitations`, () => {
+    const root = copy()
+    change(root, make, false)
+    finds(root, LIST, words)
+  })
+}
+for (const file of ['plugin/page/index.html', 'LIMITATIONS.md']) {
+  test(`finds limitations in ${file} that differ from the list, and list brings them over`, () => {
+    const root = copy()
+    change(root, d => { d.items[0].title = 'Said </script> $& & <b>' }, false)
+    finds(root, file, /differ from limitations\.json\. Run: node scripts\/release\.mjs list/)
+    list(root)
+    assert.deepEqual(check(root), [])
+    assert.doesNotMatch(read(root, 'plugin/page/index.html'), /Said <\/script>/)
+  })
+}
+test('the list command updates the copies', () => {
+  const root = copy()
+  change(root, d => { d.items.pop() }, false)
+  execFileSync(process.execPath, [join(root, 'scripts/release.mjs'), 'list'], { encoding: 'utf8' })
+  assert.deepEqual(check(root), [])
+})
+
 test('skips binary files', () => {
   const root = copy()
   writeFileSync(join(root, 'x.bin'), `\0${['a', 'mail.net'].join('@')}`)
@@ -179,6 +225,8 @@ const snapshot = root => FILES.map(file => readFileSync(join(root, file), 'latin
 test('bump updates every place and passes the check', () => {
   const root = copy()
   bump(root, NEXT.page, NEXT.plugin, 'each robot costs $& less.')
+  finds(root, LIST, new RegExp(`expected ${NEXT.page}\\.`))
+  change(root, d => { d.checked = NEXT.page })
   assert.deepEqual(check(root), [])
   for (const { file, pattern, kind, count } of PLACES) {
     const found = [...read(root, file).matchAll(new RegExp(pattern.source, 'gm'))].map(m => m[2])
@@ -203,6 +251,7 @@ test('a patch without news keeps the description and leaves the changelog line t
   const patch = `${major}.${minor}.${Number(manifest.version.split('.')[2]) + 1}`
   bump(root, '98.1.2', patch)
   assert.equal(JSON.parse(read(root, MANIFEST)).description, manifest.description)
+  change(root, d => { d.checked = '98.1.2' })
   assert.deepEqual(check(root), ['CHANGELOG.md: the newest section has no "- " line saying what changed'])
 })
 for (const [why, words, ...args] of [

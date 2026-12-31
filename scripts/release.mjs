@@ -1,5 +1,6 @@
 // Checks a release for mistakes, and raises the version everywhere. It uses only what comes with Node.
 //   node scripts/release.mjs check
+//   node scripts/release.mjs list, after a change to limitations.json
 //   node scripts/release.mjs bump <page version> <plugin version> ["what is new"]
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from 'node:fs'
@@ -36,7 +37,7 @@ const PRIVATE = {
 }
 
 /** The files git has or would add, or all of them outside a repository. */
-function list(root) {
+function filesIn(root) {
   if (!existsSync(join(root, '.git'))) return readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => !f.isDirectory()).map(f => relative(root, join(f.parentPath, f.name)).replaceAll('\\', '/'))
   const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0')
   return listed.filter(f => f && lstatSync(join(root, f), { throwIfNoEntry: false }))
@@ -54,13 +55,89 @@ function textOf(path) {
 
 function privateDetails(root) {
   const kinds = text => Object.entries(PRIVATE).filter(([, pattern]) => pattern.test(text)).map(([what]) => what)
-  return list(root).flatMap(file => [
+  return filesIn(root).flatMap(file => [
     ...kinds(file).map(what => `${dirname(file)}: a file name looks like a private ${what}`),
     ...textOf(join(root, file)).split('\n').flatMap((line, i) => kinds(line).map(what => `${kinds(file).length ? dirname(file) : file}:${i + 1}: looks like a private ${what}`)),
   ])
 }
 
 const reader = root => file => readFileSync(join(root, file), 'utf8').replaceAll('\r\n', '\n')
+
+const LIST = 'limitations.json'
+const READABLE = 'LIMITATIONS.md'
+const PAGE = 'plugin/page/index.html'
+const LEVELS = {
+  critical: "You lose data, private details get out, or the page can't be used.",
+  high: 'You could miss something that needs you, or Claude could do something you did not want.',
+  medium: 'Something is wrong or missing, but you can see it or work around it.',
+  low: 'Small, rare or cosmetic.',
+}
+const GROUPS = { 'no-tokens': ['Without tokens, at a usage limit', 'What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.'] }
+const CAUSES = { ours: 'Control Center', Claude: 'Claude or the browser', choice: 'Made this way on purpose' }
+const INLINE = /(<script type="application\/json" id="limlist">)[^]*?(?=<\/script>)/
+const isLate = problem => problem.startsWith(`${LIST}: checked for`)
+
+/** The list as the page holds it: one item on each line, and nothing in it can end the script element. */
+function inline({ checked, items, fixed }) {
+  const rows = all => all.map(x => JSON.stringify(x)).join(',\n')
+  return `{"checked":${JSON.stringify(checked)},"items":[\n${rows(items)}\n],"fixed":[${rows(fixed)}]}`.replaceAll('<', '\\u003c')
+}
+
+/** The list for people to read on GitHub. */
+function readable({ checked, items }) {
+  const safe = text => text.replace(/[<>&*_`[\]$\\]/g, c => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : `\\${c}`))
+  const cap = text => text[0].toUpperCase() + text.slice(1)
+  const one = (x, extra = []) => [`### ${safe(x.title)}`, '', safe(x.what), '', ...extra,
+    ...(x.around ? [`- **What you can do:** ${safe(x.around)}`] : []), ...(x.fix ? [`- **Possible fix:** ${safe(x.fix)}`] : []),
+    `- **Who can fix it:** ${CAUSES[x.cause]}`, `- **Area:** ${safe(x.area)}`, '']
+  const levels = Object.keys(LEVELS)
+  const count = level => items.filter(x => x.severity === level).length
+  const out = ['# Known limitations', '', "What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.", '',
+    `Checked for version ${checked}. ${items.length} in all: ${levels.map(l => `${count(l)} ${l}`).join(', ')}.`, '', `<!-- Made from ${LIST}. Change that file, then run: node scripts/release.mjs list -->`, '']
+  for (const [level, means] of Object.entries(LEVELS)) {
+    const own = items.filter(x => x.severity === level && !x.group)
+    if (own.length) out.push(`## ${cap(level)}`, '', means, '', ...own.flatMap(x => one(x)))
+  }
+  for (const [group, [title, means]] of Object.entries(GROUPS)) {
+    const own = levels.flatMap(l => items.filter(x => x.group === group && x.severity === l))
+    if (own.length) out.push(`## ${title}`, '', means, '', ...own.flatMap(x => one(x, [`- **Severity:** ${x.severity}`])))
+  }
+  return out.join('\n')
+}
+
+/** Everything wrong with the list itself. */
+function listMistakes(data) {
+  const problems = []
+  const say = (id, what) => problems.push(`${LIST}: ${id}: ${what}`)
+  const need = (x, fields) => { for (const field of fields) if (typeof x[field] !== 'string' || !x[field].trim()) say(x.id, `no ${field}`) }
+  const seen = new Set()
+  for (const x of data.items) {
+    need(x, ['id', 'severity', 'area', 'title', 'what', 'cause', 'found'])
+    if (seen.has(x.id)) say(x.id, 'the id is used twice')
+    seen.add(x.id)
+    if (x.severity && !Object.hasOwn(LEVELS, x.severity)) say(x.id, `unknown severity ${x.severity}`)
+    if (x.cause && !Object.hasOwn(CAUSES, x.cause)) say(x.id, `unknown cause ${x.cause}`)
+    if (x.group !== undefined && !Object.hasOwn(GROUPS, x.group)) say(x.id, `unknown group ${x.group}`)
+    if (x.found && !/^\d{4}-\d\d-\d\d$/.test(x.found)) say(x.id, 'found should be a date, such as 2026-12-31')
+  }
+  for (const x of data.fixed) {
+    need(x, ['id', 'title', 'version'])
+    if (seen.has(x.id)) say(x.id, 'is both open and fixed')
+  }
+  return problems
+}
+
+/** Writes the list of limitations into the page, and into a file to read on GitHub. */
+export function list(root) {
+  const read = reader(root)
+  const data = JSON.parse(read(LIST))
+  const problems = listMistakes(data)
+  if (problems.length) throw new Error(problems.join('\n'))
+  const page = read(PAGE)
+  if (!INLINE.test(page)) throw new Error(`${PAGE}: has no place for the limitations`)
+  writeFileSync(join(root, PAGE), page.replace(INLINE, (_, tag) => tag + inline(data)))
+  writeFileSync(join(root, READABLE), readable(data))
+}
 
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
@@ -90,6 +167,13 @@ function mistakes(read) {
 
   for (const [file, data] of [[MANIFEST, manifest], [MARKET, entry]])
     for (const [key, value] of Object.entries(NAMES)) if (data[key] !== value) problems.push(`${file}: ${key} must stay "${value}"`)
+  const limits = JSON.parse(read(LIST))
+  const wrong = listMistakes(limits)
+  problems.push(...wrong)
+  if (limits.checked !== page) problems.push(`${LIST}: checked for ${limits.checked}, expected ${page}. Look through the list, then change it`)
+  const differ = file => problems.push(`${file}: the limitations differ from ${LIST}. Run: node scripts/release.mjs list`)
+  if (INLINE.exec(read(PAGE))?.[0].replace(/^[^>]*>/, '') !== inline(limits)) differ(PAGE)
+  if (!wrong.length && read(READABLE) !== readable(limits)) differ(READABLE)
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
   return problems
 }
@@ -128,7 +212,7 @@ export function bump(root, page, plugin, news = '') {
   const line = said && `- ${said[0].toUpperCase()}${said.slice(1)}.\n\n`
   texts.set(CHANGELOG, read(CHANGELOG).replace(/^## /m, () => `## ${page}\n\n${line}Plugin ${plugin} ships this page.\n\n## `))
 
-  const problems = mistakes(read).filter(p => said || p !== NO_CHANGES)
+  const problems = mistakes(read).filter(p => !isLate(p) && (said || p !== NO_CHANGES))
   if (problems.length) throw new Error(problems.join('\n'))
   for (const [file, text] of texts) writeFileSync(join(root, file), text)
 }
@@ -143,10 +227,11 @@ function main([command, ...args]) {
   if (command === 'bump') {
     if (args.length > 3) throw new Error('Put what is new in quotes')
     bump(root, ...args)
-    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, then run the check.`)
+    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, then run the check.`)
     return
   }
-  if (command !== 'check') throw new Error('Use: node scripts/release.mjs check, or bump <page version> <plugin version> ["what is new"]')
+  if (command === 'list') return list(root)
+  if (command !== 'check') throw new Error('Use: node scripts/release.mjs check, list, or bump <page version> <plugin version> ["what is new"]')
   const problems = check(root)
   if (problems.length) throw new Error(problems.join('\n'))
   console.log('No release mistakes found.')
