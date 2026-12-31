@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 71 in all: 0 critical, 4 high, 27 medium, 40 low.
+Checked for version 2.28. 70 in all: 0 critical, 4 high, 23 medium, 43 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -537,51 +537,29 @@ What does not work, or misleads, while the 5-hour or weekly limit is used up. Ev
 
 ### No thread or main chat works until the limit resets
 
-Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings &gt; General, and the page does not know when it is.
+Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings &gt; General. Such a thread should then show under Failed; this was not tried.
 
 - **Severity:** medium
 - **What you can do:** Write your answers anyway. They wait for the reset.
 - **Who can fix it:** Claude or the browser
 - **Area:** Usage limits
 
-### A thread paused by the usage limit shows as Failed
-
-It lands under Failed or stopped with an alert, as if it needs you, although Claude goes on by itself after the reset. A thread you handed off leaves "with Claude" the same way. The card does not always say why, or when it goes on.
-
-- **Severity:** medium
-- **What you can do:** If the reason names a usage limit, or the usage screen says 100%, leave the thread alone until the reset.
-- **Possible fix:** Show it under Working as paused, with the time it goes on. Claude's own message holds the reset time, which the plugin leaves out today.
-- **Who can fix it:** Control Center
-- **Area:** Statuses
-
 ### Start, Hand off and Combine make no thread until the reset
 
-The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The page does not say that it will wait. Hand off at least warns that the limit is reached; Start gives no warning.
+The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The buttons say Line up, and the spark says when it starts. All of it then starts at about the same time.
 
-- **Severity:** medium
-- **What you can do:** Press it once and leave it. It should start after the reset.
-- **Possible fix:** Say "Lined up, starts after 7:00 AM" with the real time.
+- **Severity:** low
+- **What you can do:** Press it once and leave it. Line up a few things, not everything.
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
-### A spark started at the limit looks lost after 15 minutes
+### Hours into a limit the buttons may stop reaching Claude
 
-It says "No thread found yet" and offers Copy again and Not started, while the request may still be waiting in the main chat. Starting it again could make two threads.
+The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Sync now, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
 
-- **Severity:** medium
-- **What you can do:** Wait until a few minutes after the reset before you press either one.
-- **Possible fix:** Count the 15 minutes from the reset.
-- **Who can fix it:** Control Center
-- **Area:** Sparks
-
-### About an hour into a limit the buttons stop reaching Claude
-
-The plugin itself needs no tokens, but it listens for only about an hour after a thread's last turn, and at the limit no thread has turns. After that Sync now, Start, Hand off, Rename, Resolved, Release, Bring back and the retries for the task limit find nobody awake, and statuses and usage stay as they were.
-
-- **Severity:** medium
-- **What you can do:** Write a message in any thread of that project. Claude refuses it for now, but it should wake the plugin for about an hour.
-- **Possible fix:** Let the plugin go on listening until the reset. It is not known whether Claude keeps the machine on that long.
-- **Who can fix it:** Control Center
+- **Severity:** low
+- **What you can do:** Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.
+- **Who can fix it:** Claude or the browser
 - **Area:** Plugin
 
 ### "Spark:" in a main chat is not saved until the reset
@@ -600,5 +578,14 @@ You can't tell the page to start something after the reset, tonight or in a set 
 - **Severity:** low
 - **What you can do:** Ask a thread, before the limit, to schedule its own work.
 - **Possible fix:** A "run later" list that the plugin passes to Claude's scheduled tasks. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Usage limits
+
+### With usage credits on, buttons may say Line up while Claude still works
+
+The page takes a reading of 100% as the limit. It can't see whether you pay for usage beyond it, so it says that work waits when it may start at once.
+
+- **Severity:** low
+- **What you can do:** Press the button anyway. The request goes out the same way.
 - **Who can fix it:** Control Center
 - **Area:** Usage limits

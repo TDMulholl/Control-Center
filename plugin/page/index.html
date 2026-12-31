@@ -375,11 +375,9 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"limit-needs-awake-thread","severity":"medium","area":"Task limit","title":"Releases and retries need an awake thread in the same project","what":"A thread stopped by the task limit is tried again, and Release and Bring back work, only while another thread of its project is awake with plugin 0.34 or newer. Otherwise the thread shows under Failed as before.","around":"Release something in another project, or write in the thread again.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-unproven","severity":"low","area":"Task limit","title":"Automatic retries and making room are not yet seen in real use","what":"Release works in real use. Bring back, the retry of a thread that the limit stopped, and archiving by itself when it is full have only run in tests. That the freed room lets a refused thread start is likely, not proven.","cause":"Claude","found":"2026-12-31"},
 {"id":"long-replies-shortened","severity":"low","area":"Data","title":"Many long replies in one project are shortened","what":"A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, so \"Read long replies\" doesn't apply to them until there is room.","around":"Resolve threads you no longer need.","fix":"Save each thread's reply in a document of its own.","cause":"Claude","found":"2026-12-31"},
-{"id":"limit-work-stops","severity":"medium","area":"Usage limits","title":"No thread or main chat works until the limit resets","what":"Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings > General, and the page does not know when it is.","around":"Write your answers anyway. They wait for the reset.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
-{"id":"limit-shown-as-failed","severity":"medium","area":"Statuses","title":"A thread paused by the usage limit shows as Failed","what":"It lands under Failed or stopped with an alert, as if it needs you, although Claude goes on by itself after the reset. A thread you handed off leaves \"with Claude\" the same way. The card does not always say why, or when it goes on.","around":"If the reason names a usage limit, or the usage screen says 100%, leave the thread alone until the reset.","fix":"Show it under Working as paused, with the time it goes on. Claude's own message holds the reset time, which the plugin leaves out today.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
-{"id":"limit-start-waits","severity":"medium","area":"Sparks","title":"Start, Hand off and Combine make no thread until the reset","what":"The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The page does not say that it will wait. Hand off at least warns that the limit is reached; Start gives no warning.","around":"Press it once and leave it. It should start after the reset.","fix":"Say \"Lined up, starts after 7:00 AM\" with the real time.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
-{"id":"limit-spark-looks-lost","severity":"medium","area":"Sparks","title":"A spark started at the limit looks lost after 15 minutes","what":"It says \"No thread found yet\" and offers Copy again and Not started, while the request may still be waiting in the main chat. Starting it again could make two threads.","around":"Wait until a few minutes after the reset before you press either one.","fix":"Count the 15 minutes from the reset.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
-{"id":"limit-nobody-awake","severity":"medium","area":"Plugin","title":"About an hour into a limit the buttons stop reaching Claude","what":"The plugin itself needs no tokens, but it listens for only about an hour after a thread's last turn, and at the limit no thread has turns. After that Sync now, Start, Hand off, Rename, Resolved, Release, Bring back and the retries for the task limit find nobody awake, and statuses and usage stay as they were.","around":"Write a message in any thread of that project. Claude refuses it for now, but it should wake the plugin for about an hour.","fix":"Let the plugin go on listening until the reset. It is not known whether Claude keeps the machine on that long.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
+{"id":"limit-work-stops","severity":"medium","area":"Usage limits","title":"No thread or main chat works until the limit resets","what":"Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings > General. Such a thread should then show under Failed; this was not tried.","around":"Write your answers anyway. They wait for the reset.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
+{"id":"limit-start-waits","severity":"low","area":"Sparks","title":"Start, Hand off and Combine make no thread until the reset","what":"The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The buttons say Line up, and the spark says when it starts. All of it then starts at about the same time.","around":"Press it once and leave it. Line up a few things, not everything.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
+{"id":"limit-nobody-awake","severity":"low","area":"Plugin","title":"Hours into a limit the buttons may stop reaching Claude","what":"The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Sync now, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.","around":"Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-main-chat-spark","severity":"low","area":"Sparks","title":"\"Spark:\" in a main chat is not saved until the reset","what":"There Claude itself saves the spark, which takes a reply. On the Sparks page and in a thread it takes no tokens.","around":"Add sparks on the Sparks page.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-no-run-later","severity":"low","area":"Usage limits","title":"Nothing can be planned for a chosen time","what":"You can't tell the page to start something after the reset, tonight or in a set order. Work sent during a limit goes on in the order Claude picks, and all at about the same time.","around":"Ask a thread, before the limit, to schedule its own work.","fix":"A \"run later\" list that the plugin passes to Claude's scheduled tasks. Not tested.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
 {"id":"machine-on-first","severity":"medium","area":"Cards","title":"Urgent cards can be below others when their machine is off","what":"From 2.28 threads whose machine is on come first in every section. So a thread that waited over 24 hours, hit the task limit, has a build over 2 hours or is a handoff that was not sent can be further down when its machine is off. A machine that is on without a report in the last 15 minutes counts as off.","around":"Scroll past the cards with a lit pad: the most urgent of the rest come next.","fix":"Keep the urgent cards above the ones that are on.","cause":"choice","found":"2026-12-31"},
@@ -387,17 +385,21 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"alike-only-sparks-page","severity":"low","area":"Sparks","title":"Alike sparks are framed only on the Sparks page","what":"The Sparks section of the main page shows them apart, and a group never spans two projects.","around":"Open the Sparks page.","cause":"choice","found":"2026-12-31"},
 {"id":"release-safe-is-a-guess","severity":"medium","area":"Task limit","title":"\"Safe to release\" goes by a thread's last report","what":"The list can't see files that a thread changed and never saved or pushed. It judges resolved threads by that alone, and idle ones by their steps, their last reply and 30 quiet minutes.","around":"Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-all-none-awake","severity":"low","area":"Task limit","title":"Releasing every thread of a project leaves nobody to bring them back","what":"Bring back needs an awake thread in the same project. After Release all there may be none.","around":"Unarchive one of the threads in Claude and write in it.","fix":"Leave one awake thread on in each project.","cause":"ours","found":"2026-12-31"},
-{"id":"release-all-open-page","severity":"low","area":"Task limit","title":"Release all stops when the page is closed","what":"The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.","around":"Open Release agents again and press Release all.","cause":"choice","found":"2026-12-31"}
-],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"}]}</script>
+{"id":"release-all-open-page","severity":"low","area":"Task limit","title":"Release all stops when the page is closed","what":"The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.","around":"Open Release agents again and press Release all.","cause":"choice","found":"2026-12-31"},
+{"id":"limit-credits","severity":"low","area":"Usage limits","title":"With usage credits on, buttons may say Line up while Claude still works","what":"The page takes a reading of 100% as the limit. It can't see whether you pay for usage beyond it, so it says that work waits when it may start at once.","around":"Press the button anyway. The request goes out the same way.","cause":"ours","group":"no-tokens","found":"2026-12-31"}
+],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
+{"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
+{"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"}]}</script>
 <script type="module">{
 // Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw, machines:{thread id:{is:"connected"|"disconnected", at, active:lastActivity then}} (0.15.1)}
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14), after: as in a spark (2.28)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "prefs/sparks" = {order:[project ids], empty until one is moved, wide:{project id: number of columns from 2, or "full"}, loose: alike sparks are not grouped (2.27)}: the project boxes on the Sparks page. Its own document, because older pages write the whole of prefs/view (2.17)
 // "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, apart:[words by which it is not put with alike sparks (2.27)], state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "prefs/reading" = {keep: characters of a reply the plugin saves, 3000, 6000 or 12000} (0.33). By itself, because an older page open elsewhere writes prefs/more without what it doesn't know
+// A spark started while a usage limit was reached also has after: when that limit resets, and Claude can begin (2.28)
 // "limits/<id>" = a limitation that a thread found after this version: {severity, area, title, what, cause, found, around?, fix?, group?}, as in limitations.json
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
@@ -570,7 +572,7 @@ const fresh=at=>Date.now()-new Date(at)<15*6e4;
 const machineSaid=t=>{const m=projects.find(p=>p.id===t.p.id)?.machines?.[t.id];return m?.is==="disconnected"&&m.active===t.lastActivity?"off":m?.is==="connected"&&fresh(m.at)?"on":""};
 // How full a thread's context is, once that is worth a warning. A finished thread needs none.
 const contextOf=t=>{const n=t.resolved?0:projects.find(p=>p.id===t.p.id)?.contexts?.[t.id]?.full;return n>=75?n:0};
-const machineOf=t=>machineSaid(t)||(!t.resolved&&t.state==="working"&&!limited(t)&&fresh(projects.find(p=>p.id===t.p.id)?.checkedAt)?"on":"off");
+const machineOf=t=>machineSaid(t)||(!t.resolved&&t.state==="working"&&!limited(t)&&!paused(t)&&fresh(projects.find(p=>p.id===t.p.id)?.checkedAt)?"on":"off");
 // Power climbs the cable, goes behind the name plate, then spreads across the pad.
 const CUES={
   pad:[6,(R,on,n)=>{const p=n%8-4;R(3,0,30,1,on?"#eaffb0":"#7d8794");R(1,1,34,2,on?"#a6e22e":"#4a5464");R(3,3,30,1,on?"#5f8f0c":"#333b47");
@@ -727,8 +729,12 @@ const read=(r,state)=>{
   i.doing=plain(r.doing,160);if(state==="failed"||state==="stopped")i.reason=why(r.end,state);
   i.file=fileOf(r);if(i.file?.u&&i.sum)i.sum.links=i.sum.links.filter(l=>l.u!==i.file.u);
   i.job=job(i);
-  // The newest thing in the thread is Claude's task limit: nothing has run since.
-  const e=r.error;if(e?.code==="init_container_limit"&&![r.ask,r.reply,r.status,r.card,r.event].some(x=>x&&new Date(x.at)>new Date(e.at)))i.limitAt=e.at;
+  // The newest thing in the thread is a limit of Claude's: nothing has run since. One that a usage limit pauses keeps what the person writes.
+  const e=r.error,last=e&&!e.resolved&&![e.goesOn?null:r.ask,r.reply,r.status,r.card,r.event].some(x=>x&&new Date(x.at)>new Date(e.at));
+  if(last&&e.code==="init_container_limit")i.limitAt=e.at;
+  // A 5-hour or weekly limit. Claude goes on by itself after the reset, which plugins before 0.39 don't pass on.
+  if(last&&e.code==="rate_limited"){if(e.goesOn===true&&Date.parse(e.resetsAt)){i.pausedAt=e.at;i.pausedTill=e.resetsAt}
+    if(i.reason)i.reason="Hit a usage limit"+(e.goesOn?", and did not go on after the reset. Write in the thread to go on.":e.goesOn===false?". It won't go on by itself, so write in the thread after the reset.":". Claude normally goes on by itself after the reset. If it doesn't, write in the thread.")}
   return i};
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
 const JOB="(?:builds?|ci|checks?|workflows?|github actions?|actions? runs?|deploy(?:ment|s)?|pipelines?|tests?|compil\\w+|jobs?|runs?)";
@@ -765,6 +771,14 @@ const UNSTARTED=/\bnothing(?: has|(?:'|’)s) (?:been )?started\b|\b(?:haven|has
 const unstarted=t=>{const i=t.info;return!!i?.raw&&!i.steps?.length&&!i.question&&!!i.lastAt&&!(new Date(i.since)>new Date(i.lastAt))&&UNSTARTED.test(i.text)};
 // Claude still calls a thread working when its task limit kept the turn from starting.
 const limited=t=>!t.resolved&&!!t.info?.limitAt;
+// A usage limit stopped it, and Claude goes on by itself. That can take a few minutes after the reset, so it has failed only after 15.
+// Claude calls such a thread failed. One that it calls working again has gone on, once the reset is over. A question that is still open comes first.
+const PAUSE_OVER=9e5,stopAsks=t=>!t.resolved&&!!t.info?.pausedTill&&!!t.info.question&&!(new Date(t.info.since)>new Date(t.info.askedAt)),paused=t=>{const n=Date.now()-Date.parse(t.info?.pausedTill);return!t.resolved&&!stopAsks(t)&&n<(t.state==="working"?0:PAUSE_OVER)};
+// When the usage limits that are reached now reset, or 0: by the last reading, or by a thread that was stopped after it.
+const fullNow=()=>[["five_hour","5-hour"],["seven_day","weekly"]].map(([k,name])=>{const l=readings.findLast(x=>x.limits.some(l=>l.kind===k))?.limits.find(l=>l.kind===k);return{name,at:l?.used>=100&&Date.parse(l.resetsAt)||0}}).filter(l=>l.at>Date.now());
+const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<(readings.at(-1)?.ms||0))).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
+// Kept with what is asked for while a limit is reached: Claude can begin only then.
+const afterNow=()=>{const at=fullTill();return at?{after:new Date(at).toISOString()}:{}};
 // Claude's limit on machines that are on at once. The plugin learns it and tries stopped threads again; it has the same waits.
 const ROOM_FROM="0.34.0",FULL_GAPS=[5,10,20,40,60],ROOM_GAPS=[0,2,5,10,20,30],GIVE_UP=432e5,LET_WAIT=6e4;
 let limit={},inQueue={},released={};const letting=new Map();// thread id to what was asked for it here: {at, to, sure}
@@ -782,7 +796,7 @@ const nth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In line.":nth(n+1)+" in line."};
 const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
 const kind=t=>{
-  const b=limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
+  const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
@@ -843,7 +857,7 @@ const newer=(a,b)=>!!a&&!!b&&new Date(a)>new Date(b);
 const handAt=t=>{const h=more.handoffs[t.id],a=handed?.[t.id];return!h||h.pending?"":h.grew?new Date(new Date(h.at)-3e5).toISOString():h.pasted?t.info?.byHand&&!(new Date(t.info.since)<new Date(h.at)-6e5)?t.info.since:h.pasted:a?.at===h.at&&(a.state==="sent"||a.state==="unsure"&&t.state==="working"&&newer(t.lastActivity,h.at))?a.sentAt||h.at:""};
 // "undo", "send", "asleep", "bad", "unsure", "quiet" (no sign that Claude started) or "sent".
 const handPhase=t=>{const h=more.handoffs[t.id],a=handed?.[t.id],age=Date.now()-new Date(h.at);
-  if(h.pending)return"undo";const from=handAt(t);if(from)return t.state!=="working"&&!newer(t.info?.lastAt,from)&&Date.now()-new Date(h.grew?h.at:from)>HAND_QUIET?"quiet":"sent";
+  if(h.pending)return"undo";const from=handAt(t);if(from)return t.state!=="working"&&!paused(t)&&!fullTill()&&!newer(t.info?.lastAt,from)&&Date.now()-new Date(h.grew?h.at:from)>HAND_QUIET&&!(Date.now()-new Date(h.after)<PAUSE_OVER)?"quiet":"sent";
   if(h.asleep)return"asleep";if(a?.at!==h.at)return age<HAND_WAIT?"send":"bad";return a.state==="claimed"?age<HAND_WAIT*2?"send":"unsure":a.state==="unsure"?"unsure":"bad"};
 // The person wrote in the thread after the handoff, or marked its result reviewed.
 const handOver=(t,from)=>!t.info?.byHand&&newer(t.info?.since,from)||newer(reviewed[t.id],from);
@@ -860,7 +874,7 @@ const handing=t=>{
   const from=handAt(t);
   // Not sent: whatever happens in the thread now is not about the handoff.
   if(!from)return handPhase(t)==="send"||!(handOver(t,h.at)||newer(i?.lastAt,h.at)||newer(i?.askedAt,h.at)||newer(i?.limitAt,h.at)||b==="failed"&&newer(t.lastActivity,h.at));
-  if(handOver(t,from))return false;if(limited(t))return!newer(i.limitAt,!h.pasted&&!h.grew&&handed?.[t.id]?.triedAt||from);
+  if(handOver(t,from))return false;if(paused(t))return true;if(limited(t))return!newer(i.limitAt,!h.pasted&&!h.grew&&handed?.[t.id]?.triedAt||from);
   // The message reaches a stopped thread before its machine is up again.
   if(b==="failed")return!(newer(t.lastActivity,from)&&Date.now()-new Date(from)>HAND_BOOT);if(b==="working")return true;
   return i?!(newer(i.askedAt,from)||newer(i.lastAt,from))||b!=="waiting"&&!!jobOf(t):!(new Date(t.lastActivity)-new Date(from)>6e4)};
@@ -908,7 +922,7 @@ const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastA
 const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
 const RANK={
   waiting:t=>{const at=+new Date(since(t));return unstarted(t)?[3,-at]:Date.now()-at>864e5?[0,at]:[1,-share(t),at]},
-  working:t=>{const n=share(t);return inLine(t)?[3.5,+new Date(inQueue[t.id]?.since||t.info.limitAt)]:building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)&&!handing(t)?[4]:n<0?[2]:[1,-n]},
+  working:t=>{const n=share(t);return paused(t)?[3.6,-new Date(t.lastActivity)]:inLine(t)?[3.5,+new Date(inQueue[t.id]?.since||t.info.limitAt)]:building(t)?[stuck(t)?0:3,+new Date(jobSince(t.info))]:unstarted(t)&&!handing(t)?[4]:n<0?[2]:[1,-n]},
   review:t=>{const i=t.info||{};return[unstarted(t)?3:i.todo&&!OFFER.test(i.todo)?0:i.file&&i.file.at===i.lastAt?1:2,+new Date(since(t))]},
   failed:t=>{const n=share(t);return limited(t)?[0,+new Date(t.info.limitAt)]:n<0?[2]:n<1?[1,-n]:[3]},
   idle:t=>[unstarted(t)?3:isNew(t,idleFrom||more.idleAt)?0:t.info?.raw&&left(t.info)?1:2],
@@ -961,13 +975,14 @@ const card=(t,shown)=>{
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
-  const when=hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:more.compact||phone.matches?"not confirmed":"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?(more.compact||phone.matches?"with Claude ":"with Claude for ")+span(handAt(t)):more.compact||phone.matches?"sent":"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"&&inLine(t)?"waiting for room "+span(i.limitAt):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const till=k==="working"&&paused(t)&&(!hand||hand==="sent")?Date.parse(i.pausedTill):0;
+  const when=till?till>Date.now()?"paused until "+until(till):"goes on any minute":hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:more.compact||phone.matches?"not confirmed":"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?(more.compact||phone.matches?"with Claude ":"with Claude for ")+span(handAt(t)):more.compact||phone.matches?"sent":fullTill()?"lined up, starts "+startsAt():"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"&&inLine(t)?"waiting for room "+span(i.limitAt):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
   const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
-  const say=k==="snoozed"||hand==="quiet"||k==="working"&&inLine(t)?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
+  const say=k==="snoozed"||hand==="quiet"||till||k==="working"&&inLine(t)?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
   const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
   const links=i.sum?.links.length?el("div",{className:"links"},...i.sum.links.map(l=>el("a",{href:l.u,target:"_blank",rel:"noopener",textContent:l.t}))):null;
   const twice=(e,text)=>{if(e&&show&&now&&text===now.t)e.classList.add("rep");return e};// also in the checklist, so hidden while that is open
-  const told=hand&&hand!=="sent"&&line({asleep:"Why:",bad:"Why:",unsure:"Look first:",quiet:"Look first:"}[hand]||"Next:",{undo:undoing.get(t.id)?.why?undoing.get(t.id).why+" Nothing is sent until you choose.":"Claude finishes this alone and asks for your review.",send:"A thread in "+t.p.name+" passes it on. This takes up to 20 seconds.",asleep:"No thread in "+t.p.name+" was used in the last hour, so none can pass it on.",bad:"No thread in "+t.p.name+" could pass it on.",unsure:"open the thread to see whether Claude has it.",quiet:"open the thread to see whether Claude has it."}[hand]),facts=hand==="quiet"?[]
+  const told=hand&&hand!=="sent"&&line({asleep:"Why:",bad:"Why:",unsure:"Look first:",quiet:"Look first:"}[hand]||"Next:",{undo:undoing.get(t.id)?.why?undoing.get(t.id).why+" Nothing is sent until you choose.":"Claude finishes this alone and asks for your review.",send:"A thread in "+t.p.name+" passes it on. This takes up to 20 seconds.",asleep:"No thread in "+t.p.name+" was used in the last hour, so none can pass it on."+(fullTill()?" You can paste it now: Claude keeps it and starts "+startsAt()+".":""),bad:"No thread in "+t.p.name+" could pass it on.",unsure:"open the thread to see whether Claude has it.",quiet:"open the thread to see whether Claude has it."}[hand]),facts=hand==="quiet"?[]
     :k==="snoozed"?[line("Was:",S.find(s=>s[0]===state(t))[1].toLowerCase()),line("About:",i.question||(state(t)==="waiting"?i.need:i.sum?.lead)||i.last)]
     :k==="waiting"?[line("Needs:",i.question||i.event||i.need||i.last||(now?"your go-ahead for: "+now.t:"a reply. Open the thread to see what it asked.")),
       i.question&&i.options?.length?el("ul",{className:"pick"},...i.options.map((o,n)=>el("li",{className:n===i.pick?"rec":"",textContent:n===i.pick?o+" (recommended)":o}))):null,
@@ -977,6 +992,7 @@ const card=(t,shown)=>{
       links]
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
     :k==="failed"?[line("Reason:",limited(t)?"Claude was at its limit for tasks at the same time, so this did not start. Open the thread and send your message again.":i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t),limited(t)&&line("You asked:",i.ask)]
+    :till?[line("Paused:",till>Date.now()?`a usage limit is reached. Claude goes on by itself after the reset (${until(till)}), so there is nothing you need to do.`:"the usage limit has reset. Claude goes on by itself, usually within a few minutes."),show&&now&&twice(line("Stopped at:",now.t),now.t),line("You asked:",i.ask)]
     :k==="working"&&inLine(t)?[line("Waiting for room:",placeText(t.id)+" "+nextTry(t.id)),line("You asked:",i.ask)]
     :k==="working"&&show&&now&&i.doing?[twice(line("Step:",now.t),now.t),line("Now:",i.doing)]:[];
   const head=el("div",{className:"head"},el("div",{className:"name"},el("a",{className:"go",href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),moreRead&&pen(t),toProject(t.p.id,t.p.name)),el("p",{className:"meta"},more.compact&&el("span",{className:"who",textContent:nameOf(t.id)}),el("span",{className:["asleep","bad","unsure","quiet"].includes(hand)||k==="waiting"&&Date.now()-new Date(since(t))>864e5||k==="build"&&stuck(t)?"late":k==="build"&&!moved?"job":"",textContent:when})));
@@ -1255,7 +1271,7 @@ const draw=()=>{
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],handing(t)&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
@@ -1452,7 +1468,7 @@ const keeper=t=>reports(t)&&lined().some(([id,q])=>(q.project||id)===t.p.id)&&!p
 // Which part of the list a thread that is on belongs to, and why: "safe" to release, "check" first, or "keep" because it is at work.
 const partOf=t=>{
   const k=group(t),i=t.info,active=ago(t.lastActivity);
-  if(t.state==="working"&&!limited(t)||k==="working"&&!limited(t)||asking(t,"off")==="busy")return["keep",building(t)?"A build is running":"At work, active "+active,"working"];
+  if(t.state==="working"&&!limited(t)||k==="working"&&!limited(t)||asking(t,"off")==="busy")return["keep",paused(t)?"Paused by a usage limit, goes on by itself":building(t)?"A build is running":"At work, active "+active,"working"];
   if(["resolved","idle"].includes(k)&&keeper(t))return["check","Restarts threads that wait for room",k];
   if(k==="resolved")return["safe","Done, last active "+active,k];
   if(k==="idle"){const why=!moreRead?"Still loading":i?.question?"Has a question for you":state(t)==="failed"?"Stopped before it finished":!i?.raw?"No report on what's left":new Date(i.since||0)>new Date(i.lastAt||0)?"Your last message has no reply yet":unstarted(t)?"Not started yet":left(i)?"Has steps left":isNew(t,idleFrom||more.idleAt)?"Has a reply you haven't seen":Date.now()-new Date(t.lastActivity)<REST?"Active "+active:"";return why?["check",why,k]:["safe","Nothing left to do, active "+active,k]}
@@ -1463,7 +1479,7 @@ const useRow=(t,isOff,[part,why,k]=[])=>{
   const note={ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase]||(!letting.has(t.id)&&isOff&&released[t.id].state==="failed"?"Claude refused to bring it back.":phase!=="done"&&!can?`Needs an awake thread in ${t.p.name}`:"");
   const li=el("li",{},s&&statusChip(s[3],s[2]),el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · ${isOff?`${released[t.id].by==="line"?"Archived by itself to make room":"Released"} ${ago(released[t.id].at)}`:why}`}),note&&el("p",{className:"note",textContent:note})));
   if(phase==="ask"||!can)return li;
-  if(sureOf===t.id&&!isOff)li.append(el("div",{className:"ask"},el("p",{textContent:"Stop it? Work it hasn't saved may be lost."}),btn("Stop and release","y",()=>askRelease([t],"off",true)),btn("Keep it on","n",()=>{sureOf="";drawRoom();$("using").querySelector(`[data-f="r${t.id}"]`)?.focus()})));
+  if(sureOf===t.id&&!isOff)li.append(el("div",{className:"ask"},el("p",{textContent:paused(t)?"Stop it? It may not go on after the reset.":"Stop it? Work it hasn't saved may be lost."}),btn("Stop and release","y",()=>askRelease([t],"off",true)),btn("Keep it on","n",()=>{sureOf="";drawRoom();$("using").querySelector(`[data-f="r${t.id}"]`)?.focus()})));
   else li.append(btn(isOff?"Bring back":"Release","r",()=>{if(isOff||part!=="keep")return askRelease([t],isOff?"on":"off");sureOf=t.id;drawRoom();$("using").querySelector(`[data-f="n${t.id}"]`)?.focus()}));
   return li};
 const statusChip=(text,c)=>{const e=el("span",{className:"stat"},el("i"),text);e.style.setProperty("--c",`var(--${c})`);return e};
@@ -1596,11 +1612,14 @@ const HAND_FROM="0.20.0";// the first plugin that can pass a handoff on
 const dropHand=id=>{
   const b=undoing.get(id);undoing.delete(id);if(b){b.ids.delete(id);b.ids.size?b.show():b.end()}
   const{[id]:was,...handoffs}=more.handoffs;more={...more,handoffs};return was};
+// Once a limit is reached, work can still be asked for: Claude keeps the request and begins after the reset.
+const afterAt=at=>`after ${new Date(at).toDateString()===new Date().toDateString()?"":"the reset, "}${until(at)}`,startsAt=()=>{const at=fullTill();return at?afterAt(at):""};
 // Why more work now is likely to hit a usage limit, or "".
 const tight=()=>{
+  if(fullTill()){const full=fullNow().map(l=>l.name);return full.length>1?"Your 5-hour and weekly limits are reached.":full.length?`Your ${full[0]} limit is reached.`:"A usage limit is reached."}
   for(const[k,name,most]of[["five_hour","5-hour",80],["seven_day","weekly",90]]){
     const f=forecast(k);if(!f||f.over)continue;const back=f.reset?`, and resets ${until(f.reset)}.`:".";
-    if(f.used>=100)return`Your ${name} limit is reached${back}`;if(f.used>=most)return`Your ${name} limit is ${Math.round(f.used)}% used${back}`;
+    if(f.used>=most)return`Your ${name} limit is ${Math.round(f.used)}% used${back}`;
     if(f.full&&f.full<f.reset&&f.full-Date.now()<36e5)return`At this pace your ${name} limit runs out in ${inside(f.full)}${back}`}
   return""};
 // A message with a note field, for a handoff that can still be undone. It goes by itself, unless "hold" is set or a note was begun.
@@ -1613,9 +1632,9 @@ const askNote=({note="",hint="Add a note (optional)",hold,yes="Send now",no="Und
   $("toasts").append(node);wait();return{p,end}};
 // One message for the cards handed off together.
 const handBatch=(list,note,why,had)=>{
-  const find=id=>projects.flatMap(p=>p.threads).find(t=>t.id===id),b={why,had,ids:new Set(list.map(t=>t.id)),
-    show:()=>{const ts=[...b.ids].map(find).filter(Boolean);ask.p.textContent=(why?why+" ":"")+`${why?"Hand":"Handing"} ${ts.length===1?`"${ts[0].title}"`:ts.length+" threads"} to Claude${why?"?":"."}`}},
-    ask=askNote({note,hold:!!why,yes:why?"Hand off anyway":"Send now",go:text=>{const ids=[...b.ids];for(const id of ids)undoing.delete(id);passOn(ids,text)},undo:()=>{for(const id of[...b.ids])undoHand(id)}});
+  const at=startsAt(),find=id=>projects.flatMap(p=>p.threads).find(t=>t.id===id),b={why,had,ids:new Set(list.map(t=>t.id)),
+    show:()=>{const ts=[...b.ids].map(find).filter(Boolean);ask.p.textContent=(why?why+" ":"")+(at?`Line up ${ts.length===1?`"${ts[0].title}"`:ts.length+" threads"} for Claude? ${ts.length===1?"It starts":"They start"} ${at}.`:`${why?"Hand":"Handing"} ${ts.length===1?`"${ts[0].title}"`:ts.length+" threads"} to Claude${why?"?":"."}`)}},
+    ask=askNote({note,hold:!!why,yes:at?`Line ${list.length>1?"them":"it"} up`:why?"Hand off anyway":"Send now",go:text=>{const ids=[...b.ids];for(const id of ids)undoing.delete(id);passOn(ids,text)},undo:()=>{for(const id of[...b.ids])undoHand(id)}});
   b.end=ask.end;for(const id of b.ids)undoing.set(id,b);b.show()};
 // The card of one that did not arrive can be in a closed section, so a message says it too, once.
 const sending=new Set();
@@ -1641,7 +1660,7 @@ const handOff=(...ts)=>{
   saveMore();draw();if(asked)askSync().catch(()=>{})};
 const passOn=async(ids,note)=>{
   ids=ids.filter(id=>more.handoffs[id]);if(!ids.length)return;for(const id of ids)sending.add(id);const at=new Date().toISOString();
-  more={...more,handoffs:{...more.handoffs,...Object.fromEntries(ids.map(id=>[id,{at,...note?{note}:{},...more.handoffs[id].busy?{busy:true}:{}}]))}};saveMore();draw();
+  more={...more,handoffs:{...more.handoffs,...Object.fromEntries(ids.map(id=>[id,{at,...afterNow(),...note?{note}:{},...more.handoffs[id].busy?{busy:true}:{}}]))}};saveMore();draw();
   // A plugin claims it by the version of this document, so it has to be there first.
   try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
   // An unanswered request is taken back, so that it can't be sent late.
@@ -1651,7 +1670,7 @@ const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({p
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
 $("handgo").addEventListener("click",()=>{const ts=projects.flatMap(p=>p.threads).filter(t=>chosen.has(t.id));choose(false);handOff(...ts)});
 drawChoosing=()=>{const n=chosen.size;$("handbar").hidden=!choosing;$("several").ariaPressed=String(choosing);$("several").textContent=choosing?"Stop selecting":"Select several";$("handbar").firstChild.textContent=n?`${n} selected${n===HAND_MOST?", the most at once":""}`:`Select up to ${HAND_MOST} threads to hand to Claude together.`;$("handgo").hidden=!n;$("handgo").textContent=`Hand off ${n} to Claude`};
-const pasteHand=t=>{const at=new Date().toISOString();const note=more.handoffs[t.id]?.note;copyFor({project:t.p.id},handText(note),"the thread");dropHand(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at,...note?{note}:{}}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
+const pasteHand=t=>{const at=new Date().toISOString();const note=more.handoffs[t.id]?.note;copyFor({project:t.p.id},handText(note),"the thread");dropHand(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at,...afterNow(),...note?{note}:{}}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
 const setMove=(t,to)=>{
   if(to==="handoff")return handOff(t);
   const from=group(t),wasSending=more.handoffs[t.id]&&handPhase(t)==="send";dropHand(t.id);
@@ -1892,7 +1911,7 @@ const add=(project,words)=>{const now=Date.now(),id="page-"+now.toString(36)+Mat
   return put(id,{...titled(words),kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
 // The sparks that share this one's thread, with itself. They start, wait and go back together.
 const isMate=(a,b)=>!!a.group&&a.group===b.group&&a.startedAt===b.startedAt,mates=s=>s.group?sparks().filter(x=>x.state!=="waiting"&&isMate(x,s)):[s];
-const back=s=>{const at=phase(s);if(s.hand&&["send","sent","unsure"].includes(at))tellHand(`"${s.title}" is back in the list, but Claude may still get it. If its thread appears, stop it there.`);for(const m of mates(s)){const{startedAt,thread,twins,by,sent,group,hand,...x}=m;put(m.id,{...x,state:"waiting"})}};
+const back=s=>{const at=phase(s);if(s.hand&&["send","sent","unsure"].includes(at))tellHand(`"${s.title}" is back in the list, but Claude may still get it. If its thread appears, stop it there.`);for(const m of mates(s)){const{startedAt,after,thread,twins,by,sent,group,hand,...x}=m;put(m.id,{...x,state:"waiting"})}};
 const remove=async list=>{picked.clear();for(const s of list)stay(s.id);const ok=await Promise.all(list.map(s=>put(s.id,null))),gone=list.filter((_,n)=>ok[n]);if(gone.length)say(gone.length>1?`Deleted ${gone.length} sparks.`:`Deleted "${gone[0].title}".`,()=>{for(const s of gone)put(s.id,s)})};
 
 // ---- Starting one, and finding its thread
@@ -1900,12 +1919,14 @@ const threadsOf=id=>projects?.find(p=>p.id===id)?.threads||[],threadBy=id=>(proj
 const nameFor=id=>everyProject().find(p=>p.id===id)?.name||"Another project";
 const copy=(s,text=sparkText(s),where=nameFor(s.project)+"'s chat")=>{const shut=()=>{const box=el("textarea",{readOnly:true,value:text,rows:9,ariaLabel:"Text to copy"}),d=el("dialog",{id:"copier",ariaLabel:"Copy this text"},el("h2",{textContent:"Copy this text"}),el("p",{textContent:`The browser didn't allow copying. Copy the text here, then paste it in ${where} and send it.`}),box,el("div",{className:"ends"},btn("Done","",()=>d.close())));
     d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();box.select()};
-  try{navigator.clipboard.writeText(text).then(()=>say(`Copied. Paste it in ${where} and send it.`),shut)}catch{shut()}};
+  try{navigator.clipboard.writeText(text).then(()=>say(`Copied. Paste it in ${where} and send it.`+(startsAt()?` Claude keeps it and starts ${startsAt()}.`:"")),shut)}catch{shut()}};
 tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");return n};copyFor=copy;
 // The robot flickers between the two sizes while it grows.
 const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
+// When Claude can begin on it: at once, or after the reset of a usage limit that was reached before its thread came.
+const canBegin=s=>Math.max(+new Date(s.startedAt),Date.parse(s.after)||0),linedUp=s=>s.state==="starting"&&canBegin(s)>Date.now(),isLate=s=>s.state==="starting"&&Date.now()-canBegin(s)>LATE;
 const begin=s=>{if(s.state==="starting")return copy(s,s.group||s.hand?pasteOf(mates(s)):undefined);
-  const next={...s,state:"starting",startedAt:new Date().toISOString(),...twinsOf(s)};copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
+  const next={...s,state:"starting",startedAt:new Date().toISOString(),after:undefined,...afterNow(),...twinsOf(s)};copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
 // Start without pasting: "starts/<project id>" asks the plugin in any awake thread of that project to send the sparks to its main chat.
 // For an hour after its thread's last turn ("until") such a plugin looks every 15 seconds and reports every 5 minutes.
 const starts=new Map(),queue=new Map(),filing=new Set(),saving=new Set(),WAIT=3e4,GONE=6e4,HOUR=36e5;
@@ -1917,7 +1938,7 @@ const ageOf=r=>Date.now()-new Date(r.at),atWork=r=>r&&(r.state==="asked"&&ageOf(
 const phase=s=>{if(s.state!=="starting"||s.by!=="plugin")return"";if(saving.has(s.id)||queue.get(s.project)?.has(s.id))return"send";
   const r=starts.get(s.project),n=r?.groups?.findIndex(g=>g.sparks.includes(s.id))??-1;if(n<0||r.at<s.startedAt)return s.sent||(Date.now()-new Date(s.startedAt)<GONE*1.5?"send":"bad");
   return r.state==="asked"||r.state==="claimed"?atWork(r)?"send":r.state==="asked"?"bad":"unsure":r.state==="failed"||r.state==="unsure"?n<(r.sentTexts||0)?"sent":r.state==="unsure"&&n===(r.sentTexts||0)?"unsure":"bad":r.state==="withdrawn"?r.why==="asleep"?"asleep":"bad":"sent"};
-const isStuck=s=>["asleep","bad","unsure"].includes(phase(s)),isSlow=s=>phase(s)==="sent"&&Date.now()-new Date(s.startedAt)>GONE;
+const isStuck=s=>["asleep","bad","unsure"].includes(phase(s)),isSlow=s=>phase(s)==="sent"&&Date.now()-canBegin(s)>GONE;
 const later=ms=>setTimeout(()=>{watch();draw()},ms+200);
 // Takes back a request that nobody claimed, so that it can't be sent late, then sends what waited for it.
 const takeBack=async(id,at)=>{try{const ref=db.doc("starts/"+id),r=(await ref.get()).data();if(r?.at===at&&r.state==="asked")await ref.set({...r,state:"withdrawn"})}catch{}};
@@ -1936,7 +1957,7 @@ const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const wan
 const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.title)===alike(s.title)).map(t=>t.id);return twins.length?{twins}:{}};
 // With "group", all of them share one thread, so they go together or not at all.
 const send=async(id,list,group,hand)=>{const at=new Date().toISOString();shown="";
-  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
+  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,after:_a,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...afterNow(),...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
   if(group&&ok.includes(false)){await Promise.all(list.map((s,n)=>ok[n]&&put(s.id,s)));for(const s of list){saving.delete(s.id);lost.set(s.id,{doc:{...s,state:"starting",by:"plugin",group,...hand?{hand}:{}},was:s})}warn();draw();return}
   const q=queue.get(id)||new Set();queue.set(id,q);list.forEach((s,n)=>{saving.delete(s.id);if(ok[n])q.add(s.id)});await file(id);draw()};
 const MOST=6,combine=(list,hand)=>send(list[0].project,list,byWeight(byRank(list))[0].id,hand);
@@ -1949,12 +1970,12 @@ const leaving=new Map();// spark id to the message that can still cancel it
 const stay=id=>{const a=leaving.get(id);if(!a)return;heist?.drop([id]);leaving.delete(id);a.ids.delete(id);a.ids.size?a.show():a.end()};
 const handSparks=(list,one,from)=>{
   list=list.filter(s=>s.state==="waiting"&&!leaving.has(s.id));const n=list.length;if(!n)return;one=one&&n>1;
-  const why=tight(),ids=new Set(list.map(s=>s.id)),bareOf=l=>l.filter(s=>!fullText(s)).length,hold=!!(why||bareOf(list)),drop=()=>{for(const id of ids)leaving.delete(id)},left=()=>sparks().filter(s=>ids.has(s.id)&&s.state==="waiting");
-  const ask=askNote({hint:bareOf(list)?"What should Claude know?":undefined,hold,yes:why?"Hand off anyway":"Send now",no:"Cancel",undo:()=>{heist?.drop(ids);drop();draw()},go:note=>{
+  const why=tight(),at=startsAt(),ids=new Set(list.map(s=>s.id)),bareOf=l=>l.filter(s=>!fullText(s)).length,hold=!!(why||bareOf(list)),drop=()=>{for(const id of ids)leaving.delete(id)},left=()=>sparks().filter(s=>ids.has(s.id)&&s.state==="waiting");
+  const ask=askNote({hint:bareOf(list)?"What should Claude know?":undefined,hold,yes:at?`Line ${n>1?"them":"it"} up`:why?"Hand off anyway":"Send now",no:"Cancel",undo:()=>{heist?.drop(ids);drop();draw()},go:note=>{
     const now=left(),to=new Set(now.map(s=>s.project));drop();if(!now.length)return draw();if(hold)march(now,one&&now.length>1);
     if(one&&now.length>1&&to.size===1)return void combine(now,{note});for(const id of to)send(id,now.filter(s=>s.project===id),undefined,{note})}});
   ask.ids=ids;ask.show=()=>{const l=left(),n=l.length,bare=bareOf(l);if(!n)return;
-    ask.p.textContent=(why?why+" ":"")+`${why?"Hand":"Handing"} ${n>1?`${n} sparks`:`"${l[0].title}"`} to Claude${n>1?one?" as one thread":", one thread each":""}${why?"?":"."}`+(!bare?"":n>1?` ${bare===n?"None of them has any":bare>1?`${bare} of them have no`:"1 of them has no"} details, so Claude makes every choice that you don't note here.`:" It has no details, so Claude makes every choice that you don't note here.")};ask.show();
+    ask.p.textContent=(why?why+" ":"")+`${at?"Line up":why?"Hand":"Handing"} ${n>1?`${n} sparks`:`"${l[0].title}"`} ${at?"for":"to"} Claude${n>1?one?" as one thread":", one thread each":""}${why?"?":"."}`+(at?` ${n>1&&!one?"They start":"It starts"} ${at}.`:"")+(!bare?"":n>1?` ${bare===n?"None of them has any":bare>1?`${bare} of them have no`:"1 of them has no"} details, so Claude makes every choice that you don't note here.`:" It has no details, so Claude makes every choice that you don't note here.")};ask.show();
   for(const s of list)leaving.set(s.id,ask);if(!hold)march(list,one);draw()};
 // Claude, masked, steals the sparks: a grabber pulls them into the workshop on a truck, and it drives off with them at work. In one thread they become one robot.
 const THIEF=(()=>{let n=0;while(hash("claude"+n)%8!==4)n++;return"claude"+n})();
@@ -2000,12 +2021,15 @@ const joining=new Map();// spark id to thread id, while the link is being saved
 // The thread's robot is the spark's, grown up: it keeps the name and the looks.
 const join=(s,t)=>{const all=mates(s).filter(m=>m.state==="starting"&&!joining.has(m.id));for(const m of all)link(m,t);
   if(onSparks())say(all.length>1?`${all.length} sparks have their thread. They are now under Started.`:`"${s.title}" has its thread. It is now under Started.`)};
-const link=(s,t)=>{const{twins,by,sent,...x}=s,first=s.group||s.id;born.set(t.id,first);joining.set(s.id,t.id);more={...more,names:{...more.names,[t.id]:nameOf(first)}};if(s.hand&&!more.handoffs[t.id]&&!t.resolved)more={...more,handoffs:{...more.handoffs,[t.id]:{at:s.startedAt,grew:true,...s.hand.note?{note:s.hand.note}:{}}}};saveMore();trips.set(t.id,["spark",group(t)]);
+const link=(s,t)=>{const{twins,by,sent,after,...x}=s,first=s.group||s.id;born.set(t.id,first);joining.set(s.id,t.id);more={...more,names:{...more.names,[t.id]:nameOf(first)}};if(s.hand&&!more.handoffs[t.id]&&!t.resolved)more={...more,handoffs:{...more.handoffs,[t.id]:{at:s.startedAt,grew:true,...s.hand.note?{note:s.hand.note}:{}}}};saveMore();trips.set(t.id,["spark",group(t)]);
   setTimeout(async()=>{const ok=await put(s.id,{...x,state:"started",thread:t.id});setTimeout(()=>joining.delete(s.id),ok?0:3e4)})};
 
+const stamped=new Set();// sparks whose reset was saved, so that it is saved once
 growUp=()=>{
   const list=sparks();born.clear();for(const s of list)if(s.state==="started")born.set(s.thread,s.group||s.id);for(const[id,t]of joining)born.set(t,list.find(s=>s.id===id)?.group||id);
   if(!moreRead)return;
+  // One asked for shortly before the limit was reached waits for the reset too. One from before the last 5-hour period was lost already.
+  const{after}=afterNow();if(after)for(const s of list)if(s.state==="starting"&&!isStuck(s)&&!joining.has(s.id)&&!stamped.has(s.id+after)&&!(new Date(s.after)>=new Date(after))&&(!isLate(s)||new Date(after)-new Date(s.startedAt)<18e6)){stamped.add(s.id+after);setTimeout(()=>{const now=sparks().find(x=>x.id===s.id);if(now?.state==="starting"&&!joining.has(s.id))put(s.id,{...now,after})})}
   const open=list.filter(s=>s.state==="starting"&&!joining.has(s.id)).sort((a,b)=>new Date(a.startedAt)-new Date(b.startedAt)),taken=new Set(born.keys());if(!open.length)return;
   const all=id=>{const p=projects.find(p=>p.id===id);return(p?.threads||[]).map(t=>({id:t.id,title:t.real||t.title,lastActivity:t.lastActivity,words:JSON.stringify((p.raw||[]).find(x=>x.id===t.id)||"")}))};
   // Codes first, so that two sparks with one title each get their own thread.
@@ -2049,7 +2073,7 @@ const toStart=(s,text,f,now=()=>s)=>{const a=el("a",{className:"mark start",href
 // A link, because it opens the project where the text is pasted.
 const toPaste=(list,f)=>{const n=nameFor(list[0].project),a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(list[0].project),target:"_blank",rel:"noopener",textContent:list.length>1?`Copy ${list.length} to paste`:"Copy to paste",title:`Copies the text and opens ${n}`});a.dataset.f=f;a.addEventListener("click",()=>{copyAll(list);if(f==="cp"&&!$("copier"))toCard(list[0])});return a};
 // "now" gives the spark as it is when the button is pressed.
-const startOf=(s,now=()=>s)=>{if(!awake(s.project))return toStart(s,"Start","go",now);const b=btn("Start","mark start",()=>{const x=now();send(x.project,[x])},"go");b.ariaLabel="Start: "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`;return b};
+const startOf=(s,now=()=>s)=>{const at=startsAt(),word=at?"Line up":"Start";if(!awake(s.project)){const a=toStart(s,word,"go",now);if(at)a.title+=`. Claude starts it ${at}`;return a}const b=btn(word,"mark start",()=>{const x=now();send(x.project,[x])},"go");b.ariaLabel=word+": "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`+(at?`, which starts it ${at}`:"");return b};
 // Hand off is always there: with no thread awake to send it, its text can be copied, as with Start.
 const HANDI=svg("M0 4h4v1H0zM3 2h1v5H3zM4 3h1v3H4zM5 4h1v1H5zM7 1h2v7H7z",16);
 const toHand=(text,go,f,full)=>{const b=btn("","mark hoff"+(full?" full":""),go,f);b.innerHTML=HANDI;b.append(el("span",{textContent:text}));return b};
@@ -2092,13 +2116,13 @@ const packed=(c,list,groups)=>{const seen=new Map();for(const g of groups){const
   const lis=new Set(out);for(const[k,o]of c.packs)if(!lis.has(o.li))c.packs.delete(k);return out};
 const card=(s,main)=>{
   if(!main&&editing===s.id)return el("li",{className:"t ed"},form(s));
-  const begun=s.state==="starting",at=phase(s),late=begun&&!isStuck(s)&&Date.now()-new Date(s.startedAt)>LATE,open=!main&&shown===s.id,flip=()=>{shown=open?"":s.id;draw()};
+  const begun=s.state==="starting",at=phase(s),late=begun&&!isStuck(s)&&isLate(s),open=!main&&shown===s.id,flip=()=>{shown=open?"":s.id;draw()};
   const title=main?el("a",{className:"go",href:"#sparks",textContent:s.title}):btn(s.title,"ti",flip,"ti");if(main)title.addEventListener("click",()=>{shown=s.id});else title.ariaExpanded=String(open);
   const dots=!main&&btn("","quiet mark kdots",flip,"more");if(dots){dots.append(el("i"),el("i"),el("i"));dots.ariaLabel="More for "+s.title;dots.ariaExpanded=String(open)}
   const tick=!main&&picking&&el("input",{type:"checkbox",className:"ck",checked:picked.has(s.id),ariaLabel:"Select "+s.title});if(tick){tick.dataset.f="ck";tick.addEventListener("change",()=>{tick.checked?picked.add(s.id):picked.delete(s.id);draw()})}
   const news=late?threadsOf(s.project).filter(t=>sinceStart(s,t)&&!born.has(t.id)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)):[];
   return el("li",{className:"t"+(leaving.has(s.id)?" off":"")},tick,pic(s,begun?1:0),el("div",{className:"card"},el("div",{className:"name"},title,main&&toProject(s.project,nameFor(s.project))),
-    el("p",{className:"meta"},el("span",{className:"kd"},mark(kindOf(s)[0],14),KIND[kindOf(s)[0]]),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),s.hand&&begun&&!late?el("span",{textContent:"For Claude to finish"}):leaving.has(s.id)&&el("span",{className:"wf",textContent:"Goes to Claude in a moment"})),
+    el("p",{className:"meta"},el("span",{className:"kd"},mark(kindOf(s)[0],14),KIND[kindOf(s)[0]]),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(linedUp(s)?`Lined up${withN(s)}. Starts ${afterAt(canBegin(s))}`:isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),s.hand&&begun&&!late?el("span",{textContent:"For Claude to finish"}):leaving.has(s.id)&&el("span",{className:"wf",textContent:"Goes to Claude in a moment"})),
     late&&news.length&&pick("Its thread: "+s.title,[["","Pick its thread"],...news.map(t=>[t.id,t.title])],"",id=>{const t=threadBy(id);if(t){join(s,t);draw()}},"list"),
     el("div",{className:"acts"},...at==="send"||isStuck(s)&&!main?[]:begun?[isStuck(s)?toPaste(mates(s),"go"):at==="sent"&&!late?isSlow(s)&&openChat(s):toStart(s,"Copy again","go"),btn("Not started","quiet mark",()=>back(s),"no")]:[(main||!picking)&&!leaving.has(s.id)&&startOf(s),(main||!picking)&&!leaving.has(s.id)&&handOf(s),priority(s),dots]),
     open&&!begun&&el("div",{className:"xt"},s.text.trim()&&s.text.trim()!==s.title&&el("p",{className:"say",textContent:s.text.startsWith(s.title)?s.text.slice(s.title.length).trim():s.text}),el("p",{className:"meta",textContent:note(s)}),el("div",{className:"acts"},btn("Edit","quiet mark",()=>{stay(s.id);editing=s.id;draw();document.querySelector("#sparks-view form textarea")?.focus()},"edit"),btn("Delete","quiet mark",()=>remove([s]),"del"),packOf.has(s.id)&&!leaving.has(s.id)&&btn("Take out of group","quiet mark",()=>takeOut(s,packOf.get(s.id)),"out")))))};
@@ -2106,8 +2130,8 @@ const grown=s=>{const all=mates(s),n=all.length,t=threadBy(s.thread),st=t&&S.fin
     el("p",{className:"meta"},el("span",{className:"kd stt",textContent:st?st[1]:"Not on this page now"}),el("span",{className:"age"})),n>1&&el("ul",{className:"also",ariaLabel:"Sparks in this thread"},...all.map(m=>el("li",{textContent:m.title}))),el("div",{className:"acts"},btn(n>1?`Put ${n} back`:"Put back","quiet mark",()=>back(s),"back"))));li.style.setProperty("--c",`var(--${st?st[2]:"idle"})`);return li};
 let refocus=null,used=new Set();
 const keep=(s,view)=>{
-  const key=view+s.id,t=view==="done"&&threadBy(s.thread),src=threadBy(s.from.thread),late=s.state==="starting"&&Date.now()-new Date(s.startedAt)>LATE,ed=view==="page"&&editing===s.id,when=s.state==="waiting"?s.at:s.startedAt;used.add(key);
-  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),awake(s.project),leaving.has(s.id),shown===s.id,view==="page"&&packOf.get(s.id)?.keys,picking&&[picked.has(s.id)],priorityOf(s),late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
+  const key=view+s.id,t=view==="done"&&threadBy(s.thread),src=threadBy(s.from.thread),late=isLate(s),ed=view==="page"&&editing===s.id,when=s.state==="waiting"?s.at:s.startedAt;used.add(key);
+  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),linedUp(s),startsAt(),awake(s.project),leaving.has(s.id),shown===s.id,view==="page"&&packOf.get(s.id)?.keys,picking&&[picked.has(s.id)],priorityOf(s),late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
   if(o?.sig!==sig){const at=o?.node.contains(document.activeElement)&&document.activeElement.dataset.f,node=view==="done"?grown(s):card(s,view==="main");node.dataset.spark=s.id;if(at)refocus=[node,at];o={sig,node};nodes.set(key,o)}
   const age=o.node.querySelector(".age"),a=isNaN(new Date(when))?"":(s.state==="waiting"?"":"started ")+ago(when);if(age&&age.textContent!==a)age.textContent=a;return o.node};
 // Puts the nodes in place without touching the ones that stay, so the focus and typed text hold.
@@ -2204,7 +2228,7 @@ const bubble=id=>{
   for(const e of[starts,del])e.addEventListener("click",()=>settle());
   node.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.stopPropagation();done()}});
   const show=()=>{const x=get(),[k]=kindOf(x);for(const k in boxes){const v=x[k]||"";if(!typed.has(k)&&v!==seen[k]){boxes[k].value=seen[k]=v;fit()}}cats.set(k,ownKind(x));why.textContent=whyOf(x);proj.value=x.project;
-    redo(art,[k,nameOf(id)],()=>[pic(x,0)]);redo(starts,[x,awake(x.project),nameFor(x.project)],()=>[startOf(x,last),handOf(x,last)]);redo(level,[lvOf(x),priorityOf(x),x.title],()=>[priority(x)])};
+    redo(art,[k,nameOf(id)],()=>[pic(x,0)]);redo(starts,[x,startsAt(),awake(x.project),nameFor(x.project)],()=>[startOf(x,last),handOf(x,last)]);redo(level,[lvOf(x),priorityOf(x),x.title],()=>[priority(x)])};
   // Drops what an animation left half done, and what was still to be saved.
   const tidy=()=>{clearTimeout(timer);ed.stop?.();ed.stop=null};
   const ed={id,node:wrap,art,talk,cats,fit,flush,done,show,tidy};show();return ed};
@@ -2258,7 +2282,7 @@ const page=()=>{
   redo(chips,[here.map(id=>[id,nameFor(id),lookOf(id),all.filter(s=>s.project===id).length]),[...F.only]],()=>[["","All projects"],...here.map(id=>[id,nameFor(id)])].map(([id,n])=>{const b=btn("","quiet pchip",()=>{if(!id)F.only.clear();else F.only.has(id)?F.only.delete(id):F.only.add(id);draw()},"p"+id);b.append(...id?[face(id),el("span",{textContent:n}),el("em",{textContent:all.filter(s=>s.project===id).length})]:[n]);b.ariaPressed=String(id?F.only.has(id):!F.only.size);return b}));
   for(const id of picked)if(!all.some(s=>s.id===id))picked.delete(id);
   const ks=all.filter(s=>picked.has(s.id)&&s.state==="waiting"&&!leaving.has(s.id)),isOne=ks.length>1&&ks.every(s=>s.project===ks[0].project),leave=()=>{picking=false;picked.clear()};bulk.hidden=!wait||!picking;
-  redo(bulk,[picking,ks,here.map(nameFor)],()=>[el("b",{textContent:ks.length?`${ks.length} selected`:"Select sparks to start or change them together."}),...ks.length?[el("span",{className:"grp"},el("span",{textContent:"You work on it"}),btn(`Start ${ks.length>1?ks.length+(isOne?" threads":" sparks"):"1 spark"}`,"mark start",()=>{leave();for(const id of new Set(ks.map(s=>s.project)))send(id,ks.filter(s=>s.project===id));several.focus({preventScroll:true})},"bs"),isOne&&toOne(ks,()=>{leave();combine(ks);several.focus({preventScroll:true})})),el("span",{className:"grp h"},el("span",{textContent:"Claude finishes"}),...handsOf(ks,isOne,one=>{leave();handSparks(ks,one);several.focus({preventScroll:true})})),levelsOf(ks),menuFor("Project of the selected sparks",[["","Move to project"],...here.map(id=>[id,nameFor(id)])],v=>{for(const s of ks)put(s.id,{...s,project:v})},"bm"),btn("Delete","quiet mark",()=>remove(ks),"bd")].filter(Boolean):[]]);
+  redo(bulk,[picking,startsAt(),ks,here.map(nameFor)],()=>[el("b",{textContent:ks.length?`${ks.length} selected`:"Select sparks to start or change them together."}),...ks.length?[el("span",{className:"grp"},el("span",{textContent:"You work on it"}),btn(`${startsAt()?"Line up":"Start"} ${ks.length>1?ks.length+(isOne?" threads":" sparks"):"1 spark"}`,"mark start",()=>{leave();for(const id of new Set(ks.map(s=>s.project)))send(id,ks.filter(s=>s.project===id));several.focus({preventScroll:true})},"bs"),isOne&&toOne(ks,()=>{leave();combine(ks);several.focus({preventScroll:true})})),el("span",{className:"grp h"},el("span",{textContent:"Claude finishes"}),...handsOf(ks,isOne,one=>{leave();handSparks(ks,one);several.focus({preventScroll:true})})),levelsOf(ks),menuFor("Project of the selected sparks",[["","Move to project"],...here.map(id=>[id,nameFor(id)])],v=>{for(const s of ks)put(s.id,{...s,project:v})},"bm"),btn("Delete","quiet mark",()=>remove(ks),"bd")].filter(Boolean):[]]);
   const text=refused&&!docs?"Sparks could not be loaded. Reopen this page to try again.":!docs?"Loading sparks…":!wait?begun.length?"":"Nothing started yet. Press Start on a spark to turn it into a thread.":!all.length?EMPTY:!show.length?"No sparks match.":"";line.hidden=!text;if(line.textContent!==text)line.textContent=text;none.hidden=!wait||!docs||!all.length||!!show.length;
   if(!docs)return;
   if(!wait){place(done,begun.slice(0,many).map(s=>keep(s,"done")));return}
