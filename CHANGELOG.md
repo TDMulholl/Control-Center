@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.9
+
+- Start sends a spark to its project's main chat by itself, so there is nothing to paste. It needs a thread in that project that was used in the last hour. Otherwise it copies the text, as before, and the project's box says so.
+- Select several has a Start for all the ticked sparks. Sparks of one project go in one message. The bar now stays in view at the bottom.
+- Each project's box shows how large its main chat is and whether starting is cheap now.
+- A spark says where its start is: sending, waiting for its thread, or not sent, with a way to copy it or put it back.
+
+Plugin 0.17.0 ships this page, sends the start requests and saves each main chat's size.
+
 ## 2.8
 
 - Sparks: ideas, bugs and other work wait as baby robots until you start them, instead of in threads of their own. Their number is the first in the top row and opens the Sparks page.
