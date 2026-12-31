@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.22.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.23.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -39,12 +39,11 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Claude Handoff, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
-- **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself.
-- **Claude Handoff**: you handed the thread to Claude, which finishes it alone. See [Claude Handoff](#claude-handoff).
+- **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Idle and Resolved stay closed** until you open them, even when a thread moves there.
 
@@ -57,8 +56,7 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 | Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
 | Failed or stopped | Stopped by the task limit, longest wait first. Then steps left, the most progress first. Then no checklist. Every step done last |
 | Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
-| Working | Builds over 2 hours. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first. Not started last |
-| Claude Handoff | Not sent or not started. Then builds over 2 hours. Then the most progress first, those without a checklist, and other builds |
+| Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first. Not started last |
 | Idle | New replies, then something outstanding, then the rest. Not started last |
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
@@ -86,9 +84,9 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 - Each report asks about the 30 threads with the latest activity that are not archived. Threads past those count as not reported.
 - With no recent report, a thread shows as off, and pointing at its robot says so. It shows as on if Claude is working there now. A project reports machines once one of its threads runs plugin 0.15.1 or newer. Until then a quiet thread whose machine is still on also shows as off.
 
-## Claude Handoff
+## Handing off to Claude
 
-Move a card to Claude Handoff, by holding its robot or with "Move to", and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
+Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." menu), or hold its robot and drop it on that row, and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
 
 - **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
 - **A note** can go with it: type it in the message that has Undo, up to 300 characters. Once you begin one, nothing is sent until you press Send now or Enter. It adds to what Claude is told, but does not approve anything that can't be undone.
@@ -97,13 +95,12 @@ Move a card to Claude Handoff, by holding its robot or with "Move to", and Claud
 - **How it gets there. The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
 - **What Claude is told:** start from where the thread stands, don't stop to ask, take the option it recommends and note it, check the work, and end with one reply that asks for your review.
 - **What it does not approve:** anything that can't be undone or that reaches other people, such as merging, releasing, deleting or sending messages. Claude gets those ready and leaves the last step to you. This is an instruction to Claude, not a lock: your permission settings still decide what a thread can do.
-- **Where the card goes.** It stays in Claude Handoff while Claude works or waits on a build. Then it moves to Ready for review, to Waiting on you if Claude truly can't go on, or to Failed. A "From Claude Handoff" tag stays until you write in the thread or mark it reviewed.
+- **Where the card goes.** Handing off is not a status. The card stays where it is until Claude has it, then shows under Working, with "with Claude" and a robot of its own, while Claude works or waits on a build. Then it moves to Ready for review, to Waiting on you if Claude truly can't go on, or to Failed. A "Handed off" tag stays until you write in the thread or mark it reviewed.
 - **When nobody is awake.** With no thread of the project used in the last hour, the card says "Not sent" and why. "Copy and open thread" copies the words for you to paste. The same shows when no thread answered within 45 seconds.
 - **To stop it** once Claude has it, open the thread and stop it there. Moving the card away only changes the page.
-- **Its number** is in the top row on pages wider than a phone, while the section holds a thread.
 - **Tokens:** handing over uses none. Claude's work in the thread uses what the work takes, as if you had written there yourself.
 
-### Known limits of Claude Handoff
+### Known limits of handing off
 
 - For a handed-off spark, the main chat might ask you before it starts the thread, most of all if a project rule says that new threads wait. The message tells it that this is your go-ahead, but that has not been tried in real use yet.
 - A thread of the same project must have been used in the last hour to pass it on.
@@ -128,7 +125,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects, and "Hand off as 1" puts sparks of one project in one thread.
   - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
-  - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under [Claude Handoff](#claude-handoff), with the same limits on what Claude may do.
+  - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
   - It uses the tokens of a start plus those of the work, which nobody can tell in advance.
 - **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
   - Claude names the thread. It posts the gist of each spark, then waits for you.
@@ -145,11 +142,11 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.22.0, for one thread:
+As of plugin 0.23.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread moved to Claude Handoff uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most) |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 600 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 2 small requests every 5 minutes |
@@ -206,7 +203,7 @@ When you move a card into or out of Resolved, the plugin in that thread resolves
 
 When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
-When you move a card to Claude Handoff, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
+When you hand a thread to Claude, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
 
 ## When it runs
 

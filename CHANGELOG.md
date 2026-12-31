@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.15
+
+- Handing a thread to Claude is now an action on its card, not a status. The card shows under Working while Claude has it, then asks for your review.
+- "Hand off to Claude" is at the end of Move to (on a phone, in the card's "..." menu), and has a place of its own when you drag a card or hold its robot. Select several works as before.
+- Until Claude has it the card stays in its section, still shows what it needs, and says when it was not sent.
+- Handed-off threads keep their three robot animations, now under Working.
+
+Plugin 0.23.0 ships this page.
+
 ## 2.14
 
 - Hand off, beside Start on every spark: Claude does the work in a new thread and then asks for your review. It replaces "Start and hand off" and no longer needs the page to stay open or a thread with the newest plugin.
