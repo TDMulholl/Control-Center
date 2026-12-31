@@ -2,6 +2,35 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.28
+
+Threads
+
+- Close on every card takes a thread off the page and archives it in Claude, with 8 seconds to undo. A thread that is working, or that a usage limit paused, asks first. On a phone it is in the "..." menu.
+- A button under the last section lists the closed threads, with Bring back. A closed thread also returns by itself when something new happens in it.
+- Threads whose cloud machine is on, the ones with a lit pad, come first in every section. Only urgent ones stay above them: waiting over 24 hours, stopped by the task limit, or a handoff that Claude did not get or has not started.
+- A thread's card shows its model and effort. Pick another there, and the thread's own plugin changes it.
+- The list behind the machine counter is now "Release agents". The ones that are safe to release are in a green box at the top, and one button releases them all. The others are under "Check first", with the reason, or "Keep on" while they work. Released agents, with Bring back, are in a box of their own at the end.
+
+Sparks
+
+- Each spark has a level: Quick, Light, Standard or Deep. It says which model and effort its thread starts on, so that small jobs use less of your limits. The page suggests one from the spark's words, for no tokens, and you can pick another. "Change levels" sets the model and effort of each level, and how much is suggested: Careful, Thrifty or Off.
+- Sparks of one project that are about the same thing now sit together in a dashed frame on the Sparks page, such as "3 alike: map". The page goes by the words they share, so it uses no tokens. Each frame has Combine into 1, Hand off as 1 and Not alike, and Take out of group, in a spark's details, takes out one. Group alike, beside Select several, turns the frames off and on.
+- When you start one spark, or combine several into one, its thread opens by itself as soon as it appears. Claude or your browser may block that, so the message about it now has an Open thread link too. Hand off and several threads at once show only the link.
+
+Usage limits
+
+- A thread that a 5-hour or weekly limit stopped is under Working with "paused until" and the time, without an alert. Claude goes on by itself after the reset. If it hasn't 15 minutes later, the thread is under Failed. A handoff that a limit pauses stays with Claude.
+- While a limit is reached, Start says Line up and Hand off asks whether to line the work up. Claude keeps the request and starts after the reset. The spark says when, and is no longer called lost before that.
+- The plugin goes on listening until after the reset, so the buttons work for longer during a limit.
+- The Usage limits section is a framed panel that leads with the answer: whether each limit lasts until its reset, or when it runs out.
+
+Look
+
+- The header has a neon sign on a rooftop that reads "Claude Control Center".
+
+Plugin 0.36.0 ships this page.
+
 ## 2.27
 
 - "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.

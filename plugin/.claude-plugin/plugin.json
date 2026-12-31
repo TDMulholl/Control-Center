@@ -2,7 +2,7 @@
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
   "version": "0.36.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.35: known limitations have a page of their own, sorted by severity.",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.36: Close a thread from its card, a model and effort level for each spark, alike sparks grouped, paused work at a usage limit, and a new header and usage panel.",
   "author": {
     "name": "TDMulholl"
   },

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 79 in all: 0 critical, 4 high, 24 medium, 51 low.
+Checked for version 2.28. 80 in all: 0 critical, 4 high, 24 medium, 52 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -603,6 +603,15 @@ It is left out because it can bill usage credits on top of the plan.
 - **What you can do:** Pick it inside the thread.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
+
+### You can't add or change a limitation on the page
+
+The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.
+
+- **What you can do:** Tell a thread in the Control Center project what you found.
+- **Possible fix:** An Add button on the page.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
 
 ## Without tokens, at a usage limit
 
