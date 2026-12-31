@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { newest } from '../hooks/register'
+import { newest, sparks } from '../hooks/register'
 declare function setTimeout(callback: (value: unknown) => void, ms: number): unknown
 const K = '01AbCdEfGhJkMnPqRsTuVwXy'
 const LIST = `Untrusted content follows.\n<x nonce="a">\n {"sessions":[{"last_activity_at":"2026-12-29T05:00:00Z","session_id":"cse_1","state":"failed","thread_id":"cmsg_${K}abc","title":"One {odd}"},{"last_activity_at":"2026-12-28T05:00:00Z","resolved":true,"state":"done","thread_id":"cmsg_${K}def","title":"Two"}]}\n</x>`
@@ -60,7 +60,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.15.3')
+  expect(op.data.plugin).toBe('0.16.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -203,6 +203,93 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.15.3')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.16.0')
+  })
+}
+
+// A message from the person, as a project thread gets it.
+const wake = (body: string, attrs = 'trigger="true" from="human" trust="principal"', before = '') => `<wake reason="mention" current-time="T">\n  <project id="chan_${K}" type="project">\n    <thread ts="cmsg_${K}abc">\n${before}      <message ${attrs} author="Sam" id="cmsg_${K}msg" sent-at="T">${body}</message>\n    </thread>\n  </project>\n  <system-note>Note.</system-note>\n</wake>`
+const items = (body: string) => sparks(wake(body))?.items ?? null
+for (const [name, body, want] of [
+  ['one spark', 'Spark: add dark mode', ['add dark mode']],
+  ['any capitals and leading spaces', '  sPARK : add dark mode ', ['add dark mode']],
+  ['details under a spark, even a list', 'Spark: tidy the header\n- bigger\n- calmer\n\nLater.', ['tidy the header\n- bigger\n- calmer\n\nLater.']],
+  ['a second spark on a later line', 'Spark: one\nmore\nspark: two', ['one\nmore', 'two']],
+  ['a numbered list', 'Add the following sparks: \n1. one\n2) two\n10. ten', ['one', 'two', 'ten']],
+  ['a bulleted list with details', 'Sparks:\n\n- one\n  - why\n  how\n* two\n\n\u2022 three', ['one\n- why\nhow', 'two', 'three']],
+  ['other wordings', 'Please add these sparks:\n- one', ['one']],
+  ['one line under the trigger', 'Add a spark:\nadd dark mode', ['add dark mode']],
+  ['text as it was typed', 'Spark: &lt;b&gt; &amp;amp; &#34;x&#34; it&#39;s \u2728', ['<b> &amp; "x" it\'s \u2728']],
+  ['a message that only mentions the word', 'Can you fix the Spark: prefix', null],
+  ['a word that starts the same', 'Sparkling: new', null],
+  ['a request right under the list', 'Sparks:\n- one\n- two\nAlso, can you fix the build?', null],
+  ['a request after the list', 'Sparks:\n- one\n- two\n\nAlso, can you fix the build?', null],
+  ['nothing after the trigger', 'Spark:', null],
+  ['an empty item', 'Spark: one\nSpark:', null],
+  ['a file inside the message', 'Spark: like this <file id="1"/>', null],
+  ['a spark that is too long', `Spark: ${'x'.repeat(4001)}`, null],
+  ['more sparks than one save holds', `Sparks:\n${'- x\n'.repeat(51)}`, null],
+] as const) test(`reads ${name}`, () => { expect(items(body)).toEqual(want as any) })
+test('takes only the message that started the turn, from the person', () => {
+  const older = `      <message from="human" trust="principal" id="cmsg_${K}old">Spark: old</message>\n`
+  expect(sparks(wake('Spark: new', undefined, older))).toEqual({ message: `cmsg_${K}msg`, thread: `cmsg_${K}abc`, project: `chan_${K}`, items: ['new'] })
+  expect(sparks(wake('Fix it', undefined, older))).toBe(null)
+  expect(sparks(wake('Spark: x', 'trigger="true" from="human" trust="peer"'))).toBe(null)
+  expect(sparks(wake('Spark: x', 'from="human" trust="principal"'))).toBe(null)
+  expect(sparks('Spark: outside a project')).toBe(null)
+})
+
+async function say($: any, on: any, body: string, answer: (tool: string, args: any) => { texts: string[]; isError?: boolean } | undefined, extra: any = {}) {
+  const calls: { tool: string; args: any }[] = []
+  const reached: string[] = []
+  on('clock.now', () => ({ value: Date.parse('2026-12-29T05:00:30Z') }))
+  on('mcp.call', (_: any, e: any) => {
+    calls.push({ tool: e.tool, args: e.args })
+    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'db_get' ? '{"exists":false}' : '{}'] }
+    return { value: { content: texts.map(text => ({ type: 'text', text })), isError } } as any
+  })
+  on('prompt.submit', (_: any, e: any) => { reached.push(e.text); return { text: e.text } })
+  const result = await $.prompt.submit({ text: wake(body), ...extra })
+  return { calls, reached, result, writes: calls.filter(c => c.tool === 'db_write') }
+}
+const none = () => undefined
+test('saves sparks from a thread and keeps the message from Claude', async ($, on) => {
+  const { calls, reached, result, writes } = await say($, on, 'Sparks:\n- one\n  why\n- two', none)
+  expect(reached).toEqual([])
+  expect(typeof (result as any).drop).toBe('string')
+  const at = '2026-12-29T05:00:30.000Z'
+  const base = { kind: 'other', project: `chan_${K}`, from: { where: 'thread', thread: `cmsg_${K}abc`, message: `cmsg_${K}msg` }, at, state: 'waiting' }
+  expect(writes.map(c => c.args)).toEqual([{ slug: 'page-1', ops: [
+    { op: 'set', path: `sparks/cmsg_${K}msg-1`, data: { title: 'one', text: 'one\nwhy', order: 1798520430000, ...base } },
+    { op: 'set', path: `sparks/cmsg_${K}msg-2`, data: { title: 'two', text: 'two', order: 1798520430001, ...base } },
+  ] }])
+  expect(calls.filter(c => c.tool === 'react').map(c => c.args)).toEqual([{ message_id: `cmsg_${K}msg`, emoji: '\u2728' }])
+})
+test('keeps a long title short', async ($, on) => {
+  const { writes } = await say($, on, `Spark: ${'x'.repeat(150)}`, none)
+  const { title, text } = writes[0]!.args.ops[0].data
+  expect(title.length).toBe(100)
+  expect(text.length).toBe(150)
+})
+test('does not save the same message twice', async ($, on) => {
+  const { reached, writes } = await say($, on, 'Spark: one', tool => (tool === 'db_get' ? { texts: ['{"exists":true,"version":2}', '{"title":"edited since"}'] } : undefined))
+  expect(writes).toEqual([])
+  expect(reached).toEqual([])
+})
+test('still keeps the message from Claude when only the reaction fails', async ($, on) => {
+  const { reached, writes } = await say($, on, 'Spark: one', tool => (tool === 'react' ? { texts: ['no'], isError: true } : undefined))
+  expect(writes.length).toBe(1)
+  expect(reached).toEqual([])
+})
+for (const [name, body, answer, extra] of [
+  ['a spark that could not be saved', 'Spark: one', (tool: string) => (tool === 'db_write' ? { texts: ['no'], isError: true } : undefined), {}],
+  ['a spark with a file', 'Spark: one', none, { attachments: [{ type: 'image', mediaType: 'image/png' }] }],
+  ['any other message', 'Fix it', none, {}],
+] as const) {
+  test(`passes ${name} to Claude unchanged`, async ($, on) => {
+    const { calls, reached } = await say($, on, body, answer, extra)
+    expect(reached).toEqual([wake(body)])
+    expect(calls.some(c => c.tool === 'react')).toBe(false)
+    if (name !== 'a spark that could not be saved') expect(calls).toEqual([])
   })
 }

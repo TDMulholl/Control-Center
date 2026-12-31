@@ -2,6 +2,17 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.8
+
+- Sparks: ideas, bugs and other work wait as baby robots until you start them, instead of in threads of their own. Their number is the first in the top row and opens the Sparks page.
+- The Sparks page has a box for each project. Type in it and press Enter to add a spark there. Buttons pick which projects show, with search, type, sort and changing several at once beside them.
+- Each spark has a priority: high, normal or low. The page suggests one and says why, until you set your own.
+- Start copies a text and opens the project, where you paste it to make the thread. The page then finds that thread, and the spark's robot grows up into it, with the same name and colours.
+- The main page has a Sparks section too, closed until you open it.
+- In a project's thread, a message that begins with "Spark:" is saved as a spark and never reaches Claude, so it uses no tokens. "Add the following sparks:" and a list saves each one. In a project's main chat, Claude saves them with a short reply. [How sparks work](plugin/README.md#sparks)
+
+Plugin 0.16.0 ships this page, saves sparks from threads and adds a skill that saves them from the main chat.
+
 ## 2.7.3
 
 - Every robot has a pad and cable. A thread with no recent report of its machine shows as off, unless Claude is working there now. Pointing at the robot says when that is an assumption.

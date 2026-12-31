@@ -77,7 +77,7 @@ function describe(root, description) {
 }
 test('finds descriptions that differ', () => {
   const root = copy()
-  edit(root, MARKET, 'No model calls', 'Few model calls')
+  edit(root, MARKET, JSON.stringify(manifest.description), JSON.stringify(`${manifest.description} More.`))
   finds(root, MARKET, /description differs/)
 })
 test('finds a description over 500 characters, and allows 500', () => {
