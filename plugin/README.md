@@ -103,7 +103,10 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 Claude limits how many cloud machines can be on at once. Over the limit, a thread answers "Too many tasks at once" and does nothing. A machine can stay on for over an hour after its thread's last turn, so finished threads use up room too.
 
 - **The counter** beside Sync now, such as "9 on, room for about 3", adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, the counter says that the limit is not known yet.
-- **What's using the room:** press the counter for the list, the least useful to keep on first. **Release** archives a thread, which turns its machine off. A working thread needs a second press, because work it has not saved may be lost. A released thread keeps its messages and its card, and **Bring back** restores it for a day from the same list. To write in it later, unarchive it in Claude.
+- **Release agents:** press the counter for the list of what is on. **Release** archives a thread, which turns its machine off. A released thread keeps its messages and its card.
+  - **Safe to release** holds resolved threads, and idle ones that have been quiet for 30 minutes, left nothing open and have no reply you haven't seen. **Release all** releases them without a second question, up to four at a time in each project and the awake ones last. Keep the page open until it says that they are released.
+  - **Check first** holds the other threads that are not at work, each with the reason. While threads of a project wait for room, that includes the awake thread that starts them again. **Keep on** holds the ones at work and main chats. A thread at work needs a second press, because work it has not saved may be lost.
+  - **Released in the last day** is apart from the rest, and **Bring back** restores a thread from there. To write in it later, unarchive it in Claude.
 - **Waiting in line:** the plugin sends a stopped thread a short message to go on, and Claude then answers what you wrote before. The oldest goes first, one a minute in the whole account. With room it tries at once, then after 2, 5, 10, 20 and 30 minutes. While it looks full it tries after 5, 10, 20, 40 and 60 minutes. After 12 hours it stops and the card goes to Failed.
 - **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. No other thread is ever archived by itself.
 - **Tokens:** none for counting, releasing and refused tries. A try that works uses what your message would have used.
@@ -111,6 +114,8 @@ Claude limits how many cloud machines can be on at once. Over the limit, a threa
 Known limits:
 
 - The number is an estimate. It can be too low when a project has not reported for a while, and it corrects itself when more machines work together. Work outside projects, such as other cloud sessions, is not counted.
+- "Safe to release" is judged from each thread's last report. It can't see files that a thread changed and never saved or pushed.
+- Releasing every thread of a project leaves none awake there, so Bring back needs you to open one of its threads first.
 - Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
 - That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
 

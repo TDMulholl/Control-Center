@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 68 in all: 0 critical, 4 high, 26 medium, 38 low.
+Checked for version 2.28. 71 in all: 0 critical, 4 high, 27 medium, 40 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -219,6 +219,14 @@ From 2.28 threads whose machine is on come first in every section. So a thread t
 - **Possible fix:** Keep the urgent cards above the ones that are on.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
+
+### "Safe to release" goes by a thread's last report
+
+The list can't see files that a thread changed and never saved or pushed. It judges resolved threads by that alone, and idle ones by their steps, their last reply and 30 quiet minutes.
+
+- **What you can do:** Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
 
 ## Low
 
@@ -505,6 +513,23 @@ The Sparks section of the main page shows them apart, and a group never spans tw
 - **What you can do:** Open the Sparks page.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
+
+### Releasing every thread of a project leaves nobody to bring them back
+
+Bring back needs an awake thread in the same project. After Release all there may be none.
+
+- **What you can do:** Unarchive one of the threads in Claude and write in it.
+- **Possible fix:** Leave one awake thread on in each project.
+- **Who can fix it:** Control Center
+- **Area:** Task limit
+
+### Release all stops when the page is closed
+
+The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.
+
+- **What you can do:** Open Release agents again and press Release all.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Task limit
 
 ## Without tokens, at a usage limit
 

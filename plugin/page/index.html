@@ -59,7 +59,13 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 #one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#menu,#tray[hidden]{display:none}
 /* How many cloud machines are on, and the list behind it. */
 #room[hidden]{display:none}#room i{flex:none;width:10px;height:10px;background:#5bd68a;box-shadow:0 0 0 2px var(--k2)}#room.full i{background:#ffb400}
-#using h3{font-size:var(--f3);margin:var(--g4) 0 0}#using ul{list-style:none;margin:0;padding:0;display:block}#using li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#using li>div{flex:1 1 170px}#using li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#using li p,#using .meta{margin:0;font-size:var(--f2);color:var(--dim)}#using li .ask{flex-basis:100%;color:inherit}
+#using ul{list-style:none;margin:0;padding:0;display:block}#using section{margin-top:var(--g5)}#using .top{display:flex;align-items:center;gap:var(--g3);padding-bottom:6px}#using h3{flex:1;font-size:var(--f3);margin:0}#using h3 b{color:var(--dim);font-weight:600}
+#using li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#using li>div:not(.ask){grid-column:2}#using li>div:first-child{grid-column:1/3}#using li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#using li p,#using .meta{margin:0;font-size:var(--f2);color:var(--dim)}#using li .note{color:var(--ink);font-weight:600}#using .mark{margin:0}
+#using .ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--g2)}#using .ask p{flex:1 1 100%;color:inherit}#using .now{margin:0;font-weight:600}#using .nosafe{margin:var(--g5) 0 0;font-weight:600}#using #uss{flex:1;margin:0;font-size:var(--f2);font-weight:600;align-self:center}
+.stat{display:inline-flex;align-items:center;gap:6px;width:max-content;min-width:98px;padding:3px 8px;border-radius:var(--r1);background:color-mix(in srgb,var(--c) 22%,var(--bg));font-size:var(--f2);font-weight:600}.stat i{flex:none;width:9px;height:9px;background:var(--c)}
+/* The safe ones are the one part in colour. The released ones lie in a grey tray, because they no longer use room. */
+#using .ok{border:2px solid var(--done);border-radius:var(--r2);padding:var(--g3) var(--g3) var(--g1);background:color-mix(in srgb,var(--done) 9%,var(--bg))}#using .ok .top{min-height:var(--ctl);padding-bottom:var(--g3);box-sizing:content-box}#using .all{background:var(--done);border-color:var(--done);color:var(--bg)}#using .gone{border-radius:var(--r2);padding:var(--g3) var(--g3) var(--g1);background:var(--hover)}
+@media(max-width:560px){#using li:has(.stat){grid-template-columns:minmax(0,1fr) auto}#using li .stat~div:not(.ask){grid-column:1;grid-row:2}#using li .stat~.mark{grid-row:1/3;grid-column:2}#using li>div:first-child{grid-column:1}#using li:not(:has(.stat)){grid-template-columns:minmax(0,1fr) auto}#using li:not(:has(.stat)) .mark{grid-column:2}}
 .tool[aria-expanded=true]{background:var(--k3)}
 @media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
 #v,#f[hidden]{display:none}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
@@ -305,7 +311,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <div><div id="kinds" role="group" aria-label="Show"></div><div id="shelves"></div></div></div></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
-<dialog id="using" aria-labelledby="ush"><h2 id="ush">What's using the room</h2><div id="usb"></div><p id="uss" class="sr" role="status"></p><form method="dialog"><div class="ends"><button id="usd">Done</button></div></form></dialog>
+<dialog id="using" aria-labelledby="ush"><h2 id="ush">Release agents</h2><div id="usb"></div><form method="dialog"><div class="ends"><p id="uss" role="status"></p><button id="usd">Done</button></div></form></dialog>
 <dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
@@ -378,7 +384,10 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"limit-no-run-later","severity":"low","area":"Usage limits","title":"Nothing can be planned for a chosen time","what":"You can't tell the page to start something after the reset, tonight or in a set order. Work sent during a limit goes on in the order Claude picks, and all at about the same time.","around":"Ask a thread, before the limit, to schedule its own work.","fix":"A \"run later\" list that the plugin passes to Claude's scheduled tasks. Not tested.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
 {"id":"machine-on-first","severity":"medium","area":"Cards","title":"Urgent cards can be below others when their machine is off","what":"From 2.28 threads whose machine is on come first in every section. So a thread that waited over 24 hours, hit the task limit, has a build over 2 hours or is a handoff that was not sent can be further down when its machine is off. A machine that is on without a report in the last 15 minutes counts as off.","around":"Scroll past the cards with a lit pad: the most urgent of the rest come next.","fix":"Keep the urgent cards above the ones that are on.","cause":"choice","found":"2026-12-31"},
 {"id":"alike-by-words","severity":"low","area":"Sparks","title":"Alike sparks are found by words, not meaning","what":"Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.","around":"Press \"Not alike\" or \"Take out of group\", or use Select several to combine others.","fix":"Letting Claude group them, which takes tokens each time.","cause":"choice","found":"2026-12-31"},
-{"id":"alike-only-sparks-page","severity":"low","area":"Sparks","title":"Alike sparks are framed only on the Sparks page","what":"The Sparks section of the main page shows them apart, and a group never spans two projects.","around":"Open the Sparks page.","cause":"choice","found":"2026-12-31"}
+{"id":"alike-only-sparks-page","severity":"low","area":"Sparks","title":"Alike sparks are framed only on the Sparks page","what":"The Sparks section of the main page shows them apart, and a group never spans two projects.","around":"Open the Sparks page.","cause":"choice","found":"2026-12-31"},
+{"id":"release-safe-is-a-guess","severity":"medium","area":"Task limit","title":"\"Safe to release\" goes by a thread's last report","what":"The list can't see files that a thread changed and never saved or pushed. It judges resolved threads by that alone, and idle ones by their steps, their last reply and 30 quiet minutes.","around":"Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.","cause":"Claude","found":"2026-12-31"},
+{"id":"release-all-none-awake","severity":"low","area":"Task limit","title":"Releasing every thread of a project leaves nobody to bring them back","what":"Bring back needs an awake thread in the same project. After Release all there may be none.","around":"Unarchive one of the threads in Claude and write in it.","fix":"Leave one awake thread on in each project.","cause":"ours","found":"2026-12-31"},
+{"id":"release-all-open-page","severity":"low","area":"Task limit","title":"Release all stops when the page is closed","what":"The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.","around":"Open Release agents again and press Release all.","cause":"choice","found":"2026-12-31"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"}]}</script>
 <script type="module">{
 // Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt}], raw, machines:{thread id:{is:"connected"|"disconnected", at, active:lastActivity then}} (0.15.1)}
@@ -1416,38 +1425,76 @@ $("bell").addEventListener("click",settings);
 // ---- What is using the room under Claude's limit
 // "ask", "none" (nobody answered), or what the plugin answered: "done", "busy" or "failed".
 const letPhase=id=>{const x=letting.get(id),a=released[id];if(!x)return"";if(a?.at===x.at&&a.state!=="claimed")return a.state;return Date.now()-new Date(x.at)<LET_WAIT?"ask":"none"};
-const askRelease=async(t,to,sure)=>{
-  letting.set(t.id,{at:new Date().toISOString(),project:t.p.id,to,sure});sureOf="";drawRoom();
+let asked=[],unsent=[];// thread ids: the ones of the last press, for what is said beside Done, and the ones of Release all that still have to be asked for
+const letNow=id=>unsent.includes(id)?"ask":letPhase(id);
+const askRelease=(ts,to,sure)=>{const ids=ts.map(t=>t.id);asked=asked.some(id=>letNow(id)==="ask"&&(unsent.includes(id)?"off":letting.get(id).to)===to)?[...new Set([...asked,...ids])]:ids;return sendRelease(ts,to,sure)};
+const sendRelease=async(ts,to,sure)=>{
+  for(const t of ts)letting.set(t.id,{at:new Date().toISOString(),project:t.p.id,to,sure});sureOf="";drawRoom();
   // The plugin claims it by the version of this document, so it has to be there first.
   try{const ref=db.doc("sync/released"),s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({});await askSync()}catch{}
-  setTimeout(()=>{drawRoom();if(letPhase(t.id)==="none")askSync().catch(()=>{})},LET_WAIT+200)};
+  setTimeout(()=>{drawRoom();if(ts.some(t=>letPhase(t.id)==="none"))askSync().catch(()=>{})},LET_WAIT+200)};
+// Awake threads do the releasing, one after another. So Release all asks for a few at a time in each project, and for the awake ones last and singly: one that goes too early can take unfinished ones with it.
+const reports=t=>{const r=projects.find(p=>p.id===t.p.id)?.reporters?.[t.id];return typeof r?.v==="string"&&!older(r.v,ROOM_FROM)&&Date.now()-new Date(r.at)<=6*6e4&&new Date(r.until)>Date.now()};
+const releaseAll=ts=>{asked=ts.map(t=>t.id);unsent=[...asked];drawRoom()};
+const askNext=()=>{
+  if(!unsent.length)return;const left=projects.flatMap(p=>p.threads).filter(t=>unsent.includes(t.id)),go=[];unsent=left.map(t=>t.id);
+  for(const p of projects){const q=left.filter(t=>t.p.id===p.id),sent=asked.filter(id=>!unsent.includes(id)&&letting.get(id)?.project===p.id).map(letPhase);if(!q.length||[...letting].some(([id,x])=>x.project===p.id&&letPhase(id)==="ask"))continue;
+    if(sent.includes("none")){unsent=unsent.filter(id=>!q.some(t=>t.id===id));continue}
+    const quiet=q.filter(t=>!reports(t)),now=quiet.length?quiet.slice(0,4):q.slice(0,1);unsent=unsent.filter(id=>!now.some(t=>t.id===id));go.push(...now.filter(t=>partOf(t)[0]==="safe"))}
+  if(go.length)sendRelease(go,"off")};
 let sureOf="";// the working thread whose Release waits for a second press
 const LEAST=["resolved","idle","snoozed","failed","review","waiting","working"];// the least useful to keep on first
-const useRow=(t,isOff)=>{
-  const k=group(t),phase=letPhase(t.id),asked=letting.get(t.id),mine=asked&&(asked.to==="on")===isOff,can=awake(t.p.id,ROOM_FROM),label=isOff?"Bring back":"Release",busy=!isOff&&(t.state==="working"&&!limited(t)||mine&&phase==="busy");
+const REST=18e5;// an idle thread is suggested after half an hour of quiet
+// How a press on this thread went. That it was busy says nothing after two minutes.
+const asking=(t,to)=>{if(unsent.includes(t.id))return to==="off"?"ask":"";const x=letting.get(t.id),is=x?.to===to?letPhase(t.id):"";return is==="busy"&&Date.now()-new Date(x.at)>12e4?"":is};
+// While threads wait for room, the project needs one awake thread to start them again: the one with the latest activity.
+const keeper=t=>reports(t)&&lined().some(([id,q])=>(q.project||id)===t.p.id)&&!projects.find(p=>p.id===t.p.id).threads.some(o=>o.id!==t.id&&reports(o)&&new Date(o.lastActivity)>new Date(t.lastActivity));
+// Which part of the list a thread that is on belongs to, and why: "safe" to release, "check" first, or "keep" because it is at work.
+const partOf=t=>{
+  const k=group(t),i=t.info,active=ago(t.lastActivity);
+  if(t.state==="working"&&!limited(t)||k==="working"&&!limited(t)||asking(t,"off")==="busy")return["keep",building(t)?"A build is running":"At work, active "+active,"working"];
+  if(["resolved","idle"].includes(k)&&keeper(t))return["check","Restarts threads that wait for room",k];
+  if(k==="resolved")return["safe","Done, last active "+active,k];
+  if(k==="idle"){const why=!moreRead?"Still loading":i?.question?"Has a question for you":state(t)==="failed"?"Stopped before it finished":!i?.raw?"No report on what's left":new Date(i.since||0)>new Date(i.lastAt||0)?"Your last message has no reply yet":unstarted(t)?"Not started yet":left(i)?"Has steps left":isNew(t,idleFrom||more.idleAt)?"Has a reply you haven't seen":Date.now()-new Date(t.lastActivity)<REST?"Active "+active:"";return why?["check",why,k]:["safe","Nothing left to do, active "+active,k]}
+  return["check",limited(t)?"Stopped by Claude's task limit":k==="review"?"Not reviewed yet":k==="waiting"?i?.question?"Has a question for you":"Waits for you":k==="snoozed"?"Snoozed until "+until(more.snooze[t.id].until):"Stopped before it finished",k]};
+const useRow=(t,isOff,[part,why,k]=[])=>{
+  const phase=asking(t,isOff?"on":"off"),can=awake(t.p.id,ROOM_FROM),s=S.find(s=>s[0]===k);
   const btn=(text,f,fn)=>{const b=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});b.dataset.f=f+t.id;b.addEventListener("click",fn);return b};
-  const note=mine&&{ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase]||!asked&&isOff&&released[t.id].state==="failed"&&"Claude refused to bring it back.";
-  const li=el("li",{},el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · ${isOff?released[t.id].by==="line"?"archived by itself to make room":"released":S.find(s=>s[0]===k)[3]} · ${ago(isOff?released[t.id].at:t.lastActivity)}`}),note&&el("p",{className:"note",textContent:note})));
-  if(mine&&phase==="ask")return li;
-  if(!can)li.append(el("p",{textContent:`Needs an awake thread in ${t.p.name}`}));
-  else if(sureOf===t.id&&!isOff)li.append(el("p",{className:"ask",textContent:"Stop it? Work it hasn't saved may be lost."}),btn("Stop and release","y",()=>askRelease(t,"off",true)),btn("Keep it on","n",()=>{sureOf="";drawRoom();$("using").querySelector(`[data-f="r${t.id}"]`)?.focus()}));
-  else li.append(btn(label,"r",()=>{if(!busy)return askRelease(t,isOff?"on":"off");sureOf=t.id;drawRoom();$("using").querySelector(`[data-f="n${t.id}"]`)?.focus()}));
+  const note={ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase]||(!letting.has(t.id)&&isOff&&released[t.id].state==="failed"?"Claude refused to bring it back.":phase!=="done"&&!can?`Needs an awake thread in ${t.p.name}`:"");
+  const li=el("li",{},s&&statusChip(s[3],s[2]),el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · ${isOff?`${released[t.id].by==="line"?"Archived by itself to make room":"Released"} ${ago(released[t.id].at)}`:why}`}),note&&el("p",{className:"note",textContent:note})));
+  if(phase==="ask"||!can)return li;
+  if(sureOf===t.id&&!isOff)li.append(el("div",{className:"ask"},el("p",{textContent:"Stop it? Work it hasn't saved may be lost."}),btn("Stop and release","y",()=>askRelease([t],"off",true)),btn("Keep it on","n",()=>{sureOf="";drawRoom();$("using").querySelector(`[data-f="r${t.id}"]`)?.focus()})));
+  else li.append(btn(isOff?"Bring back":"Release","r",()=>{if(isOff||part!=="keep")return askRelease([t],isOff?"on":"off");sureOf=t.id;drawRoom();$("using").querySelector(`[data-f="n${t.id}"]`)?.focus()}));
   return li};
+const statusChip=(text,c)=>{const e=el("span",{className:"stat"},el("i"),text);e.style.setProperty("--c",`var(--${c})`);return e};
+// What the last press led to, said aloud and shown beside Done.
+const askedText=()=>{
+  const all=asked.map(letNow),n=all.length,done=all.filter(x=>x==="done").length,waits=all.includes("ask");if(!n)return"";
+  if(n>1)return waits?done?`${done} of ${n} released…`:`Releasing ${n} threads…`:done===n?`${n} threads released.`:`${done} of ${n} released. The list says why.`;
+  const back=letting.get(asked[0]).to==="on",name=projects.flatMap(p=>p.threads).find(t=>t.id===asked[0])?.title||"The thread";
+  return{ask:`${back?"Bringing back":"Releasing"} ${name}…`,done:`${name} ${back?"is back":"was released"}.`,busy:`${name} started working just now.`,failed:`Claude refused: ${name}.`,none:`Nobody answered for ${name}.`}[all[0]]||""};
 const drawRoom=()=>{
-  const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;if(b.lastChild.textContent!==text)b.lastChild.textContent=text;b.title="What's using the room";b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
+  askNext();
+  const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;if(b.lastChild.textContent!==text)b.lastChild.textContent=text;b.title="Release agents";b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
   if(!$("using").open)return;
-  const heard=[...letting.keys()].map(id=>[id,letPhase(id)]).at(-1),about=heard&&projects.flatMap(p=>p.threads).find(t=>t.id===heard[0]);if(about){const back=letting.get(about.id).to==="on",tell=`${about.title}: ${{ask:back?"bringing it back":"releasing",done:back?"brought back":"released",busy:"it started working just now",failed:"Claude refused",none:"nobody answered"}[heard[1]]}`;if($("uss").textContent!==tell)$("uss").textContent=tell}
+  const tell=askedText();if($("uss").textContent!==tell)$("uss").textContent=tell;
   const every=projects.flatMap(p=>p.threads),off=every.filter(t=>released[t.id]&&(released[t.id].state==="done")===(released[t.id].to==="off")&&machineOf(t)==="off"&&Date.now()-new Date(released[t.id].at)<864e5).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
-    on=every.filter(t=>machineOf(t)==="on"&&!off.includes(t)).sort((a,b)=>LEAST.indexOf(group(a))-LEAST.indexOf(group(b))||new Date(a.lastActivity)-new Date(b.lastActivity)),
-    chats=projects.filter(chatOn),list=(name,items)=>items.length?[el("h3",{textContent:name}),el("ul",{},...items)]:[];
-  const body=[el("p",{className:"meta",textContent:text[0].toUpperCase()+text.slice(1)+". Claude limits how many cloud machines can be on at once, and doesn't say the number, so this is an estimate."+(r.max?` It last refused one with ${r.max} on.`:limit.worked?` The most seen on together is ${limit.worked}.`:"")}),
+    on=every.filter(t=>machineOf(t)==="on"&&!off.includes(t)).map(t=>[t,partOf(t)]).sort(([a,x],[b,y])=>LEAST.indexOf(x[2])-LEAST.indexOf(y[2])||new Date(a.lastActivity)-new Date(b.lastActivity)),
+    of=part=>on.filter(([,x])=>x[0]===part).map(([t,x])=>useRow(t,false,x)),
+    ready=on.filter(([t,x])=>x[0]==="safe"&&awake(t.p.id,ROOM_FROM)&&asking(t,"off")!=="ask").map(([t])=>t),
+    list=(name,items,c="",go)=>items.length?[el("section",{className:c},el("div",{className:"top"},el("h3",{},name+" ",el("b",{textContent:items.length})),go),el("ul",{},...items))]:[];
+  const all=ready.length>1&&el("button",{type:"button",className:"all",textContent:`Release all ${ready.length}`});if(all){all.dataset.f="all";all.addEventListener("click",()=>releaseAll(ready))}
+  const safe=list("Safe to release",of("safe"),"ok",all),rest=[...list("Check first",of("check")),...list("Keep on",[...of("keep"),...projects.filter(chatOn).map(p=>el("li",{},statusChip("Main chat","idle"),el("div",{},el("b",{textContent:p.name}),el("p",{textContent:"Can't be released here"}))))])];
+  const body=[el("p",{className:"now",textContent:text[0].toUpperCase()+text.slice(1)}),el("p",{className:"meta",textContent:"Claude limits how many cloud machines can be on at once, and doesn't say the number, so this is an estimate."+(r.max?` It last refused one with ${r.max} on.`:limit.worked?` The most seen on together is ${limit.worked}.`:"")}),
+    ...safe,...!safe.length&&rest.length?[el("p",{className:"nosafe",textContent:"Nothing is safe to release right now."})]:[],
     ...list("Waiting for room",lined().map(([id])=>{const t=every.find(t=>t.id===id),p=projects.find(p=>p.id===(t?t.p.id:id));return el("li",{},el("div",{},t?el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}):el("b",{textContent:"Main chat"}),el("p",{textContent:`${p?.name||"Another project"} · ${placeText(id)} ${awake(p?.id,ROOM_FROM)?nextTry(id):"No thread there is awake to try again."}`})))})),
-    ...list("On now",[...on.map(t=>useRow(t,false)),...chats.map(p=>el("li",{},el("div",{},el("b",{textContent:"Main chat"}),el("p",{textContent:p.name+" · can't be released here"}))))]),
-    ...list("Released in the last day",off.slice(0,10).map(t=>useRow(t,true)))];
+    ...rest,
+    ...list("Released in the last day",off.map(t=>useRow(t,true)),"gone")];
   // Unchanged rows stay, so a button isn't replaced under the pointer.
   const box=$("usb"),html=body.map(x=>x.outerHTML).join("");if(box.dataset.sig===html)return;box.dataset.sig=html;
   const was=$("using").contains(document.activeElement)&&document.activeElement.dataset.f;box.replaceChildren(...body);if(was)(box.querySelector(`[data-f="${was}"]`)||$("usd")).focus({preventScroll:true})};
-$("room").addEventListener("click",()=>{sureOf="";$("usb").dataset.sig="";$("using").showModal();drawRoom()});
+// It opens empty, so that the focus starts on Done and never on a button that releases.
+$("room").addEventListener("click",()=>{sureOf="";if(!asked.some(id=>letNow(id)==="ask"))asked=[];$("usb").replaceChildren();$("usb").dataset.sig="";$("using").showModal();drawRoom()});
 $("compact").addEventListener("click",()=>{more={...more,compact:!more.compact};saveMore();draw();lookMore()});
 const lookMore=()=>{$("compact").textContent=more.compact?"Full cards":"Compact view";$("compact").ariaPressed=String(more.compact);hearing()};
 let titling=null;
