@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.11
+
+- A Claude Handoff status: move a card there and Claude finishes that thread alone, then asks for your review. You have 8 seconds to undo it.
+- The card says how far it is: sent, with Claude, waiting on a build, or not sent and why, with a way to copy the words.
+- When Claude is done the card moves by itself to Ready for review, Waiting on you or Failed, with a "From Claude Handoff" tag.
+- Three new robot animations: Relay run, Captain and Serving tray.
+
+Plugin 0.19.0 passes the handoff on to its thread, which can start Claude there. Older plugins can't, so the card then says "Not sent".
+
 ## 2.10
 
 - A real footer in the header's colours, below the last section. You see it only after scrolling down, also when the page is short.
