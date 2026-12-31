@@ -2053,8 +2053,8 @@ const page=()=>{
   if(typing&&typing!==document.activeElement&&grid.contains(typing)){typing.focus({preventScroll:true});if(typing.tagName==="TEXTAREA")typing.setSelectionRange(...mark)}menu?.follow()};
 
 // ---- The number, first in the top row, and the section on the main page, which only the person opens
-const a0=el("a",{href:"#sparks",title:"Open the Sparks page"},el("b"),"Sparks"),sec=el("details",{id:"spark",className:"sec"},el("summary",{},el("h2",{textContent:"Sparks"}),el("em",{className:"tag",hidden:true}),el("span")),el("div")),mainList=el("ul",{className:"kg"}),mainNone=el("p",{className:"none"});
-for(const e of[a0,sec])e.style.setProperty("--c","var(--spark)");$("counts").prepend(a0);$("board").prepend(sec);secs.spark={a:a0,s:sec};
+const a0=el("a",{},el("b"),"Sparks"),lead=on=>{a0.href=on?"#threads":"#sparks";a0.title=on?"Back to threads":"Open the Sparks page"},sec=el("details",{id:"spark",className:"sec"},el("summary",{},el("h2",{textContent:"Sparks"}),el("em",{className:"tag",hidden:true}),el("span")),el("div")),mainList=el("ul",{className:"kg"}),mainNone=el("p",{className:"none"});
+for(const e of[a0,sec])e.style.setProperty("--c","var(--spark)");$("counts").prepend(a0);$("board").prepend(sec);secs.spark={a:a0,s:sec};lead(false);a0.addEventListener("click",e=>{if(e.detail>1)e.preventDefault()});// the second click of a double-click would undo the first
 sec.lastElementChild.append(el("a",{className:"tool",href:"#sparks",textContent:"Open Sparks page"}),mainNone,mainList);
 sec.firstElementChild.addEventListener("click",e=>{e.preventDefault();sec.open=!sec.open;draw()});
 drawSparks=()=>{drawAll();levels?.follow()};
@@ -2065,7 +2065,7 @@ const drawAll=()=>{
   if(!pg.hidden)page();
   if(refocus)(refocus[0].querySelector(`[data-f="${refocus[1]}"]`)||refocus[0].querySelector(".ti,.go"))?.focus({preventScroll:true});
   for(const k of nodes.keys())if(!used.has(k))nodes.delete(k)};
-showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
+showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);lead(on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
 
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
