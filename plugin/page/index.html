@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Working to Ready for review and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Failed to Working and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
@@ -252,7 +252,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
-const S=[["waiting","Waiting on you","wait","Waiting"],["working","Working","work","Working"],["handoff","Claude Handoff","hand","Handoff"],["review","Ready for review","review","Review"],["failed","Failed or stopped","fail","Failed"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
+// By how much a status needs the person: stuck until they act, then finished and waiting for a look, then nothing to do. The sections, the numbers, the drag bar and the Move to list all follow this order.
+const S=[["waiting","Waiting on you","wait","Waiting"],["failed","Failed or stopped","fail","Failed"],["review","Ready for review","review","Review"],["working","Working","work","Working"],["handoff","Claude Handoff","hand","Handoff"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
 const base=t=>t.resolved?"resolved":({blocked:"waiting",failed:"failed",stopped:"failed",review_ready:"review",working:"working"})[t.state]||"idle";
 const $=i=>document.getElementById(i),el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k.filter(Boolean));return e};
 const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/6e4));return isNaN(m)?"unknown":m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" d ago"};
@@ -932,7 +933,6 @@ for(const[k,n,c]of S){
   for(const e of[a,s])e.style.setProperty("--c",`var(--${c})`);
   if(k!=="snoozed")$("counts").append(a);$("board").append(s);secs[k]={a,s};
 }
-secs.waiting.a.before(secs.working.a,secs.handoff.a);// the numbers put Working and Claude Handoff before Waiting, the sections below keep the order of S
 // Equal columns, as many as fit, preferring a number that fills the last row. What is left over stretches to the edge.
 const columns=()=>{const w=$("board").clientWidth,max=more.compact?1:Math.max(1,Math.floor((w+28)/368));$("board").classList.toggle("row",more.compact);
   for(const u of document.querySelectorAll(".sec>div>ul")){

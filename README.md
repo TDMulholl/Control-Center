@@ -8,7 +8,7 @@ Current version: 2.12 (plugin 0.20.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 
 ## What it does
 
-- Groups threads into Waiting on you, Working, Claude Handoff, Ready for review, Failed or stopped, Idle and Resolved, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
+- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Claude Handoff, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat, and start one or several with one press, each in its own thread or combined into one. [How sparks work](plugin/README.md#sparks)
 - Puts the most urgent cards first in each status, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Shows a thread that Claude's task limit kept from starting at the top of Failed, instead of under Working.

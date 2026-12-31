@@ -11,6 +11,12 @@ Versions are the page's. The plugin version is named where it changed.
 
 Plugin 0.20.0 passes the handoff on to its thread, which can start Claude there. Older plugins can't, so the card then says "Not sent".
 
+## 2.11.1
+
+- The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed, Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all follow it.
+
+Plugin 0.19.1 ships this page.
+
 ## 2.11
 
 - Combine into 1: tick 2 to 6 sparks of one project on the Sparks page to start one thread that holds all of them. Start 3 threads, beside it, still gives each its own.
