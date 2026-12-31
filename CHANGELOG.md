@@ -5,7 +5,6 @@ Versions are the page's. The plugin version is named where it changed.
 ## 2.27
 
 - "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.
-- A limitation found after a release shows there at once, marked "New".
 
 Plugin 0.35.0 ships this page.
 
