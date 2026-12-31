@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.26: Handing a thread to Claude is now an action on its card, not a status. The card shows under Working while Claude has it, then asks for your review.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.27: Hand off a spark and a masked Claude steals it: a truck grabs the robots off their cards and drives away with them at work in hard hats.",
       "displayName": "Control Center Dashboard"
     }
   ]

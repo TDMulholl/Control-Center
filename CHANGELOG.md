@@ -2,6 +2,14 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.19
+
+- Hand off a spark and Claude steals it: a truck drives in with a masked Claude at the wheel, its grabber pulls each robot off its card, and it speeds off with them at work in hard hats. It replaces the march.
+- Handed off as one thread, the robots become one big one. Six sparks take about 5 seconds.
+- "Pause robots" still stops it.
+
+Plugin 0.27.0 ships this page.
+
 ## 2.18
 
 - Handing a thread to Claude is now an action on its card, not a status. The card shows under Working while Claude has it, then asks for your review.
