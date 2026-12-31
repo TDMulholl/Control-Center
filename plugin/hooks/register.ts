@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.32.0'
+const VERSION = '0.33.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -27,6 +27,8 @@ const REFRESH_MS = 5 * 60_000
 const CHECKLIST_TOOL = 'mcp__hearthbot__update_progress_checklist'
 // Most threads whose messages one report reads.
 const MAX_READS = 12
+// How soon the next report follows when one could not read them all.
+const MORE_MS = 1_000
 // Most threads whose machine one report asks about, newest first.
 const MAX_LOOKS = 30
 // Most threads asked for the main chat that started them.
@@ -85,24 +87,45 @@ export function parseJson(text: string): Rec {
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
 
-// How many characters of a reply are kept, as chosen on the page under Alerts (prefs/more, keep). A longer reply keeps
+// How many characters of a reply are kept, as chosen on the page under Alerts (prefs/reading, keep). A longer reply keeps
 // its start and its end, because the end is where a question often is.
 const KEEPS = [3_000, 6_000, 12_000]
 const KEEP = 6_000
-const LEAST_KEPT = 3_000
-// A project's document holds 256 KB at most, so its long replies share this many characters beyond the least.
-const EXTRA_KEPT = 40_000
-const GAP = '…\n\n…'
+// What a long reply is shortened to when a project has too many, first the one, then the other.
+const SHORT = [3_000, 1_000]
+// A project's document holds 256 KB at most. Its rows of messages may take this many bytes before replies are shortened.
+const ROOM = 170_000
+const FENCE = '```'
+const isInCode = (text: string): boolean => text.split(FENCE).length % 2 === 0
 function ends(text: string, max: number): string {
   if (text.length <= max) return text
   const tail = Math.floor(max / 3)
-  // Cut between words, unless there is no space near.
-  const start = text.slice(0, max - tail - GAP.length).replace(/\s+\S{0,40}$/, '')
-  return `${start}${GAP}${text.slice(-tail).replace(/^\S{0,40}\s+/, '')}`
+  // Cut between words, unless there is no space near. A cut block of code is closed and opened again, so that the text
+  // after it does not count as code. That and the gap take at most 12 characters.
+  const start = text.slice(0, max - tail - 12).replace(/\s+\S{0,40}$/, '')
+  const end = text.slice(-tail).replace(/^\S{0,40}\s+/, '')
+  return `${start}…${isInCode(start) ? `\n${FENCE}` : ''}\n\n${isInCode(text.slice(0, -end.length)) ? `${FENCE}\n` : ''}…${end}`
 }
-async function keptLength($: EngineInterface): Promise<number> {
-  const { keep } = (await readDoc($, 'prefs/more').catch(() => ({ data: {} as Rec }))).data
-  return KEEPS.find(n => n === keep) ?? KEEP
+// In bytes, with 3 for each character that isn't plain English.
+function savedSize(value: unknown): number {
+  const text = JSON.stringify(value)
+  return text.length * 3 - text.replace(/[^\x00-\x7f]+/g, '').length * 2
+}
+
+// Shortens the longest-quiet replies, which come last, until the rows fit. "short" marks them, to be read again when there is room.
+function fit(rows: Rec[]): Rec[] {
+  const out = [...rows]
+  let size = savedSize(out)
+  for (const max of SHORT) {
+    for (let n = out.length - 1; n >= 0 && size > ROOM; n--) {
+      const row = obj(out[n])
+      const reply = obj(row.reply)
+      if (str(reply.text).length <= max) continue
+      out[n] = { ...row, reply: { ...reply, text: ends(str(reply.text), max) }, short: true }
+      size -= savedSize(row) - savedSize(out[n])
+    }
+  }
+  return out
 }
 
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
@@ -497,38 +520,44 @@ export async function report($: EngineInterface): Promise<string> {
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
-  const keep = await keptLength($)
-  let extra = EXTRA_KEPT
-  const add = (row: Rec): void => {
-    raw.push(row)
-    extra = Math.max(0, extra - Math.max(0, str(obj(row.reply).text).length - LEAST_KEPT))
-  }
+  // When the setting can't be read, the last one still counts, so that no reply is read again for nothing.
+  const wanted = await readDoc($, 'prefs/reading').then(x => x.data.keep ?? KEEP, () => stored.keep)
+  const keep = KEEPS.find(n => n === wanted) ?? KEEP
+  // A character takes 3 bytes at most.
+  let room = ROOM - savedSize([...known.values()])
+  let settled = 0
+  let left = 0
   let reads = 0
   for (const t of threads) {
     if (t.resolved === true) continue
     const old = known.get(str(t.id))
     const isSettled = nowMs - Date.parse(str(t.lastActivity)) > 120_000
     const key = `${VERSION} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
-    if (reads >= MAX_READS || (t.state !== 'working' && isSettled && old?.key === key)) {
-      if (old) add(old)
+    const hasRoom = old?.short === true && room >= keep * 3
+    const isRead = t.state !== 'working' && isSettled && old?.key === key && !hasRoom
+    if (reads >= MAX_READS || isRead) {
+      if (!isRead && isSettled) left++
+      if (old) raw.push(old)
       continue
     }
+    if (hasRoom) room -= keep * 3
     reads++
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), Math.min(keep, LEAST_KEPT + extra)) }
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
-      add(row)
+      raw.push(row)
+      if (isSettled) settled++
     } catch {
       // The status alone is still worth reporting.
-      if (old) add(old)
+      if (old) raw.push(old)
     }
   }
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(lastTurnAt + POLL_FOR_MS).toISOString() } }
     if (name) data.name = name
@@ -537,6 +566,8 @@ export async function report($: EngineInterface): Promise<string> {
   })
   projectId = id
   await updatePage($).catch(() => undefined)
+  // More threads than one report reads, such as after a new setting. Each round settles at least one, so this ends.
+  if (left && settled) $.clock.after(MORE_MS, () => { report($).catch(() => undefined) })
   return `reported ${threads.length} threads`
 }
 

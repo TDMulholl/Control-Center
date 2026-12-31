@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.25
+
+- A question at the end of a long reply is no longer missed, and you can set how much is read.
+
+Plugin 0.33.0 ships this page.
+
 ## 2.24
 
 - On the Sparks page, the Sparks number goes back to your threads.

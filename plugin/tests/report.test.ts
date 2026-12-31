@@ -67,7 +67,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.32.0')
+  expect(op.data.plugin).toBe('0.33.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -116,11 +116,12 @@ for (const refuses of [false, true]) {
 }
 
 // One session in the project, with a store that lasts and answers a test can change.
+const delays: number[] = []
 async function run($: any, on: any, answer: (tool: string, args: any) => { texts: string[]; isError?: boolean } | undefined, page = '<!DOCTYPE html><title>Control Center</title>'): Promise<{ tool: string; args: any }[]> {
   const calls: { tool: string; args: any }[] = []
   const held = new Map<string, any>()
   on('clock.now', () => ({ value: Date.parse('2026-12-29T05:00:30Z') }))
-  on('clock.after', () => ({ value: undefined }) as any)
+  on('clock.after', (_: any, e: any) => { delays.push(e.ms); return { value: undefined } as any })
   on('clock.every', () => ({ value: undefined }) as any)
   on('fs.exists', () => ({ value: true }))
   on('fs.read', () => ({ value: page }) as any)
@@ -444,7 +445,7 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.32.0')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.33.0')
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }
@@ -553,33 +554,46 @@ test('keeps as much of a reply as it is told to', () => {
   expect(reply(long(5_000), '', 3_000).endsWith('want?')).toBe(true)
   expect(reply(long(11_000), '', 12_000)).toBe(long(11_000))
 })
-// The reports of a session whose threads all end a long reply with a question. "prefs" gives what the page saved, by report.
-async function reportLong($: any, on: any, prefs: (reports: number) => string | null, count = 1): Promise<{ reports: any[][]; reads: number }> {
-  const reports: any[][] = []
-  const list = JSON.stringify({ sessions: Array.from({ length: count }, (_, n) => ({ thread_id: `cmsg_${K}t${n}`, session_id: `cse_${n}`, state: 'done', title: `T${n}`, last_activity_at: '2026-12-29T04:00:00Z' })) })
+test('keeps a question at the end when the cut falls inside a block of code', () => {
+  const text = reply(`${'Start of it. '.repeat(400)}\n\n\`\`\`\n${'const x = 1\n'.repeat(1_600)}\`\`\`\n\nWhich option do you want?\n\n\`\`\`\nnpm test\n\`\`\``)
+  expect(text.replace(/```[\s\S]*?```/g, ' ').includes('Which option do you want?')).toBe(true)
+  expect(text.length <= 6_000).toBe(true)
+})
+// The reports of a session whose threads all end a long reply with a question. "prefs" and "count" can depend on the reports so far.
+async function reportLong($: any, on: any, prefs: (reports: number) => string | null, count = (_: number) => 1, body = long(20_000)): Promise<{ reports: any[][]; reads: number }> {
+  const saved: any[] = []
+  const list = (n: number) => JSON.stringify({ sessions: Array.from({ length: count(n) }, (_, i) => ({ thread_id: `cmsg_${K}t${i}`, session_id: `cse_${i}`, state: 'done', title: `T${i}`, last_activity_at: '2026-12-29T04:00:00Z' })) })
   const calls = await run($, on, (tool, args) => {
-    if (tool === 'list_threads') return { texts: [list] }
-    if (tool === 'read_thread') return { texts: [JSON.stringify({ messages: [{ id: 'm1', author: 'agent', created_at: 'T1', body: long(20_000) }] })] }
-    if (tool === 'db_write' && args.ops[0].path.startsWith('projects/')) reports.push(args.ops[0].data.raw)
+    if (tool === 'list_threads') return { texts: [list(saved.length)] }
+    if (tool === 'read_thread') return { texts: [JSON.stringify({ messages: [{ id: 'm1', author: 'agent', created_at: 'T1', body }] })] }
+    if (tool === 'db_write' && args.ops[0].path.startsWith('projects/')) saved.push(args.ops[0].data)
     if (tool !== 'db_get') return undefined
-    const saved = prefs(reports.length)
-    if (args.path === 'prefs/more') return saved === null ? { texts: ['refused'], isError: true } : { texts: ['{"exists":true,"version":4}', saved] }
-    return { texts: ['{"exists":true,"version":4}', args.path.startsWith('projects/') && reports.length ? JSON.stringify({ raw: reports.at(-1) }) : '{}'] }
+    if (args.path === 'prefs/reading') {
+      const setting = prefs(saved.length)
+      return setting === null ? { texts: ['refused'], isError: true } : { texts: ['{"exists":true,"version":4}', setting] }
+    }
+    return { texts: ['{"exists":true,"version":4}', args.path.startsWith('projects/') && saved.length ? JSON.stringify(saved.at(-1)) : '{}'] }
   })
-  return { reports, reads: calls.filter(c => c.tool === 'read_thread').length }
+  return { reports: saved.map(d => d.raw), reads: calls.filter(c => c.tool === 'read_thread').length }
 }
 const size = (row: any): number => row.reply.text.length
+const bytes = (value: any): number => JSON.stringify(value).length * 3 - JSON.stringify(value).replace(/[^\x00-\x7f]+/g, '').length * 2
 test('keeps as much of a long reply as the page asks for', async ($, on) => {
   const [row] = (await reportLong($, on, () => '{"keep":12000}')).reports[0] as any[]
   expect(size(row) > 11_900 && size(row) <= 12_000).toBe(true)
   expect(row.reply.text.endsWith('want?')).toBe(true)
 })
-for (const [name, prefs] of [['nothing is set', '{}'], ['the setting is not one of the choices', '{"keep":900000}'], ['the setting cannot be read', null]] as const) {
+for (const [name, prefs] of [['nothing is set', '{}'], ['the setting is not one of the choices', '{"keep":900000}'], ['the setting could never be read', null]] as const) {
   test(`keeps 6,000 characters when ${name}`, async ($, on) => {
     const [row] = (await reportLong($, on, () => prefs)).reports[0] as any[]
     expect(size(row) > 5_900 && size(row) <= 6_000).toBe(true)
   })
 }
+test('goes on with the last setting when it cannot be read', async ($, on) => {
+  const { reports, reads } = await reportLong($, on, n => (n ? null : '{"keep":12000}'))
+  expect(size(reports.at(-1)?.[0]) > 11_900).toBe(true)
+  expect(reads <= 5).toBe(true)
+})
 test('does not read a settled reply again while the setting stays', async ($, on) => {
   const { reports, reads } = await reportLong($, on, () => '{"keep":3000}')
   // The first few reports overlap, so each of them reads it.
@@ -591,9 +605,27 @@ test('reads a settled reply again when the setting changed', async ($, on) => {
   expect(size(reports[0]?.[0]) <= 3_000).toBe(true)
   expect(size(reports.at(-1)?.[0]) > 11_900).toBe(true)
 })
-test('keeps less of each long reply when a project has many, because its document has a size limit', async ($, on) => {
-  const rows = (await reportLong($, on, () => '{"keep":12000}', 12)).reports[0] as any[]
-  expect(rows.length).toBe(12)
-  expect(rows.reduce((sum, r) => sum + size(r), 0) <= 12 * 3_000 + 40_000).toBe(true)
-  expect(rows.every(r => size(r) > 2_900 && r.reply.text.endsWith('want?'))).toBe(true)
+for (const [name, body] of [['long replies', undefined], ['long Japanese replies', `${'色はそのままにします。'.repeat(1_800)}\n\nどの色にしますか?`]] as const) {
+  test(`keeps the document of a project with many ${name} under its size limit`, async ($, on) => {
+    const { reports, reads } = await reportLong($, on, () => '{"keep":12000}', () => 30, body)
+    const last = reports.at(-1) as any[]
+    expect(last.length).toBe(30)
+    expect(bytes(last) <= 170_000).toBe(true)
+    expect(last.every(r => size(r) > 900 && /[?]$/.test(r.reply.text))).toBe(true)
+    // What was shortened is not read again and again.
+    expect(reads < 200).toBe(true)
+  })
+}
+test('reads shortened replies in full once there is room again', async ($, on) => {
+  const { reports } = await reportLong($, on, () => '{"keep":12000}', n => (n < 60 ? 30 : 5))
+  expect(reports[59]?.some(r => size(r) <= 3_000)).toBe(true)
+  expect(reports.at(-1)?.length).toBe(5)
+  expect(reports.at(-1)?.every(r => size(r) > 11_900)).toBe(true)
+})
+test('reports again soon when one report could not read every reply', async ($, on) => {
+  delays.length = 0
+  await reportLong($, on, () => '{}', () => 20)
+  const soon = delays.filter(ms => ms === 1_000).length
+  // It stops once every reply was read.
+  expect(soon > 0 && soon < 10).toBe(true)
 })
