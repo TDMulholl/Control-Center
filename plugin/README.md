@@ -110,6 +110,20 @@ Known limits:
 - Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
 - That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
 
+### When a usage limit is reached
+
+The page and the plugin use no tokens, so they go on working when your 5-hour or weekly limit is used up. Only Claude's own work stops, and by default it [goes on by itself after the reset](https://code.claude.com/docs/en/claude-projects). That can be turned off in Project settings > General.
+
+- **Works as always:** reading, search, snoozing, moving and reviewing cards, and adding and editing sparks on the Sparks page.
+- **Works while a thread is awake:** Sync now, Rename, Resolved, Release, Bring back, and "Spark:" in a thread. Threads take no turns at the limit, so after about an hour none may be awake. A message you write in one should wake it, and Claude answers it after the reset.
+- **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
+
+Known limits:
+
+- A thread that the limit stopped shows under Failed with an alert, although it goes on by itself. You don't need to restart it.
+- A spark started at the limit says "No thread found yet" after 15 minutes. Wait until just after the reset before you start it again, or you may get two threads.
+- Nothing can be planned for a chosen time.
+
 ### Whether a machine is on
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
