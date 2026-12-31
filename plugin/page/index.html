@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Failed to Working and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Failed to Working and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity and the time spent on each project. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
@@ -182,8 +182,12 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 .toast{position:relative;overflow:hidden;display:flex;gap:var(--g3);align-items:center;background:var(--k0);color:var(--on);border-left:8px solid var(--c);border-radius:var(--r2);padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:var(--f2);color:var(--k6)}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{font-variant-numeric:tabular-nums}.toast .time{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--c)}
 #dayhead{display:flex;flex-wrap:wrap;gap:var(--g2);align-items:center;margin-bottom:16px}#dayhead h2{font-size:var(--f5);flex:1 1 260px;outline:0}
 #tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--g1);margin:0 0 20px}#tally div{border-top:8px solid var(--c);padding-top:8px;display:flex;flex-direction:column-reverse;justify-content:flex-end}#tally dd{font-size:var(--fn);line-height:1.1;font-weight:800}#tally dt{line-height:1.2;color:inherit}
-.lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr);gap:var(--g3);align-items:center;font-size:var(--f2)}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
+.lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr) 84px;gap:var(--g3);align-items:center;font-size:var(--f2)}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .on{position:absolute;bottom:-1px;height:5px;min-width:2px;background:var(--much)}.took{font-weight:600;text-align:right;white-space:nowrap}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
 .lane.axis{color:var(--dim);font-size:var(--f1);margin-bottom:18px}.axis div{display:grid;grid-template-columns:repeat(4,1fr)}
+/* The time per project: one colour for all, because the status colours mean something else. */
+#activity-view{--much:light-dark(var(--k7),var(--k8))}#time{margin-bottom:var(--g6)}#time .top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g4)}#time h3{flex:1 1 160px;margin:0;font-size:var(--f4);font-weight:800}#time [role=group]{display:flex;gap:var(--g2)}#time button{padding:0 14px;font-size:var(--f2)}#time button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#time table{width:100%;border-collapse:collapse;font-size:var(--f2);margin-top:var(--g2)}#time table[hidden]{display:none}#time :is(td,thead th:not(:first-child)){width:104px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#time :is(td,th){padding:8px 0 8px var(--g3)}#time th:first-child{padding-left:0;text-align:left}#time thead th{color:var(--dim);font-weight:600;padding-block:4px}#time :is(tbody,tfoot) tr{border-top:1px solid var(--line)}#time td:nth-child(2){font-weight:800;font-size:var(--f3)}#time .much{display:block;height:8px;min-width:2px;margin-top:6px;background:var(--much)}#timenote{margin-top:var(--g2)}
+@media(max-width:560px){.lane{grid-template-columns:84px minmax(0,1fr) 76px;gap:var(--g2)}#time [role=group]{flex:1 0 100%}#time button{flex:1;padding:0 4px}#time :is(td,thead th:not(:first-child)){width:86px}#time :is(td,th):nth-child(3){width:58px}#time :is(td,th){padding-left:var(--g2)}#time td:nth-child(2){font-size:var(--f2)}}
 #log{display:block}#log li{display:grid;grid-template-columns:76px 150px minmax(0,2fr) minmax(0,3fr);gap:var(--g1) var(--g4);padding:9px 4px;border-bottom:1px solid var(--line);align-items:baseline;font-size:var(--f2)}#log time{color:var(--dim);font-size:var(--f2);white-space:nowrap}#log b{font-size:var(--f2);border-left:8px solid var(--c);padding-left:8px;font-weight:600}#log p{margin:0;overflow-wrap:anywhere}#log .meta{display:inline}#log a.go{display:inline}
 @media(max-width:760px){#log li{grid-template-columns:72px minmax(0,1fr)}#log .what,#log .say2{grid-column:2}}
 .links{display:flex;flex-wrap:wrap;gap:0 var(--g3);margin-top:4px}.links a{display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2);font-weight:600;color:inherit;overflow-wrap:anywhere}
@@ -328,7 +332,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.28</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
-<dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
+<dl id="tally"></dl><div id="lanes"></div>
+<section id="time" aria-labelledby="timeh"><div class="top"><h3 id="timeh">Time by project</h3><div role="group" aria-labelledby="timeh"></div></div><p id="timesay" class="meta" role="status"></p><table aria-labelledby="timeh"><thead><tr><th scope="col">Project</th><th scope="col">Active</th><th scope="col">You</th><th scope="col">Claude</th></tr></thead><tbody></tbody><tfoot></tfoot></table><p id="timenote" class="meta"></p></section><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="limits-view" hidden><div id="limhead"><h2 id="limname" tabindex="-1">Known limitations</h2><a class="tool" href="#threads">Back to threads</a></div>
 <p class="meta">What Control Center can't do, or gets wrong, and what you can do about it.</p>
 <div id="limtools"><input id="limfind" type="search" placeholder="Search limitations" aria-label="Search limitations"><label><span>Sort</span><select id="limsort" aria-label="Sort"><option value="severity">Most severe</option><option value="newest">Newest</option><option value="area">Area</option></select></label><label><span>Show</span><select id="limarea" aria-label="Show"><option value="">All areas</option></select></label></div>
@@ -456,6 +461,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "sync/request" also has runs:{thread id:{at, model, effort}}, kept in prefs/more as "runs" until it is answered in "sync/ran" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}}. "projects/<id>".contexts has each thread's model and effort (0.36)
 // "sync/limit" = {worked, refused, at, seen}: the most machines seen on together, and how many were on when Claude refused one more, 0 while not known. "sync/queue" = {thread id, or project id for its main chat:{since, tries, triedAt, project}}: what waits for room (0.34)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
+// Such a row also has work:{"<start of a turn, in seconds>":its length so far} and you:{"<seconds>":1}, when the person wrote. A row without "work" is from an older plugin
+// "time/<local date>" = {v:1, projects:{project id:{a:[start,end,start,end...] active, y, c: the person's and Claude's time, all in seconds, g: guessed from older rows}}}: a finished day, saved here so that long ranges open fast
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
 // By how much a status needs the person: stuck until they act, then finished and waiting for a look, then nothing to do. The sections, the numbers, the drag bar and the Move to list all follow this order.
@@ -1702,7 +1709,7 @@ const verdict=f=>{
 const usageOpen=()=>more.usage.wide??true;
 $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map();let readings=[];
-const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait()};
+const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait();drawDay()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
 const spent=(list,from)=>{
   let sum=0,last=null,start=null;
@@ -1928,19 +1935,60 @@ const keepLog=list=>{
   const day=dayOf(Date.now()),news=happened(list).filter(e=>dayOf(e.at)===day),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(logs.has(day)&&same(mergeLog(logs.get(day),news),logs.get(day)))return;
   busy=true;loadLog(day).then(async()=>{const all=mergeLog(logs.get(day),news);if(!same(all,logs.get(day))){await db.doc("activity/"+day).set({events:all});logs.set(day,all)}}).catch(()=>{}).finally(()=>{busy=false;drawDay()})};
+// ---- Time per project, worked out from the usage rows. A break of up to PAUSE counts as active. A message with none in the PAUSE before it counts for ALONE.
+const PAUSE=6e5,ALONE=12e4,joined=(list,rest=PAUSE)=>{const out=[];for(const[a,b]of list.sort((x,y)=>x[0]-y[0])){const l=out.at(-1);if(l&&a-l[1]<=rest)l[1]=Math.max(l[1],b);else out.push([a,b])}return out},total=list=>list.reduce((n,[a,b])=>n+b-a,0);
+const timesOf=(from,to,docs)=>{
+  const turns=new Map(),old=new Map(),said=new Map(),out={},end=Math.min(to,Date.now()),within=list=>list.map(([a,b])=>[Math.max(a,from),Math.min(b,end)]).filter(([a,b])=>b>a),num=x=>typeof x==="number"&&x>=0?x*1e3:NaN;
+  for(const d of docs)for(const[k,r]of Object.entries(d||{})){
+    if(typeof r?.project!=="string"||!r.project)continue;const p=r.project,sid=k.split("_")[1],at=Date.parse(r.at);
+    // A turn that was saved while it ran is there again later, longer.
+    if(r.work&&typeof r.work==="object")for(const[x,n]of Object.entries(r.work)){const a=+x*1e3,took=num(n),key=sid+x;if(a>0&&took>=(turns.get(key)?.took??0))turns.set(key,{p,a,took})}
+    else if(at){const key=p+" "+sid;old.set(key,[...old.get(key)||[],[at-ALONE,at]])}
+    for(const x of Object.keys(r.you||{}))if(+x>0)said.set(sid+x,{p,at:x*1e3})}
+  const of=p=>out[p]??={a:[],y:0,c:0,g:false},add=(p,list,who)=>{const o=of(p);o.a.push(...list);o[who]+=total(within(list))};
+  for(const{p,a,took}of turns.values())add(p,[[a,a+took]],"c");
+  for(const[k,list]of old){const p=k.split(" ")[0];add(p,joined(list),"c");of(p).g=true}
+  // The time since the last message, in any project, goes to the one written in now, so no minute counts twice.
+  let last=0;for(const{p,at}of[...said.values()].sort((x,y)=>x.at-y.at)){add(p,[[at-(at-last<=PAUSE?at-last:ALONE),at]],"y");last=at}
+  for(const[p,o]of Object.entries(out)){o.a=within(joined(o.a));if(!o.a.length)delete out[p]}return out};
+const called=id=>everyProject().find(p=>p.id===id)?.name||"Another project";
+const dayTimes=new Map(),SETTLED=432e5,startOf=day=>{const[y,m,d]=day.split("-");return new Date(y,m-1,d)},plusDays=(day,n)=>{const d=startOf(day);d.setDate(d.getDate()+n);return dayOf(d)};
+const docsFor=(from,to)=>[...new Set([from,to].map(x=>new Date(x).toISOString().slice(0,10)))];
+// The times of a day: at once while it is not settled, else from its saved document. Undefined while that loads, null when it can't be read.
+const timeOn=day=>{
+  const from=+startOf(day),to=+startOf(plusDays(day,1));if(Date.now()<to+SETTLED)return timesOf(from,to,docsFor(from,to).map(k=>useDays.get(k)));
+  if(!dayTimes.has(day)&&db){dayTimes.set(day,undefined);loadTime(day,from,to).then(x=>dayTimes.set(day,x),()=>dayTimes.set(day,null)).then(drawDay)}return dayTimes.get(day)};
+const loadTime=async(day,from,to)=>{
+  const read=async p=>{const s=await db.doc(p).get();if(s.metadata?.fromCache)throw 0;return s.exists?s.data():undefined},saved=await read("time/"+day),pairs=a=>a.reduce((l,x,i)=>(i%2?l.at(-1).push(x*1e3):l.push([x*1e3]),l),[]);
+  if(saved?.v===1)return Object.fromEntries(Object.entries(saved.projects||{}).map(([p,o])=>[p,{a:pairs(o.a||[]),y:o.y*1e3,c:o.c*1e3,g:!!o.g}]));
+  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(k=>read("usage/"+k)))),s=ms=>Math.round(ms/1e3);
+  if(Object.keys(x).length)db.doc("time/"+day).set({v:1,projects:Object.fromEntries(Object.entries(x).map(([p,o])=>[p,{a:o.a.flat().map(s),y:s(o.y),c:s(o.c),...o.g?{g:true}:{}}]))}).catch(()=>{});return x};
+const lasted=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
+let ranged=7;const RANGES=[[1,"This day"],[7,"7 days"],[30,"30 days"]];
+$("time").querySelector("[role=group]").append(...RANGES.map(([n,textContent])=>{const b=el("button",{className:"quiet",type:"button",textContent,ariaPressed:String(n===ranged)});b.addEventListener("click",()=>{ranged=n;for(const x of b.parentNode.children)x.ariaPressed=String(x===b);drawDay()});return b}));
+const drawTime=day=>{
+  const list=Array.from({length:ranged},(_,i)=>timeOn(plusDays(day,-i))),sum=new Map();let all=0;
+  for(const d of list)if(d){all+=total(joined(Object.values(d).flatMap(o=>o.a.map(x=>[...x])),0));for(const[p,o]of Object.entries(d)){const x=sum.get(p)||{a:0,y:0,c:0,g:true};x.a+=total(o.a);x.y+=o.y;x.c+=o.c;x.g&&=o.g;sum.set(p,x)}}
+  const sig=JSON.stringify([day,ranged,list.map(x=>x??String(x)),[...sum.keys()].map(p=>[called(p),lookOf(p)])]);if($("time").dataset.sig===sig)return;$("time").dataset.sig=sig;
+  const box=$("time"),rows=[...sum].sort((x,y)=>y[1].a-x[1].a),most=rows[0]?.[1].a||1,guessed=list.some(d=>d&&Object.values(d).some(o=>o.g)),cells=o=>[lasted(o.a),o.g&&!o.y?"–":lasted(o.y),lasted(o.c)].map(textContent=>el("td",{textContent}));
+  $("timesay").textContent=[list.includes(undefined)&&"Loading earlier days…",list.includes(null)&&"Some days could not be loaded, so they are left out. Reopen this page to try again.",!rows.length&&!list.includes(undefined)&&"No time was tracked "+(ranged>1?"in these days.":"on this day.")].filter(Boolean).join(" ");
+  box.querySelector("table").hidden=$("timenote").hidden=!rows.length;
+  box.querySelector("tbody").replaceChildren(...rows.map(([p,o])=>{const bar=el("i",{className:"much"});bar.style.width=Math.round(o.a/most*1e3)/10+"%";return el("tr",{},el("th",{scope:"row"},toProject(p,called(p)),bar),...cells(o))}));
+  const sums=k=>rows.reduce((n,[,o])=>n+o[k],0);box.querySelector("tfoot").replaceChildren(...rows.length>1?[el("tr",{},el("th",{scope:"row",textContent:"All projects"}),...cells({a:all,y:sums("y"),c:sums("c"),g:rows.every(([,o])=>o.g)}))]:[]);
+  $("timenote").textContent="Active is clock time with Claude at work or you writing, breaks of up to 10 minutes included. What runs at once counts once. You is an estimate from when you wrote in threads. Claude adds up all threads, so it can be more than Active. Main chats are not counted."+(guessed?" Older days are estimates, and don't have You.":"")};
 let back=0;
 const drawDay=()=>{
   if($("activity-view").hidden||!projects)return;
   const d=new Date();d.setDate(d.getDate()-back);const day=dayOf(d),list=mergeLog(logs.get(day)||[],happened(projects.flatMap(p=>p.threads)).filter(e=>dayOf(e.at)===day));
   if(!logs.has(day)&&db&&back)loadLog(day).then(drawDay,()=>{});
   $("dayname").textContent=(back?back===1?"Yesterday's activity, ":"Activity, ":"Today's activity, ")+d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});$("next").disabled=!back;
-  const mins=Math.floor(Date.now()/6e4),sig=JSON.stringify([day,list,mins,more.icons]);if($("log").dataset.sig===sig)return;$("log").dataset.sig=sig;
+  const mins=Math.floor(Date.now()/6e4),times=timeOn(day)||{};drawTime(day);const sig=JSON.stringify([day,list,mins,more.icons,times]);if($("log").dataset.sig===sig)return;$("log").dataset.sig=sig;
   const tint=(e,c)=>{e.style.setProperty("--c",`var(--${c})`);return e},pos=x=>{const t=new Date(x);return(t.getHours()*60+t.getMinutes())/14.4+"%"};
   $("tally").replaceChildren(...Object.entries(KINDS).map(([k,[n,c]])=>tint(el("div",{},el("dt",{textContent:n}),el("dd",{textContent:list.filter(e=>e.kind===k).length})),c)));
-  const rows=new Map();for(const e of list)rows.set(e.p,[...(rows.get(e.p)||[]),e]);
-  $("lanes").replaceChildren(...[...rows.values()].map(es=>{const tr=el("div",{className:"track"},...es.map(e=>{const i=tint(el("i",{title:`${clock(e.at)}: ${e.title}`}),KINDS[e.kind][1]);i.style.left=pos(e.at);return i}));
-    if(!back){const n=el("i",{className:"nowl"});n.style.left=pos(Date.now());tr.append(n)}return el("div",{className:"lane"},toProject(es[0].p,es[0].pn),tr)}),
-    ...rows.size?[el("div",{className:"lane axis"},el("span"),el("div",{},...[0,6,12,18].map(h=>el("span",{textContent:new Date(2026,0,1,h).toLocaleTimeString([],{hour:"numeric"})}))))]:[]);
+  const rows=new Map();for(const e of list)rows.set(e.p,[...(rows.get(e.p)||[]),e]);for(const p in times)if(!rows.has(p))rows.set(p,[]);
+  $("lanes").replaceChildren(...[...rows].map(([p,es])=>{const mine=times[p]?.a||[],tr=el("div",{className:"track",ariaHidden:"true"},...mine.map(([a,b])=>{const i=el("b",{className:"on"});i.style.left=pos(a);i.style.width=(b-a)/864e3+"%";return i}),...es.map(e=>{const i=tint(el("i",{title:`${clock(e.at)}: ${e.title}`}),KINDS[e.kind][1]);i.style.left=pos(e.at);return i}));
+    if(!back){const n=el("i",{className:"nowl"});n.style.left=pos(Date.now());tr.append(n)}return el("div",{className:"lane"},toProject(p,es[0]?.pn||called(p)),tr,el("span",{className:"took",textContent:mine.length?lasted(total(mine)):""}))}),
+    ...rows.size?[el("div",{className:"lane axis",ariaHidden:"true"},el("span"),el("div",{},...[0,6,12,18].map(h=>el("span",{textContent:new Date(2026,0,1,h).toLocaleTimeString([],{hour:"numeric"})}))))]:[]);
   $("log").replaceChildren(...list.length?list.map(e=>tint(el("li",{},el("time",{dateTime:e.at,textContent:clock(e.at)}),el("b",{textContent:KINDS[e.kind]?.[0]||e.kind}),el("p",{className:"what"},el("a",{className:"go",href:linkTo({id:e.id,p:{id:e.p}}),target:"_blank",rel:"noopener",textContent:e.title})," ",toProject(e.p,e.pn)),el("p",{className:"say2",textContent:e.text||""})),KINDS[e.kind]?.[1]||"idle")):[el("li",{},el("p",{className:"what",textContent:back?"Nothing was saved for this day.":"Nothing has happened yet today."}))]);
 };
 $("prev").addEventListener("click",()=>{back++;drawDay()});$("next").addEventListener("click",()=>{back=Math.max(0,back-1);drawDay()});

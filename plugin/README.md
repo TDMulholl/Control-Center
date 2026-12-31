@@ -107,6 +107,17 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
 
+### Time per project
+
+"Today's activity" shows how long each project was worked on. The strip under a project's marks shows when, and the time is at the end of its row. "Time by project" below adds it up for that day, 7 days or 30 days, up to the day you look at.
+
+- **Active** is clock time with Claude at work or you writing. Threads that run at once count once, and breaks of up to 10 minutes are included. In the total, projects that run at once also count once.
+- **You** is an estimate, because Claude doesn't say when you read or test. Each message you send in a thread counts the time since your last one, in any project, if that is at most 10 minutes, and 2 minutes if it is longer ago. So no minute counts for two projects.
+- **Claude** adds up how long all threads worked, so it can be more than Active.
+- **Not counted:** the projects' main chats, chats outside projects, and commands that go on in the background after a reply.
+- **Earlier days:** before threads ran a plugin that times each turn, the page estimates from the usage readings, which came every few minutes. Those days have no You.
+- **Tokens:** none. The times go along with the usage readings that the plugin saves anyway.
+
 ### Closing a thread
 
 Resolved is for work that is finished and that you still want to see. **Close** is for a thread you are done with: its card leaves the page and the thread is archived in Claude.
@@ -299,7 +310,8 @@ As of plugin 0.36.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
+| Time per project | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, in your own page's database |
 | Page update | About 380 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
@@ -346,7 +358,7 @@ Everything goes to your own page's database.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The model and effort of each level, and the changes you asked for in threads that run.
-- At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
+- At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 
 ## What it changes
 
