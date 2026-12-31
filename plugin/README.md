@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.37.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.38.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -100,8 +100,8 @@ Claude limits how many cloud machines can be on at once. Over the limit, a threa
 
 - **The counter** beside Sync now, such as "9 on, room for about 3", adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, the counter says that the limit is not known yet.
 - **Release agents:** press the counter for the list of what is on. **Release** archives a thread, which turns its machine off. A released thread keeps its messages and its card.
-  - **Safe to release** holds resolved threads, and idle ones that have been quiet for 30 minutes, left nothing open and have no reply you haven't seen. **Release all** releases them together, without a second question.
-  - **Check first** holds the other threads that are not at work, each with the reason. **Keep on** holds the ones at work and main chats. A thread at work needs a second press, because work it has not saved may be lost.
+  - **Safe to release** holds resolved threads, and idle ones that have been quiet for 30 minutes, left nothing open and have no reply you haven't seen. **Release all** releases them without a second question, up to four at a time in each project and the awake ones last. Keep the page open until it says that they are released.
+  - **Check first** holds the other threads that are not at work, each with the reason. While threads of a project wait for room, that includes the awake thread that starts them again. **Keep on** holds the ones at work and main chats. A thread at work needs a second press, because work it has not saved may be lost.
   - **Released in the last day** is apart from the rest, and **Bring back** restores a thread from there. To write in it later, unarchive it in Claude.
 - **Waiting in line:** the plugin sends a stopped thread a short message to go on, and Claude then answers what you wrote before. The oldest goes first, one a minute in the whole account. With room it tries at once, then after 2, 5, 10, 20 and 30 minutes. While it looks full it tries after 5, 10, 20, 40 and 60 minutes. After 12 hours it stops and the card goes to Failed.
 - **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. No other thread is ever archived by itself.
@@ -209,7 +209,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.37.0, for one thread:
+As of plugin 0.38.0, for one thread:
 
 | What | How much |
 | --- | --- |

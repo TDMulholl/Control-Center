@@ -281,7 +281,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.29</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.30</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
@@ -679,7 +679,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.37.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.38.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1298,22 +1298,37 @@ $("bell").addEventListener("click",settings);
 // ---- What is using the room under Claude's limit
 // "ask", "none" (nobody answered), or what the plugin answered: "done", "busy" or "failed".
 const letPhase=id=>{const x=letting.get(id),a=released[id];if(!x)return"";if(a?.at===x.at&&a.state!=="claimed")return a.state;return Date.now()-new Date(x.at)<LET_WAIT?"ask":"none"};
-let asked=[];// the threads of the last press, for what is said beside Done
-const askRelease=async(ts,to,sure)=>{
-  asked=ts.map(t=>t.id);for(const t of ts)letting.set(t.id,{at:new Date().toISOString(),project:t.p.id,to,sure});sureOf="";drawRoom();
+let asked=[],unsent=[];// thread ids: the ones of the last press, for what is said beside Done, and the ones of Release all that still have to be asked for
+const letNow=id=>unsent.includes(id)?"ask":letPhase(id);
+const askRelease=(ts,to,sure)=>{const ids=ts.map(t=>t.id);asked=asked.some(id=>letNow(id)==="ask"&&(unsent.includes(id)?"off":letting.get(id).to)===to)?[...new Set([...asked,...ids])]:ids;return sendRelease(ts,to,sure)};
+const sendRelease=async(ts,to,sure)=>{
+  for(const t of ts)letting.set(t.id,{at:new Date().toISOString(),project:t.p.id,to,sure});sureOf="";drawRoom();
   // The plugin claims it by the version of this document, so it has to be there first.
   try{const ref=db.doc("sync/released"),s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({});await askSync()}catch{}
   setTimeout(()=>{drawRoom();if(ts.some(t=>letPhase(t.id)==="none"))askSync().catch(()=>{})},LET_WAIT+200)};
+// Awake threads do the releasing, one after another. So Release all asks for a few at a time in each project, and for the awake ones last and singly: one that goes too early can take unfinished ones with it.
+const reports=t=>{const r=projects.find(p=>p.id===t.p.id)?.reporters?.[t.id];return typeof r?.v==="string"&&!older(r.v,ROOM_FROM)&&Date.now()-new Date(r.at)<=6*6e4&&new Date(r.until)>Date.now()};
+const releaseAll=ts=>{asked=ts.map(t=>t.id);unsent=[...asked];drawRoom()};
+const askNext=()=>{
+  if(!unsent.length)return;const left=projects.flatMap(p=>p.threads).filter(t=>unsent.includes(t.id)),go=[];unsent=left.map(t=>t.id);
+  for(const p of projects){const q=left.filter(t=>t.p.id===p.id),sent=asked.filter(id=>!unsent.includes(id)&&letting.get(id)?.project===p.id).map(letPhase);if(!q.length||[...letting].some(([id,x])=>x.project===p.id&&letPhase(id)==="ask"))continue;
+    if(sent.includes("none")){unsent=unsent.filter(id=>!q.some(t=>t.id===id));continue}
+    const quiet=q.filter(t=>!reports(t)),now=quiet.length?quiet.slice(0,4):q.slice(0,1);unsent=unsent.filter(id=>!now.some(t=>t.id===id));go.push(...now.filter(t=>partOf(t)[0]==="safe"))}
+  if(go.length)sendRelease(go,"off")};
 let sureOf="";// the working thread whose Release waits for a second press
 const LEAST=["resolved","idle","snoozed","failed","review","waiting","working"];// the least useful to keep on first
 const REST=18e5;// an idle thread is suggested after half an hour of quiet
-const asking=(t,to)=>{const x=letting.get(t.id);return x?.to===to?letPhase(t.id):""};
+// How a press on this thread went. That it was busy says nothing after two minutes.
+const asking=(t,to)=>{if(unsent.includes(t.id))return to==="off"?"ask":"";const x=letting.get(t.id),is=x?.to===to?letPhase(t.id):"";return is==="busy"&&Date.now()-new Date(x.at)>12e4?"":is};
+// While threads wait for room, the project needs one awake thread to start them again: the one with the latest activity.
+const keeper=t=>reports(t)&&lined().some(([id,q])=>(q.project||id)===t.p.id)&&!projects.find(p=>p.id===t.p.id).threads.some(o=>o.id!==t.id&&reports(o)&&new Date(o.lastActivity)>new Date(t.lastActivity));
 // Which part of the list a thread that is on belongs to, and why: "safe" to release, "check" first, or "keep" because it is at work.
 const partOf=t=>{
   const k=group(t),i=t.info,active=ago(t.lastActivity);
   if(t.state==="working"&&!limited(t)||k==="working"&&!limited(t)||asking(t,"off")==="busy")return["keep",building(t)?"A build is running":"At work, active "+active,"working"];
+  if(["resolved","idle"].includes(k)&&keeper(t))return["check","Restarts threads that wait for room",k];
   if(k==="resolved")return["safe","Done, last active "+active,k];
-  if(k==="idle"){const why=!i?.raw?"No report on what's left":new Date(i.since||0)>new Date(i.lastAt||0)?"Your last message has no reply yet":unstarted(t)?"Not started yet":left(i)?"Has steps left":isNew(t,idleFrom||more.idleAt)?"Has a reply you haven't seen":Date.now()-new Date(t.lastActivity)<REST?"Active "+active:"";return why?["check",why,k]:["safe","Nothing left to do, active "+active,k]}
+  if(k==="idle"){const why=!moreRead?"Still loading":i?.question?"Has a question for you":state(t)==="failed"?"Stopped before it finished":!i?.raw?"No report on what's left":new Date(i.since||0)>new Date(i.lastAt||0)?"Your last message has no reply yet":unstarted(t)?"Not started yet":left(i)?"Has steps left":isNew(t,idleFrom||more.idleAt)?"Has a reply you haven't seen":Date.now()-new Date(t.lastActivity)<REST?"Active "+active:"";return why?["check",why,k]:["safe","Nothing left to do, active "+active,k]}
   return["check",limited(t)?"Stopped by Claude's task limit":k==="review"?"Not reviewed yet":k==="waiting"?i?.question?"Has a question for you":"Waits for you":k==="snoozed"?"Snoozed until "+until(more.snooze[t.id].until):"Stopped before it finished",k]};
 const useRow=(t,isOff,[part,why,k]=[])=>{
   const phase=asking(t,isOff?"on":"off"),can=awake(t.p.id,ROOM_FROM),s=S.find(s=>s[0]===k);
@@ -1327,11 +1342,12 @@ const useRow=(t,isOff,[part,why,k]=[])=>{
 const statusChip=(text,c)=>{const e=el("span",{className:"stat"},el("i"),text);e.style.setProperty("--c",`var(--${c})`);return e};
 // What the last press led to, said aloud and shown beside Done.
 const askedText=()=>{
-  const all=asked.map(id=>letPhase(id)),n=all.length,done=all.filter(x=>x==="done").length,waits=all.includes("ask");if(!n)return"";
+  const all=asked.map(letNow),n=all.length,done=all.filter(x=>x==="done").length,waits=all.includes("ask");if(!n)return"";
   if(n>1)return waits?done?`${done} of ${n} released…`:`Releasing ${n} threads…`:done===n?`${n} threads released.`:`${done} of ${n} released. The list says why.`;
   const back=letting.get(asked[0]).to==="on",name=projects.flatMap(p=>p.threads).find(t=>t.id===asked[0])?.title||"The thread";
   return{ask:`${back?"Bringing back":"Releasing"} ${name}…`,done:`${name} ${back?"is back":"was released"}.`,busy:`${name} started working just now.`,failed:`Claude refused: ${name}.`,none:`Nobody answered for ${name}.`}[all[0]]||""};
 const drawRoom=()=>{
+  askNext();
   const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;if(b.lastChild.textContent!==text)b.lastChild.textContent=text;b.title="Release agents";b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
   if(!$("using").open)return;
   const tell=askedText();if($("uss").textContent!==tell)$("uss").textContent=tell;
@@ -1340,18 +1356,18 @@ const drawRoom=()=>{
     of=part=>on.filter(([,x])=>x[0]===part).map(([t,x])=>useRow(t,false,x)),
     ready=on.filter(([t,x])=>x[0]==="safe"&&awake(t.p.id,ROOM_FROM)&&asking(t,"off")!=="ask").map(([t])=>t),
     list=(name,items,c="",go)=>items.length?[el("section",{className:c},el("div",{className:"top"},el("h3",{},name+" ",el("b",{textContent:items.length})),go),el("ul",{},...items))]:[];
-  const all=ready.length>1&&el("button",{type:"button",className:"all",textContent:`Release all ${ready.length}`});if(all){all.dataset.f="all";all.addEventListener("click",()=>askRelease(ready,"off"))}
+  const all=ready.length>1&&el("button",{type:"button",className:"all",textContent:`Release all ${ready.length}`});if(all){all.dataset.f="all";all.addEventListener("click",()=>releaseAll(ready))}
   const safe=list("Safe to release",of("safe"),"ok",all),rest=[...list("Check first",of("check")),...list("Keep on",[...of("keep"),...projects.filter(chatOn).map(p=>el("li",{},statusChip("Main chat","idle"),el("div",{},el("b",{textContent:p.name}),el("p",{textContent:"Can't be released here"}))))])];
   const body=[el("p",{className:"now",textContent:text[0].toUpperCase()+text.slice(1)}),el("p",{className:"meta",textContent:"Claude limits how many cloud machines can be on at once, and doesn't say the number, so this is an estimate."+(r.max?` It last refused one with ${r.max} on.`:limit.worked?` The most seen on together is ${limit.worked}.`:"")}),
     ...safe,...!safe.length&&rest.length?[el("p",{className:"nosafe",textContent:"Nothing is safe to release right now."})]:[],
     ...list("Waiting for room",lined().map(([id])=>{const t=every.find(t=>t.id===id),p=projects.find(p=>p.id===(t?t.p.id:id));return el("li",{},el("div",{},t?el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}):el("b",{textContent:"Main chat"}),el("p",{textContent:`${p?.name||"Another project"} · ${placeText(id)} ${awake(p?.id,ROOM_FROM)?nextTry(id):"No thread there is awake to try again."}`})))})),
     ...rest,
-    ...list("Released in the last day",off.slice(0,10).map(t=>useRow(t,true)),"gone")];
+    ...list("Released in the last day",off.map(t=>useRow(t,true)),"gone")];
   // Unchanged rows stay, so a button isn't replaced under the pointer.
   const box=$("usb"),html=body.map(x=>x.outerHTML).join("");if(box.dataset.sig===html)return;box.dataset.sig=html;
   const was=$("using").contains(document.activeElement)&&document.activeElement.dataset.f;box.replaceChildren(...body);if(was)(box.querySelector(`[data-f="${was}"]`)||$("usd")).focus({preventScroll:true})};
 // It opens empty, so that the focus starts on Done and never on a button that releases.
-$("room").addEventListener("click",()=>{sureOf="";if(!asked.some(id=>letPhase(id)==="ask"))asked=[];$("usb").replaceChildren();$("usb").dataset.sig="";$("using").showModal();drawRoom()});
+$("room").addEventListener("click",()=>{sureOf="";if(!asked.some(id=>letNow(id)==="ask"))asked=[];$("usb").replaceChildren();$("usb").dataset.sig="";$("using").showModal();drawRoom()});
 $("compact").addEventListener("click",()=>{more={...more,compact:!more.compact};saveMore();draw();lookMore()});
 const lookMore=()=>{$("compact").textContent=more.compact?"Full cards":"Compact view";$("compact").ariaPressed=String(more.compact);hearing()};
 let titling=null;
