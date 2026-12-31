@@ -7,7 +7,7 @@ const id = (x: string) => `cmsg_${K}${x}`
 const MIN = 60_000
 const HOUR = 60 * MIN
 const AT = '2026-12-31T16:12:57Z'
-// 12:00 PM in Toronto, in seconds, as Claude writes it.
+// 12:00 PM at UTC-5, in seconds, as Claude writes it.
 const RESET = Date.parse('2026-12-31T17:00:00Z')
 const stop = (o: object = {}) => ({ id: 'e', created_at: AT, author: 'agent', body: JSON.stringify({ kind: 'error', code: 'rate_limited', follows_limit_auto_continue: 'true', limit_resets_at: String(RESET / 1000), resumes_at_reset: 'true', text: "I've hit my usage limit.", ...o }) })
 const errorOf = (o?: object) => newest([stop(o)]).error as any
