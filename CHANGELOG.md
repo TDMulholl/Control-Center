@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.22
+
+- Cards beside each other are the same height: a short card is as tall as the tallest in its row.
+
+Plugin 0.30.0 ships this page.
+
 ## 2.20
 
 - Thread cards have a new look: a thick outline in the status colour with cut corners, and less empty space.
