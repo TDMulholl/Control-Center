@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 66 in all: 0 critical, 4 high, 26 medium, 36 low.
+Checked for version 2.28. 68 in all: 0 critical, 4 high, 26 medium, 38 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -488,6 +488,23 @@ A project's data can't be larger than 256 KB. When its replies need more than ab
 - **Possible fix:** Save each thread's reply in a document of its own.
 - **Who can fix it:** Claude or the browser
 - **Area:** Data
+
+### Alike sparks are found by words, not meaning
+
+Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.
+
+- **What you can do:** Press "Not alike" or "Take out of group", or use Select several to combine others.
+- **Possible fix:** Letting Claude group them, which takes tokens each time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Alike sparks are framed only on the Sparks page
+
+The Sparks section of the main page shows them apart, and a group never spans two projects.
+
+- **What you can do:** Open the Sparks page.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
 
 ## Without tokens, at a usage limit
 
