@@ -51,7 +51,7 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 
 ### The order of the cards
 
-In every section, threads whose cloud machine is on come first: the ones with a [lit pad](#whether-a-machine-is-on). Those that are on, and those that are off, are each in this order:
+In every section the urgent threads come first, whether their cloud machine is on or off: waiting over 24 hours, stopped by the task limit, or a handoff that Claude did not get or has not started. Then come the threads whose machine is on, the ones with a [lit pad](#whether-a-machine-is-on), and then the rest. Each of these parts is in this order:
 
 | Status | From top to bottom |
 | --- | --- |
@@ -63,7 +63,7 @@ In every section, threads whose cloud machine is on come first: the ones with a 
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
 
-Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A thread whose machine is off can therefore be below others even when it waited long, hit the task limit, has a build over 2 hours or is a handoff that was not sent. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
+Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A build over 2 hours can be below other threads when its machine is off. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
 
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when you have scrolled down. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
