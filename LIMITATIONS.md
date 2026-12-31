@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.28. 82 in all: 0 critical, 4 high, 24 medium, 54 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -593,6 +593,14 @@ Another model can't use what the first one kept in its cache, so its next messag
 It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.
 
 - **What you can do:** Pick the level yourself, or turn suggestions off under Change levels.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### In a very low window the selected sparks are out of sight
+
+In a window up to 500 pixels high, such as a phone on its side, the bar at the bottom is one row and the sparks you ticked come after its buttons.
+
+- **What you can do:** Swipe the bar sideways, or hold the phone upright.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
