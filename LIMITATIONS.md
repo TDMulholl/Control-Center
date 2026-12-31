@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.28. 82 in all: 0 critical, 4 high, 24 medium, 54 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -621,6 +621,13 @@ A closed thread comes back when something new happens in it. The page compares C
 - **Possible fix:** Use only Claude's times.
 - **Who can fix it:** Control Center
 - **Area:** Cards
+
+### The page can't tell a foldable from a small tablet
+
+The low header for an unfolded phone goes by a touch screen held sideways that is 700 to 1,000 pixels wide. A small tablet of that size gets it too, and a larger foldable keeps the tall one. It may also change while a keyboard is open. It was tested at those sizes, not on a real foldable.
+
+- **Who can fix it:** Control Center
+- **Area:** Phone
 
 ## Without tokens, at a usage limit
 
