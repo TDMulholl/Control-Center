@@ -2,13 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.33
+## 2.34
 
 - Each spark has a level: Quick, Light, Standard or Deep. It says which model and effort its thread starts on, so that small jobs use less of your limits. The page suggests one from the spark's words, for no tokens, and you can pick another.
 - "Change levels" sets the model and effort of each level, and how much is suggested: Careful, Thrifty or Off.
 - A thread's card shows its model and effort. Pick another there, and the thread's own plugin changes it.
 
-Plugin 0.41.0 ships this page.
+Plugin 0.42.0 ships this page.
 
 ## 2.27
 

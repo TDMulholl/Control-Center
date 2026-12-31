@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.41.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.42.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -227,7 +227,7 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.41.0, for one thread:
+As of plugin 0.42.0, for one thread:
 
 | What | How much |
 | --- | --- |
