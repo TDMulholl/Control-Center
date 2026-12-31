@@ -31,7 +31,7 @@ Current version: 2.28 (plugin 0.36.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
-- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity and the known limitations.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, token use by thread, project, model, effort and skill, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here

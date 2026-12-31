@@ -79,6 +79,15 @@ On a phone, the menu at the top right holds search, sync, alerts, Reports and th
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 
+"Token use", in Reports, shows where your tokens go: for the current 5-hour window, today, 7 days or 30 days, as a share of the limit, tokens or dollars at list price. Break it down by any two of thread or main chat, project, model, effort, skill, plugin, connector, subagent and token type, press a row for its parts, and "Show only this" to look closer. It also shows what could be avoided: conversations read again after an hour's break, and very long ones.
+
+- It costs no tokens. The plugin adds up what Claude's own record of each thread says, on the thread's machine, and saves only sums for each hour. The page reads them once you open "Token use".
+- It starts on the day the plugin arrives. Earlier use can't be added, and threads on an older plugin are missing.
+- The share of the limit is an estimate. The page works it out from your own limit readings, so it also follows a change of plan by itself. Until the limit has risen by 10 points while threads ran, it shows dollars instead.
+- A skill counts all work after it was loaded, until the next one. For main chats Claude gives only totals: no skills, plugins or connectors, and the hour is approximate.
+- "Not tracked" is what the limit rose by beyond that, such as chats outside projects.
+- Prices are part of the page. A model that is newer than your page shows tokens, but no dollars, until the next release.
+
 "Known limitations", in Reports and in the footer, lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
 
 ### Long replies
@@ -278,7 +287,7 @@ As of plugin 0.36.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, 10 KB or more per day of usage readings, and 50 to 70 KB per busy day of token use, in your own page's database |
 | Page update | About 380 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
@@ -326,6 +335,7 @@ Everything goes to your own page's database.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
+- At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.
 
 ## What it changes
 
