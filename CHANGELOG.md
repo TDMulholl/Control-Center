@@ -2,13 +2,19 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.9.1
+## 2.9.2
 
 - Press and hold a robot to move its card, by touch or mouse. Every section closes to one row, also the empty ones, and you drop the robot on the one you want. After that the sections are as they were. Until now cards could not be dragged by touch.
 - A swipe that starts on a robot still scrolls, and a tap still opens its name.
 - Escape during a drag no longer opens the name box.
 
-Plugin 0.17.1 only ships this page.
+Plugin 0.17.2 only ships this page.
+
+## 2.9.1
+
+- Working and Waiting have switched places in the row of numbers at the top. The sections below keep their order.
+
+Plugin 0.17.1 ships this page.
 
 ## 2.9
 

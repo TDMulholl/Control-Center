@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.17.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.17.2. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -107,7 +107,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.17.1, for one thread:
+As of plugin 0.17.2, for one thread:
 
 | What | How much |
 | --- | --- |
