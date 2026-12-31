@@ -21,7 +21,15 @@ h1{margin:0;line-height:0}#sign{display:block;width:auto;height:48px;overflow:vi
 #rail{background:var(--k1);border-top:3px solid var(--k2)}#rail>div{display:flex;align-items:center;gap:var(--g2);min-height:46px}
 dt{font-size:var(--f1)}dd{margin:0}
 #fu:not(:empty)::before{content:" · "}
-footer{margin-top:32px;font-size:var(--f1);color:var(--dim);display:flex;flex-wrap:wrap;gap:var(--g1) var(--g4);align-items:center}footer .text{margin:0 -8px}#tolib{color:inherit;font-weight:600;display:flex;align-items:center;min-height:var(--ctl);padding:0 8px;margin:0 -8px}
+/* The footer has the header's colours. It starts below the first screen, however short the page is, so it shows only after scrolling. It belongs to the main page alone. */
+#threads-view{padding-bottom:40px}body:not(.onsparks) #threads-view{min-height:calc(100dvh - var(--h,140px) + 1px)}#threads-view[hidden]+footer,.onsparks footer{display:none}
+footer{color-scheme:dark;background:var(--k1);color:var(--on);border-top:3px solid var(--k2);--dim:var(--k6);font-size:var(--f2)}
+#links,#vers ul{max-width:1760px;margin:auto;padding:0 16px}#links{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--g2);min-height:46px}#ver{padding-right:var(--g1)}
+#links :is(a,button){display:flex;align-items:center;gap:var(--g2);min-height:var(--ctl);padding:0 8px;border:0;border-radius:var(--r1);background:none;color:inherit;font-size:var(--f2);font-weight:600;line-height:1.2;text-align:left;text-decoration:none}#links :is(a,button):hover{background:var(--k4)}footer :focus-visible{outline-color:var(--on)}
+#links #up{margin-left:auto;padding:4px 14px 0;background:var(--k3);border-bottom:4px solid var(--k2);border-radius:var(--r2)}
+#plug i{flex:none;width:10px;height:10px;background:#5bd68a;box-shadow:0 0 0 2px var(--k2)}#plug.late i{background:#ffb400}#plug::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 4px}#plug[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#line{height:84px;overflow:hidden;background:var(--k0)}#line canvas{display:block;image-rendering:pixelated}
+@media(max-width:560px){#links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:start;padding-block:var(--g2)}#ver{padding-left:8px}#plug,#links #up{grid-column:1/-1}#links #up{width:100%;justify-content:center;margin:var(--g1) 0 0}#plug{grid-row:2}}
 .need{margin:6px 0 0;font-size:var(--f3);overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:var(--f2)}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:var(--r1);padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:var(--g2);background:var(--k0);color:var(--on);border:0;border-bottom:4px solid var(--k2);border-radius:var(--r2);min-height:var(--ctl);padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
@@ -104,7 +112,7 @@ select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;backg
 /* One button that reads as text. */
 button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var(--f1);padding:0 8px;text-decoration:underline}button.text:hover:not(:disabled){background:var(--hover)}
 .get{display:inline-flex;align-items:center;gap:var(--g2);min-height:var(--ctl);margin-top:8px;padding:0 12px;border-radius:var(--r2);background:var(--k0);color:var(--on);text-decoration:none;font-weight:600;font-size:var(--f2)}.get:hover{background:var(--k3)}.line .get{flex:none;margin:0 0 0 6px;padding:0 8px;font-size:var(--f1);white-space:nowrap}
-#vers summary{display:flex;align-items:center;gap:var(--g1);min-height:var(--ctl)}#vers ul{display:grid;grid-template-columns:auto auto minmax(0,1fr);justify-content:start;gap:var(--g1) var(--g4);padding:0 0 8px 16px}#vers li{display:contents}#vers[open]{flex:1 0 100%;order:9}#vers b{color:var(--ink);font-weight:600}
+#vers{border-top:3px solid var(--k2)}#vers ul{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--g2) var(--g4);padding-block:var(--g3) var(--g4)}#vers li{display:contents}#vers b{font-weight:600}#vers span+span{color:var(--dim)}@media(max-width:560px){#vers ul{grid-template-columns:minmax(0,1fr) auto}#vers span+span{grid-column:1/-1;margin-bottom:var(--g2)}}
 #sign.blink .eyes{opacity:0}
 .uses{margin:4px 0 0}.uses[hidden]{display:none}.uses>summary{display:flex;align-items:center;gap:var(--g1) var(--g2);min-height:44px}.uses>summary:hover{background:var(--hover)}.uses>summary h2{flex:none;font-size:var(--f3);font-weight:600}
 .mini{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g6);margin-left:18px;align-items:start}@media(min-width:561px) and (max-width:960px){.uses .mini{grid-template-columns:minmax(0,1fr)}.uses .mini>span{grid-template-columns:52px 2.5em minmax(40px,1fr) 130px}.uses .mini small{text-align:right}}
@@ -211,7 +219,9 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.9.2</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p></main>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.10</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -449,7 +459,7 @@ const toHex=(L,C,H)=>{for(;;C-=.004){const c=Math.max(0,C),A=c*Math.cos(H),B=c*M
 const shades=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex))return TEAL;const[,c,h]=toLch(hex);return TEAL.map((k,i)=>toHex(toLch(k)[0],Math.min(c,.19)*RICH[i],h))};
 const dress=()=>{const{mode,accent}=more.theme,root=document.documentElement;SHADE=shades(accent);SHADE.forEach((c,i)=>root.style.setProperty("--k"+i,c));
   if(mode==="light"||mode==="dark")root.dataset.mode=mode;else delete root.dataset.mode;try{localStorage.look=JSON.stringify(more.theme)}catch{}};
-const setTheme=v=>{more={...more,theme:{...more.theme,...v}};dress();room();saveMore();drawTheme()};
+const setTheme=v=>{more={...more,theme:{...more.theme,...v}};dress();room();packing();saveMore();drawTheme()};
 const drawTheme=()=>{const{mode,accent}=more.theme,at=document.activeElement?.dataset?.v,pick=(on,v,p,fn)=>{const b=el("button",{type:"button",ariaPressed:String(on),...p});b.dataset.v=v;b.addEventListener("click",fn);return b};
   $("thm").replaceChildren(...[["auto","Automatic"],["light","Light"],["dark","Dark"]].map(([k,n])=>pick(mode===k,k,{textContent:n},()=>setTheme({mode:k}))));
   $("thc").replaceChildren(...[["Original","",TEAL[7]],...HUES.filter(([n])=>n!=="Teal").map(([n,h])=>[n,h,h])].map(([n,v,c])=>{const b=pick(accent===v,"c"+v,{ariaLabel:n,title:n},()=>setTheme({accent:v}));b.style.background=c;return b}));
@@ -572,7 +582,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.17.2",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.18.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -614,6 +624,7 @@ const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit
 const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(days===0?"":days===1?"tomorrow at ":d.toLocaleDateString([],{weekday:"long"})+" at ")+clock(d)};
 const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
 const since=t=>t.info?.question&&t.info.askedAt||t.info?.lastAt||t.lastActivity;
+const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastActivity);
 // How each section is ordered: the lowest numbers first, and the latest activity first where they are equal.
 // The share of steps done, or -1 without a checklist or with one finished for an earlier request.
 const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
@@ -624,7 +635,7 @@ const RANK={
   failed:t=>{const n=share(t);return limited(t)?[0,+new Date(t.info.limitAt)]:n<0?[2]:n<1?[1,-n]:[3]},
   idle:t=>[unstarted(t)?3:isNew(t,idleFrom||more.idleAt)?0:t.info?.raw&&left(t.info)?1:2],
   snoozed:t=>[more.snooze[t.id].until],
-  resolved:t=>[-new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastActivity)]};
+  resolved:t=>[-doneAt(t)]};
 const ranked=(list,k)=>{const m=new Map(list.map(t=>[t.id,RANK[k](t)]));return[...list].sort((a,b)=>{const x=m.get(a.id),y=m.get(b.id);for(let n=0;n<Math.min(x.length,y.length);n++){const d=(x[n]||0)-(y[n]||0);if(d)return d}return 0})};
 // Cards keep their places while the pointer is on their list, or one is reached by keyboard or has its actions open. New ones go where they belong.
 const points=matchMedia("(hover:hover)");// a tap leaves :hover on
@@ -801,6 +812,23 @@ const room=()=>{
     const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=h-32-(tall?8:0)+a.dy;
     g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
   hang()};
+// The footer's packing line: one box on the belt for each thread finished in the last 7 days, as many as fit, and a sign with the number.
+let packed=null,belt=0;
+const packing=()=>{
+  const c=$("line").lastChild,w=Math.ceil($("line").clientWidth/2),h=42;if(!packed||!w)return;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px"}
+  const g=c.getContext("2d"),n=still?0:Math.floor(Date.now()/200),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,a|0,b|0)},top=30,from=30,count=String(packed.length);
+  R(0,0,w,h,blend(SHADE[0],SHADE[1],.45));for(let x=22;x<w;x+=44)R(x,0,1,h-3,SHADE[1]);R(0,h-3,w,3,SHADE[1]);R(0,h-3,w,1,SHADE[4]);
+  const said=" FINISHED IN 7 DAYS",sw=wide5(count+said)+8,sx=w<240?w-sw-2:44;R(sx+8,0,1,1,SHADE[5]);R(sx+sw-9,0,1,1,SHADE[5]);R(sx,1,sw,13,SHADE[4]);R(sx+1,2,sw-2,11,SHADE[2]);write(R,said,write(R,count,sx+4,4,"#5bd68a"),4,"#f2fbf8");
+  R(from,top,w-from,5,"#4a5464");R(from,top,w-from,1,"#c9d3df");for(let x=from+4;x<w;x+=10){R(x,top+1,4,4,"#8797a8");R(x+(n%2?0:2),top+(n%4>1?1:3),2,2,"#20202c")}for(let x=from+12;x<w;x+=60)R(x,top+5,3,h-top-8,"#4a5464");
+  const run=w-from-22,gap=Math.max(20,run/Math.max(1,packed.length)),fits=Math.min(packed.length,Math.floor(run/gap+.01)),lap=fits*gap;
+  for(let i=0;i<fits;i++){const x=from+4+(i*gap+belt)%lap,k=SKINS[hash(soul(packed[i]))%8];R(x,top-14,16,14,"#c9a06f");R(x,top-14,16,1,"#e4c08c");R(x+7,top-14,2,14,"#8c6a4a");R(x+2,top-9,4,5,k[0]);R(x+2,top-9,4,1,k[2])}
+  R(w-20,top-16,20,16,SHADE[2]);R(w-20,top-16,20,2,SHADE[5]);R(w-20,top-16,2,16,SHADE[5]);R(w-13,top-13,8,2,n%6<3?"#5bd68a":SHADE[4]);
+  const can=allowed("working"),p=sheet("working",can.includes(2)?2:can[0],"cmsg_packer");g.drawImage(p,(p.slow?n>>1:n)%8*32,0,32,32,0,h-34,32,32)};
+setInterval(()=>{if(document.hidden||still||!packed||$("line").getBoundingClientRect().top>innerHeight)return;belt=(belt+1)%1e6;packing()},100);
+new ResizeObserver(packing).observe($("line"));
+$("plug").addEventListener("click",()=>{const on=$("vers").hidden;$("vers").hidden=!on;$("plug").ariaExpanded=String(on);if(on)$("vers").scrollIntoView({block:"nearest"})});
+$("up").addEventListener("click",()=>scrollTo({top:0,behavior:still||matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 setInterval(()=>{if(!document.hidden&&(!still||[...actors.values()].some(a=>a.trick)))room()},100);
 const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2,y=(b.bottom-e.clientY)/2;if(y>42)return;return[...actors].map(([id,a])=>Object.assign(a,{id})).filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>(q.dy||0)-(p.dy||0)||!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
 // Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
@@ -853,7 +881,7 @@ const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",
 let saving=Promise.resolve(),loaded=false,early=false;
 const save=()=>{apply();if(!loaded){early=true;return}const v=[...closed];if(db)saving=saving.then(()=>db.doc("prefs/view").set({closed:v,still,bar,reviewed,snz:true,calm:true})).catch(()=>{})};
 const setOpen=(k,o)=>{if(closed.has(k)!==o)return;o?closed.delete(k):closed.add(k);save();if(k==="idle")draw()};
-$("still").addEventListener("click",()=>{still=!still;save();room()});
+$("still").addEventListener("click",()=>{still=!still;save();room();packing()});
 $("all").addEventListener("click",()=>{closed=S.every(([k])=>closed.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));save();draw()});
 
 const chip=id=>{const l=lookOf(id),c=el("span",{className:"chip"},glyph(l.i));c.style.background=HUES[l.c][1];return c};
@@ -918,7 +946,8 @@ const draw=()=>{
   crew=["waiting","failed","working","review"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=$("counts").hidden=!newest;
   $("fu").textContent=newest?"updated "+ago(newest):"";
   const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
-  $("vers").hidden=!projects.length;$("vers").firstChild.textContent="Plugin by project"+(late?` (${late} behind)`:"");$("vers").lastChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
+  $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);$("plug").lastChild.textContent=late?`${late} project${late>1?"s":""} behind`:"All projects up to date";$("vers").firstChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
+  packed=every.filter(t=>group(t)==="resolved").map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
   drawBar();
   arrivals();for(const[k]of S)sizes[k]=count(k);drawSparks();$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
   const live=new Set();waits=false;
