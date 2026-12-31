@@ -69,4 +69,44 @@ export class Tally {
 }
 
 // A thread on a new machine may have a shorter record, which must not replace a fuller one.
-export const better = (old: Rec | undefined, fresh: Rec): boolean => !old || Number(fresh.n) > Number(old.n)
+export const better = (old: Rec | undefined, fresh: Rec): boolean =>
+  !old || Number(fresh.n) > Number(old.n) || (fresh.n === old.n && JSON.stringify(fresh.c) !== JSON.stringify(old.c))
+
+// One read gives 4 MiB at most. A character cut at the edge takes a few bytes more, so a part is a little smaller.
+const PART = 4 * 1024 * 1024 - 1024
+
+// How to reach the files. The engine only lets its own interface be used where it was handed over.
+export type Disk = { names: (folder: string) => Promise<string[]>; size: (file: string) => Promise<number>; read: (file: string, offset: number, length: number) => Promise<string> }
+
+// Reads a thread's record and those of its subagents, each time only what was added.
+export class Keeper {
+  readonly tally = new Tally()
+  private read = new Map<string, number>()
+  private saved = new Map<string, string>()
+
+  async look(disk: Disk, path: string): Promise<void> {
+    const folder = `${path.replace(/\.jsonl$/, '')}/subagents`
+    // The folder is there once the thread has used a subagent.
+    const agents = await disk.names(folder).catch(() => [])
+    for (const file of [path, ...agents.filter(a => /^agent-.*\.jsonl$/.test(a)).map(a => `${folder}/${a}`)]) {
+      const size = await disk.size(file)
+      let from = this.read.get(file) ?? 0
+      if (size < from) from = 0
+      while (from < size) {
+        const length = Math.min(PART, size - from)
+        this.tally.add(await disk.read(file, from, length), file)
+        from += length
+        this.read.set(file, from)
+      }
+    }
+  }
+
+  // The hours that changed since they were saved.
+  changed(): [string, Row][] {
+    return [...this.tally.rows()].filter(([hour, row]) => this.saved.get(hour) !== JSON.stringify(row.c))
+  }
+
+  done(hour: string, row: Row): void {
+    this.saved.set(hour, JSON.stringify(row.c))
+  }
+}
