@@ -139,6 +139,19 @@ export function list(root) {
   writeFileSync(join(root, READABLE), readable(data))
 }
 
+/** What is wrong with the install steps in both READMEs, compared with the plugin's own files. */
+function installMistakes(read) {
+  const { name, displayName, repository } = JSON.parse(read(MANIFEST))
+  const place = repository.replace('https://github.com/', '')
+  const wanted = [`enter \`${place}\``, `select **${displayName}**, then`, `\nclaude plugin install ${name} --marketplace ${place}\n`,
+    `\`${name}@${JSON.parse(read(MARKET)).name}\``, '**Check for updates**', '**Remove**']
+  return ['README.md', 'plugin/README.md'].flatMap(file => {
+    const section = /^## Install\n([^]*?)(?=^## |$(?![^]))/m.exec(read(file))?.[1]
+    if (!section) return [`${file}: has no "## Install" section`]
+    return wanted.filter(text => !section.includes(text)).map(text => `${file}: the install steps should say ${text.trim()}`)
+  })
+}
+
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
   const problems = []
@@ -174,6 +187,7 @@ function mistakes(read) {
   const differ = file => problems.push(`${file}: the limitations differ from ${LIST}. Run: node scripts/release.mjs list`)
   if (INLINE.exec(read(PAGE))?.[0].replace(/^[^>]*>/, '') !== inline(limits)) differ(PAGE)
   if (!wrong.length && read(READABLE) !== readable(limits)) differ(READABLE)
+  problems.push(...installMistakes(read))
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
   return problems
 }

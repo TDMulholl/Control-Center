@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.28. 83 in all: 0 critical, 4 high, 24 medium, 55 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -247,6 +247,22 @@ The plugin keeps the start and the end of a long reply, 6,000 characters in all 
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### Installing in a terminal does not reach your projects
+
+A plugin installed with the terminal command stays on that computer. Threads in your projects do not get it, so they do not show on the page.
+
+- **What you can do:** Install it on claude.ai, as the README says.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### The install steps can fall behind claude.ai's menus
+
+Each change is checked against the plugin's names, repository and terminal command. The names of claude.ai's menus and buttons can't be checked that way.
+
+- **What you can do:** If a name differs, look for the closest one under Customize, then Plugins.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
 
 ### A release does not reach the page by itself at once
 

@@ -236,6 +236,28 @@ test('bump updates every place and passes the check', () => {
     assert.ok(text.endsWith(` New in ${major}.${minor + 1}: each robot costs $& less.`), text)
   assert.ok(read(root, 'CHANGELOG.md').includes(`\n\n## 98.1\n\n- Each robot costs $& less.\n\nPlugin ${NEXT.plugin} ships this page.\n\n## `))
 })
+for (const file of ['README.md', 'plugin/README.md']) {
+  for (const [what, from, to] of [
+    ['the install section', '## Install\n', '## Something else\n'],
+    ['the repository to enter', /enter `[^`]+`/, 'enter `Someone/Else`'],
+    ['the plugin to add', /select \*\*[^*]+\*\*, then/, 'select **Another Name**, then'],
+    ['the install command', /^claude plugin install \S+/m, 'claude plugin install another-name'],
+    ['how to update', '**Check for updates**', 'nothing'],
+    ['how to remove', '**Remove**', 'nothing'],
+  ]) {
+    test(`finds install steps in ${file} that are wrong about ${what}`, () => {
+      const root = copy()
+      edit(root, file, from, to)
+      finds(root, file, /install/i)
+    })
+  }
+}
+test('finds install steps left behind when the repository moves', () => {
+  const root = copy()
+  edit(root, MANIFEST, /("repository": "https:\/\/github.com\/)[^"]+/, '$1Someone/Moved')
+  finds(root, 'README.md', /Someone\/Moved/)
+  finds(root, 'plugin/README.md', /Someone\/Moved/)
+})
 test('bump leaves history alone', () => {
   const root = copy()
   const old = read(root, 'CHANGELOG.md')
