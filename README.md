@@ -46,7 +46,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. Only saving a spark from a project's main chat takes a short Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour (plus up to 12 for each other thread whose machine is on), 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
+No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 300 in its first idle hour (plus up to 12 for each other thread whose machine is on), 12 an hour after that, and none after 12 hours. Storage is roughly 5 to 10 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 

@@ -91,12 +91,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 | --- | --- | --- |
 | The Sparks page | Type in a project's box and press Enter | None |
 | A project's thread | Begin a message with "Spark:". The plugin saves it, adds a reaction and stops the message before Claude reads it | None |
-| A project's main chat | The same words, or "save this as a spark". The main chat runs no plugin code, so the `spark` skill has Claude save it | One short reply |
+| A project's main chat | The same words, or "save this as a spark". The main chat runs no plugin code, so the `spark` skill has Claude save it | One reply, for which Claude [reads the whole chat](#sparks-and-tokens) |
 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
 - **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
-- **Start** copies a text and opens the project. Paste it in the project's chat and send it, which uses tokens like any message. The text asks for one new thread that says what the work is, then waits for you. It holds a code, such as "Spark 1a2b3c", by which the page finds the thread. Without the code it looks for a thread with the same title.
+- **Start** copies a text and opens the project. Paste it in the project's chat and send it. That uses tokens: see [Sparks and tokens](#sparks-and-tokens). The text asks for one new thread that says what the work is, then waits for you. It holds a code, such as "Spark 1a2b3c", by which the page finds the thread. Without the code it looks for a thread with the same title.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
 - **The Sparks section** on the main page stays closed until you open it.
 
@@ -106,7 +106,7 @@ As of plugin 0.16.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one short reply. |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most) |
 | Idle, first hour | 1 small request every 15 seconds, plus a report every 5 minutes: about 300 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 1 small request every 5 minutes |
@@ -116,6 +116,29 @@ As of plugin 0.16.0, for one thread:
 | Page update | About 220 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
+
+### Sparks and tokens
+
+Adding sparks on the page or in a thread is free. Turning one into a thread is not: only the project's main chat can start a thread, and it reads its whole conversation each time it answers.
+
+Measured in one project on 2026-12-31, starting one spark with a main chat of about 293,000 tokens on Opus 5.6:
+
+| What | Tokens read | Of these, new to the cache |
+| --- | --- | --- |
+| The main chat starts the thread | 586,000, as it read itself twice | 1,300 |
+| The main chat, when the thread reports back | 295,000 | 1,800 |
+| The new thread's first message | 90,000 | 53,000 |
+
+Together this was roughly 1% of the 5-hour limit on the plan used. Yours will differ with the size of your main chat, your model and your plan.
+
+The main chat was still cached, which keeps this low. Claude keeps a conversation cached for an hour after its last use on a subscription ([prompt caching](https://code.claude.com/docs/en/prompt-caching)), and cached tokens cost a twentieth of the normal price on Opus 5.6 and Sonnet 5.6 ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). After a quiet hour the next message reads the whole chat at full rate, which costs many times more.
+
+To use fewer tokens:
+
+- **Start sparks soon after the main chat was last used**, within the hour.
+- **Add sparks on the page or in a thread**, not in the main chat.
+- **Choose a smaller model for the main chat.** In Project settings > General, set Coordinator to Sonnet 5.6. The tokens stay about the same, at half the price of Opus 5.6. Haiku 5.5 costs less still, but suits simple tasks. Neither has been tested as a main chat with this plugin. Threads keep their own model. Switch after a quiet hour, because the first message on a new model reads the whole chat at full rate.
+- **Keep long discussions in threads.** The main chat gets larger with everything said in it, and every later answer reads it again. In testing it also woke for each message in a thread and for each reply.
 
 ## What it saves
 
