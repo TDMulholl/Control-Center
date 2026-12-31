@@ -535,3 +535,65 @@ for (const [name, body, answer, extra] of [
     if (name !== 'a spark that could not be saved') expect(calls).toEqual([])
   })
 }
+const long = (length: number) => `Start of it. ${'The colours stay as they are. '.repeat(Math.ceil(length / 30))}\n\n**Questions**\n1. Which colour do you want?`
+const reply = (body: string, ...rest: any[]) => (newest([{ id: 'm9', author: 'agent', created_at: 'T9', body }], ...(rest as [])) as any).reply.text as string
+test('keeps the start and the end of a long reply, so that a question at the end is not lost', () => {
+  const text = reply(long(20_000))
+  expect(text.startsWith('Start of it.')).toBe(true)
+  expect(text.endsWith('1. Which colour do you want?')).toBe(true)
+  expect(text.length <= 6_000).toBe(true)
+  expect(text.length > 5_900).toBe(true)
+  expect(/ stay…\n\n…|\.…\n\n…|\w…\n\n…\S/.test(text)).toBe(true)
+})
+test('keeps a reply that fits as it is', () => {
+  expect(reply(long(5_000))).toBe(long(5_000))
+})
+test('keeps as much of a reply as it is told to', () => {
+  expect(reply(long(5_000), '', 3_000).length <= 3_000).toBe(true)
+  expect(reply(long(5_000), '', 3_000).endsWith('want?')).toBe(true)
+  expect(reply(long(11_000), '', 12_000)).toBe(long(11_000))
+})
+// The reports of a session whose threads all end a long reply with a question. "prefs" gives what the page saved, by report.
+async function reportLong($: any, on: any, prefs: (reports: number) => string | null, count = 1): Promise<{ reports: any[][]; reads: number }> {
+  const reports: any[][] = []
+  const list = JSON.stringify({ sessions: Array.from({ length: count }, (_, n) => ({ thread_id: `cmsg_${K}t${n}`, session_id: `cse_${n}`, state: 'done', title: `T${n}`, last_activity_at: '2026-12-29T04:00:00Z' })) })
+  const calls = await run($, on, (tool, args) => {
+    if (tool === 'list_threads') return { texts: [list] }
+    if (tool === 'read_thread') return { texts: [JSON.stringify({ messages: [{ id: 'm1', author: 'agent', created_at: 'T1', body: long(20_000) }] })] }
+    if (tool === 'db_write' && args.ops[0].path.startsWith('projects/')) reports.push(args.ops[0].data.raw)
+    if (tool !== 'db_get') return undefined
+    const saved = prefs(reports.length)
+    if (args.path === 'prefs/more') return saved === null ? { texts: ['refused'], isError: true } : { texts: ['{"exists":true,"version":4}', saved] }
+    return { texts: ['{"exists":true,"version":4}', args.path.startsWith('projects/') && reports.length ? JSON.stringify({ raw: reports.at(-1) }) : '{}'] }
+  })
+  return { reports, reads: calls.filter(c => c.tool === 'read_thread').length }
+}
+const size = (row: any): number => row.reply.text.length
+test('keeps as much of a long reply as the page asks for', async ($, on) => {
+  const [row] = (await reportLong($, on, () => '{"keep":12000}')).reports[0] as any[]
+  expect(size(row) > 11_900 && size(row) <= 12_000).toBe(true)
+  expect(row.reply.text.endsWith('want?')).toBe(true)
+})
+for (const [name, prefs] of [['nothing is set', '{}'], ['the setting is not one of the choices', '{"keep":900000}'], ['the setting cannot be read', null]] as const) {
+  test(`keeps 6,000 characters when ${name}`, async ($, on) => {
+    const [row] = (await reportLong($, on, () => prefs)).reports[0] as any[]
+    expect(size(row) > 5_900 && size(row) <= 6_000).toBe(true)
+  })
+}
+test('does not read a settled reply again while the setting stays', async ($, on) => {
+  const { reports, reads } = await reportLong($, on, () => '{"keep":3000}')
+  // The first few reports overlap, so each of them reads it.
+  expect(reports.length > 10).toBe(true)
+  expect(reads <= 5).toBe(true)
+})
+test('reads a settled reply again when the setting changed', async ($, on) => {
+  const { reports } = await reportLong($, on, n => `{"keep":${n ? 12_000 : 3_000}}`)
+  expect(size(reports[0]?.[0]) <= 3_000).toBe(true)
+  expect(size(reports.at(-1)?.[0]) > 11_900).toBe(true)
+})
+test('keeps less of each long reply when a project has many, because its document has a size limit', async ($, on) => {
+  const rows = (await reportLong($, on, () => '{"keep":12000}', 12)).reports[0] as any[]
+  expect(rows.length).toBe(12)
+  expect(rows.reduce((sum, r) => sum + size(r), 0) <= 12 * 3_000 + 40_000).toBe(true)
+  expect(rows.every(r => size(r) > 2_900 && r.reply.text.endsWith('want?'))).toBe(true)
+})

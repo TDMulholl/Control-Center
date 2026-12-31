@@ -85,6 +85,26 @@ export function parseJson(text: string): Rec {
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
 
+// How many characters of a reply are kept, as chosen on the page under Alerts (prefs/more, keep). A longer reply keeps
+// its start and its end, because the end is where a question often is.
+const KEEPS = [3_000, 6_000, 12_000]
+const KEEP = 6_000
+const LEAST_KEPT = 3_000
+// A project's document holds 256 KB at most, so its long replies share this many characters beyond the least.
+const EXTRA_KEPT = 40_000
+const GAP = '…\n\n…'
+function ends(text: string, max: number): string {
+  if (text.length <= max) return text
+  const tail = Math.floor(max / 3)
+  // Cut between words, unless there is no space near.
+  const start = text.slice(0, max - tail - GAP.length).replace(/\s+\S{0,40}$/, '')
+  return `${start}${GAP}${text.slice(-tail).replace(/^\S{0,40}\s+/, '')}`
+}
+async function keptLength($: EngineInterface): Promise<number> {
+  const { keep } = (await readDoc($, 'prefs/more').catch(() => ({ data: {} as Rec }))).data
+  return KEEPS.find(n => n === keep) ?? KEEP
+}
+
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
 const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i
 
@@ -92,7 +112,7 @@ const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|p
 // what they mean, so a change to what it shows needs no new version of this plugin.
 // "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
 // Later replies and the cut would hide it, so it is kept once it was seen (began).
-export function newest(messages: Rec[], began = ''): Rec {
+export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
   const out: Rec = began ? { spark: began } : {}
   const closed: string[] = []
   for (const m of messages) {
@@ -113,7 +133,7 @@ export function newest(messages: Rec[], began = ''): Rec {
       // Such as Claude's limit for tasks at the same time, which leaves the thread's state at working.
       out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
     } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
-      out.reply ??= { at, text: clip(body, 3000) }
+      out.reply ??= { at, text: ends(body, keep) }
       const code = began ? null : /\bSpark [0-9a-z]{6}(?=\W*$)/.exec(body)
       if (code) out.spark = code[0]
       const file = FILE.exec(body)
@@ -477,28 +497,34 @@ export async function report($: EngineInterface): Promise<string> {
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
   const raw: Rec[] = []
+  const keep = await keptLength($)
+  let extra = EXTRA_KEPT
+  const add = (row: Rec): void => {
+    raw.push(row)
+    extra = Math.max(0, extra - Math.max(0, str(obj(row.reply).text).length - LEAST_KEPT))
+  }
   let reads = 0
   for (const t of threads) {
     if (t.resolved === true) continue
     const old = known.get(str(t.id))
     const isSettled = nowMs - Date.parse(str(t.lastActivity)) > 120_000
-    const key = `${VERSION} ${str(t.state)} ${str(t.lastActivity)}`
+    const key = `${VERSION} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
     if (reads >= MAX_READS || (t.state !== 'working' && isSettled && old?.key === key)) {
-      if (old) raw.push(old)
+      if (old) add(old)
       continue
     }
     reads++
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark)) }
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), Math.min(keep, LEAST_KEPT + extra)) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
-      raw.push(row)
+      add(row)
     } catch {
       // The status alone is still worth reporting.
-      if (old) raw.push(old)
+      if (old) add(old)
     }
   }
   await merge($, path, async exists => {

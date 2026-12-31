@@ -286,7 +286,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, keep: characters of a reply the plugin saves, 3000, 6000 or 12000 (0.31), off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "prefs/sparks" = {order:[project ids], empty until one is moved, wide:{project id: number of columns from 2, or "full"}}: the project boxes on the Sparks page. Its own document, because older pages write the whole of prefs/view (2.17)
 // "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
@@ -637,9 +637,11 @@ const markIdle=list=>{
   if(!open)idleFrom="";else{idleFrom||=more.idleAt;if(!document.hidden&&idle.some(t=>isNew(t,more.idleAt))){more={...more,idleAt:now};saveMore()}}
   const n=open?0:idle.filter(t=>isNew(t,more.idleAt)).length,m=secs.idle.s.querySelector(".tag");m.hidden=!n;m.textContent=n===1?"1 new reply":`${n} new replies`};
 let reviewed={};
+// How many characters of a reply the plugin saves. The plugin knows the same three.
+const KEEPS=[[3e3,"Less (3,000 characters)"],[6e3,"Normal (6,000 characters)"],[12e3,"More (12,000 characters)"]];
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck:"sweep"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true,stay:10};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{},keep:6e3},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
 const LATEST="0.30.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
@@ -1241,6 +1243,7 @@ const settings=()=>{
   const vol=el("input",{type:"range",id:"vol",min:5,max:100,step:5});vol.value=a.vol;vol.addEventListener("change",()=>{setAlerts({vol:+vol.value});play("chime")});
   const again=el("select",{id:"again"},...[[0,"Never"],[2,"Every 2 minutes"],[5,"Every 5 minutes"],[15,"Every 15 minutes"],[30,"Every 30 minutes"]].map(([v,n])=>el("option",{value:v,textContent:n})));again.value=a.again;again.addEventListener("change",()=>setAlerts({again:+again.value}));
   const stay=el("select",{id:"stay"},...[[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[60,"1 minute"],[0,"I close them"]].map(([v,n])=>el("option",{value:v,textContent:n})));stay.value=a.stay;stay.addEventListener("change",()=>setAlerts({stay:+stay.value}));
+  const keep=el("select",{id:"keep"},...KEEPS.map(([v,n])=>el("option",{value:v,textContent:n})));keep.value=more.keep;keep.setAttribute("aria-describedby","keepsay");keep.addEventListener("change",()=>{more={...more,keep:+keep.value};saveMore();askSync().catch(()=>{})});
   const time=(k,name)=>{const i=el("input",{type:"time",value:a[k],ariaLabel:name});i.addEventListener("change",()=>{if(i.value)setAlerts({[k]:i.value})});return i};
   const done=el("button",{textContent:"Done"});
   f.replaceChildren(el("div",{},check("Alerts on",a.on,on=>setAlerts({on}))),
@@ -1248,6 +1251,7 @@ const settings=()=>{
     el("div",{},el("label",{className:"n",htmlFor:"vol",textContent:"Volume"}),vol),
     el("div",{},el("label",{className:"n",htmlFor:"again",textContent:"Repeat while something waits on you"}),again),
     el("div",{},el("label",{className:"n",htmlFor:"stay",textContent:"Messages close after"}),stay),
+    el("div",{},el("label",{className:"n",htmlFor:"keep",textContent:"Read long replies"}),keep,el("p",{className:"meta",id:"keepsay",textContent:"If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data."})),
     el("div",{},check("Quiet hours, messages only",a.quiet,quiet=>setAlerts({quiet})),el("span",{className:"hours"},time("from","Quiet hours start")," to ",time("to","Quiet hours end"))),
     el("fieldset",{},el("legend",{textContent:"Alert me about these projects"}),...(projects||[]).map(p=>check(p.name,!a.mute.includes(p.id),on=>setAlerts({mute:on?more.alerts.mute.filter(x=>x!==p.id):[...more.alerts.mute,p.id]}),badge(p.id,p.name)))),
     el("div",{},check("Show how many need me in the page title",a.count,count=>setAlerts({count})),check("Robots celebrate when a thread finishes",a.party,party=>setAlerts({party}))),
@@ -2077,7 +2081,7 @@ else{
   db.doc("prefs/more").onSnapshot(readMore=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved){missed=true;return}
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off},keep:KEEPS.some(([n])=>n===v.keep)?v.keep:6e3};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
