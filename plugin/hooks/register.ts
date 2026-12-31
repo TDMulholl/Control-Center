@@ -71,8 +71,10 @@ const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|p
 
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
-export function newest(messages: Rec[]): Rec {
-  const out: Rec = {}
+// "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
+// Later replies and the cut would hide it, so it is kept once it was seen (began).
+export function newest(messages: Rec[], began = ''): Rec {
+  const out: Rec = began ? { spark: began } : {}
   const closed: string[] = []
   for (const m of messages) {
     const body = str(m.body)
@@ -93,6 +95,8 @@ export function newest(messages: Rec[]): Rec {
       out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
     } else if (card.kind === undefined && body) {
       out.reply ??= { at, text: clip(body, 3000) }
+      const code = began ? null : /\bSpark [0-9a-z]{6}(?=\W*$)/.exec(body)
+      if (code) out.spark = code[0]
       const file = FILE.exec(body)
       if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
     }
@@ -416,7 +420,7 @@ export async function report($: EngineInterface): Promise<string> {
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : []) }
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark)) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''

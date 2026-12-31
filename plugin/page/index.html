@@ -1307,10 +1307,10 @@ const startTexts=(list,pasted)=>{const max=pasted?Infinity:1700,LEAST=150,full=f
 // The text for sparks that share one thread. It can't be split, so it holds 6 at most, and a long title or skill is cut further when all are long.
 const byWeight=list=>{const r=s=>["high","normal","low"].indexOf(priorityOf(s)[0]);return[...list].sort((a,b)=>r(a)-r(b))};
 const groupText=(list,pasted)=>{const g=byWeight(list),max=pasted?Infinity:1700,intro=(pasted?"":PRESSED)+"Start ONE new thread that holds all the items below, and do nothing else. Give it a short title that covers them all. In it, only post the gist of each item, end that message with the code, then wait for me. Don't begin the work. The items are already saved as sparks, so don't save them again.";
-  const more=` Some text is cut. When I say to begin, the thread first reads all of it on my Control Center page, in the documents in "sparks" whose "group" is "${g[0].group}".`,code=`\n\nCode: Spark ${sparkCode(g[0])}`;
+  const LEAST=100,more=` Some text is cut. When I say to begin, the thread first reads all of it on my Control Center page, in the documents in "sparks" whose "group" is "${g[0].group}".`,code=`\n\nCode: Spark ${sparkCode(g[0])}`;
   const make=(t,k)=>{const top=(s,i)=>`\n\n${i+1}. ${clip(s.title,t)}${s.skill?`\nSkill to use when I say to begin: ${clip(s.skill,k)}`:""}`,left=max-(intro+more+code).length-g.reduce((n,s,i)=>n+top(s,i).length+(fullText(s)?7:0),0),{body,cut}=fitTexts(g,left,()=>"…"),less=g.some(s=>s.title.length>t||(s.skill||"").length>k);
     return{left,text:intro+(cut||less?more:"")+code+g.map((s,i)=>top(s,i)+(body.has(s)?"\nText: "+body.get(s):"")).join("")}};
-  let x=make(100,pasted?Infinity:60);if(x.left<g.length)x=make(70,35);return{sparks:g.map(s=>s.id),text:x.text}};
+  let x=make(100,pasted?Infinity:60);if(x.left<LEAST*g.filter(fullText).length)x=make(70,35);return{sparks:g.map(s=>s.id),text:x.text}};
 const alike=x=>String(x||"").replace(/\s+/g," ").trim().toLowerCase();
 // The thread made from a spark: by its code, else by its title. "twins" are threads that had that title before Start.
 // This computer's clock can run ahead of Claude's, so a thread may seem up to 5 minutes older than Start.
@@ -1418,6 +1418,8 @@ const watch=()=>{for(const[id,r]of starts)if(r.state==="asked"&&ageOf(r)>=WAIT)t
 // One text for each group, and the usual ones for the rest.
 const textsOf=(list,pasted)=>{const alone=list.filter(s=>!s.group),sets=[];for(const s of list)if(s.group){const g=sets.find(g=>isMate(g[0],s));g?g.push(s):sets.push([s])}
   return[...sets.map(g=>groupText(g,pasted)),...alone.length?startTexts(alone,pasted):[]]};
+// All of it in one text to paste. Each part says "do nothing else", which would rule out the others.
+const pasteOf=list=>{const t=textsOf(list,true).map(g=>g.text);return t.length>1?`Do ${t.length>2?`all ${t.length}`:"both"} of these.\n\n`+t.map(x=>x.replace(", and do nothing else.",".")).join("\n\n---\n\n"):t[0]};
 const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const want=queue.get(id),list=sparks().filter(s=>want?.has(s.id)&&s.state==="starting"&&s.project===id);if(!list.length){queue.delete(id);return}
   filing.add(id);await Promise.all(sparks().filter(s=>s.project===id&&s.by==="plugin"&&!s.sent&&!want.has(s.id)&&!saving.has(s.id)&&phase(s)!=="send").map(s=>put(s.id,{...s,sent:phase(s)})));
   const at=new Date().toISOString(),all=textsOf(list),groups=all.slice(0,5).map(({sparks})=>({sparks})),texts=all.slice(0,5).map(g=>g.text),r={at,groups,texts,...awake(id)?{state:"asked"}:{state:"withdrawn",why:"asleep"}};
@@ -1432,7 +1434,7 @@ const send=async(id,list,group)=>{const at=new Date().toISOString();shown="";
 const MOST=6,combine=list=>send(list[0].project,list,byWeight(byRank(list))[0].id);
 again=list=>list.length>1?combine(list):send(list[0].project,list);
 // Copies sparks that could not be sent, for their project's chat.
-const copyAll=list=>{const next=list.map(({by,sent,...s})=>s);copy(next[0],next.length>1||next[0].group?textsOf(next,true).map(g=>g.text).join("\n\nAlso do this:\n\n"):undefined);for(const s of next)put(s.id,s)};
+const copyAll=list=>{const next=list.map(({by,sent,...s})=>s);copy(next[0],next.length>1||next[0].group?pasteOf(next):undefined);for(const s of next)put(s.id,s)};
 readStarts=()=>db.collection("starts").onSnapshot(s=>{starts.clear();for(const d of s.docs){const r=d.data();if(typeof r.at==="string"&&Array.isArray(r.groups)&&r.groups.every(g=>Array.isArray(g?.sparks)))starts.set(d.id,r)}watch();draw()},()=>{});
 const joining=new Map();// spark id to thread id, while the link is being saved
 // The thread's robot is the spark's, grown up: it keeps the name and the looks.

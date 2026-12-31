@@ -22,6 +22,13 @@ test('keeps the newest message of each kind, and only an open question', () => {
   expect(d.file.url).toBe('https://github.com/a/b/actions/runs/12/artifacts/34')
   expect(d.file.at).toBe('T1b')
 })
+test('keeps the code of the spark a thread began with, also after later replies and past the cut', () => {
+  const say = (id: string, body: string) => ({ id, author: 'agent', created_at: id, body })
+  const first = say('a', `${'Gist. '.repeat(900)}\n\n**Spark 1a2b3c**`)
+  expect((newest([say('c', 'Done'), say('b', 'As for Spark zzzzzz'), first]) as any).spark).toBe('Spark 1a2b3c')
+  expect((newest([say('c', 'Another ends so. Spark zzzzzz')], 'Spark 1a2b3c') as any).spark).toBe('Spark 1a2b3c')
+  expect((newest([say('c', 'I saved Spark 9z9z9z for later'), { ...first, author: 'user' }]) as any).spark).toBe(undefined)
+})
 test('passes on an error Claude left in the thread, such as its task limit', () => {
   const error = { id: 'm6', author: 'agent', created_at: 'T6', body: JSON.stringify({ kind: 'error', code: 'init_container_limit', text: 'Too many tasks at once.' }) }
   const d = newest([error, ...MESSAGES]) as any

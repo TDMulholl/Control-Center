@@ -101,7 +101,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Claude names the thread. It posts the gist of each spark, then waits for you.
   - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
   - Its robot is that of the spark with the highest priority.
-  - Its message holds one code for all its sparks. Only that code links them, not a title.
+  - Its message holds one code for all its sparks. Only that code links them, not a title. If no thread is found after 15 minutes, you can pick it from a list.
   - The page saves your request. The plugin in any awake thread of that project picks it up within about 15 seconds and sends it to the project's main chat, which starts the threads. Claude in the thread that sends it is not interrupted and uses no tokens. You have nothing to set up.
   - A thread is awake for about an hour after its last turn. When none is, the project's box says so, and Start copies the text and opens the project instead: paste it in the project's chat and send it. The page offers the same when no thread could send a request within 30 seconds.
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
@@ -156,7 +156,7 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length).
+- For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
 - The size of each project's main chat, when it last answered and whether its model changed since.

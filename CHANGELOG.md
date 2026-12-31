@@ -7,8 +7,9 @@ Versions are the page's. The plugin version is named where it changed.
 - Combine into 1: tick 2 to 6 sparks of one project on the Sparks page to start one thread that holds all of them. Start 3 threads, beside it, still gives each its own.
 - Under Started, a shared thread is one entry with the titles of its sparks. They also go back together.
 - The alert for a thread that grew from a spark now shows the name and robot its card has.
+- A thread started from a spark is still found when it has said more since, or when its first message was long.
 
-Plugin 0.19.0 only ships this page.
+Plugin 0.19.0 ships this page, and saves the code of the spark a thread grew from.
 
 ## 2.10
 
