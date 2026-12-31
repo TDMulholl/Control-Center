@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.31
+
+- A thread that a 5-hour or weekly limit stopped is under Working with "paused until" and the time, without an alert. Claude goes on by itself after the reset. If it hasn't 15 minutes later, the thread is under Failed.
+- While a limit is reached, Start says Line up and Hand off asks whether to line the work up. Claude keeps the request and starts after the reset. The spark says when, and is no longer called lost before that.
+- A handoff that a usage limit pauses stays with Claude.
+- The plugin goes on listening until after the reset, so the buttons work for longer during a limit.
+
+Plugin 0.39.0 ships this page.
+
 ## 2.27
 
 - "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.
