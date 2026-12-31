@@ -1,8 +1,8 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.30.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.30: Cards beside each other are the same height.",
+  "version": "0.32.0",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.32: on the Sparks page, the Sparks number goes back to your threads.",
   "author": {
     "name": "TDMulholl"
   },

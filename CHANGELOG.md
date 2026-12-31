@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.24
+
+- On the Sparks page, the Sparks number goes back to your threads.
+
+Plugin 0.32.0 ships this page.
+
 ## 2.22
 
 - Cards beside each other are the same height: a short card is as tall as the tallest in its row.
