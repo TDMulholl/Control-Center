@@ -186,12 +186,33 @@ for (const [name, was, asks] of [
   test(name, async ($, on) => {
     const active = '2026-12-29T05:00:00Z'
     const machines = was ? { [`cmsg_${K}abc`]: { at: 'A0', active, ...was } } : {}
-    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines })] } : undefined)
+    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines, contexts: { [`cmsg_${K}abc`]: { at: 'A0', full: 12 } } })] } : undefined)
     expect(calls.some(c => c.tool === 'get_session' && c.args.session_id === 'session_1')).toBe(asks)
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
     expect(rows[0].machines).toEqual(asks ? { [`cmsg_${K}abc`]: { is: 'connected', at: '2026-12-29T05:00:30.000Z', active } } : {})
   })
 }
+
+// How full a thread's context is: of the point where Claude shortens it by itself, or of the whole when it doesn't.
+for (const [name, meta, full] of [
+  ['against the point where Claude shortens it', { context_usage: { used_tokens: 300_000, max_tokens: 500_000 }, autocompact_state: { enabled: true, threshold: 384_000 } }, 78],
+  ['against the maximum when it is not shortened', { context_usage: { used_tokens: 300_000, max_tokens: 500_000 }, autocompact_state: { enabled: false, threshold: 384_000 } }, 60],
+  ['at most 100', { context_usage: { used_tokens: 400_000, max_tokens: 500_000 }, autocompact_state: { enabled: true, threshold: 384_000 } }, 100],
+  ['as unknown without a number', { context_usage: {} }, undefined],
+] as const) {
+  test(`reports how full the context is, ${name}`, async ($, on) => {
+    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: [JSON.stringify({ ccr: { id: 'session_1', connection_status: 'connected', external_metadata: meta } })] } : undefined)
+    const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
+    const at = '2026-12-29T05:00:30.000Z'
+    expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: full === undefined ? { at } : { at, full } })
+  })
+}
+
+test('asks once about the context of a thread whose machine was off', async ($, on) => {
+  const machines = { [`cmsg_${K}abc`]: { at: 'A0', active: '2026-12-29T05:00:00Z', is: 'disconnected' } }
+  const calls = await run($, on, (tool, args) => tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines })] } : undefined)
+  expect(calls.some(c => c.tool === 'get_session' && c.args.session_id === 'session_1')).toBe(true)
+})
 
 test('reports an archived thread as off without asking', async ($, on) => {
   const list = LIST.replace('"state":"failed"', '"state":"done","status":"archived"')

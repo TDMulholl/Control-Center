@@ -91,7 +91,7 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 .prog{display:flex;gap:var(--g1);margin-top:8px}.prog i{flex:1;height:8px;background:var(--line)}.prog .done{background:var(--c)}.prog .now{background:repeating-linear-gradient(90deg,var(--c) 0 4px,var(--line) 4px 8px)}
 .steps{font-size:var(--f2);margin-top:2px}.steps summary{display:flex;align-items:center;gap:var(--g1);min-height:var(--ctl);color:var(--dim)}
 .steps ol{list-style:none;margin:0 0 4px;padding:0}.steps li{padding:3px 0 3px 22px;position:relative;overflow-wrap:anywhere}
-.steps li::before{content:"";position:absolute;left:4px;top:8px;width:10px;height:10px;border:2px solid var(--idle)}.steps li.done::before{background:var(--c);border-color:var(--c)}.steps li.now::before{border-color:var(--c)}.steps li.now{font-weight:600}.steps li.done{color:var(--dim)}.card:has(.steps[open]) .rep,.card:has(.steps[open]) .facts:not(:has(>:not(.rep))){display:none}.card.two:has(.steps[open]):not(:has(.facts>:not(.rep))){grid-template-columns:minmax(0,1fr)}
+.steps li::before{content:"";position:absolute;left:4px;top:8px;width:10px;height:10px;border:2px solid var(--idle)}.steps li.done::before{background:var(--c);border-color:var(--c)}.steps li.now::before{border-color:var(--c)}.steps li.now{font-weight:600}.steps li.done{color:var(--dim)}.card:has(.steps[open]) .rep,.card:has(.steps[open]) .facts:not(:has(>:not(.rep,.full))){display:none}.card.two:has(.steps[open]):not(:has(.facts>:not(.rep,.full))){grid-template-columns:minmax(0,1fr)}
 .past>summary{display:flex;align-items:flex-start;gap:var(--g2);min-height:0;padding:3px 2px 3px 0}.past>summary::before{order:3;margin:7px 4px 0 0;width:7px;height:7px}.tick{position:relative;flex:1;padding-left:22px;overflow-wrap:anywhere}.tick::before{content:"";position:absolute;left:4px;top:5px;width:14px;height:14px;background:var(--c)}.more{flex:none;display:flex;align-items:center;gap:var(--g1);font-weight:600;color:var(--ink)}.past>ol{margin:0 0 0 9px;padding-left:8px;border-left:2px solid var(--line)}@media(pointer:coarse){.past>summary{min-height:44px;align-items:center}}
 .pr{display:inline-block;margin:6px 12px 0 0;font-size:var(--f2);font-weight:600;color:inherit}
 .pet{flex:none;width:72px;min-height:0;padding:0 0 4px;display:grid;justify-items:center;font-size:var(--f1);border:0;background:none;border-radius:var(--r1)}.pet:hover{background:var(--hover)}
@@ -102,6 +102,20 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
 .acts,.acts>div{display:flex;flex-wrap:wrap;gap:0 var(--g2)}
 .row li.t{padding:3px 4px;align-items:center;gap:var(--g2)}.row .pet{width:32px;height:32px;padding:0}.row .pet canvas{width:32px;height:32px}.row .plate{display:none}
+/* A full card is a panel with an outline in its status colour. The corners are cut like the name plates and the lower edge is darker, like the buttons. */
+ul:has(>.panel){--g6:16px;row-gap:14px;margin:12px 0 4px;align-items:flex-start}
+li.panel{--b:linear-gradient(var(--c) 0 0);position:relative;flex-grow:0;border:4px solid var(--c);border-bottom:8px solid color-mix(in srgb,var(--c) 58%,#000);padding:10px 12px;background:var(--b) 0 0/4px 4px,var(--b) 100% 0/4px 4px,var(--b) 0 100%/4px 4px,var(--b) 100% 100%/4px 4px;background-repeat:no-repeat;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+li.panel.found{outline-offset:-10px}
+.panel .need{margin-top:4px}.panel .steps li{padding-block:2px}
+/* Each part shows two lines until "Show more". */
+.panel .facts:not(.all)>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.full{display:block;min-height:28px;margin-top:2px;padding:0;border:0;background:none;color:inherit;font-size:var(--f2);text-decoration:underline;text-underline-offset:3px}.full[hidden]{display:none}@media(pointer:coarse){.full{min-height:44px}}
+/* With a mouse the buttons wait beside the time until the card is pointed at or reached by keyboard. They never cover the title, and a download stays in sight. */
+.meta:has(>.own){position:relative}.meta>.own{position:absolute;right:0;top:0;z-index:3;display:flex;gap:var(--g2);padding-left:10px;background:var(--bg);opacity:0}.panel:is(:hover,:focus-within) .own{opacity:1}
+/* A light runs along the outline while the thread's machine is on. */
+.ring{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 12px);pointer-events:none}.ring rect{x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);fill:none;stroke:light-dark(#4d8500,#a6e22e);stroke-width:4;stroke-dasharray:9 91}
+/* The sign under a robot whose thread's context is nearly full. */
+.ctx{--w:var(--wait);display:grid;justify-items:center;width:72px;margin-top:6px;padding:4px 2px 5px;line-height:1.15;font-weight:700;color:light-dark(#fff,#121418);background:light-dark(color-mix(in srgb,var(--w) 86%,#000),var(--w));clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))}.ctx.top{--w:var(--fail)}.ctx b{font-size:20px;line-height:1.1;font-weight:800}
 /* The pad a robot stands on, and the cable under its name plate, show whether its machine is on. Compact rows have the pad only. */
 .pet .cue{width:72px;height:12px;margin-top:-2px}.cue+.plate{margin-top:4px}.pet .plug{height:26px;margin:0}.pet.on .plate::before{border-color:#8fc723}.row .pet:has(.cue){height:auto}.row .pet .cue{width:36px;height:6px;margin:-2px -2px 0}.row .pet .plug{display:none}
 .line{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--g3);align-items:center;font-size:var(--f2);min-height:var(--ctl)}.line a.go{font-size:var(--f2)}.line .go,.line .meta,.line .gist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line .gist{margin:0}.line .gist,.line .acts,.line .of,.line .who{display:none}.line .mark{margin:0;font-size:var(--f1)}.line .acts{flex-wrap:nowrap}.line .acts>div{gap:var(--g1) var(--g2)}.of{color:var(--dim);font-size:var(--f2);white-space:nowrap}
@@ -438,6 +452,8 @@ const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sh
 // One that was on can stop without a word, so that is believed for 15 minutes. With no report to go by, it is off unless Claude is working there now.
 const fresh=at=>Date.now()-new Date(at)<15*6e4;
 const machineSaid=t=>{const m=projects.find(p=>p.id===t.p.id)?.machines?.[t.id];return m?.is==="disconnected"&&m.active===t.lastActivity?"off":m?.is==="connected"&&fresh(m.at)?"on":""};
+// How full a thread's context is, once that is worth a warning. A finished thread needs none.
+const contextOf=t=>{const n=t.resolved?0:projects.find(p=>p.id===t.p.id)?.contexts?.[t.id]?.full;return n>=75?n:0};
 const machineOf=t=>machineSaid(t)||(!t.resolved&&t.state==="working"&&!limited(t)&&fresh(projects.find(p=>p.id===t.p.id)?.checkedAt)?"on":"off");
 // Power climbs the cable, goes behind the name plate, then spreads across the pad.
 const CUES={
@@ -448,7 +464,7 @@ const CUES={
     else{R(15,9,1,2,K);R(20,9,1,2,K);R(17,0,2,2,W);R(19,1,8,1,W);R(26,1,2,3,W);R(25,4,4,3,M);R(25,7,1,2,M);R(28,7,1,2,M)}}]};
 const paintCue=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);CUES[c.kind][1]((x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},c.on,n+c.off)};
 const cue=(t,kind)=>{const c=el("canvas",{width:36,height:CUES[kind][0],className:"cue "+kind});c.kind=kind;c.on=machineOf(t)==="on";c.off=hash(t.id)%8;paintCue(c,beat());return c};
-const pet=t=>{const n=nameOf(t.id),m=machineOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.`,b=el("button",{type:"button",className:"pet "+m,title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
+const pet=t=>{const n=nameOf(t.id),m=machineOf(t),full=contextOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.${full?` Context ${full}% full.`:""}`,b=el("button",{type:"button",className:"pet "+m,title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));if(full&&!more.compact)b.append(el("span",{className:"ctx"+(full>=90?" top":"")},el("b",{textContent:full+"%"}),"context"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
 const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
 const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
 
@@ -526,7 +542,7 @@ const LETTERS={C:".######.|########|###...##|##......|##......|##......|###...##
 const plain=(t,max=1e9)=>{const f=String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
 const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
 // What the person has to do: a question, else a request, else the opening.
-const asks=t=>{const p=sentences(t),q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i.test(x))||"",320)};
+const asks=t=>{const p=String(t||"").split(/\n(?=\s*(?:[-*]|\d+\.)\s)|\n\s*\n/).flatMap(sentences),q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i.test(x))||"",320)};
 const need=t=>asks(t)||plain(sentences(t).slice(0,2).join(" "),320);
 // Something to install or try: a link the plugin kept (0.7), one in the last reply, or word that a file is attached in the thread.
 const FILE=/\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i;
@@ -742,7 +758,11 @@ const steady=(list,ul)=>{
 setInterval(()=>{if(waits&&!document.hidden&&![...document.querySelectorAll("#board .sec ul")].some(inUse))draw()},500);
 const jobSince=i=>new Date(i.stepsAt||0)>new Date(i.lastAt||0)?i.stepsAt:i.lastAt;
 // A checklist is open until the person closes it. Finished steps fold away under the last one. What was opened or closed holds while the page is open.
-const shut=new Set(),past=new Set();
+const shut=new Set(),past=new Set(),whole=new Set();
+// "Show more" is there only when a part of the card is cut, which depends on its width.
+const moreText=(t,mid)=>{const b=el("button",{type:"button",className:"full",hidden:true}),say=()=>{const on=whole.has(t.id);mid.classList.toggle("all",on);b.textContent=on?"Show less":"Show more";b.ariaExpanded=String(on);b.ariaLabel=`${b.textContent}: ${t.title}`};
+  b.addEventListener("click",()=>{whole.has(t.id)?whole.delete(t.id):whole.add(t.id);say();findCuts()});say();return b};
+const findCuts=()=>{const cut=[...document.querySelectorAll(".full")].map(b=>[b,b.parentNode.classList.contains("all")||[...b.parentNode.children].some(p=>p.scrollHeight>p.clientHeight+2&&p.localName==="p")]);for(const[b,is]of cut)b.hidden=!is};
 const checklist=(t,steps,n)=>{
   const item=s=>el("li",{className:s.s,textContent:s.t}),done=steps.filter(s=>s.s==="done"),last=done.pop(),keep=(d,set,on)=>{d.addEventListener("toggle",()=>d.open===on?set.add(t.id):set.delete(t.id));return d};
   return keep(el("details",{className:"steps",open:!shut.has(t.id)},el("summary",{textContent:`${n} of ${steps.length} steps done`}),
@@ -791,7 +811,7 @@ const card=(t,shown)=>{
   if(show)foot.append(el("div",{className:"prog",ariaHidden:"true"},...steps.map(s=>el("i",{className:s.s}))),
       checklist(t,steps,n));
   for(const u of i.sum?[]:i.prs||[]){const m=/^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)$/.exec(u);if(m&&k!=="resolved")foot.append(el("a",{className:"pr",href:u,target:"_blank",rel:"noopener",textContent:`${m[1]} PR ${m[2]}`}))}
-  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div"),one=[],sets=[];
+  const undo=k==="idle"&&i.raw&&reviewed[t.id]===i.lastAt&&i.lastAt,buttons=el("div",{className:"acts"}),own=el("div",{className:"own"}),one=[],sets=[];
   const button=(text,fn)=>{one.push([text,fn]);const m=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});m.addEventListener("click",fn);own.append(m)};
   const f=["waiting","review","idle"].includes(k)&&i.file;
   if(f)buttons.append(el("a",{className:"get",href:f.u||linkTo(t),target:"_blank",rel:"noopener",title:`${f.label} From ${ago(f.at)}.`,ariaLabel:`${f.t}: ${t.title}`},f.t));
@@ -805,18 +825,22 @@ const card=(t,shown)=>{
     z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z);sets.push(["Snooze",SNOOZES.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
   if(moved)button("Undo move",()=>setMove(t,""));
   if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown&&!(s[0]==="handoff"&&t.resolved)),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})));m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
-  const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)buttons.append(own);
+  const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)(points.matches&&!more.compact?head.lastChild:buttons).append(own);
   if(k==="idle"&&isNew(t,idleFrom))head.lastChild.append(el("span",{className:"tag",textContent:"New reply"}));
   const pending=nameTag(t);if(pending)head.lastChild.append(pending);
   if(moved)head.lastChild.append(moveTag(t));
   if((k==="review"||k==="waiting"||k==="failed")&&!moved&&!hand&&backFrom(t))head.lastChild.append(el("span",{className:"tag",textContent:"From Claude Handoff",title:"You handed this to Claude."}));
-  const item=(...k)=>{const li=el("li",{className:"t"},choosing&&choosable(t)&&chooser(t),...k);li.dataset.id=t.id;if(building(t))li.classList.add("building");return li};
+  const item=(...k)=>{const li=el("li",{className:more.compact?"t":"t panel"},choosing&&choosable(t)&&chooser(t),...k);li.dataset.id=t.id;if(building(t))li.classList.add("building");if(!more.compact&&machineOf(t)==="on")li.append(ring());return li};
   if(more.compact){
     const g=mid.firstElementChild;if(g)g.className="gist";const got=buttons.querySelector(".get");if(got)head.firstChild.append(got);
     return item(pet(t),el("div",{className:"line"},head.firstChild,head.lastChild,g||el("span",{className:"gist"}),el("span",{className:"of",textContent:show?`${n}/${steps.length}`:"",title:show?`${n} of ${steps.length} steps done`:""}),buttons))}
   if(buttons.childNodes.length)foot.append(buttons);
   if(slim)slimCard(t,head,foot,one,sets);
-  return item(pet(t),el("div",{className:"card"+(mid.childNodes.length?" two":"")},head,mid,foot))};
+  const two=mid.childNodes.length?" two":"";if(two)mid.append(moreText(t,mid));
+  return item(pet(t),el("div",{className:"card"+two},head,mid,foot))};
+const ring=()=>{const s=document.createElementNS(NS,"svg"),r=document.createElementNS(NS,"rect");s.setAttribute("class","ring");s.setAttribute("aria-hidden","true");r.setAttribute("pathLength",100);r.setAttribute("stroke-dashoffset",runAt());s.append(r);return s};
+const runAt=()=>-(Date.now()/83%100).toFixed(1);// once round in about 8 seconds
+setInterval(()=>{if(!document.hidden&&!still)for(const r of document.querySelectorAll(".sec[open] .ring rect"))r.setAttribute("stroke-dashoffset",runAt())},100);
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;
@@ -965,12 +989,12 @@ for(const[k,n,c]of S){
   for(const e of[a,s])e.style.setProperty("--c",`var(--${c})`);
   if(k!=="snoozed")$("counts").append(a);$("board").append(s);secs[k]={a,s};
 }
-// Equal columns, as many as fit, preferring a number that fills the last row. What is left over stretches to the edge.
+// Equal columns, as many as fit, preferring a number that fills the last row. A card on its own is no wider than one of them.
 const columns=()=>{const w=$("board").clientWidth,max=more.compact?1:Math.max(1,Math.floor((w+28)/368));$("board").classList.toggle("row",more.compact);
   for(const u of document.querySelectorAll(".sec>div>ul")){
     const c=u.children.length,fill=n=>(c%n||n)/n;let n=Math.min(max,c);
-    if(c>max&&max>2&&fill(max-1)>fill(max))n=max-1;
-    u.style.setProperty("--n",n||1)}};
+    if(c>max&&max>2&&fill(max-1)>fill(max))n=max-1;if(c===1)n=max;
+    u.style.setProperty("--n",n||1)}findCuts()};
 const wide=new ResizeObserver(columns);wide.observe($("board"));
 const label=()=>{$("all").textContent=S.every(([k])=>closed.has(k)||!sizes[k])?"Expand all":"Collapse all"};
 const sizes={};
@@ -1059,7 +1083,7 @@ const draw=()=>{
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),k==="handoff"&&more.handoffs[t.id]&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),k==="handoff"&&more.handoffs[t.id]&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
