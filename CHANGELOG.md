@@ -2,12 +2,20 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.15
+## 2.16
 
 - Handing a thread to Claude is now an action on its card, not a status. The card shows under Working while Claude has it, then asks for your review.
 - "Hand off to Claude" is at the end of Move to (on a phone, in the card's "..." menu), and has a place of its own when you drag a card or hold its robot. Select several works as before.
 - Until Claude has it the card stays in its section, still shows what it needs, and says when it was not sent.
 - Handed-off threads keep their three robot animations, now under Working.
+
+Plugin 0.24.0 ships this page.
+
+## 2.15
+
+- Every spark has a category: Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from the title, for no tokens, and a dashed edge marks a guess. Yours always wins.
+- The spark you add last opens under its box, in a speech bubble of its baby robot. Change the text, category, priority, project or skill there, start it or hand it off. It saves as you type.
+- Each category has an icon on the cards and a toy for the robot. The filter "All types" is now "All categories".
 
 Plugin 0.23.0 ships this page.
 
