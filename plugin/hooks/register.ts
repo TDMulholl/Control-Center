@@ -126,7 +126,7 @@ export function parseJson(text: string): Rec {
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
 
-// How many characters of a reply are kept, as chosen on the page under Alerts (prefs/reading, keep). A longer reply keeps
+// How many characters of a reply are kept, as chosen on the page under Options (prefs/reading, keep). A longer reply keeps
 // its start and its end, because the end is where a question often is.
 const KEEPS = [3_000, 6_000, 12_000]
 const KEEP = 6_000

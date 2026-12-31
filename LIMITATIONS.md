@@ -241,9 +241,9 @@ Small, rare or cosmetic.
 
 ### A question in the middle of a very long reply can be missed
 
-The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Alerts. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.
+The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.
 
-- **What you can do:** Under Alerts, set "Read long replies" to More.
+- **What you can do:** Under Options, in Threads, set "Read long replies" to More.
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -372,7 +372,7 @@ The button says that it is syncing, and the header says so if the request fails.
 
 The page cannot read them, so its project order and icons are its own.
 
-- **What you can do:** Use Edit in the header.
+- **What you can do:** Set them under Options, in Projects.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
