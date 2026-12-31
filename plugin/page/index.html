@@ -117,6 +117,8 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .bar{position:relative;height:16px;margin:6px 0;background:var(--line);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}.bar .to{background:repeating-linear-gradient(90deg,var(--c) 0 4px,#0000 4px 8px);opacity:.75}
 .gauge p{margin:0;font-size:var(--f3)}.gauge .pace{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g2);font-size:var(--f2);color:var(--dim);margin-top:4px}.pace input{flex:none;width:64px;min-height:var(--ctl);padding:0 6px}.pace select{flex:none;min-height:var(--ctl);padding:0 4px}.pace .sum,.pace .chg{display:none}.pace .chg{color:var(--ink)}
 li.t{touch-action:auto}li.t a.go{-webkit-user-drag:none}.dragging,.dragging *{cursor:grabbing!important;user-select:none!important}.lifted{opacity:.35}
+/* Holding a robot closes every section, so each one is a row to drop on. The rows touch, so there is no gap to miss. */
+.pet{-webkit-touch-callout:none;user-select:none}.folding .sec,.folding .sec.empty{display:block;margin:0;padding:3px 0}.folding .sec[hidden],.folding .sec>div{display:none!important}.folding .sec>summary{min-height:50px}.folding .sec[open]>summary::before{transform:rotate(-45deg)}.folding #snoozed,.folding #spark{opacity:.4}
 #ghost{position:fixed;z-index:20;pointer-events:none;left:0;top:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--g1);max-width:280px;font-weight:600;font-size:var(--f2)}#ghost canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}#ghost span{max-width:100%;background:var(--k0);color:var(--on);border-radius:var(--r1);padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #drops{position:fixed;inset:auto 0 0 0;z-index:15;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g1);padding:10px 12px 12px;background:var(--k1);color:var(--on)}#drops[hidden]{display:none}#drops div{border-top:8px solid var(--c);background:var(--k3);border-radius:0 0 var(--r1) var(--r1);padding:12px 4px;text-align:center;font-weight:600;font-size:var(--f2);overflow:hidden;text-overflow:ellipsis}#drops .over{background:var(--on);color:var(--k1)}.sec.over>summary{background:var(--hover);outline:3px dashed var(--c);outline-offset:2px}
 .mv{position:absolute!important;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important;overflow:hidden}.mv:focus{position:static!important;opacity:1;width:104px!important;height:auto;min-height:var(--ctl)!important;padding:0 8px!important}@media(pointer:coarse){.mv{position:static!important;opacity:1;width:104px!important;height:auto;min-height:var(--ctl)!important;padding:0 8px!important}}
@@ -209,7 +211,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
-<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.9.1</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
+<div id="board"></div><p id="nil" class="none" hidden>No threads match.</p><footer><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.9.2</span><details id="vers" hidden><summary></summary><ul></ul></details><button id="still" class="text" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a></footer></main>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -401,7 +403,7 @@ const CUES={
     else{R(15,9,1,2,K);R(20,9,1,2,K);R(17,0,2,2,W);R(19,1,8,1,W);R(26,1,2,3,W);R(25,4,4,3,M);R(25,7,1,2,M);R(28,7,1,2,M)}}]};
 const paintCue=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);CUES[c.kind][1]((x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},c.on,n+c.off)};
 const cue=(t,kind)=>{const c=el("canvas",{width:36,height:CUES[kind][0],className:"cue "+kind});c.kind=kind;c.on=machineOf(t)==="on";c.off=hash(t.id)%8;paintCue(c,beat());return c};
-const pet=t=>{const n=nameOf(t.id),m=machineOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.`,b=el("button",{type:"button",className:"pet "+m,title:n+"."+says+" Click to rename.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));return b};
+const pet=t=>{const n=nameOf(t.id),m=machineOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.`,b=el("button",{type:"button",className:"pet "+m,title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
 const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
 const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
 
@@ -570,7 +572,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.17.1",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.17.2",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1164,29 +1166,53 @@ const setMove=(t,to)=>{
   mine.add(t.id);more={...more,moves:m,snooze:z};saveMore();draw();
   if(toClaude(t)){askSync().catch(()=>{});setTimeout(draw,121e3)}else if(asked)askSync().catch(()=>{})};
 $("drops").append(...TARGETS.map(([k,,c,n])=>{const d=el("div",{textContent:n});d.dataset.to=k;d.style.setProperty("--c",`var(--${c})`);return d}));
-let drag=null;
+let drag=null,wasHeld=false;const HOLD=350;
+// By touch a press that moves is a scroll, and one that stays is a hold. These sit on the robot itself, because they must be there before the press and keep working if its card is redrawn.
+const holdable=b=>{
+  b.addEventListener("touchstart",()=>{wasHeld=false},{passive:true});
+  b.addEventListener("touchmove",e=>{if(drag?.ghost&&e.cancelable)e.preventDefault()},{passive:false});
+  b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false});
+  b.addEventListener("contextmenu",e=>{if(drag&&(drag.touch||drag.ghost))e.preventDefault()})};
 const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div"),s=e?.closest(".sec"),a=e?.closest("#counts a:not([href='#sparks'])");return d||(s&&s.id!=="snoozed"&&s.id!=="spark"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
 $("board").addEventListener("dragstart",e=>e.preventDefault());
 $("board").addEventListener("pointerdown",e=>{
-  if(e.button||e.pointerType==="touch"||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr,.get"))return;
-  const li=e.target.closest("li.t"),t=li&&projects.flatMap(p=>p.threads).find(t=>t.id===li.dataset.id);if(t)drag={t,x:e.clientX,y:e.clientY}});
-const endDrag=()=>{if(!drag?.ghost){drag=null;return}drag.ghost.remove();$("drops").hidden=true;document.body.classList.remove("dragging");for(const e of document.querySelectorAll(".over,.lifted"))e.classList.remove("over","lifted");drag=null};
+  const robot=!!e.target.closest(".pet"),touch=e.pointerType==="touch";
+  if(drag||e.button||touch&&!robot||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr,.get"))return;
+  const li=e.target.closest("li.t"),t=li&&projects.flatMap(p=>p.threads).find(t=>t.id===li.dataset.id);if(!t)return;
+  wasHeld=false;drag={t,x:e.clientX,y:e.clientY,id:e.pointerId,robot,touch};if(robot)drag.timer=setTimeout(lift,HOLD)});
+const endDrag=()=>{
+  if(!drag)return;const{ghost,timer,from}=drag;clearTimeout(timer);drag=null;if(!ghost)return;
+  ghost.remove();$("drops").hidden=true;document.body.classList.remove("dragging","folding");for(const e of document.querySelectorAll(".over,.lifted"))e.classList.remove("over","lifted");
+  if(from!==undefined)scrollTo({top:from,behavior:"instant"})};
+const follow=()=>{const{x,y}=drag.at;drag.ghost.style.transform=`translate(${Math.max(0,Math.min(x-32,innerWidth-200))}px,${y-70}px)`;
+  // Nothing is chosen until the robot has moved, because closing the sections puts a row under it.
+  const to=drag.moved?targetAt(x,y):null;if(to!==drag.to){drag.to?.classList.remove("over");to?.classList.add("over");drag.to=to}};
+const fold=()=>{
+  drag.from=scrollY;document.body.classList.add("folding");
+  const b=$("board").getBoundingClientRect(),top=$("top").getBoundingClientRect().bottom;
+  if(b.top<top||b.bottom>innerHeight)scrollTo({top:scrollY+b.top-top-4,behavior:"instant"})};
+const lift=()=>{
+  const{t,robot}=drag;clearTimeout(drag.timer);drag.at??={x:drag.x,y:drag.y};wasHeld=true;
+  getSelection()?.removeAllRanges();drag.ghost=el("div",{id:"ghost"},portrait(t.id,onesOn("trick").length?{pose:"trick",v:onesOn("trick")[0]}:actOf(t.id)),el("span",{textContent:t.title}));document.body.append(drag.ghost);document.body.classList.add("dragging");
+  document.querySelector(`li.t[data-id="${t.id}"]`)?.classList.add("lifted");if(robot)fold();else $("drops").hidden=false;follow()};
 addEventListener("pointermove",e=>{
-  if(!drag)return;
+  if(!drag||e.pointerId!==drag.id)return;
   if(!e.buttons){endDrag();return}
-  if(!drag.ghost){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    getSelection()?.removeAllRanges();drag.ghost=el("div",{id:"ghost"},portrait(drag.t.id,onesOn("trick").length?{pose:"trick",v:onesOn("trick")[0]}:actOf(drag.t.id)),el("span",{textContent:drag.t.title}));document.body.append(drag.ghost);document.body.classList.add("dragging");$("drops").hidden=false;
-    document.querySelector(`li.t[data-id="${drag.t.id}"]`)?.classList.add("lifted")}
-  drag.ghost.style.transform=`translate(${Math.min(e.clientX-32,innerWidth-200)}px,${e.clientY-70}px)`;
-  const to=targetAt(e.clientX,e.clientY);if(to!==drag.to){drag.to?.classList.remove("over");to?.classList.add("over");drag.to=to}});
-addEventListener("pointerup",()=>{
-  if(!drag)return;const{t,to,ghost}=drag,k=goal(to);endDrag();if(!ghost)return;
-  // The click that follows a drop must not open the thread or the name box.
-  const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0);
+  const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag.at={x:e.clientX,y:e.clientY};
+  if(!drag.ghost){if(far<(drag.touch?10:7))return;if(drag.touch){endDrag();return}lift()}
+  if(far>=10)drag.moved=true;follow()});
+addEventListener("pointerup",e=>{
+  // The click that follows a drop, or a drag ended with Escape, must not open the thread or the name box.
+  if(wasHeld&&e.pointerType!=="touch"){wasHeld=false;const stop=e=>{e.preventDefault();e.stopPropagation()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0)}
+  if(!drag||e.pointerId!==drag.id)return;const{t,to,ghost}=drag,k=goal(to);endDrag();if(!ghost)return;
   if(k&&TARGETS.some(s=>s[0]===k)&&k!==group(t))setMove(t,k)});
-addEventListener("pointercancel",endDrag);addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
+addEventListener("pointercancel",e=>{if(e.pointerId===drag?.id)endDrag()});addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
 setInterval(()=>{if(drag?.ghost)paint(drag.ghost.firstChild,beat())},100);
+// Where the closed sections don't all fit, holding the robot near the top or bottom of them scrolls.
+setInterval(()=>{
+  if(!drag?.moved||drag.from===undefined)return;
+  const top=$("top").getBoundingClientRect().bottom,b=$("board").getBoundingClientRect(),y=drag.at.y,up=y>=top&&y<top+36&&b.top<top,down=y>innerHeight-36&&b.bottom>innerHeight;
+  if(up||down){scrollBy({top:up?-6:6,behavior:"instant"});follow()}},16);
 
 // ---- The day's activity
 const KINDS={asked:["You asked","work"],ready:["Ready for review","review"],waiting:["Waiting on you","wait"],failed:["Failed or stopped","fail"],resolved:["Resolved","done"]};

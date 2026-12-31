@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.9.1 (plugin 0.17.1). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.9.2 (plugin 0.17.2). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -16,6 +16,7 @@ Current version: 2.9.1 (plugin 0.17.1). See [CHANGELOG.md](CHANGELOG.md) and [RO
 - Shows how many threads each status has at the top, with Waiting and Failed tinted, and search, view and tools in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has an animation library, opened at the bottom of the page: view every robot animation and alert sound, and switch off the ones you do not like.
+- Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
 - On a phone, keeps Snooze, Move to and Mark reviewed behind the "..." button on each card. They open inside the card.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.

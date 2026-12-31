@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.17.1. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.17.2. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -46,7 +46,7 @@ Until then, several versions can run in one project at the same time. **Plugin b
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is under Waiting on you.
 
-The page judges this from the wording, so it can be wrong. Drag a card to correct it.
+The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
 ### The order of the cards
 
@@ -107,7 +107,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.17.1, for one thread:
+As of plugin 0.17.2, for one thread:
 
 | What | How much |
 | --- | --- |
