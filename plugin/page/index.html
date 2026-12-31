@@ -734,7 +734,7 @@ const card=(t,shown)=>{
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
-  const when=hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?"with Claude for "+span(handAt(t)):"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
+  const when=hand&&(hand!=="sent"||k!=="build")?{undo:"handing over",send:"Sending to Claude…",asleep:"Not sent",bad:"Not sent",unsure:more.compact||phone.matches?"not confirmed":"may not have arrived",quiet:"Claude hasn't started"}[hand]||(t.state==="working"?(more.compact||phone.matches?"with Claude ":"with Claude for ")+span(handAt(t)):more.compact||phone.matches?"sent":"sent, waiting for Claude to start"):k==="snoozed"?"snoozed until "+until(more.snooze[t.id].until):k==="working"?(i.since?"working for "+span(i.since):"active "+ago(t.lastActivity)):k==="waiting"?"waiting "+span(since(t)):k==="build"?`${more.compact||phone.matches?"Build":"Waiting on a build"} · ${span(jobSince(i))}`:k==="failed"?limited(t)?more.compact||phone.matches?"Task limit · "+span(i.limitAt):"hit the task limit "+ago(i.limitAt):`${t.state==="stopped"?"stopped":"failed"} ${ago(t.lastActivity)}`:k==="resolved"&&t.resolvedAt?"resolved "+ago(t.resolvedAt):"active "+ago(t.lastActivity);
   const now=steps.find(s=>s.s==="now")||steps.find(s=>s.s==="todo");
   const say=k==="snoozed"||hand&&hand!=="sent"?"":k==="working"?(show&&now?(i.doing?"":now.t):i.doing||i.ask&&"Asked: "+i.ask):k==="waiting"?"":k==="failed"?i.last&&"Last reply: "+i.last:k==="resolved"||k==="build"||(k==="review"||k==="idle")&&i.sum?"":i.last;
   const line=(b,v)=>v&&el("p",{className:"need"},el("b",{textContent:b+" "}),v);
@@ -1041,8 +1041,9 @@ const draw=()=>{
 };
 
 // ---- Kept choices, moves between sections, celebrations
-let savingMore=Promise.resolve();
-const saveMore=()=>{if(!moreRead||!db)return;const v=JSON.parse(JSON.stringify(more));savingMore=savingMore.then(()=>db.doc("prefs/more").set(v)).catch(()=>{})};
+// While a save is on its way, what comes back is older than what this page holds.
+let savingMore=Promise.resolve(),unsaved=0;
+const saveMore=()=>{if(!moreRead||!db)return;const v=JSON.parse(JSON.stringify(more));unsaved++;savingMore=savingMore.then(()=>db.doc("prefs/more").set(v)).catch(()=>{}).then(()=>{unsaved--})};
 // Every open thread's robot gets a name of its own, and keeps it.
 const christen=list=>{
   if(!moreRead)return;
@@ -1717,7 +1718,7 @@ else{
     reviewed=loaded?{...v?.reviewed}:{...v?.reviewed,...reviewed};
     const late=early;loaded=true;early=false;late?save():apply();draw()},()=>{});
   db.doc("prefs/more").onSnapshot(s=>{
-    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites||unsaved)return;
     const v=s.exists&&s.data()||{};
     more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
