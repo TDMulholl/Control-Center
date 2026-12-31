@@ -35,8 +35,17 @@ const MAX_PARENTS = 10
 const START_FOR_MS = 2 * 60_000
 const MAX_START_TEXTS = 5
 const MAX_START_TEXT = 1_700
-// Every handoff message opens with these words, so that it is not taken for a reply from Claude.
-const HANDOFF = 'Claude Handoff:'
+// What a thread is told when its card is moved to Claude Handoff. The page only names the thread, so nothing saved there can
+// change the words. They open in a way that Claude is not likely to repeat, so that they are not taken for its reply. The
+// page has the same opening, and the same text to paste.
+const HANDOFF = 'Claude Handoff from Control Center:'
+export const HANDOFF_TEXT = `${HANDOFF} the owner of this project moved this thread's card to Claude Handoff on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them.
+- Start from where the thread stands. If it was waiting for them to start or go on, this is the go-ahead for that.
+- Don't stop to ask. Where a choice is open, or you would wait for a plan or a look to be approved, take the option you recommend and note it.
+- This approves nothing that can't be undone or that reaches other people: merging, releasing, publishing, deleting, paying, or sending messages. Get those ready and leave the last step for the review.
+- Check your work as you normally would.
+- End with one reply that says it is ready for review: what you did, what you chose for them, and what is left for them to do.
+If you truly can't go on, say exactly what you need.`
 // How long to wait for Claude here to take a handoff. One that is busy takes it after its turn.
 const TAKE_MS = 5_000
 let lastTurnAt = 0
@@ -275,7 +284,7 @@ async function sendStarts($: EngineInterface): Promise<void> {
   await finish({ state: 'sent' })
 }
 
-// Cards the person moved to Claude Handoff: {thread id: {at, project, text}}. Any awake thread of the project can pass one
+// Cards the person moved to Claude Handoff: {thread id: {at, project}}. Any awake thread of the project can pass one
 // on, which also wakes a thread whose machine is off. The first to claim it in sync/handed sends it, and nothing is tried
 // again after a claim. The page makes that document before it asks, so a claim always has a version to check.
 async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec): Promise<void> {
@@ -283,11 +292,12 @@ async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec):
   if (!projectId || !ownThread || !(age <= START_FOR_MS)) return
   for (const [id, value] of Object.entries(handoffs)) {
     const want = obj(value)
-    const [at, text] = [str(want.at), str(want.text)]
-    if (!at || want.project !== projectId || !id.startsWith(projectId.replace(/^chan_/, 'cmsg_')) || !text.startsWith(HANDOFF) || text.length > MAX_START_TEXT) continue
+    const at = str(want.at)
+    if (!at || want.project !== projectId || !id.startsWith(projectId.replace(/^chan_/, 'cmsg_'))) continue
     if (!(await claimHandoff($, id, at))) continue
+    const state = await handOver($, id).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
+    // After sending, so that the message itself does not count as something new in the thread.
     const sentAt = new Date(await $.clock.now()).toISOString()
-    const state = await handOver($, id, text).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
     await merge($, 'sync/handed', async () => ({ [id]: { at, state, by: ownThread, sentAt } })).catch(() => undefined)
   }
 }
@@ -304,9 +314,9 @@ async function claimHandoff($: EngineInterface, id: string, at: string): Promise
 }
 
 // Claude lets a thread message any thread but its own, so its own gets the text as a prompt from this plugin.
-async function handOver($: EngineInterface, id: string, text: string): Promise<void> {
-  if (id !== ownThread) await call($, 'hearthbot', 'message_thread', { thread_id: id, text })
-  else await Promise.race([$.prompt.submit({ text }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
+async function handOver($: EngineInterface, id: string): Promise<void> {
+  if (id !== ownThread) await call($, 'hearthbot', 'message_thread', { thread_id: id, text: HANDOFF_TEXT })
+  else await Promise.race([$.prompt.submit({ text: HANDOFF_TEXT }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
 }
 
 // How large the project's main chat is and when it was last used, which decides what starting a thread costs.

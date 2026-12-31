@@ -89,7 +89,7 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 
 Move a card to Claude Handoff, by holding its robot or with "Move to", and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
 
-- **Undo** shows for 8 seconds. After that the request goes out.
+- **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
 - **How it gets there.** The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
 - **What Claude is told:** start from where the thread stands, don't stop to ask, take the option it recommends and note it, check the work, and end with one reply that asks for your review.
 - **What it does not approve:** anything that can't be undone or that reaches other people, such as merging, releasing, deleting or sending messages. Claude gets those ready and leaves the last step to you. This is an instruction to Claude, not a lock: your permission settings still decide what a thread can do.

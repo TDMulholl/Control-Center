@@ -242,11 +242,11 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, asleep, pasted}} (2.11), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, pending: can still be undone, asleep, pasted, over: Claude asked or failed}} (2.11), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "sparks/<id>" = {title, text, kind:"feature"|"bug"|"other", project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"high"|"normal"|"low" when set by hand, skill, state:"waiting"|"starting"|"started", startedAt, twins, thread}, one for each spark (0.16)
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
-// "sync/request" also has handoffs:{thread id:{at, project, text}}: cards moved to Claude Handoff that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, sentAt}} (0.19)
+// "sync/request" also has handoffs:{thread id:{at, project}}: cards moved to Claude Handoff that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, sentAt}} (0.19)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
@@ -518,7 +518,7 @@ const why=(e,state)=>{
     const w=c===429||/usage limit|rate limit|hit your limit/i.test(said)?"Hit a usage or rate limit.":/prompt is too long|context (?:limit|window)/i.test(said)?"The conversation got too long.":c===401||c===403?"A sign-in or permission problem.":c>=500?"Claude's service was overloaded or unavailable.":e.subtype==="error_max_turns"?"Reached its limit of steps for one turn.":e.subtype==="error_max_budget_usd"?"Reached its spending limit.":e.stop_reason==="refusal"?"Claude declined the request.":/abort|interrupt/i.test(e.terminal_reason||"")?"It was interrupted before it finished.":"";
     if(e.is_error===true)return(w||"The last turn ended in an error.")+(said?" "+said:"");if(w)return w}
   return state==="stopped"?"Its cloud machine stopped.":"No reason was recorded."};
-const HAND="Claude Handoff:";
+const HAND="Claude Handoff from Control Center:";// how the words that hand a thread over begin
 const read=(r,state)=>{
   const i={raw:true},M={"✓":"done","✱":"now","○":"todo"};
   if(r.status){i.steps=r.status.text.split("\n").slice(1).flatMap(l=>{l=l.trim();const m=M[l[0]];return m?[{s:m,t:plain(l.slice(1),140)}]:[]});i.stepsAt=r.status.at}
@@ -572,7 +572,7 @@ const limited=t=>!t.resolved&&!!t.info?.limitAt;
 const kind=t=>{
   const b=limited(t)?unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
-  if(i.job)return"build";
+  if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
   return reviewed[t.id]===i.lastAt||!gives(i)&&!handBack(t)?"idle":"review"};
 // A thread waiting on a build is shown under Working, because it needs nothing from the person.
@@ -619,30 +619,49 @@ const moveTag=t=>{const w=toClaude(t),tag=(textContent,title)=>el("span",{classN
 const awake=(id,from="0.17.0")=>Object.values(projects?.find(p=>p.id===id)?.reporters||{}).some(r=>typeof r?.v==="string"&&!older(r.v,from)&&Date.now()-new Date(r.at)<=6*6e4&&new Date(r.until)>Date.now());
 // Claude Handoff: Claude finishes the thread's work alone. A card stays here from the move until Claude's turn ends.
 // The page asks through sync/request, and the plugin in any awake thread of the project passes it on and answers in sync/handed.
-const HAND_WAIT=45e3,HAND_QUIET=18e4;
-let handed=null;const undoing=new Map();// thread id to the timer that sends it
+const HAND_UNDO=8e3,HAND_WAIT=45e3,HAND_BOOT=12e4,HAND_QUIET=18e4;
+let handed=null,handLost=false;const undoing=new Map();// thread id to the timer that sends it
 const newer=(a,b)=>!!a&&!!b&&new Date(a)>new Date(b);
 // When Claude got it: by Claude's clock, because the clock of the person's computer can be wrong.
-const handAt=t=>{const h=more.handoffs[t.id],a=handed?.[t.id];return!h||undoing.has(t.id)?"":h.pasted?t.info?.byHand&&!(new Date(t.info.since)<new Date(h.at)-6e5)?t.info.since:h.pasted:a?.at===h.at&&(a.state==="sent"||a.state==="unsure"&&t.state==="working"&&newer(t.lastActivity,h.at))?a.sentAt||h.at:""};
+const handAt=t=>{const h=more.handoffs[t.id],a=handed?.[t.id];return!h||h.pending?"":h.pasted?t.info?.byHand&&!(new Date(t.info.since)<new Date(h.at)-6e5)?t.info.since:h.pasted:a?.at===h.at&&(a.state==="sent"||a.state==="unsure"&&t.state==="working"&&newer(t.lastActivity,h.at))?a.sentAt||h.at:""};
 // "undo", "send", "asleep", "bad", "unsure", "quiet" (no sign that Claude started) or "sent".
 const handPhase=t=>{const h=more.handoffs[t.id],a=handed?.[t.id],age=Date.now()-new Date(h.at);
-  if(undoing.has(t.id))return"undo";const from=handAt(t);if(from)return t.state!=="working"&&!newer(t.info?.lastAt,from)&&Date.now()-new Date(from)>HAND_QUIET?"quiet":"sent";
+  if(h.pending)return"undo";const from=handAt(t);if(from)return t.state!=="working"&&!newer(t.info?.lastAt,from)&&Date.now()-new Date(from)>HAND_QUIET?"quiet":"sent";
   if(h.asleep)return"asleep";if(a?.at!==h.at)return age<HAND_WAIT?"send":"bad";return a.state==="claimed"?age<HAND_WAIT*2?"send":"unsure":a.state==="unsure"?"unsure":"bad"};
 // The person wrote in the thread after the handoff, or marked its result reviewed.
 const handOver=(t,from)=>!t.info?.byHand&&newer(t.info?.since,from)||newer(reviewed[t.id],from);
 const handBack=t=>{const from=handAt(t);return!!from&&newer(t.info?.lastAt,from)&&!handOver(t,from)};
+// Claude is told to leave the last step to the person, so after its reply an open step is a job only when the reply says that one runs.
+const jobOf=t=>{const i=t.info;return i?.job&&!(handBack(t)&&!newer(i.stepsAt,i.lastAt)&&!NOW.test(plain(i.text))&&!LATER.test(plain(i.text)))?i.job:""};
 // Claude's turn on it has ended, with a result, a question or a failure.
 const backFrom=t=>{const from=handAt(t);return!!from&&!handOver(t,from)&&!handing(t)};
 const handing=t=>{
-  if(!more.handoffs[t.id]||t.resolved)return false;const from=handAt(t),i=t.info,b=base(t);if(!from)return true;
-  if(handOver(t,from))return false;if(limited(t))return!newer(i.limitAt,from);if(b==="failed")return!newer(t.lastActivity,from);if(b==="working")return true;
-  return i?!(newer(i.askedAt,from)||newer(i.lastAt,from))||b!=="waiting"&&!!i.job:!(new Date(t.lastActivity)-new Date(from)>6e4)};
-const handText=isMine=>`${HAND} ${isMine?"take over this thread's work and finish it without me.":"the owner of this project moved this thread's card to Claude Handoff on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them."}
-- Start from where the thread stands. If it was waiting for ${isMine?"me":"them"} to start or go on, this is the go-ahead for that.
+  const h=more.handoffs[t.id];if(!h||t.resolved||h.over)return false;const i=t.info,b=base(t),fresh=Date.now()-new Date(h.at);
+  // A page that closed before the time to undo was over never sent it.
+  if(h.pending)return undoing.has(t.id)||fresh<HAND_UNDO*2;
+  if(!handed&&!h.pasted)return false;// not known yet
+  const from=handAt(t);
+  // Not sent: whatever happens in the thread now is not about the handoff.
+  if(!from)return handPhase(t)==="send"||!(handOver(t,h.at)||newer(i?.lastAt,h.at)||newer(i?.askedAt,h.at)||newer(i?.limitAt,h.at)||b==="failed"&&newer(t.lastActivity,h.at));
+  if(handOver(t,from))return false;if(limited(t))return!newer(i.limitAt,from);
+  // The message reaches a stopped thread before its machine is up again.
+  if(b==="failed")return!(newer(t.lastActivity,from)&&Date.now()-new Date(from)>HAND_BOOT);if(b==="working")return true;
+  return i?!(newer(i.askedAt,from)||newer(i.lastAt,from))||b!=="waiting"&&!!jobOf(t):!(new Date(t.lastActivity)-new Date(from)>6e4)};
+// Once Claude has asked something or failed, the person steps in, so what follows is not the handoff any more.
+// A question from before it, which Claude was told to settle, is no longer open once Claude has replied.
+const settle=list=>{
+  let is=false;const handoffs={...more.handoffs};
+  for(const t of list){const h=handoffs[t.id],from=h&&handed&&handAt(t);if(!from)continue;
+    if(t.info?.question&&newer(from,t.info.askedAt)&&newer(t.info.lastAt,from))t.info={...t.info,question:"",askedAt:"",options:[]};
+    if(!h.over&&!handOver(t,from)&&!handing(t)&&["waiting","failed"].includes(kind(t))){handoffs[t.id]={...h,over:true};is=true}}
+  if(is){more={...more,handoffs};saveMore()}};
+// The plugin has the same words, said in its own name.
+const HAND_TEXT=`${HAND} take over this thread's work and finish it without me.
+- Start from where the thread stands. If it was waiting for me to start or go on, this is the go-ahead for that.
 - Don't stop to ask. Where a choice is open, or you would wait for a plan or a look to be approved, take the option you recommend and note it.
 - This approves nothing that can't be undone or that reaches other people: merging, releasing, publishing, deleting, paying, or sending messages. Get those ready and leave the last step for the review.
 - Check your work as you normally would.
-- End with one reply that says it is ready for review: what you did, what you chose for ${isMine?"me":"them"}, and what is left for ${isMine?"me":"them"} to do.
+- End with one reply that says it is ready for review: what you did, what you chose for me, and what is left for me to do.
 If you truly can't go on, say exactly what you need.`;
 const group=t=>{const k=movedTo(t)||(handing(t)?"handoff":state(t)),z=more.snooze[t.id];return z&&["waiting","failed","review"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
 const building=t=>["working","handoff"].includes(group(t))&&kind(t)==="build",stuck=t=>building(t)&&Date.now()-new Date(jobSince(t.info))>LONG;
@@ -652,7 +671,7 @@ const nameKept=t=>{const e=more.titles[t.id];return e&&t.real!==e.title&&t.real=
 const retitle=list=>{for(const t of list){t.real??=t.title;t.title=nameKept(t)?.title??t.real}};
 const nameTag=t=>{const e=nameKept(t);if(!e)return null;const no=named[t.id]?.at===e.at&&named[t.id].isRenamed===false;
   return el("span",{className:"tag dash",textContent:no?"Renamed here only":"Not renamed in Claude yet",title:no?`Claude still calls it "${t.real}". You named it there yourself, so only you can change it, from the thread's menu.`:`Claude still calls it "${t.real}" until this thread next runs with plugin 0.7 or later.`})};
-const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}])),moves:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,toClaude(t)]).filter(([,m])=>m)),handoffs:Object.fromEntries((projects||[]).flatMap(p=>p.threads).filter(t=>handing(t)&&handPhase(t)==="send"&&handed?.[t.id]?.at!==more.handoffs[t.id].at).map(t=>[t.id,{at:more.handoffs[t.id].at,project:t.p.id,text:handText()}]))});
+const askSync=()=>db.doc("sync/request").set({at:new Date().toISOString(),names:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,nameKept(t)]).filter(([,e])=>e).map(([id,e])=>[id,{title:e.title,at:e.at}])),moves:Object.fromEntries((projects||[]).flatMap(p=>p.threads).map(t=>[t.id,toClaude(t)]).filter(([,m])=>m)),handoffs:Object.fromEntries((projects||[]).flatMap(p=>p.threads).filter(t=>handing(t)&&handPhase(t)==="send"&&handed?.[t.id]?.at!==more.handoffs[t.id].at).map(t=>[t.id,{at:more.handoffs[t.id].at,project:t.p.id}]))});
 const setTitle=(t,title)=>{const m={};for(const x of projects.flatMap(p=>p.threads))if(x.id!==t.id&&nameKept(x))m[x.id]=more.titles[x.id];
   if(title&&title!==t.real)m[t.id]={title,was:t.real,at:new Date().toISOString()};more={...more,titles:m};saveMore();draw();askSync().catch(()=>{})};
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
@@ -711,7 +730,7 @@ const slimCard=(t,head,foot,one,sets)=>{
   head.append(b);if(opened===t.id)foot.append(drawer(t,one,sets))};
 const card=(t,shown)=>{
   // A moved card keeps the text of its real status.
-  const moved=movedTo(t),k=moved&&shown!=="snoozed"?kind(t):building(t)?"build":shown==="handoff"?"working":shown,hand=shown==="handoff"&&!moved?handPhase(t):"";
+  const moved=movedTo(t),k=moved&&shown!=="snoozed"?kind(t):building(t)?"build":shown==="handoff"?"working":shown,hand=shown==="handoff"&&!moved&&more.handoffs[t.id]?handPhase(t):"";
   const i=t.info||{},steps=i.steps||[],n=steps.filter(s=>s.s==="done").length,all=steps.length&&n===steps.length;
   // A finished checklist from an earlier request says nothing about the current one.
   const stale=all&&k==="working"&&new Date(i.since)>new Date(i.stepsAt),show=steps.length&&!stale&&k!=="resolved"&&!(all&&k==="idle");
@@ -968,8 +987,10 @@ $("add").addEventListener("submit",e=>{e.preventDefault();
   bar.extra=[...bar.extra,{id,name}];$("an").value=$("al").value="";$("am").textContent=`Added ${name}.`;save();drawBar()});
 // A thread that is new to a section opens it, except Idle, Resolved and Snoozed: only the person opens those. What each section held is saved, so this also works for moves made while the page was shut.
 let seen=null,seenRead=false;
+// Without the answers a finished handoff looks like one that is still going.
+const handKnown=()=>!!handed||handLost||!Object.keys(more.handoffs).length;
 const arrivals=()=>{
-  if(!loaded||!seenRead||!projects)return;
+  if(!loaded||!seenRead||!projects||!moreRead||!handKnown())return;
   const now=Object.fromEntries(S.map(([k])=>[k,projects.flatMap(p=>p.threads).filter(t=>group(t)===k).map(t=>t.id).sort()]));
   if(JSON.stringify(now)===JSON.stringify(seen))return;
   const open=seen?S.map(([k])=>k).filter(k=>!["snoozed","idle","resolved"].includes(k)&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
@@ -978,7 +999,7 @@ const arrivals=()=>{
 const draw=()=>{
   if(!projects)return;
   const every=projects.flatMap(p=>p.threads);
-  retitle(every);moves(every);growUp();cast(every);christen(every);
+  retitle(every);settle(every);moves(every);growUp();cast(every);christen(every);
   calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
@@ -1004,7 +1025,7 @@ const draw=()=>{
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),k==="handoff"&&[handPhase(t),span(handAt(t)),awake(t.p.id,HAND_FROM)],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,phone.matches,moreRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),k==="handoff"&&more.handoffs[t.id]&&[handPhase(t),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       if(old?.sig===sig)return old.node;
       const node=card(t,k);
       cards.set(t.id,{sig,node});return node});
@@ -1032,7 +1053,7 @@ const christen=list=>{
 let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
 const moves=list=>{
-  if(!loaded||!moreRead||!seenRead)return;
+  if(!loaded||!moreRead||!seenRead||!handKnown())return;
   const first=!was;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
@@ -1238,23 +1259,23 @@ setInterval(()=>{if(!still)$("sign").classList.toggle("blink",Date.now()%5200<20
 // ---- Dragging a card to another status
 const TARGETS=S.filter(([k])=>k!=="snoozed");
 let tellHand=()=>{},copyFor=()=>{};// set with the sparks, which have the same messages
-const HAND_UNDO=8e3,HAND_FROM="0.19.0";// the first plugin that can pass a handoff on
+const HAND_FROM="0.19.0";// the first plugin that can pass a handoff on
 const dropHand=id=>{clearTimeout(undoing.get(id)?.timer);undoing.get(id)?.note?.remove();undoing.delete(id);const{[id]:was,...handoffs}=more.handoffs;more={...more,handoffs};return was};
 const handOff=t=>{
-  if(t.resolved)return;dropHand(t.id);
+  if(t.resolved)return;const asked=!!toClaude(t);if(group(t)!=="handoff")mine.add(t.id);dropHand(t.id);
   const all=projects.flatMap(p=>p.threads),keep=Object.fromEntries(Object.entries(more.handoffs).filter(([id])=>{const x=all.find(x=>x.id===id);return x&&!x.resolved&&(handing(x)||backFrom(x))})),{[t.id]:m,...moves}=more.moves,{[t.id]:z,...snooze}=more.snooze,asleep=!awake(t.p.id,HAND_FROM);
-  more={...more,moves,snooze,handoffs:{...keep,[t.id]:{at:new Date().toISOString(),...asleep?{asleep}:{}}}};mine.add(t.id);
+  more={...more,moves,snooze,handoffs:{...keep,[t.id]:{at:new Date().toISOString(),...asleep?{asleep}:{pending:true}}}};
   if(asleep)tellHand(`"${t.title}" was not sent. No thread in ${t.p.name} is awake to pass it on. Its card has a way to copy it.`);
   else undoing.set(t.id,{timer:setTimeout(()=>passOn(t.id),HAND_UNDO),note:tellHand(`Handing "${t.title}" to Claude.`,()=>{const x=projects.flatMap(p=>p.threads).find(x=>x.id===t.id);if(x&&undoing.has(t.id))setMove(x,"")})});
-  saveMore();draw()};
+  saveMore();draw();if(asked)askSync().catch(()=>{})};
 const passOn=async id=>{
   undoing.get(id)?.note?.remove();undoing.delete(id);if(!more.handoffs[id])return;
   more={...more,handoffs:{...more.handoffs,[id]:{at:new Date().toISOString()}}};saveMore();draw();
   // A plugin claims it by the version of this document, so it has to be there first.
-  try{const ref=db.doc("sync/handed");if(!(await ref.get()).exists)await ref.set({});await askSync()}catch{}
+  try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
   // An unanswered request is taken back, so that it can't be sent late.
   setTimeout(()=>{draw();const t=projects.flatMap(p=>p.threads).find(t=>t.id===id);if(t&&more.handoffs[id]&&handPhase(t)==="bad"&&handed?.[id]?.at!==more.handoffs[id].at)askSync().catch(()=>{})},HAND_WAIT+200);for(const ms of[HAND_WAIT*2,HAND_QUIET+2e4])setTimeout(draw,ms+200)};
-const pasteHand=t=>{const at=new Date().toISOString();copyFor({project:t.p.id},handText(true),"the thread");dropHand(t.id);mine.add(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
+const pasteHand=t=>{const at=new Date().toISOString();copyFor({project:t.p.id},HAND_TEXT,"the thread");dropHand(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
 const setMove=(t,to)=>{
   if(to==="handoff")return handOff(t);
   const wasSending=more.handoffs[t.id]&&handPhase(t)==="send";dropHand(t.id);
@@ -1702,7 +1723,7 @@ else{
     $("bell").disabled=$("compact").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
-  db.doc("sync/handed").onSnapshot(s=>{handed=s.exists&&s.data()||{};draw()},()=>{});
+  db.doc("sync/handed").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;handed=s.exists&&s.data()||{};handLost=false;draw()},()=>{handLost=true;draw()});
   watchUsage();
   const VER=$("ver").textContent.replace("Version ","");db.doc("sync/page").get().then(s=>{if(s.metadata?.fromCache||s.exists&&s.data().version===VER)return;return db.doc("sync/page").set({version:VER})}).catch(()=>{});
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;if(seen?.build){seen={...seen,working:[...seen.working||[],...seen.build]};delete seen.build}seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
