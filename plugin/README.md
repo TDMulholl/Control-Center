@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.33.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.34.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -99,7 +99,7 @@ Claude limits how many cloud machines can be on at once. Over the limit, a threa
 Known limits:
 
 - The number is an estimate. It can be too low when a project has not reported for a while, and it corrects itself when more machines work together. Work outside projects, such as other cloud sessions, is not counted.
-- Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.33.0 or newer. With none, the card is under Failed and you send your message again.
+- Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
 - That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
 
 ### Whether a machine is on
@@ -182,7 +182,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.33.0, for one thread:
+As of plugin 0.34.0, for one thread:
 
 | What | How much |
 | --- | --- |
