@@ -6,13 +6,22 @@ Version 0.35.0. The internal name is `control-center-sync` and never changes, be
 
 ## Install
 
-On claude.ai: Customize > Plugins > Add > Add marketplace, enter `TDMulholl/Control-Center`, turn on Sync automatically, then add Control Center Dashboard.
+On claude.ai, for the threads in your projects:
 
-In a terminal:
+1. Open **Customize**, then **Plugins**. Press **Add**, then **Add marketplace**.
+2. Choose to add from a repository and enter `TDMulholl/Control-Center`. The repository is public, so you don't need to connect GitHub.
+3. Turn on **Sync automatically**, so that new versions arrive by themselves.
+4. In the list of plugins, select **Control Center Dashboard**, then press **Add**.
+
+In a terminal, for Claude Code on that computer:
 
 ```
-/plugin install control-center-sync --marketplace TDMulholl/Control-Center
+claude plugin install control-center-sync --marketplace TDMulholl/Control-Center
 ```
+
+A plugin installed in a terminal stays on that computer. It is not added to your claude.ai account, so the threads in your projects need the claude.ai steps. The other way round works: Claude Code gets the plugins of the claude.ai account you sign in with.
+
+**To update or remove it:** on claude.ai, open Manage Marketplace and select **Check for updates** in the Control-Center menu, or open the plugin and select **Remove** in its menu. In a terminal, use `claude plugin update` or `claude plugin uninstall`, then `control-center-sync@control-center`. Your page stays in your artifacts until you delete it.
 
 ## Get the dashboard
 

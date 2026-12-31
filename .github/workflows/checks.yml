@@ -37,3 +37,6 @@ jobs:
       - run: claude plugin validate plugin
       - run: claude plugin test plugin
         if: always()
+      # The install steps in the READMEs, but from this change's files instead of the released ones.
+      - run: claude plugin install control-center-sync --marketplace ./
+        if: always()

@@ -40,14 +40,26 @@ The page's text sizes, corners, gaps and control heights are named once at the t
 
 The page and the plugin have separate version numbers. Most changes only touch the page.
 
-## Setting it up
+## Install
 
-1. On claude.ai, open Customize > Plugins, choose Add > Add marketplace, and enter `TDMulholl/Control-Center`.
-2. Turn on Sync automatically, then add Control Center Dashboard.
-3. Start a new thread in any Claude project and send it a message. After about half a minute the plugin creates your own private page, called Control Center, in your artifacts.
-4. Start a new thread in each other project you want on the page.
+On claude.ai, for the threads in your projects:
 
-In a terminal: `/plugin install control-center-sync --marketplace TDMulholl/Control-Center`
+1. Open **Customize**, then **Plugins**. Press **Add**, then **Add marketplace**.
+2. Choose to add from a repository and enter `TDMulholl/Control-Center`. The repository is public, so you don't need to connect GitHub.
+3. Turn on **Sync automatically**, so that new versions arrive by themselves.
+4. In the list of plugins, select **Control Center Dashboard**, then press **Add**.
+5. Start a new thread in any Claude project and send it a message. After about half a minute the plugin creates your own private page, called Control Center, in your artifacts.
+6. Start a new thread in each other project you want on the page.
+
+In a terminal, for Claude Code on that computer:
+
+```
+claude plugin install control-center-sync --marketplace TDMulholl/Control-Center
+```
+
+A plugin installed in a terminal stays on that computer. It is not added to your claude.ai account, so the threads in your projects need the claude.ai steps. The other way round works: Claude Code gets the plugins of the claude.ai account you sign in with.
+
+**To update or remove it:** on claude.ai, open Manage Marketplace and select **Check for updates** in the Control-Center menu, or open the plugin and select **Remove** in its menu. In a terminal, use `claude plugin update` or `claude plugin uninstall`, then `control-center-sync@control-center`. Your page stays in your artifacts until you delete it.
 
 The page updates itself when the plugin ships a newer one. [plugin/README.md](plugin/README.md) covers versions and setting the page up by hand.
 
@@ -63,7 +75,7 @@ claude plugin validate plugin
 claude plugin test plugin
 ```
 
-GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name and private details in a file.
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, and private details in a file. GitHub also installs the plugin from the repository's files.
 
 To raise the version everywhere, with the page's version first and the plugin's second:
 
