@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.29
+
+- The list behind the machine counter is now "Release agents". The ones that are safe to release are in a green box at the top, and one button releases them all.
+- The other agents are under "Check first", with the reason, or "Keep on" while they work.
+- Each status is a colored label in front of the name.
+- Released agents, with Bring back, are in a box of their own at the end.
+
+Plugin 0.37.0 ships this page.
+
 ## 2.26
 
 - A counter beside Sync now says how many cloud machines are on in all projects, and about how many more fit under Claude's limit ("Too many tasks at once"). Claude doesn't say the number, so the plugin learns it from starts that work and starts that are refused.
