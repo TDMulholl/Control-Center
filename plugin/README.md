@@ -97,7 +97,7 @@ On a phone, the menu at the top right holds search, sync, today's activity and t
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
 - **The usage alert** comes once for each limit until it resets, on each device, and only while the page is open.
 - **Reset** at the end of a section sets only that section back. Undo shows for 10 seconds. Added projects and sparks stay.
-- **Copy backup** copies text to keep in a file. It holds everything you wrote in your sparks, so keep it private. Snoozes, moved cards, handoffs and closed threads are not in it.
+- **Copy backup** copies text to keep in a file. It holds everything you wrote in your sparks, so keep it private. Snoozes, moved cards, robot names, handoffs and closed threads are not in it.
 - **Restoring** first shows what will change. Your options are replaced, and sparks that are missing come back. Sparks that are here stay as they are, and none are removed.
 - None of this uses tokens.
 
