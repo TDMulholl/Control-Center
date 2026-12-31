@@ -294,7 +294,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 #itools{display:flex;flex-wrap:wrap;gap:var(--g2);margin:24px 0 0}#itools input{flex:1 1 220px;min-height:var(--ctl)}#ipick{display:flex;flex-wrap:wrap;gap:var(--g1)}#ipick button{min-height:var(--ctl);padding:0 var(--g3);font-weight:600}#ipick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .irel{margin-top:24px}.irel>h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:0 0 4px;font-size:var(--f4);font-weight:800;border-bottom:4px solid var(--line)}.irel>h3 span{font-weight:600;font-size:var(--f2);color:var(--dim)}
 .idea{border-bottom:1px solid var(--line)}.idea>summary{display:flex;align-items:center;gap:var(--g3);min-height:46px;padding:8px 6px;font-weight:600}.idea>summary:hover{background:var(--hover)}.idea .t{flex:1;min-width:0;overflow-wrap:anywhere}.idea .who{flex:none;width:92px;display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:700;color:var(--c)}.idea .who::before{content:"";flex:none;width:10px;height:10px;background:var(--c)}
-.iwhy{padding:0 6px 14px 134px;display:flex;flex-wrap:wrap;gap:var(--g2) var(--g4);align-items:center}.iwhy div{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}.iwhy p{margin:0}.iwhy label{display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:600}.iwhy select{min-height:var(--ctl);min-width:0}
+.iwhy{padding:0 6px 14px 138px;display:flex;flex-wrap:wrap;gap:var(--g2) var(--g4);align-items:center}.iwhy div{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}.iwhy p{margin:0}.iwhy label{display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:600}.iwhy select{min-height:var(--ctl);min-width:0}
 @media(max-width:560px){.iwhy{padding-left:6px}}
 /* Known limitations: the list, and the chosen one beside it. In a narrow window it opens under its row instead. */
 #limits-view>*{max-width:1068px}#limhead{display:flex;flex-wrap:wrap;gap:var(--g2);align-items:center;margin-bottom:var(--g1)}#limhead h2{flex:1 1 200px;font-size:var(--f5);outline:0}
@@ -1909,11 +1909,11 @@ const shelf=()=>{
   all.forEach((m,i)=>{const a=box.children[i],[c,,s]=a.children,x=c.getContext("2d"),fact=String(ofReport(m.dataset.at,"fact")??"");if(s.textContent!==fact)s.textContent=fact;if(m.hidden)a.removeAttribute("aria-current");else a.setAttribute("aria-current","page");
     x.clearRect(0,0,96,44);x.save();x.beginPath();x.rect(0,0,wipe,44);x.clip();ofReport(m.dataset.at,"draw",(X,Y,w,h,f)=>{x.fillStyle=f;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h))});x.restore()})};
 const comeOn=()=>{clearInterval(wiping);wipe=still||matchMedia("(prefers-reduced-motion:reduce)").matches?96:0;if(!wipe)wiping=setInterval(()=>{wipe+=12;if(wipe>=96)clearInterval(wiping);shelf()},45);shelf()};
-// Opens the report the address asks for, or none.
+// Opens the report the address asks for, or none. Only one that was chosen is kept as the last, not what #reports fell back to.
 const showReport=()=>{
   const now=reportAt(location.hash),was=document.querySelector("main[data-report]:not([hidden])"),first=$("reports").hidden;if(now===was)return now;
   for(const m of document.querySelectorAll("main[data-report]"))m.hidden=m!==now;$("reports").hidden=!now;scrollTo(0,0);if(was)ofReport(was.dataset.at,"open",false);if(!now)return now;
-  if(now.dataset.at!==more.report&&moreRead){more={...more,report:now.dataset.at};saveMore()}
+  if(location.hash!=="#reports"&&now.dataset.at!==more.report&&moreRead){more={...more,report:now.dataset.at};saveMore()}
   ofReport(now.dataset.at,"open",true);if(first)comeOn();else shelf();
   const box=$("shelf"),a=box.querySelector("[aria-current]");if(a)box.scrollLeft+=a.getBoundingClientRect().left-box.getBoundingClientRect().left-16;
   if(!box.contains(document.activeElement))now.querySelector("h2")?.focus({preventScroll:true});return now};
@@ -2651,7 +2651,7 @@ const sentence=(xs,down)=>{const[both,yes,own,none]=["both","claude","own","none
   if(yes)out.push(`You said yes to ${yes} of Claude's${own?`; ${own} went in without asking you first`:""}.`);else if(own)out.push(`${own} of Claude's went in without asking you first.`);
   if(none)out.push(`${none} ${none===1?"is":"are"} not known.`);
   const first=xs.map(x=>x.version).sort(after)[0];if(first&&after(first,"1.0")>0)out.push(`Versions before ${first} are not sorted.`);
-  const since=text(mark?.since),no=down.filter(x=>text(x.at)>=since).length,ok=xs.filter(x=>whoOf(x)==="claude"&&text(x.at)>=since).length;
+  const since=text(mark?.since),no=down.filter(x=>text(x.at)>=since).length,ok=(list||[]).filter(x=>x.version!=="no"&&whoOf(x)==="claude"&&text(x.at)>=since).length;
   if(day(since)&&no)out.push(`Since ${day(since)} you said yes to ${ok} of ${ok+no} of Claude's suggestions (${Math.round(100*ok/(ok+no))}%).`);
   return out.join(" ")};
 const find=$("ifind");
@@ -2661,8 +2661,9 @@ const drawIdeas=()=>{if($("ideas-view").hidden)return;
   $("iscore").replaceChildren(paint(el("div",{},el("b",{textContent:you}),el("span",{textContent:(you===1?"your idea":"your ideas")+share(you)})),"you"),paint(el("div",{},el("b",{textContent:his}),el("span",{textContent:"Claude's"+share(his)})),"claude"));
   $("ibar").replaceChildren(...[["you",you],["both",both],["claude",his]].filter(([,n])=>n).map(([w,n])=>{const i=paint(el("i"),w);i.style.flex=n;return i}));
   $("irest").textContent=sentence(xs,down);
-  const ver=$("ver").textContent.replace("Version ","");$("imiss").textContent=isVer(mark?.upto)&&isVer(ver)&&after(ver,mark.upto)>0?`Version ${ver} has no entries yet.`:"";
+  const ver=$("ver").textContent.replace("Version ","");$("imiss").textContent=isVer(mark?.upto)&&isVer(ver)&&after(ver,mark.upto)>0?xs.some(x=>x.version===ver)?`Version ${ver} may lack some entries.`:`Version ${ver} has no entries yet.`:"";
   if(only==="no"&&!down.length)only="";
+  for(const d of $("ilist").querySelectorAll(".idea[open]"))open.add(d.dataset.id);// its toggle event can come later
   const now=document.activeElement,at=now?.closest?.(".idea")?.dataset.id,part=now?.matches("select")?"select":"summary",onPick=$("ipick").contains(now);
   $("ipick").replaceChildren(...FILTERS.filter(([v])=>v!=="no"||down.length).map(([v,t])=>{const b=el("button",{type:"button",className:"quiet",textContent:t,ariaPressed:String(only===v)});b.addEventListener("click",()=>{only=v;drawIdeas()});return b}));
   const q=find.value.trim().toLowerCase(),fits=x=>!q||(x.title+" "+text(x.why)).toLowerCase().includes(q),kept=only==="no"?[]:xs.filter(x=>fits(x)&&(!only||(only==="claude"?isClaude(x):whoOf(x)===only)));
@@ -2677,12 +2678,13 @@ const drawIdeas=()=>{if($("ideas-view").hidden)return;
   if(at||onPick)((at&&$("ilist").querySelector(`[data-id="${CSS.escape(at)}"] ${part}`))||$("ipick").querySelector("[aria-pressed=true]"))?.focus({preventScroll:true})};
 const redraw=()=>{drawIdeas();shelf()};
 // One write at a time, and only the pick: a thread may be changing the rest.
-const change=(id,who)=>{const mine={who};held.set(id,mine);$("isay").textContent="";redraw();
-  saving=saving.then(()=>db.doc("credits/"+id).update({hand:who})).then(()=>{list=list.map(x=>x.id===id?{...x,hand:who}:x)},()=>{if(held.get(id)===mine)$("isay").textContent="That could not be saved. Try again."}).then(()=>{if(held.get(id)===mine){held.delete(id);redraw()}})};
+const change=(id,who)=>{const mine={who};held.set(id,mine);redraw();
+  saving=saving.then(()=>db.doc("credits/"+id).update({hand:who})).then(()=>{list=list.map(x=>x.id===id?{...x,hand:who}:x)},()=>{if(held.get(id)===mine)tellHand("That could not be saved. Try again.")}).then(()=>{if(held.get(id)===mine){held.delete(id);redraw()}})};
 find.addEventListener("input",drawIdeas);
 hearIdeas=()=>{if(heard||!db)return;heard=true;
   db.collection("credits").onSnapshot(q=>{$("isay").textContent="";list=q.docs.map(d=>({...d.data(),id:d.id})).filter(x=>text(x.title).trim()&&isWho(x.who)&&(x.version==="no"||x.version===""||isVer(x.version))).sort((a,b)=>a.id.localeCompare(b.id,"en",{numeric:true}));redraw()},()=>{heard=false;$("isay").textContent="The report could not be loaded. Open it again to retry."})};
-readIdeas=()=>{db.doc("prefs/credits").onSnapshot(s=>{mark=s.exists?s.data():null;redraw()},()=>{});if(!$("ideas-view").hidden)hearIdeas()};
+const hearMark=(tries=3)=>db.doc("prefs/credits").onSnapshot(s=>{const first=!mark;mark=s.exists?s.data():null;if(first&&mark&&location.hash==="#reports")showReport();redraw()},()=>{if(tries)setTimeout(()=>hearMark(tries-1),4e3)});
+readIdeas=()=>{hearMark();if(!$("ideas-view").hidden)hearIdeas()};
 REPORTS.ideas={ready:()=>!!mark,
   open:on=>{if(!on)return;find.value="";only="";open.clear();$("isay").textContent="";drawIdeas();hearIdeas()},
   // The figure is asked for when Reports shows, so that is when the entries are first read.
