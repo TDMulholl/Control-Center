@@ -2,7 +2,7 @@
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
   "version": "0.33.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.33: A question at the end of a long reply is no longer missed, and you can set how much is read.",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.33: a question at the end of a long reply is no longer missed, and you can set how much is read.",
   "author": {
     "name": "TDMulholl"
   },

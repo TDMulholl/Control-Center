@@ -4,7 +4,8 @@ Versions are the page's. The plugin version is named where it changed.
 
 ## 2.25
 
-- A question at the end of a long reply is no longer missed, and you can set how much is read.
+- A question at the end of a long reply is no longer missed: the plugin now keeps the start and the end of it, not only the start.
+- New under Alerts: "Read long replies" sets how much is kept. Normal is 6,000 characters.
 
 Plugin 0.33.0 ships this page.
 
