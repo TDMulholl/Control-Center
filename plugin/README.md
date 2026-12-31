@@ -227,7 +227,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
-  - **Group alike** turns the frames off, on all your devices. The button shows only when something is alike. The Sparks section on the main page has no frames.
+  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there on the Sparks tab. The Sparks section on the main page has no frames.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
 - **The thread of the spark you started last opens by itself** when it appears, also for sparks combined into one. This uses no tokens.
   - Claude or your browser may block it, and the page can't tell. So the message about the thread has an **Open thread** link, which works everywhere.
