@@ -2,12 +2,19 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.13
+## 2.14
 
 - Hand off, beside Start on every spark: Claude does the work in a new thread and then asks for your review. It replaces "Start and hand off" and no longer needs the page to stay open or a thread with the newest plugin.
 - Select several hands off up to 6 sparks, as a thread for each or all in one.
 - One message has 8 seconds to cancel and a note, for one spark or for all of them.
 - The sparks' robots line up behind a captain and march off together. In one thread they become one robot.
+
+Plugin 0.22.0 ships this page.
+
+## 2.13
+
+- Sparks have a fourth level, Critical, above High. Only you can set it: the page suggests High at most.
+- The priority list opens around its button, with the current level on the button and a few words on what each level means.
 
 Plugin 0.21.0 ships this page.
 

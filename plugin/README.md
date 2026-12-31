@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.21.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.22.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -123,7 +123,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
-- **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
+- **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects, and "Hand off as 1" puts sparks of one project in one thread.
@@ -145,7 +145,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.21.0, for one thread:
+As of plugin 0.22.0, for one thread:
 
 | What | How much |
 | --- | --- |
