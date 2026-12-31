@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.34.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.35.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -178,6 +178,14 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
   - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
+- **Alike sparks** of one project sit together in a dashed frame, with the words they share: "3 alike: map". **Combine into 1** and **Hand off as 1** then take one press for the whole group. The frame stands where its first spark would be. No tokens are used.
+  - Two to six sparks make a group when their titles share a telling word. Words that fit any spark, such as "add", "page" or "button", don't count, nor does a word in nearly all sparks of the project. "Maps" counts as "map", and a few words for one thing count as one, such as "guide" and "readme".
+  - A spark with that word only in its text joins once two titles share it.
+  - It goes by words, not meaning, and knows English best. So it can miss sparks that say the same in other words, and can put two together that only share a word.
+  - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
+  - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
+  - Search and filters come first: a frame shows and sends only the sparks you see.
+  - **Group alike** turns the frames off, on all your devices. The button shows only when something is alike. The Sparks section on the main page has no frames.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
   - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
@@ -190,7 +198,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.34.0, for one thread:
+As of plugin 0.35.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -242,7 +250,7 @@ Everything goes to your own page's database.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
-- Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
+- Your sparks: title, text, project, where each came from, priority, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
 ## What it changes
