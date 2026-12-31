@@ -77,6 +77,8 @@ On a phone, the menu at the top right holds search, sync, alerts, today's activi
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
+"Known limitations" in the footer lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
+
 ### Long replies
 
 A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Alerts, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.
@@ -111,6 +113,20 @@ Known limits:
 - The number is an estimate. It can be too low when a project has not reported for a while, and it corrects itself when more machines work together. Work outside projects, such as other cloud sessions, is not counted.
 - Releasing, trying again and making room each need an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. With none, the card is under Failed and you send your message again.
 - That archiving frees room fits what was seen in use, but Claude's documentation does not say it.
+
+### When a usage limit is reached
+
+The page and the plugin use no tokens, so they go on working when your 5-hour or weekly limit is used up. Only Claude's own work stops, and by default it [goes on by itself after the reset](https://code.claude.com/docs/en/claude-projects). That can be turned off in Project settings > General.
+
+- **Works as always:** reading, search, snoozing, moving and reviewing cards, and adding and editing sparks on the Sparks page.
+- **Works while a thread is awake:** Sync now, Rename, Resolved, Release, Bring back, and "Spark:" in a thread. Threads take no turns at the limit, so after about an hour none may be awake. A message you write in one should wake it, and Claude answers it after the reset.
+- **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
+
+Known limits:
+
+- A thread that the limit stopped shows under Failed with an alert, although it goes on by itself. You don't need to restart it.
+- A spark started at the limit says "No thread found yet" after 15 minutes. Wait until just after the reset before you start it again, or you may get two threads.
+- Nothing can be planned for a chosen time.
 
 ### Whether a machine is on
 
@@ -204,7 +220,7 @@ As of plugin 0.36.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 330 KB, once per new page version |
+| Page update | About 360 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

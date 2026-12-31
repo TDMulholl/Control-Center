@@ -29,6 +29,7 @@ Current version: 2.28 (plugin 0.36.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
+- Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here
 
