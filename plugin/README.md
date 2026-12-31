@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.34.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.36.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -51,6 +51,8 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 
 ### The order of the cards
 
+In every section, threads whose cloud machine is on come first: the ones with a [lit pad](#whether-a-machine-is-on). Those that are on, and those that are off, are each in this order:
+
 | Status | From top to bottom |
 | --- | --- |
 | Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
@@ -61,7 +63,7 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
 
-Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. Cards keep their places while you point at their list, or while a card's actions are open.
+Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A thread whose machine is off can therefore be below others even when it waited long, hit the task limit, has a build over 2 hours or is a handoff that was not sent. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
 
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when you have scrolled down. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
@@ -190,7 +192,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.34.0, for one thread:
+As of plugin 0.36.0, for one thread:
 
 | What | How much |
 | --- | --- |

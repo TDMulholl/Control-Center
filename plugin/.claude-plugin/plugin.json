@@ -1,8 +1,8 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.34.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.34: a counter of the room left under Claude's limit on running machines, a list to free some, and automatic retries for threads it stopped.",
+  "version": "0.36.0",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.36: threads whose cloud machine is on come first in every section.",
   "author": {
     "name": "TDMulholl"
   },

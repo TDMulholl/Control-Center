@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.28
+
+- Threads whose cloud machine is on, the ones with a lit pad, come first in every section. The usual order holds within those that are on and those that are off.
+
+Plugin 0.36.0 ships this page.
+
 ## 2.26
 
 - A counter beside Sync now says how many cloud machines are on in all projects, and about how many more fit under Claude's limit ("Too many tasks at once"). Claude doesn't say the number, so the plugin learns it from starts that work and starts that are refused.
