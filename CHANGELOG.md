@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.25
+
+- A counter beside Sync now says how many cloud machines are on in all projects, and about how many more fit under Claude's limit ("Too many tasks at once"). Claude doesn't say the number, so the plugin learns it from starts that work and starts that are refused.
+- Press the counter to see what is on, the least useful first. Release archives a thread, which turns its machine off, and Bring back restores it.
+- A thread that the limit stopped waits in line: the plugin tries again by itself when there is room. Its card is under Working and says its place and the next try. After 12 hours, or with no awake thread in its project, it is under Failed as before.
+- When it is full and something waits, the plugin archives the thread that was resolved longest ago, one a minute at most. Threads that are not resolved are never archived by themselves.
+
+Plugin 0.33.0 ships this page.
+
 ## 2.23
 
 - The status numbers and usage limits stay in sight while you scroll.
