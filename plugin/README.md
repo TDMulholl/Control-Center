@@ -84,11 +84,13 @@ Two screens in the header show how much of the 5-hour and weekly limits is used.
 
 The numbers and the Usage limits section stay under the header while you scroll. There the panel is one row. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
-On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. "Select several" is above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
+On a phone, the menu at the top right holds search, sync, alerts, Reports and the two view buttons. It opens inside the page and covers nothing. "Select several" is above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
-"Known limitations" in the footer lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
+"Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
+
+"Known limitations", in Reports and in the footer, lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
 
 ### Long replies
 
@@ -109,9 +111,9 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
 
-### Time per project
+### Development time
 
-"Today's activity" shows how long each project was worked on. The strip under a project's marks shows when, and the time is at the end of its row. "Time by project" below adds it up for that day, 7 days or 30 days, up to the day you look at.
+"Development time" in Reports shows how long each project was worked on, for a day, 7 days or 30 days. "Earlier" and "Later" go to other days. "Day" also shows at what times. Its screen on the shelf has a column for each of the last 7 days, and the time of today.
 
 - **Active** is clock time with Claude at work or you writing. Threads that run at once count once, and breaks of up to 10 minutes are included. In the total, projects that run at once also count once.
 - **You** is an estimate, because Claude doesn't say when you read or test. Each message you send in a thread counts the time since your last one, in any project, if that is at most 10 minutes, and 2 minutes if it is longer ago. So no minute counts for two projects.
@@ -312,7 +314,7 @@ As of plugin 0.37.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Time per project | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
+| Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, in your own page's database |
 | Page update | About 470 KB, once per new page version |
 

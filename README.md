@@ -30,8 +30,9 @@ Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
-- Tracks the time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. It is under Today's activity, for a day, 7 days or 30 days. [What counts](plugin/README.md#time-per-project)
-- Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
+- Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
+- Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here
