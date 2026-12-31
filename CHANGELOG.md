@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.11.2
+
+- The project buttons at the top no longer show counts. Pick a project in the list beside the search to see its numbers.
+
+Plugin 0.19.2 ships this page.
+
 ## 2.11.1
 
 - The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed, Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all follow it.
