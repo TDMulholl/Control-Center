@@ -213,6 +213,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .also{list-style:square;margin:4px 0 0;padding:0 0 0 18px;font-size:var(--f2);color:var(--dim)}.also li{overflow-wrap:anywhere}
 .bulk{position:sticky;bottom:0;z-index:3;border-top:3px solid var(--spark);border-radius:var(--r2) var(--r2) 0 0;margin-top:var(--g4)}button.start{border-color:var(--ink)}#sparks-view:has(.bulk:not([hidden])) .stuck.on{position:static}
 #handbar{border-top-color:var(--hand)}body:has(#threads-view:not([hidden]) #handbar:not([hidden])) #toasts{bottom:130px}#handbar .mark{margin:0;width:auto}#handbar[hidden],#handgo[hidden]{display:none}#threads-view .ck{accent-color:var(--hand)}
+.kg .acts:has(.both){flex-wrap:wrap}.kg .both{white-space:nowrap}.kg .acts:has(.both) .pri{flex:1 1 90px}
 .toast.hd{--c:var(--hand);display:grid;gap:var(--g2);padding:12px 12px 8px 16px}.toast.hd p{font-size:var(--f3);color:inherit}.toast.hd input{width:100%;font-size:max(16px,var(--f2))}.toast.hd .text{font-size:var(--f2);font-weight:600}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Control Center"><svg id="sign" aria-hidden="true" shape-rendering="crispEdges"></svg></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
@@ -1272,7 +1273,7 @@ setInterval(()=>{if(!still)$("sign").classList.toggle("blink",Date.now()%5200<20
 
 // ---- Dragging a card to another status
 const TARGETS=S.filter(([k])=>k!=="snoozed");
-let tellHand=()=>{},copyFor=()=>{};// set with the sparks, which have the same messages
+let tellHand=()=>{},copyFor=()=>{},handNow=()=>{};// set with the sparks, which have the same messages
 const HAND_FROM="0.20.0";// the first plugin that can pass a handoff on
 const dropHand=id=>{
   const b=undoing.get(id);undoing.delete(id);if(b){b.ids.delete(id);b.ids.size?b.show():b.end()}
@@ -1284,16 +1285,20 @@ const tight=()=>{
     if(f.used>=100)return`Your ${name} limit is reached${back}`;if(f.used>=most)return`Your ${name} limit is ${Math.round(f.used)}% used${back}`;
     if(f.full&&f.full<f.reset&&f.full-Date.now()<36e5)return`At this pace your ${name} limit runs out in ${inside(f.full)}${back}`}
   return""};
-// One message for the cards handed off together: undo them, or add a note. It sends itself, unless a limit is near or a note was begun.
-const handBatch=(list,note,why,had)=>{
-  let timer=0,ended=false;const find=id=>projects.flatMap(p=>p.threads).find(t=>t.id===id),p=el("p"),box=el("input",{maxLength:HAND_NOTE,value:note,placeholder:"Add a note (optional)",ariaLabel:"Note for Claude",autocomplete:"off"}),
-    go=el("button",{type:"button",className:"text",textContent:why?"Hand off anyway":"Send now"}),undo=el("button",{type:"button",className:"text",textContent:"Undo"}),node=el("div",{className:"toast hd"},p,box,el("div",{className:"end"},go,undo));
-  const b={why,had,ids:new Set(list.map(t=>t.id)),end:()=>{ended=true;clearTimeout(timer);node.remove()},
-    show:()=>{const ts=[...b.ids].map(find).filter(Boolean);p.textContent=(why?why+" ":"")+(ts.length===1?`${why?"Hand":"Handing"} "${ts[0].title}" to Claude${why?"?":"."}`:`${why?"Hand":"Handing"} ${ts.length} threads to Claude${why?"?":"."}`)}},
-    wait=()=>{clearTimeout(timer);if(!ended&&!why&&box.value.trim()===note)timer=setTimeout(send,HAND_UNDO)},send=()=>{const ids=[...b.ids];b.end();for(const id of ids)undoing.delete(id);passOn(ids,box.value.replace(/\s+/g," ").trim())};
-  go.addEventListener("click",send);undo.addEventListener("click",()=>{for(const id of[...b.ids])undoHand(id);b.end()});
+// A message with a note field, for a handoff that can still be undone. It goes by itself, unless "hold" is set or a note was begun.
+const askNote=({note="",hint="Add a note (optional)",hold,yes="Send now",no="Undo",go,undo})=>{
+  let timer=0,ended=false;const p=el("p"),box=el("input",{maxLength:HAND_NOTE,value:note,placeholder:hint,ariaLabel:"Note for Claude",autocomplete:"off"}),
+    ok=el("button",{type:"button",className:"text",textContent:yes}),not=el("button",{type:"button",className:"text",textContent:no}),node=el("div",{className:"toast hd"},p,box,el("div",{className:"end"},ok,not)),
+    end=()=>{ended=true;clearTimeout(timer);node.remove()},send=()=>{if(ended)return;end();go(box.value.replace(/\s+/g," ").trim())},wait=()=>{clearTimeout(timer);if(!ended&&!hold&&box.value.trim()===note)timer=setTimeout(send,HAND_UNDO)};
+  ok.addEventListener("click",send);not.addEventListener("click",()=>{end();undo()});
   box.addEventListener("focus",()=>clearTimeout(timer));box.addEventListener("blur",wait);box.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();send()}});
-  for(const id of b.ids)undoing.set(id,b);b.show();$("toasts").append(node);wait()};
+  $("toasts").append(node);wait();return{p,end}};
+// One message for the cards handed off together.
+const handBatch=(list,note,why,had)=>{
+  const find=id=>projects.flatMap(p=>p.threads).find(t=>t.id===id),b={why,had,ids:new Set(list.map(t=>t.id)),
+    show:()=>{const ts=[...b.ids].map(find).filter(Boolean);ask.p.textContent=(why?why+" ":"")+`${why?"Hand":"Handing"} ${ts.length===1?`"${ts[0].title}"`:ts.length+" threads"} to Claude${why?"?":"."}`}},
+    ask=askNote({note,hold:!!why,yes:why?"Hand off anyway":"Send now",go:text=>{const ids=[...b.ids];for(const id of ids)undoing.delete(id);passOn(ids,text)},undo:()=>{for(const id of[...b.ids])undoHand(id)}});
+  b.end=ask.end;for(const id of b.ids)undoing.set(id,b);b.show()};
 const undoHand=id=>{
   const t=projects.flatMap(p=>p.threads).find(t=>t.id===id),had=undoing.get(id)?.had.get(id);if(!t)return void dropHand(id);
   setMove(t,"");if(!had||!had.move&&!had.snooze)return;
@@ -1316,6 +1321,10 @@ const passOn=async(ids,note)=>{
   try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
   // An unanswered request is taken back, so that it can't be sent late.
   setTimeout(()=>{draw();if(projects.flatMap(p=>p.threads).some(t=>ids.includes(t.id)&&more.handoffs[t.id]&&handPhase(t)==="bad"&&handed?.[t.id]?.at!==more.handoffs[t.id].at))askSync().catch(()=>{})},HAND_WAIT+200);for(const ms of[HAND_WAIT*2,HAND_QUIET+2e4])setTimeout(draw,ms+200)};
+// A thread that a spark has just grown into goes to Claude at once: the time to undo was before the start.
+handNow=(t,note)=>{
+  if(!handed||!awake(t.p.id,HAND_FROM))return handOff(t);
+  mine.add(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at:new Date().toISOString(),...t.state==="working"?{busy:true}:{}}}};passOn([t.id],note)};
 // The bar for the selected cards.
 const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({preventScroll:true})};
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
@@ -1569,6 +1578,19 @@ again=list=>list.length>1?combine(list):send(list[0].project,list);
 // Copies sparks that could not be sent, for their project's chat.
 const copyAll=list=>{const next=list.map(({by,sent,...s})=>s);copy(next[0],next.length>1||next[0].group?pasteOf(next):undefined);for(const s of next)put(s.id,s)};
 readStarts=()=>db.collection("starts").onSnapshot(s=>{starts.clear();for(const d of s.docs){const r=d.data();if(typeof r.at==="string"&&Array.isArray(r.groups)&&r.groups.every(g=>Array.isArray(g?.sparks)))starts.set(d.id,r)}watch();draw()},()=>{});
+// Start and hand off: sparks whose thread goes to Claude as soon as it is there. Only this page knows, so that two open pages don't both do it.
+const passing=new Map();// spark id to {note, linkedAt}
+const startAndHand=s=>{
+  const why=tight(),bare=s.text.trim()===s.title.trim();if([...document.querySelectorAll(".toast.hd")].some(n=>n.dataset.for===s.id))return;
+  const ask=askNote({hint:bare?"What should Claude know?":undefined,hold:!!why||bare,yes:why?"Start anyway":"Start now",no:"Cancel",undo:()=>{},go:note=>{
+    const now=sparks().find(x=>x.id===s.id);if(!now||now.state!=="waiting")return;passing.set(s.id,{note});send(now.project,[now])}});
+  ask.p.textContent=`${why?why+" ":""}Start "${s.title}" and hand it to Claude${why?"?":"."}${bare?" It has no details, so Claude makes every choice that you don't note here.":""}`;ask.p.parentNode.dataset.for=s.id};
+// Waits for the thread's first turn to end, so that its gist is not mixed up with the work.
+const passBorn=()=>{for(const[id,w]of passing){
+  const s=sparks().find(s=>s.id===id),t=s?.thread&&threadBy(s.thread);if(!s||s.state==="waiting"&&!saving.has(id)){passing.delete(id);continue}
+  if(s.state==="starting"){if(Date.now()-new Date(s.startedAt)>LATE){passing.delete(id);tellHand(`"${s.title}" was not handed to Claude, because its thread did not appear.`)}continue}
+  if(!t)continue;w.linkedAt??=Date.now();if(t.state==="working"&&Date.now()-w.linkedAt<6e4){setTimeout(draw,61e3);continue}
+  passing.delete(id);setTimeout(()=>{const x=threadBy(t.id);if(x&&!x.resolved)handNow(x,w.note)})}};
 const joining=new Map();// spark id to thread id, while the link is being saved
 // The thread's robot is the spark's, grown up: it keeps the name and the looks.
 const join=(s,t)=>{const all=mates(s).filter(m=>m.state==="starting"&&!joining.has(m.id));for(const m of all)link(m,t);
@@ -1578,7 +1600,7 @@ const link=(s,t)=>{const{twins,by,sent,...x}=s,first=s.group||s.id;born.set(t.id
 
 growUp=()=>{
   const list=sparks();born.clear();for(const s of list)if(s.state==="started")born.set(s.thread,s.group||s.id);for(const[id,t]of joining)born.set(t,list.find(s=>s.id===id)?.group||id);
-  if(!moreRead)return;
+  if(!moreRead)return;passBorn();
   const open=list.filter(s=>s.state==="starting"&&!joining.has(s.id)).sort((a,b)=>new Date(a.startedAt)-new Date(b.startedAt)),taken=new Set(born.keys());if(!open.length)return;
   const all=id=>{const p=projects.find(p=>p.id===id);return(p?.threads||[]).map(t=>({id:t.id,title:t.real||t.title,lastActivity:t.lastActivity,words:JSON.stringify((p.raw||[]).find(x=>x.id===t.id)||"")}))};
   // Codes first, so that two sparks with one title each get their own thread.
@@ -1595,6 +1617,7 @@ const toStart=(s,text,f)=>{const a=el("a",{className:"mark start",href:"https://
 // A link, because it opens the project where the text is pasted.
 const toPaste=(list,f)=>{const n=nameFor(list[0].project),a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(list[0].project),target:"_blank",rel:"noopener",textContent:list.length>1?`Copy ${list.length} to paste`:"Copy to paste",title:`Copies the text and opens ${n}`});a.dataset.f=f;a.addEventListener("click",()=>{copyAll(list);if(f==="cp"&&!$("copier"))toCard(list[0])});return a};
 const startOf=s=>{if(!awake(s.project))return toStart(s,"Start","go");const b=btn("Start","mark start",()=>send(s.project,[s]),"go");b.ariaLabel="Start: "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`;return b};
+const handOf=s=>{if(!awake(s.project,HAND_FROM))return null;const b=btn("Start and hand off","mark start both",()=>startAndHand(s),"both");b.ariaLabel="Start and hand off: "+s.title;b.title="Starts its thread, then Claude finishes it alone and asks for your review";return b};
 const openChat=s=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:"Open main chat"});a.dataset.f="go";return a};
 const withN=s=>{const n=mates(s).length-1;return n>0?`, with ${n} other${n>1?"s":""}`:""};
 const FIRST="The main chat may be asking you first";
@@ -1612,16 +1635,16 @@ const card=(s,main)=>{
   const tick=!main&&picking&&el("input",{type:"checkbox",className:"ck",checked:picked.has(s.id),ariaLabel:"Select "+s.title});if(tick){tick.dataset.f="ck";tick.addEventListener("change",()=>{tick.checked?picked.add(s.id):picked.delete(s.id);draw()})}
   const news=late?threadsOf(s.project).filter(t=>sinceStart(s,t)&&!born.has(t.id)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)):[];
   return el("li",{className:"t"},tick,pic(s,begun?1:0),el("div",{className:"card"},el("div",{className:"name"},title,main&&toProject(s.project,nameFor(s.project))),
-    el("p",{className:"meta"},el("span",{className:"kd",textContent:KIND[s.kind]}),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(isSlow(s)?FIRST:"Waiting for its thread"+withN(s))})),
+    el("p",{className:"meta"},el("span",{className:"kd",textContent:KIND[s.kind]}),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),passing.has(s.id)&&!late&&el("span",{textContent:"Then goes to Claude"})),
     late&&news.length&&pick("Its thread: "+s.title,[["","Pick its thread"],...news.map(t=>[t.id,t.title])],"",id=>{const t=threadBy(id);if(t){join(s,t);draw()}},"list"),
-    el("div",{className:"acts"},...at==="send"||isStuck(s)&&!main?[]:begun?[isStuck(s)?toPaste(mates(s),"go"):at==="sent"&&!late?isSlow(s)&&openChat(s):toStart(s,"Copy again","go"),btn("Not started","quiet mark",()=>back(s),"no")]:[(main||!picking)&&startOf(s),priority(s),dots]),
+    el("div",{className:"acts"},...passing.has(s.id)?[btn("Don't hand off","quiet mark",()=>{passing.delete(s.id);draw()},"keep")]:[],...at==="send"||isStuck(s)&&!main?[]:begun?[isStuck(s)?toPaste(mates(s),"go"):at==="sent"&&!late?isSlow(s)&&openChat(s):toStart(s,"Copy again","go"),btn("Not started","quiet mark",()=>back(s),"no")]:[(main||!picking)&&startOf(s),(main||!picking)&&handOf(s),priority(s),dots]),
     open&&!begun&&el("div",{className:"xt"},s.text.trim()&&s.text.trim()!==s.title&&el("p",{className:"say",textContent:s.text.startsWith(s.title)?s.text.slice(s.title.length).trim():s.text}),el("p",{className:"meta",textContent:note(s)}),el("div",{className:"acts"},btn("Edit","quiet mark",()=>{editing=s.id;draw();document.querySelector("#sparks-view form textarea")?.focus()},"edit"),btn("Delete","quiet mark",()=>remove([s]),"del")))))};
 const grown=s=>{const all=mates(s),n=all.length,t=threadBy(s.thread),st=t&&S.find(x=>x[0]===group(t)),li=el("li",{className:"t"},pic({...s,id:s.group||s.id},2,t),el("div",{className:"card"},el("div",{className:"name"},el("a",{className:"go",href:linkTo({id:s.thread,p:{id:s.project}}),target:"_blank",rel:"noopener",textContent:t?.title||(n>1?`${s.title} and ${n-1} more`:s.title)}),toProject(s.project,nameFor(s.project))),
     el("p",{className:"meta"},el("span",{className:"kd stt",textContent:st?st[1]:"Not on this page now"}),el("span",{className:"age"})),n>1&&el("ul",{className:"also",ariaLabel:"Sparks in this thread"},...all.map(m=>el("li",{textContent:m.title}))),el("div",{className:"acts"},btn(n>1?`Put ${n} back`:"Put back","quiet mark",()=>back(s),"back"))));li.style.setProperty("--c",`var(--${st?st[2]:"idle"})`);return li};
 let refocus=null,used=new Set();
 const keep=(s,view)=>{
   const key=view+s.id,t=view==="done"&&threadBy(s.thread),src=threadBy(s.from.thread),late=s.state==="starting"&&Date.now()-new Date(s.startedAt)>LATE,ed=view==="page"&&editing===s.id,when=s.state==="waiting"?s.at:s.startedAt;used.add(key);
-  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),awake(s.project),shown===s.id,picking&&[picked.has(s.id)],priorityOf(s),late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
+  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),awake(s.project),awake(s.project,HAND_FROM),passing.has(s.id),shown===s.id,picking&&[picked.has(s.id)],priorityOf(s),late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
   if(o?.sig!==sig){const at=o?.node.contains(document.activeElement)&&document.activeElement.dataset.f,node=view==="done"?grown(s):card(s,view==="main");node.dataset.spark=s.id;if(at)refocus=[node,at];o={sig,node};nodes.set(key,o)}
   const age=o.node.querySelector(".age"),a=isNaN(new Date(when))?"":(s.state==="waiting"?"":"started ")+ago(when);if(age&&age.textContent!==a)age.textContent=a;return o.node};
 // Puts the nodes in place without touching the ones that stay, so the focus and typed text hold.
