@@ -75,6 +75,14 @@ On a phone, the menu at the top right holds search, sync, alerts, today's activi
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
+### Long replies
+
+A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Alerts, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.
+
+- Awake threads use a new choice within about 15 seconds, and read their project's replies again.
+- A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, because a project's data can't be larger than 256 KB.
+- Threads on a plugin older than 0.33.0 keep only the first 3,000 characters.
+
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
 ### What a card shows
@@ -193,7 +201,7 @@ As of plugin 0.34.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
 | Page update | About 330 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
