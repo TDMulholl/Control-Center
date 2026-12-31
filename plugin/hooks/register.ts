@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.39.0'
+const VERSION = '0.36.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -348,9 +348,10 @@ async function checkRequest($: EngineInterface): Promise<void> {
   const at = str(data.at)
   const isNew = seenRequest !== undefined && at !== seenRequest
   seenRequest = at
+  const isSet = await setRun($, obj(data.runs)).catch(() => false)
   await rename($, obj(data.names))
   const isMoved = await move($, obj(data.moves))
-  if (isNew || isMoved) await report($)
+  if (isNew || isMoved || isSet) await report($)
 }
 
 // Sparks the person started on the page: starts/<project id> holds the messages for the project's main chat, which
@@ -671,6 +672,60 @@ export async function rename($: EngineInterface, names: Rec): Promise<void> {
   await $.store.set('named', at)
 }
 
+// The model and effort the person picked on the page for a thread that already runs: {thread id: {at, model?, effort?}}.
+// A thread can only change itself. Nothing else is taken, so that a changed page can't pick a model that costs extra.
+const MODELS = ['opus', 'sonnet', 'haiku']
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
+const RUN_FOR_MS = 30 * 24 * 60 * 60_000 // a thread may sleep for days before it runs again
+let isSettingRun = false // looks can overlap, and one that comes in between would say that the change was refused
+export async function setRun($: EngineInterface, runs: Rec, own = ownThread): Promise<boolean> {
+  if (isSettingRun) return false
+  isSettingRun = true
+  try {
+    return await changeRun($, runs, own)
+  } finally {
+    isSettingRun = false
+  }
+}
+async function changeRun($: EngineInterface, runs: Rec, own: string): Promise<boolean> {
+  const want = obj(runs[own])
+  const at = str(want.at)
+  const model = MODELS.find(m => m === want.model)
+  const effort = EFFORTS.find(e => e === want.effort)
+  if (!own || (!model && !effort) || !((await $.clock.now()) - Date.parse(at) <= RUN_FOR_MS)) return false
+  const last = obj(await $.store.get('ran'))
+  const say = async (answer: Rec): Promise<void> => {
+    await merge($, 'sync/ran', async () => ({ [own]: answer }))
+    await $.store.set('ran', { answer, isSaid: true })
+  }
+  if (obj(last.answer).at === at) {
+    if (!last.isSaid) await say(obj(last.answer)) // it was done, but the page didn't hear of it
+    return false
+  }
+  // A new machine has an empty store. What was done before must not undo a later pick in Claude.
+  const { data } = await readDoc($, 'sync/ran')
+  if (obj(data[own]).at === at) {
+    await $.store.set('ran', { answer: data[own], isSaid: true })
+    return false
+  }
+  // Noted first, so that a change Claude refuses is not tried again and again.
+  const no = [...(model ? ['model'] : []), ...(effort ? ['effort'] : [])]
+  const all = no.length
+  await $.store.set('ran', { answer: { at, isDone: false, no: [...no] } })
+  const set = async (key: string, tool: string, value: Rec): Promise<void> => {
+    try {
+      await call($, 'hearthbot', tool, value)
+      no.splice(no.indexOf(key), 1)
+    } catch {} // stays in "no"
+  }
+  if (model) await set('model', 'switch_model', { model })
+  if (effort) await set('effort', 'set_effort_level', { effort })
+  const answer = { at, isDone: !no.length, no }
+  await $.store.set('ran', { answer })
+  await say(answer).catch(() => {}) // the next look tries again
+  return no.length < all
+}
+
 // Cards dragged into or out of Resolved: {thread id: {resolved, at}}. A thread can only resolve or reopen itself.
 // A move made before the thread's latest turn is out of date, because the thread has something new.
 async function move($: EngineInterface, moves: Rec): Promise<boolean> {
@@ -704,6 +759,9 @@ function fullness(meta: Rec): { full?: number } {
   return typeof used === 'number' && limit > 0 ? { full: Math.min(100, Math.round((used / limit) * 100)) } : {}
 }
 
+// The model and effort a thread is set to.
+const runsOn = (context: Rec): Rec => ({ model: str(context.model) || null, effort: str(context.effort_level) || null })
+
 // Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
 // machine that was off stays off until its thread does something. The answers have a field of their own, because threads
 // on an older plugin replace the whole list of threads. An archived thread has no machine, and needs no question.
@@ -718,10 +776,10 @@ async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<
   await Promise.all(threads.filter(t => !archived.has(str(t.id))).slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    if (!session || (t.state !== 'working' && isKnownOff(t) && read[id])) return
+    if (!session || (t.state !== 'working' && isKnownOff(t) && 'model' in obj(read[id]))) return // a reading from before 0.36 has no model
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
-    if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)) } // null clears an older reading, because the write is a merge
+    if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)), ...runsOn(obj(now.session_context)) } // null clears an older value, because the write is a merge
     doing.set(id, clip(str(now.task_summary), 200))
   }))
   return { doing, machines, contexts }
@@ -935,9 +993,12 @@ function read($: EngineInterface): void {
 
 // The newest reading that any thread saved: when the limits that it says are used up reset.
 async function learnFull($: EngineInterface, now: number): Promise<void> {
-  const { data } = await readDoc($, `usage/${new Date(now).toISOString().slice(0, 10)}`)
-  const last = Object.values(data).map(obj).sort((a, b) => Date.parse(str(b.at)) - Date.parse(str(a.at)))[0]
-  noteFull(last && Array.isArray(last.limits) ? last.limits.map(obj) : [])
+  // Yesterday's too, because during a limit there may be no new one after midnight.
+  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readDoc($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
+  const rows = days.flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
+  // The newest of each kind: a thread that has just started saves a reading without limits.
+  const newest = new Map(rows.flatMap(row => (Array.isArray(row.limits) ? row.limits.map(obj) : [])).map(l => [str(l.kind), l]))
+  noteFull([...newest.values()])
 }
 
 export async function refresh($: EngineInterface): Promise<void> {

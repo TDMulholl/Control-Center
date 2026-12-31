@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.31. 63 in all: 0 critical, 4 high, 21 medium, 38 low.
+Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -20,9 +20,9 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 
 ### Statuses of a quiet project can be old, and the page does not say so
 
-A project reports only while one of its threads is awake. The time in the header is that of the project that reported last, not of each one, so another project can be hours behind.
+A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
 
-- **What you can do:** Press Sync now, which says how many projects answered. Then open a thread in the quiet one.
+- **What you can do:** Press Sync now, or open a thread in the quiet project.
 - **Possible fix:** Show each project's own last report when it is old.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -211,6 +211,30 @@ A thread stopped by the task limit is tried again, and Release and Bring back wo
 - **Who can fix it:** Claude or the browser
 - **Area:** Task limit
 
+### "Safe to release" goes by a thread's last report
+
+The list can't see files that a thread changed and never saved or pushed. It judges resolved threads by that alone, and idle ones by their steps, their last reply and 30 quiet minutes.
+
+- **What you can do:** Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+### A spark's level may not reach its new thread
+
+The page asks the project's main chat to start the thread with that model and effort. Claude does the starting, so it can miss the request, and the page can't make it.
+
+- **What you can do:** Look at "Runs on" on the thread's card, and change it there.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### Changing a running thread's model is not proven in real use
+
+The plugin uses Claude's own tools for it and says if they refuse, but it was tested with stand-ins only. It also happens only while the thread is awake, or when it next runs.
+
+- **What you can do:** Check the model picker inside the thread after the first few changes.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
 ## Low
 
 Small, rare or cosmetic.
@@ -335,6 +359,14 @@ Its first message carries the code that links it to its sparks. If the task limi
 
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
+
+### Sync now does not show how many projects answered
+
+The button says that it is syncing, and the header says so if the request fails. The number of projects that answered is only read out by screen readers.
+
+- **Possible fix:** Show the answer on the button.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Updates
 
 ### Pinned projects and the app's icons are not known
 
@@ -472,6 +504,124 @@ A project's data can't be larger than 256 KB. When its replies need more than ab
 - **Who can fix it:** Claude or the browser
 - **Area:** Data
 
+### A build over 2 hours can be below others when its machine is off
+
+Urgent threads come first, then those whose machine is on. A build that takes over 2 hours doesn't count as urgent, so it can be further down when its machine is off. A machine that is on without a report in the last 15 minutes counts as off.
+
+- **What you can do:** Scroll past the cards with a lit pad. The page also alerts you about such a build.
+- **Possible fix:** Count a build over 2 hours as urgent too.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### Alike sparks are found by words, not meaning
+
+Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.
+
+- **What you can do:** Press "Not alike" or "Take out of group", or use Select several to combine others.
+- **Possible fix:** Letting Claude group them, which takes tokens each time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Alike sparks are framed only on the Sparks page
+
+The Sparks section of the main page shows them apart, and a group never spans two projects.
+
+- **What you can do:** Open the Sparks page.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Releasing every thread of a project leaves nobody to bring them back
+
+Bring back needs an awake thread in the same project. After Release all there may be none.
+
+- **What you can do:** Unarchive one of the threads in Claude and write in it.
+- **Possible fix:** Leave one awake thread on in each project.
+- **Who can fix it:** Control Center
+- **Area:** Task limit
+
+### Release all stops when the page is closed
+
+The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.
+
+- **What you can do:** Open Release agents again and press Release all.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Task limit
+
+### A started spark's thread may not open by itself
+
+The page follows the thread's link for you, but Claude or your browser can block a link that you didn't press yourself, and the page can't tell. Not yet tried in the Claude apps.
+
+- **What you can do:** Press Open thread in the message, or the thread's title under Started.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A closed thread may not be archived in Claude yet
+
+Closing takes the card off this page at once. Archiving it in Claude, or restoring it, needs this page open and a thread of the same project that was used in the last hour. Until then the thread is still in Claude's own list, and a machine that is on stays on.
+
+- **What you can do:** The list of closed threads says which ones are not archived. Archive or unarchive it from its menu in Claude, or write in any thread of that project with this page open.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### A thread can't be deleted for good from here
+
+Close archives a thread. The plugin has no way to delete one.
+
+- **What you can do:** Use Delete in the thread's menu in Claude.
+- **Who can fix it:** Claude or the browser
+- **Area:** Cards
+
+### A thread you archive in Claude keeps its card here
+
+The page isn't told that you archived a thread in Claude. Its card stays in the section it was in.
+
+- **What you can do:** Press Close on its card.
+- **Possible fix:** The plugin sees which threads are archived, so it could pass that on.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### Changing the model of a long thread costs tokens first
+
+Another model can't use what the first one kept in its cache, so its next message reads the whole thread again at full rate. A change of effort does not do that on recent models.
+
+- **What you can do:** Change the model of a new or short thread, or change only the effort of a long one.
+- **Who can fix it:** Claude or the browser
+- **Area:** Cards
+
+### The suggested level can be wrong
+
+It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.
+
+- **What you can do:** Pick the level yourself, or turn suggestions off under Change levels.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Fable can't be picked
+
+It is left out because it can bill usage credits on top of the plan.
+
+- **What you can do:** Pick it inside the thread.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### You can't add or change a limitation on the page
+
+The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.
+
+- **What you can do:** Tell a thread in the Control Center project what you found.
+- **Possible fix:** An Add button on the page.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### A closed thread can stay hidden when your computer's clock is wrong
+
+A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.
+
+- **What you can do:** Set your computer's clock by itself. Closed threads are always in the list under the last section.
+- **Possible fix:** Use only Claude's times.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
 ## Without tokens, at a usage limit
 
 What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.
@@ -512,15 +662,6 @@ There Claude itself saves the spark, which takes a reply. On the Sparks page and
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
-### With usage credits on, buttons may say Line up while Claude still works
-
-The page takes a reading of 100% as the limit. It can't see whether you pay for usage beyond it, so it says that work waits when it may start at once.
-
-- **Severity:** low
-- **What you can do:** Press the button anyway. The request goes out the same way.
-- **Who can fix it:** Control Center
-- **Area:** Usage limits
-
 ### Nothing can be planned for a chosen time
 
 You can't tell the page to start something after the reset, tonight or in a set order. Work sent during a limit goes on in the order Claude picks, and all at about the same time.
@@ -528,5 +669,14 @@ You can't tell the page to start something after the reset, tonight or in a set 
 - **Severity:** low
 - **What you can do:** Ask a thread, before the limit, to schedule its own work.
 - **Possible fix:** A "run later" list that the plugin passes to Claude's scheduled tasks. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Usage limits
+
+### With usage credits on, buttons may say Line up while Claude still works
+
+The page takes a reading of 100% as the limit. It can't see whether you pay for usage beyond it, so it says that work waits when it may start at once.
+
+- **Severity:** low
+- **What you can do:** Press the button anyway. The request goes out the same way.
 - **Who can fix it:** Control Center
 - **Area:** Usage limits

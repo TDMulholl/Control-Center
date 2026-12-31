@@ -7,7 +7,7 @@ const id = (x: string) => `cmsg_${K}${x}`
 const MIN = 60_000
 const HOUR = 60 * MIN
 const AT = '2026-12-31T16:12:57Z'
-// 12:00 PM in Toronto, in seconds, as Claude writes it.
+// 12:00 PM at UTC-5, in seconds, as Claude writes it.
 const RESET = Date.parse('2026-12-31T17:00:00Z')
 const stop = (o: object = {}) => ({ id: 'e', created_at: AT, author: 'agent', body: JSON.stringify({ kind: 'error', code: 'rate_limited', follows_limit_auto_continue: 'true', limit_resets_at: String(RESET / 1000), resumes_at_reset: 'true', text: "I've hit my usage limit.", ...o }) })
 const errorOf = (o?: object) => newest([stop(o)]).error as any
@@ -50,7 +50,7 @@ test('listens for an hour, or until shortly after a reset, and never over 12 hou
 // The page's database, and a project with this thread and one more that the limit stopped.
 let now = Date.parse(AT)
 const inHours = (n: number) => new Date(now + 2 * MIN + n * HOUR)
-async function until(messages: object[], limits: object[] = [], saved?: object[]): Promise<number> {
+async function until(messages: object[], limits: object[] = [], saved?: object[], isFollowed = false): Promise<number> {
   now += 2 * MIN // the plugin takes one reading a minute
   const db = new Map<string, any>()
   const handlers: Record<string, any> = {}
@@ -75,7 +75,7 @@ async function until(messages: object[], limits: object[] = [], saved?: object[]
   await report($)
   if (limits.length) { await handlers['session.measure']($, { changed: ['rateLimits'] }, async () => undefined); await new Promise(r => setTimeout(r, 20)); await report($) }
   if (saved) {
-    db.set(`usage/${new Date(now).toISOString().slice(0, 10)}`, { a: { at: '2026-12-31T01:00:00Z', limits: [] }, b: { at: new Date(now).toISOString(), limits: saved } })
+    db.set(`usage/${new Date(now).toISOString().slice(0, 10)}`, { a: { at: new Date(now - HOUR).toISOString(), limits: [] }, b: { at: new Date(now).toISOString(), limits: saved }, ...(isFollowed ? { c: { at: new Date(now + MIN).toISOString(), limits: [] } } : {}) })
     now += 52 * MIN
     await refresh($)
   }
@@ -95,4 +95,12 @@ test('listens until after the reset when its own reading is at 100%', async () =
 })
 test('listens until after the reset when another thread was stopped', async () => {
   expect(await until([stop({ limit_resets_at: String(+inHours(5) / 1000) })])).toBe(5 * HOUR + 15 * MIN)
+})
+test('a newer reading that has no limits yet does not hide one that is used up', async () => {
+  now += 12 * HOUR // past the resets above
+  expect(await until([], [], [{ kind: 'five_hour', used: 100, resetsAt: inHours(6).toISOString() }], true)).toBe(6 * HOUR + 15 * MIN - 52 * MIN)
+})
+test('learns from a reading of just before midnight, UTC', async () => {
+  now = Date.parse(`${new Date(now + 24 * HOUR).toISOString().slice(0, 10)}T23:28:00Z`)
+  expect(await until([], [], [{ kind: 'five_hour', used: 100, resetsAt: inHours(3).toISOString() }])).toBe(3 * HOUR + 15 * MIN - 52 * MIN)
 })
