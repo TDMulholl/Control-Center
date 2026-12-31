@@ -766,7 +766,7 @@ async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<
   await Promise.all(threads.filter(t => !archived.has(str(t.id))).slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    if (!session || (t.state !== 'working' && isKnownOff(t) && 'model' in obj(read[id]))) return // a reading from before 0.42 has no model
+    if (!session || (t.state !== 'working' && isKnownOff(t) && 'model' in obj(read[id]))) return // a reading from before 0.36 has no model
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
     if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)), ...runsOn(obj(now.session_context)) } // null clears an older value, because the write is a merge

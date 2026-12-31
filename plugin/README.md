@@ -140,14 +140,14 @@ Known limits:
 The page and the plugin use no tokens, so they go on working when your 5-hour or weekly limit is used up. Only Claude's own work stops, and by default it [goes on by itself after the reset](https://code.claude.com/docs/en/claude-projects). That can be turned off in Project settings > General.
 
 - **Works as always:** reading, search, snoozing, moving and reviewing cards, and adding and editing sparks on the Sparks page.
-- **Works while a thread is awake:** Sync now, Rename, Resolved, archiving what you close, Release, Bring back, and "Spark:" in a thread. From 0.39 a thread stays awake until 15 minutes after the reset, at most 12 hours after its last turn, if Claude keeps its machine on that long. When none is awake, a message you write in one should wake it, and Claude answers it after the reset.
+- **Works while a thread is awake:** Sync now, Rename, Resolved, archiving what you close, Release, Bring back, and "Spark:" in a thread. From 0.36 a thread stays awake until 15 minutes after the reset, at most 12 hours after its last turn, if Claude keeps its machine on that long. When none is awake, a message you write in one should wake it, and Claude answers it after the reset.
 - **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
 - **Paused threads** are under Working with "paused until" and the time, without an alert. You don't need to restart them. If Claude has not gone on 15 minutes after the reset, the thread is under Failed. It is also there when Claude says that it won't go on by itself.
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 
 Known limits:
 
-- A project on a plugin older than 0.39 doesn't pass on the reset time, so its paused threads are under Failed, with the usage limit as the reason.
+- A project on a plugin older than 0.36 doesn't pass on the reset time, so its paused threads are under Failed, with the usage limit as the reason.
 - The page knows that a limit is reached from the last usage reading, or from a paused thread. With usage credits on, Claude may go on past 100% while the buttons say Line up.
 - All lined up work starts at about the same time, which uses the new limit faster.
 - Nothing can be planned for a chosen time.
