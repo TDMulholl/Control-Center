@@ -244,9 +244,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Search and filters come first: a frame shows and sends only the sparks you see.
   - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there on the Sparks tab. The Sparks section on the main page has no frames.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
-- **The thread of the spark you started last opens by itself** when it appears, also for sparks combined into one. This uses no tokens.
-  - Claude or your browser may block it, and the page can't tell. So the message about the thread has an **Open thread** link, which works everywhere.
-  - Only that link shows after Hand off, after starting several threads at once, on another device than the one you pressed Start on, while you type or have clicked outside the page, or when the thread takes over 2 minutes.
+- **To open the thread**, press **Open thread** in the message that says the spark has its thread, or the thread's title under Started. The page doesn't open it by itself. This uses no tokens.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
   - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
   - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
