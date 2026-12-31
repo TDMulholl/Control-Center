@@ -604,6 +604,14 @@ It comes from words in the spark, not from Claude, so a hard job described in sm
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
+### In a very low window the selected sparks are out of sight
+
+In a window up to 500 pixels high, such as a phone on its side, the bar at the bottom is one row and the sparks you ticked come after its buttons.
+
+- **What you can do:** Swipe the bar sideways, or hold the phone upright.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
 ### Fable can't be picked
 
 It is left out because it can bill usage credits on top of the plan.
