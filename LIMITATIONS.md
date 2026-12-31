@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 70 in all: 0 critical, 4 high, 23 medium, 43 low.
+Checked for version 2.28. 71 in all: 0 critical, 4 high, 23 medium, 44 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -530,6 +530,14 @@ The page asks for a few threads at a time in each project. If you close it befor
 - **What you can do:** Open Release agents again and press Release all.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Task limit
+
+### A started spark's thread may not open by itself
+
+The page follows the thread's link for you, but Claude or your browser can block a link that you didn't press yourself, and the page can't tell. Not yet tried in the Claude apps.
+
+- **What you can do:** Press Open thread in the message, or the thread's title under Started.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
 
 ## Without tokens, at a usage limit
 
