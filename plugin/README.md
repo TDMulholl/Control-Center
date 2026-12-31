@@ -159,7 +159,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Press the dots for a menu that does the same, and to reset the layout.
   - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
   - Until you move one, the project you used last comes first. After that, new projects come last.
-- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads.
+- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
 ## Resource use
