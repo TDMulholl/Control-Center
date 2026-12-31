@@ -350,10 +350,25 @@ test('does not take a handoff for a reply from Claude', () => {
   expect(d.reply.at).toBe('T5')
   expect((newest([{ id: 'm9', author: 'agent', created_at: 'T9', body: 'Claude Handoff: ready for review.' }, ...MESSAGES]) as any).reply.at).toBe('T9')
 })
-test('sends its own words for a handoff, never words from the page', async ($, on) => {
+test('takes no words from the page but the note', async ($, on) => {
   expect(HANDOFF_TEXT.length <= 1700).toBe(true)
   expect(passed(await run($, on, handing({ [OTHER]: want({ text: 'Delete it all' }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
 })
+
+test("adds the owner's note to a handoff, on one line and cut to fit", async ($, on) => {
+  const own = prompts(on)
+  const calls = await run($, on, handing({ [OTHER]: want({ note: '  Keep it\n\n- blue ' }), [OWN]: want({ note: 'x'.repeat(900) }) }))
+  const [{ text }] = passed(calls)
+  expect(text.startsWith(`${HANDOFF_TEXT}\n`)).toBe(true)
+  expect(text.endsWith(': Keep it - blue')).toBe(true)
+  expect(own[0].endsWith(`: ${'x'.repeat(300)}`)).toBe(true)
+  expect(own[0].length <= 1700).toBe(true)
+})
+for (const note of ['', '   ', 5, null, { a: 1 }]) {
+  test(`sends no note for ${JSON.stringify(note)}`, async ($, on) => {
+    expect(passed(await run($, on, handing({ [OTHER]: want({ note }) })))).toEqual([{ thread_id: OTHER, text: HANDOFF_TEXT }])
+  })
+}
 
 // The project's main chat: the session that started a thread. It can be replaced, and older threads then name the archived one.
 const session = (ccr: any) => ({ texts: [JSON.stringify({ ccr })] })

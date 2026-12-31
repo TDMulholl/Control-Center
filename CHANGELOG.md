@@ -5,6 +5,9 @@ Versions are the page's. The plugin version is named where it changed.
 ## 2.12
 
 - A Claude Handoff status: move a card there and Claude finishes that thread alone, then asks for your review. You have 8 seconds to undo it.
+- Add a note to a handoff, such as "keep it simple". Once you begin one, nothing is sent until you press Send.
+- When a usage limit is nearly used up, the page asks before it hands anything to Claude.
+- Select several: tick up to 6 cards and hand them off together, with one note for all.
 - The card says how far it is: sent, with Claude, waiting on a build, or not sent and why, with a way to copy the words.
 - When Claude is done the card moves by itself to Ready for review, Waiting on you or Failed, with a "From Claude Handoff" tag.
 - Three new robot animations: Relay run, Captain and Serving tray.

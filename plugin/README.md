@@ -91,7 +91,10 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 Move a card to Claude Handoff, by holding its robot or with "Move to", and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
 
 - **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
-- **How it gets there.** The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
+- **A note** can go with it: type it in the message that has Undo, up to 300 characters. Once you begin one, nothing is sent until you press Send now or Enter. It adds to what Claude is told, but does not approve anything that can't be undone.
+- **When a usage limit is near**, nothing is sent until you press "Hand off anyway". That is when 80% of the 5-hour limit or 90% of the weekly limit is used, or when one runs out within the hour at the current pace. The page goes by the last usage reading, so it can't warn you before the first one or after a reset.
+- **Several at once.** Press "Select several" above the cards (in the menu on a phone), tick up to 6 cards in any projects, then "Hand off". One message has the undo and one note for all of them.
+- **How it gets there. The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
 - **What Claude is told:** start from where the thread stands, don't stop to ask, take the option it recommends and note it, check the work, and end with one reply that asks for your review.
 - **What it does not approve:** anything that can't be undone or that reaches other people, such as merging, releasing, deleting or sending messages. Claude gets those ready and leaves the last step to you. This is an instruction to Claude, not a lock: your permission settings still decide what a thread can do.
 - **Where the card goes.** It stays in Claude Handoff while Claude works or waits on a build. Then it moves to Ready for review, to Waiting on you if Claude truly can't go on, or to Failed. A "From Claude Handoff" tag stays until you write in the thread or mark it reviewed.
@@ -99,6 +102,13 @@ Move a card to Claude Handoff, by holding its robot or with "Move to", and Claud
 - **To stop it** once Claude has it, open the thread and stop it there. Moving the card away only changes the page.
 - **Its number** is in the top row on pages wider than a phone, while the section holds a thread.
 - **Tokens:** handing over uses none. Claude's work in the thread uses what the work takes, as if you had written there yourself.
+
+### Known limits of Claude Handoff
+
+- A thread of the same project must have been used in the last hour to pass it on.
+- A thread that waits for your approval might still ask for it, because the handoff can reach it as a message from another thread. This has not been tried in real use yet.
+- "Don't merge, release, delete or message anyone" is an instruction, not a lock.
+- Nobody can say in advance how many tokens an item takes. Several at once use up a limit faster, and may reach Claude's limit for tasks at the same time. Those cards then go to Failed.
 
 ## Sparks
 

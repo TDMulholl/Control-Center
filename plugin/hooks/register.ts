@@ -46,6 +46,12 @@ export const HANDOFF_TEXT = `${HANDOFF} the owner of this project moved this thr
 - Check your work as you normally would.
 - End with one reply that says it is ready for review: what you did, what you chose for them, and what is left for them to do.
 If you truly can't go on, say exactly what you need.`
+// The owner can add a note to a handoff. It is the only part of the message that comes from the page.
+const NOTE_LENGTH = 300
+const handoffText = (note: unknown): string => {
+  const said = str(note).replace(/\s+/g, ' ').trim().slice(0, NOTE_LENGTH)
+  return said ? `${HANDOFF_TEXT}\nThe owner's note on this item, which adds to the points above but approves nothing that they leave for the review: ${said}` : HANDOFF_TEXT
+}
 // How long to wait for Claude here to take a handoff. One that is busy takes it after its turn.
 const TAKE_MS = 5_000
 let lastTurnAt = 0
@@ -288,7 +294,7 @@ async function sendStarts($: EngineInterface): Promise<void> {
   await finish({ state: 'sent' })
 }
 
-// Cards the person moved to Claude Handoff: {thread id: {at, project}}. Any awake thread of the project can pass one
+// Cards the person moved to Claude Handoff: {thread id: {at, project, note?}}. Any awake thread of the project can pass one
 // on, which also wakes a thread whose machine is off. The first to claim it in sync/handed sends it, and nothing is tried
 // again after a claim. The page makes that document before it asks, so a claim always has a version to check.
 async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec): Promise<void> {
@@ -299,7 +305,7 @@ async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec):
     const at = str(want.at)
     if (!at || want.project !== projectId || !id.startsWith(projectId.replace(/^chan_/, 'cmsg_'))) continue
     if (!(await claimHandoff($, id, at))) continue
-    const state = await handOver($, id).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
+    const state = await handOver($, id, handoffText(want.note)).then(() => 'sent', error => (String(error).includes('message_thread: ') || id === ownThread ? 'failed' : 'unsure'))
     // After sending, so that the message itself does not count as something new in the thread.
     const sentAt = new Date(await $.clock.now()).toISOString()
     await merge($, 'sync/handed', async () => ({ [id]: { at, state, by: ownThread, sentAt } })).catch(() => undefined)
@@ -318,9 +324,9 @@ async function claimHandoff($: EngineInterface, id: string, at: string): Promise
 }
 
 // Claude lets a thread message any thread but its own, so its own gets the text as a prompt from this plugin.
-async function handOver($: EngineInterface, id: string): Promise<void> {
-  if (id !== ownThread) await call($, 'hearthbot', 'message_thread', { thread_id: id, text: HANDOFF_TEXT })
-  else await Promise.race([$.prompt.submit({ text: HANDOFF_TEXT }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
+async function handOver($: EngineInterface, id: string, text: string): Promise<void> {
+  if (id !== ownThread) await call($, 'hearthbot', 'message_thread', { thread_id: id, text })
+  else await Promise.race([$.prompt.submit({ text }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
 }
 
 // How large the project's main chat is and when it was last used, which decides what starting a thread costs.
