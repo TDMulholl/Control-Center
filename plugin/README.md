@@ -75,6 +75,8 @@ On a phone, the menu at the top right holds search, sync, alerts, today's activi
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
+"Known limitations" in the footer lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
+
 ### Long replies
 
 A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Alerts, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.
@@ -221,7 +223,7 @@ As of plugin 0.38.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 330 KB, once per new page version |
+| Page update | About 360 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
