@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.17.3. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.18.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -35,7 +35,7 @@ An update takes two steps:
 1. **Your claude.ai account gets the new version.** With Sync automatically on, releases arrive by themselves: they are merged pull requests, which claude.ai picks up. In testing one arrived about a minute after the merge. If one does not arrive, open Manage Marketplace, select Check for updates in the Control-Center menu, then Update on the plugin's page. There are open reports of sync missing changes pushed straight to the branch: https://github.com/anthropics/claude-code/issues/93825
 2. **Each thread loads it when its cloud machine next starts.** New threads have it at once. For a running thread, Claude decides when to stop the machine. In testing one restarted after 20 quiet minutes, and another was still running after an hour. You do not need a new thread, but the old version can stay for hours.
 
-Until then, several versions can run in one project at the same time. **Plugin by project**, at the bottom of the page, shows the newest version in each project and names the threads still running an older one. Older threads still report their status correctly, but miss newer features.
+Until then, several versions can run in one project at the same time. The footer of the page says whether all projects are up to date or how many are behind. Press it to see the newest version in each project and the threads still running an older one. Older threads still report their status correctly, but miss newer features.
 
 ## How the page sorts threads
 
@@ -70,7 +70,7 @@ Two screens in the header show how much of the 5-hour and weekly limits is used.
 
 On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
-"Animation library" at the bottom of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
@@ -107,7 +107,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.17.3, for one thread:
+As of plugin 0.18.0, for one thread:
 
 | What | How much |
 | --- | --- |

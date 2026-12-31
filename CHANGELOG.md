@@ -2,6 +2,16 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.10
+
+- A real footer in the header's colours, below the last section. You see it only after scrolling down, also when the page is short.
+- A robot packs a box for each thread finished in the last 7 days, as many as fit, and a sign shows the number.
+- Back to top, and a link to what is new beside the version.
+- "All projects up to date" or "2 projects behind" replaces "Plugin by project". Press it for the version of each project.
+- The Sparks page no longer has the row of links at the bottom.
+
+Plugin 0.18.0 ships this page.
+
 ## 2.9.3
 
 - A held robot no longer stays stuck when the page is not told that you let go. The page now listens for a second sign of it, the next press puts everything back, and so does leaving the page.
