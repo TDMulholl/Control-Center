@@ -1,8 +1,8 @@
 # Control Center Dashboard
 
-Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so it uses no tokens. Outside a project it does nothing.
+Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.15.3. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.16.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -83,20 +83,37 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 - Each report asks about the 30 threads with the latest activity that are not archived. Threads past those count as not reported.
 - With no recent report, a thread shows as off, and pointing at its robot says so. It shows as on if Claude is working there now. A project reports machines once one of its threads runs plugin 0.15.1 or newer. Until then a quiet thread whose machine is still on also shows as off.
 
+## Sparks
+
+A spark is an idea, a bug or other work to keep for later. It waits on the page as a baby robot, not in a thread of its own.
+
+| Where to add one | How | Tokens |
+| --- | --- | --- |
+| The Sparks page | Type in a project's box and press Enter | None |
+| A project's thread | Begin a message with "Spark:". The plugin saves it, adds a reaction and stops the message before Claude reads it | None |
+| A project's main chat | The same words, or "save this as a spark". The main chat runs no plugin code, so the `spark` skill has Claude save it | One short reply |
+
+"Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
+
+- **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
+- **Start** copies a text and opens the project. Paste it in the project's chat and send it, which uses tokens like any message. The text asks for one new thread that says what the work is, then waits for you. It holds a code, such as "Spark 1a2b3c", by which the page finds the thread. Without the code it looks for a thread with the same title.
+- **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
+- **The Sparks section** on the main page stays closed until you open it.
+
 ## Resource use
 
-As of plugin 0.15.3, for one thread:
+As of plugin 0.16.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None. Neither the plugin nor the page asks Claude for anything, and the plugin adds nothing to what Claude reads. |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one short reply. |
 | After a turn starts or ends | Two short reports each time, usually 4 to 10 small requests per report, plus one for each thread whose machine is on (30 at most) |
 | Idle, first hour | 1 small request every 15 seconds, plus a report every 5 minutes: about 300 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 1 small request every 5 minutes |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 10 KB per project, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 180 KB, once per new page version |
+| Page update | About 220 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -107,6 +124,7 @@ Everything goes to your own page's database.
 - For each open thread: title, state, last activity, whether its machine is on, and the newest checklist, open question, request and reply as written (cut to length).
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
+- Your sparks: title, text, project, where each came from, priority, and the thread it became.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
 ## What it changes
