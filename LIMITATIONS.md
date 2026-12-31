@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 74 in all: 0 critical, 4 high, 23 medium, 47 low.
+Checked for version 2.28. 79 in all: 0 critical, 4 high, 25 medium, 50 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -227,6 +227,22 @@ The list can't see files that a thread changed and never saved or pushed. It jud
 - **What you can do:** Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.
 - **Who can fix it:** Claude or the browser
 - **Area:** Task limit
+
+### A spark's level may not reach its new thread
+
+The page asks the project's main chat to start the thread with that model and effort. Claude does the starting, so it can miss the request, and the page can't make it.
+
+- **What you can do:** Look at "Runs on" on the thread's card, and change it there.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### Changing a running thread's model is not proven in real use
+
+The plugin uses Claude's own tools for it and says if they refuse, but it was tested with stand-ins only. It also happens only while the thread is awake, or when it next runs.
+
+- **What you can do:** Check the model picker inside the thread after the first few changes.
+- **Who can fix it:** Control Center
+- **Area:** Cards
 
 ## Low
 
@@ -563,6 +579,30 @@ The page isn't told that you archived a thread in Claude. Its card stays in the 
 - **Possible fix:** The plugin sees which threads are archived, so it could pass that on.
 - **Who can fix it:** Control Center
 - **Area:** Cards
+
+### Changing the model of a long thread costs tokens first
+
+Another model can't use what the first one kept in its cache, so its next message reads the whole thread again at full rate. A change of effort does not do that on recent models.
+
+- **What you can do:** Change the model of a new or short thread, or change only the effort of a long one.
+- **Who can fix it:** Claude or the browser
+- **Area:** Cards
+
+### The suggested level can be wrong
+
+It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.
+
+- **What you can do:** Pick the level yourself, or turn suggestions off under Change levels.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Fable can't be picked
+
+It is left out because it can bill usage credits on top of the plan.
+
+- **What you can do:** Pick it inside the thread.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
 
 ## Without tokens, at a usage limit
 

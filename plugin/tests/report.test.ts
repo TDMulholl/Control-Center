@@ -187,7 +187,7 @@ for (const [name, was, asks] of [
   test(name, async ($, on) => {
     const active = '2026-12-29T05:00:00Z'
     const machines = was ? { [`cmsg_${K}abc`]: { at: 'A0', active, ...was } } : {}
-    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines, contexts: { [`cmsg_${K}abc`]: { at: 'A0', full: 12 } } })] } : undefined)
+    const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: ['{"ccr":{"id":"session_1","connection_status":"connected"}}'] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines, contexts: { [`cmsg_${K}abc`]: { at: 'A0', full: 12, model: null } } })] } : undefined)
     expect(calls.some(c => c.tool === 'get_session' && c.args.session_id === 'session_1')).toBe(asks)
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
     expect(rows[0].machines).toEqual(asks ? { [`cmsg_${K}abc`]: { is: 'connected', at: '2026-12-29T05:00:30.000Z', active } } : {})
@@ -205,9 +205,23 @@ for (const [name, meta, full] of [
     const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: [JSON.stringify({ ccr: { id: 'session_1', connection_status: 'connected', external_metadata: meta } })] } : undefined)
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
     const at = '2026-12-29T05:00:30.000Z'
-    expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: { at, full: full ?? null } })
+    expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: { at, full: full ?? null, model: null, effort: null } })
   })
 }
+
+test('asks once more about a thread whose reading is from before the model was kept', async ($, on) => {
+  const id = `cmsg_${K}abc`
+  const machines = { [id]: { is: 'disconnected', at: 'A0', active: '2026-12-29T05:00:00Z' } }
+  const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: [JSON.stringify({ ccr: { id: 'session_1', connection_status: 'disconnected', session_context: { model: 'claude-haiku-5-5' } } })] } : tool === 'db_get' && args.path.startsWith('projects/') ? { texts: ['{"exists":true,"version":4}', JSON.stringify({ machines, contexts: { [id]: { at: 'A0', full: 12 } } })] } : undefined)
+  const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
+  expect(rows[0].contexts[id]).toEqual({ at: '2026-12-29T05:00:30.000Z', full: null, model: 'claude-haiku-5-5', effort: null })
+})
+
+test('reports the model and effort a thread is set to', async ($, on) => {
+  const calls = await run($, on, (tool, args) => tool === 'get_session' && args.session_id ? { texts: [JSON.stringify({ ccr: { id: 'session_1', connection_status: 'connected', session_context: { model: 'claude-sonnet-5-6', effort_level: 'low', cwd: '/x' } } })] } : undefined)
+  const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
+  expect(rows[0].contexts).toEqual({ [`cmsg_${K}abc`]: { at: '2026-12-29T05:00:30.000Z', full: null, model: 'claude-sonnet-5-6', effort: 'low' } })
+})
 
 test('asks once about the context of a thread whose machine was off', async ($, on) => {
   const machines = { [`cmsg_${K}abc`]: { at: 'A0', active: '2026-12-29T05:00:00Z', is: 'disconnected' } }
