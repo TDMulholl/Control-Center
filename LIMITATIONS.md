@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.27. 64 in all: 0 critical, 4 high, 25 medium, 35 low.
+Checked for version 2.27. 65 in all: 0 critical, 4 high, 25 medium, 36 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -20,9 +20,9 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 
 ### Statuses of a quiet project can be old, and the page does not say so
 
-A project reports only while one of its threads is awake. The time in the header is that of the project that reported last, not of each one, so another project can be hours behind.
+A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
 
-- **What you can do:** Press Sync now, which says how many projects answered. Then open a thread in the quiet one.
+- **What you can do:** Press Sync now, or open a thread in the quiet project.
 - **Possible fix:** Show each project's own last report when it is old.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -335,6 +335,14 @@ Its first message carries the code that links it to its sparks. If the task limi
 
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
+
+### Sync now does not show how many projects answered
+
+The button says that it is syncing, and the header says so if the request fails. The number of projects that answered is only read out by screen readers.
+
+- **Possible fix:** Show the answer on the button.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Updates
 
 ### Pinned projects and the app's icons are not known
 
