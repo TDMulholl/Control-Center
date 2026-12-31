@@ -2,6 +2,12 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.9.1
+
+- Working and Waiting have switched places in the row of numbers at the top. The sections below keep their order.
+
+Plugin 0.17.1 ships this page.
+
 ## 2.9
 
 - Start sends a spark to its project's main chat by itself, so there is nothing to paste. It needs a thread in that project that was used in the last hour. Otherwise it copies the text, as before, and the project's box says so.
