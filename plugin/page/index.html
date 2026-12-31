@@ -424,6 +424,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // A spark started while a usage limit was reached also has after: when that limit resets, and Claude can begin (2.28)
 // "limits/<id>" = a limitation that a thread found after this version: {severity, area, title, what, cause, found, around?, fix?, group?}, as in limitations.json
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
+// "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, sort: of the sparks, room: the plugin may archive a resolved thread when Claude is full}. By itself, for the same reason. The plugin reads "room"
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}} (0.8)
 // "sync/request" also has handoffs:{thread id:{at, project, note}}: threads handed to Claude that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, triedAt, sentAt}} (0.20)
@@ -848,6 +849,18 @@ const KEEPS=[[3e3,"Less (3,000 characters)"],[6e3,"Normal (6,000 characters)"],[
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck:"sweep"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true,stay:10};
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},runs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
+// The options that came with the Options page. What is saved can be from another version, or edited in a backup, so each value is checked.
+const SORTS=[["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],isTime=x=>typeof x==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x),yes=(x,or)=>typeof x==="boolean"?x:or;
+const OPTS={calm:false,use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,idle:false},sort:"pri",room:true};
+const readOpts=v=>{v??={};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(v.opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room)}};
+// "opts" is what was last read or saved, with the changes that are still on their way.
+let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
+const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved)};
+const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();redress()};
+// True when it was saved. Until the saved ones were read nothing is written, so that they are not lost.
+const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push(change);mixOpts();redress();
+  return savingOpts=savingOpts.then(async()=>{const v=readOpts({...optsSaved,...change});try{await db.doc("prefs/options").set(v);optsSaved=v;return true}catch{return false}finally{optsAhead.splice(optsAhead.indexOf(change),1);mixOpts();redress()}})};
+let redress=()=>{},notSaved=()=>{};// set below: shows changed options, and says that one could not be saved
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
 const LATEST="0.36.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
@@ -1262,8 +1275,13 @@ const label=()=>{$("all").textContent=S.every(([k])=>closed.has(k)||!sizes[k])?"
 const sizes={};
 const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];s.open=!!sizes[k]&&!closed.has(k)}label();$("still").textContent=still?"Animate robots":"Pause robots"};
 // Nothing is saved until the stored choices have been read, so an early click can't wipe them.
-let saving=Promise.resolve(),loaded=false,early=false;
-const save=()=>{apply();if(!loaded){early=true;return}const v=[...closed];if(db)saving=saving.then(()=>db.doc("prefs/view").set({closed:v,still,bar,reviewed,snz:true,calm:true})).catch(()=>{})};
+let saving=Promise.resolve(),loaded=false,early=false,viewSaved=null,viewBusy=0,viewMissed=false,readView=()=>{};
+// True when it was saved. "still" and the order of the projects go back when they could not be.
+const save=()=>{apply();if(!loaded)early=true;if(!loaded||!db)return Promise.resolve(false);const v=JSON.parse(JSON.stringify({closed:[...closed],still,bar,reviewed,snz:true,calm:true})),part=x=>JSON.stringify([x.still,x.bar]);viewBusy++;
+  return saving=saving.then(()=>db.doc("prefs/view").set(v)).then(()=>{viewSaved=v;return true},()=>false).then(ok=>{
+    if(!--viewBusy){if(!ok&&viewSaved&&part(viewSaved)!==part({still,bar})){({still,bar}=structuredClone(viewSaved));apply();room();packing();drawBar();redress();notSaved()}
+      if(viewMissed){viewMissed=false;db.doc("prefs/view").get().then(s=>{if(!viewBusy)readView(s)}).catch(()=>{})}}
+    return ok})};
 const setOpen=(k,o)=>{if(closed.has(k)!==o)return;o?closed.delete(k):closed.add(k);save();if(k==="idle")draw()};
 $("still").addEventListener("click",()=>{still=!still;save();room();packing()});
 $("all").addEventListener("click",()=>{closed=S.every(([k])=>closed.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));save();draw()});
@@ -1360,10 +1378,13 @@ const draw=()=>{
 
 // ---- Kept choices, moves between sections, celebrations
 // While a save is on its way, what comes back is older than what this page holds.
-let savingMore=Promise.resolve(),unsaved=0,missed=false,readMore=()=>{};
-const saveMore=()=>{if(!moreRead||!db)return;const v=JSON.parse(JSON.stringify(more));unsaved++;savingMore=savingMore.then(()=>db.doc("prefs/more").set(v)).catch(()=>{}).then(()=>{
+let savingMore=Promise.resolve(),unsaved=0,missed=false,readMore=()=>{},moreSaved=null;
+// True when it was saved. An option that could not be goes back to what it was, and the person is told.
+const saveMore=()=>{if(!moreRead||!db)return Promise.resolve(false);const v=JSON.parse(JSON.stringify(more));unsaved++;return savingMore=savingMore.then(()=>db.doc("prefs/more").set(v)).then(()=>{moreSaved=v;return true},()=>false).then(ok=>{
+  if(!ok&&unsaved===1&&moreSaved){const was=Object.fromEntries(["alerts","theme","icons","pace"].map(k=>[k,moreSaved[k]]));if(Object.keys(was).some(k=>JSON.stringify(was[k])!==JSON.stringify(more[k]))){more={...more,...structuredClone(was)};dress();hearing();draw();drawUsage();redress();notSaved()}}
   // Something from another device may have come meanwhile.
-  if(--unsaved||!missed)return;missed=false;db.doc("prefs/more").get().then(s=>{if(!unsaved)readMore(s)}).catch(()=>{})})};
+  if(!--unsaved&&missed){missed=false;db.doc("prefs/more").get().then(s=>{if(!unsaved)readMore(s)}).catch(()=>{})}
+  return ok})};
 // Every open thread's robot gets a name of its own, and keeps it.
 const christen=list=>{
   if(!moreRead)return;
@@ -2082,7 +2103,7 @@ const nameFor=id=>everyProject().find(p=>p.id===id)?.name||"Another project";
 const copy=(s,text=sparkText(s),where=nameFor(s.project)+"'s chat")=>{const shut=()=>{const box=el("textarea",{readOnly:true,value:text,rows:9,ariaLabel:"Text to copy"}),d=el("dialog",{id:"copier",ariaLabel:"Copy this text"},el("h2",{textContent:"Copy this text"}),el("p",{textContent:`The browser didn't allow copying. Copy the text here, then paste it in ${where} and send it.`}),box,el("div",{className:"ends"},btn("Done","",()=>d.close())));
     d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();box.select()};
   try{navigator.clipboard.writeText(text).then(()=>say(`Copied. Paste it in ${where} and send it.`+(startsAt()?` Claude keeps it and starts ${startsAt()}.`:"")),shut)}catch{shut()}};
-tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");return n};copyFor=copy;
+tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");return n};copyFor=copy;notSaved=()=>say("That could not be saved. Try again.").style.setProperty("--c","var(--wait)");
 // The robot flickers between the two sizes while it grows.
 const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
 // When Claude can begin on it: at once, or after the reset of a usage limit that was reached before its thread came.
@@ -2610,17 +2631,18 @@ const slow=setTimeout(()=>fail("Threads are taking a while to load. Reopen this 
 db=await window.claude?.use("db");
 if(!db){clearTimeout(slow);fail("The saved thread list isn't available in this view. Open the page on claude.ai while signed in.")}
 else{
-  db.doc("prefs/view").onSnapshot(s=>{
-    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+  db.doc("prefs/options").onSnapshot(takeOpts,()=>{optsLost=true;redress();draw()});
+  db.doc("prefs/view").onSnapshot(readView=s=>{
+    if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(viewBusy){viewMissed=true;return}
     const v=s.exists&&s.data();
     if(v&&!early){if(Array.isArray(v.closed)){closed=new Set(v.closed);if(!v.snz)closed.add("snoozed");if(!v.calm){closed.add("idle");closed.add("resolved")}}still=v.still===true}
     if(v?.bar)bar={order:v.bar.order||[],hidden:v.bar.hidden||[],extra:v.bar.extra||[]};
     reviewed=loaded?{...v?.reviewed}:{...v?.reviewed,...reviewed};
-    const late=early;loaded=true;early=false;late?save():apply();draw()},()=>{});
+    const late=early;loaded=true;early=false;viewSaved=structuredClone({still:late&&v?v.still===true:still,bar});late?save():apply();draw()},()=>{});
   db.doc("prefs/more").onSnapshot(readMore=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved){missed=true;return}
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;moreSaved=structuredClone(more);dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;const e=$("keep");if(e&&document.activeElement!==e)e.value=kept},()=>{});
   db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};draw()},()=>{});
