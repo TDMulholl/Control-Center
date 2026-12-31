@@ -122,8 +122,15 @@ The page and the plugin use no tokens, so they go on working when your 5-hour or
 - **Paused threads** are under Working with "paused until" and the time, without an alert. You don't need to restart them. If Claude has not gone on 15 minutes after the reset, the thread is under Failed. It is also there when Claude says that it won't go on by itself.
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 
+- **While you wait:** while a limit is reached, a panel above the Usage limits section shows when Claude is back and one thing at a time that only you can do.
+  - Urgent things come first: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
+  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except low priority ones.
+  - Each says why it is there. "Next one" skips it and "Show all" lists them in order. Snoozed threads, and those the limit itself stopped, are left out.
+  - After the reset the panel goes away and one message, with the sound for reviews, says that Claude is back.
+
 Known limits:
 
+- "While you wait" judges what is quick from the kind of question and the length of the reply, so a short question can still be a hard one. The message about the reset comes only while the page is open.
 - A project on a plugin older than 0.39 doesn't pass on the reset time, so its paused threads are under Failed, with the usage limit as the reason.
 - The page knows that a limit is reached from the last usage reading, or from a paused thread. With usage credits on, Claude may go on past 100% while the buttons say Line up.
 - All lined up work starts at about the same time, which uses the new limit faster.

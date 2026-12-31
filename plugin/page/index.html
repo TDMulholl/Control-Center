@@ -199,7 +199,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 @media(max-width:560px){#libhead h2{flex:1 0 100%}#libhead>*{flex:1;justify-content:center}}
 @media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Sparks. The thread tools leave its page; one bar holds what the page shows on the left and how on the right. */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#usage,#nil),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#usage,#nil,#meanwhile),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
 nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));padding-left:10px;font-weight:600}
 #sparks-view [hidden]{display:none!important}#sparks-view{padding-top:10px}
 .bar1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g5);border-bottom:4px solid var(--c);padding-bottom:var(--g2)}.back{color:inherit;display:inline-flex;align-items:center;min-height:var(--ctl);margin-left:auto}
@@ -242,6 +242,14 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .landed{animation:land 1.6s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--spark) 30%,var(--bg))}}@media(prefers-reduced-motion:reduce){.landed{animation:none}}
 @container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.pri){padding-inline:6px}.pend .hoff svg{display:none}.pend .pri{flex:1 1 120px}.rest{grid-template-columns:1fr}}
 .stt::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}.leap{position:fixed;left:0;top:0;z-index:8;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform-origin:0 0}
+/* While you wait: what the person can do while a usage limit is reached, one at a time */
+#meanwhile{margin:var(--g3) 0;background:var(--k0);color:var(--on);border-radius:var(--r2);overflow:hidden}#meanwhile[hidden]{display:none}#meanwhile :focus-visible{outline-color:var(--on)}
+.mwbar{position:relative;background:var(--k2);color:#fff;font-size:var(--f2);font-weight:600}.mwbar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--k3) 0 10px,var(--k0) 10px 12px)}.mwbar p{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--g3);margin:0;padding:5px var(--g4,16px)}
+.mwdeck{display:flex;gap:20px;align-items:center;padding:16px}.mwdeck>div{flex:1;min-width:0}.mwdeck canvas{flex:none;width:96px;height:96px;image-rendering:pixelated}.mwdeck p{margin:0;font-size:var(--f2);color:var(--k6);overflow-wrap:anywhere}.mwn{display:flex;flex-wrap:wrap;gap:0 var(--g3)}.mwn b{color:var(--on)}
+.mwdeck h3{margin:2px 0;font-size:var(--f4);font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.mwacts{display:flex;flex-wrap:wrap;gap:var(--g2);margin-top:12px}.mwb,.mwacts .mark{display:inline-flex;align-items:center;min-height:var(--ctl);width:auto;margin:0;padding:0 14px;border:1px solid var(--k6);border-radius:var(--r2);background:none;color:var(--on);font-size:var(--f2);font-weight:600;text-decoration:none}.mwb:hover,.mwacts .mark:hover{background:var(--k3)}:is(.mwb.main,.mwacts .start){background:#fff;border-color:#fff;color:#0f4146}:is(.mwb.main,.mwacts .start):hover{background:#dfeceb}
+.mwall{list-style:none;margin:0;padding:0 16px 8px}.mwall li{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--g3);padding:4px 0;border-top:1px solid var(--k4);font-size:var(--f2);min-height:var(--ctl)}.mwall :is(a,button).mwt{flex:1 1 240px;display:flex;align-items:center;min-height:var(--ctl);padding:0;border:0;background:none;color:inherit;font-size:var(--f3);font-weight:600;text-align:left;text-decoration:none;overflow-wrap:anywhere}.mwall .mwt:hover{text-decoration:underline}.mwall span{color:var(--k6)}
+@media(max-width:560px){.mwdeck{align-items:flex-start;gap:12px;padding:12px}.mwdeck canvas{width:64px;height:64px}}
 .toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.sp p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
 /* The title opens the same details, so a narrow column can go without the "..." button. */
 @container (max-width:340px){.col .kdots{display:none}}
@@ -282,6 +290,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<section id="meanwhile" aria-label="While you wait" hidden></section>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p></main>
 <footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.31</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
@@ -680,7 +689,7 @@ const read=(r,state)=>{
   const e=r.error,last=e&&!e.resolved&&![e.goesOn?null:r.ask,r.reply,r.status,r.card,r.event].some(x=>x&&new Date(x.at)>new Date(e.at));
   if(last&&e.code==="init_container_limit")i.limitAt=e.at;
   // A 5-hour or weekly limit. Claude goes on by itself after the reset, which plugins before 0.39 don't pass on.
-  if(last&&e.code==="rate_limited"){if(e.goesOn===true&&Date.parse(e.resetsAt)){i.pausedAt=e.at;i.pausedTill=e.resetsAt}
+  if(last&&e.code==="rate_limited"){i.isFull=true;if(e.goesOn===true&&Date.parse(e.resetsAt)){i.pausedAt=e.at;i.pausedTill=e.resetsAt}
     if(i.reason)i.reason="Hit a usage limit"+(e.goesOn?", and did not go on after the reset. Write in the thread to go on.":e.goesOn===false?". It won't go on by itself, so write in the thread after the reset.":". Claude normally goes on by itself after the reset. If it doesn't, write in the thread.")}
   return i};
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
@@ -981,7 +990,7 @@ setInterval(()=>{if(!document.hidden&&!still)for(const r of document.querySelect
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;
-const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1211,7 +1220,7 @@ const draw=()=>{
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
-  drawSparks();$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
+  drawSparks();drawWait();$("nil").hidden=!q&&!sel.value||all.length>0;apply();markIdle(every);
   const live=new Set();waits=false;
   for(const[k]of S){
     const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
@@ -1349,6 +1358,8 @@ const toast=(t,k)=>{
   const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:allowed(pose)[hash(t.id)%allowed(pose).length]})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),toProject(t.p.id,t.p.name)),close);
   n.style.setProperty("--c",`var(--${alertOf(k)[2]})`);n.dataset.id=t.id;n.dataset.k=k;close.addEventListener("click",()=>n.remove());
   $("toasts").append(n);for(const old of[...$("toasts").querySelectorAll(".toast:not(.hd)")].slice(0,-3))old.remove();
+  fade(n,close)};
+const fade=(n,close)=>{
   // The time left runs on a timer, not CSS (see the frames above). It holds while the message is pointed at or focused, or the page is out of sight.
   const all=more.alerts.stay*1e3;if(!all)return;
   const bar=el("i",{className:"time",ariaHidden:"true"}),num=el("span",{ariaHidden:"true"});n.append(bar);close.append(" ",num);let left=all,at=Date.now();
@@ -1440,7 +1451,7 @@ const LIMITS={five_hour:["5-hour limit","work","5-hour"],seven_day:["Weekly limi
 const usageOpen=()=>more.usage.wide??true;
 $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map();let readings=[];
-const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
+const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
 const spent=(list,from)=>{
   let sum=0,last=null,start=null;
@@ -1727,7 +1738,8 @@ const kindOf=s=>s.kind!=="other"||s.kindBy==="hand"?[s.kind,""]:guessKind(s.titl
 // High, normal or low, and why. The person's choice, else a plain rule that reads the spark's own words, so it uses no tokens.
 const priorityOf=s=>{if(s.priority)return[s.priority,""];const words=s.title+" "+s.text,w=/\b(crash\w*|broken|wrong|error|lost|fails?)\b/i.exec(words);
   return w?["high",`it says "${w[0].toLowerCase()}"`]:kindOf(s)[0]==="bug"?["high","it's a bug"]:/\b(maybe|someday|nice to have)\b/i.test(words)?["low",`it says "${/\b(maybe|someday|nice to have)\b/i.exec(words)[0].toLowerCase()}"`]:Date.now()-new Date(s.at)>30*864e5?["low","it has waited over 30 days"]:["normal","nothing stands out"]};
-let readSparks=()=>{},readStarts=()=>{},growUp=()=>{},drawSparks=()=>{},showSparks=()=>{};{
+const redo=(box,sig,make)=>{sig=JSON.stringify(sig);if(box.dataset.sig===sig)return;const at=box.contains(document.activeElement)&&document.activeElement.dataset.f;box.dataset.sig=sig;box.replaceChildren(...make());if(at)box.querySelector(`[data-f="${CSS.escape(at)}"]`)?.focus({preventScroll:true})};
+let drawWait=()=>{},readSparks=()=>{},readStarts=()=>{},growUp=()=>{},drawSparks=()=>{},showSparks=()=>{},sparkWork=null;{
 const KIND={feature:"Feature",design:"Design",research:"Research",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
 const EMPTY="No sparks yet. Add a feature, a bug or anything else for later. In a project's thread, start a message with \"Spark:\" to add one.";
 // Baby and half-grown robots, 32x32 with 8 frames like the others, in the colours, antenna and feet that the full robot will have.
@@ -2140,7 +2152,6 @@ const menuFor=(name,opts,fn,f)=>{const s=pick(name,opts,"",v=>{s.value="";if(v)f
 const MERGE='<svg viewBox="0 0 10 9" width="20" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v2H0zM2 1h2v1H2zM0 3h2v3H0zM2 4h4v1H2zM0 7h2v2H0zM2 7h2v1H2zM4 1h1v7H4zM6 3h3v3H6z"/></svg>';
 const toOne=(ks,go)=>{const off=ks.length>MOST,b=btn("","mark comb",go,"bo");b.disabled=off;b.title=off?"More would not fit in one message to the main chat":`Starts one thread that holds all ${ks.length} sparks`;if(!off)b.innerHTML=MERGE;b.append(el("span",{textContent:off?`Combine takes up to ${MOST}`:"Combine into 1"}));return b};
 // Rebuilds a small group only when it changed, and keeps the focus on the same button.
-const redo=(box,sig,make)=>{sig=JSON.stringify(sig);if(box.dataset.sig===sig)return;const at=box.contains(document.activeElement)&&document.activeElement.dataset.f;box.dataset.sig=sig;box.replaceChildren(...make());if(at)box.querySelector(`[data-f="${CSS.escape(at)}"]`)?.focus({preventScroll:true})};
 const page=()=>{
   const all=waiting(),begun=started().sort((a,b)=>new Date(b.startedAt)-new Date(a.startedAt)).filter((s,n,l)=>!s.group||l.findIndex(x=>isMate(x,s))===n),wait=tab==="wait",words=F.q.trim().toLowerCase(),some=words||F.kind;
   for(const b of tabs.children){b.ariaPressed=String(b.dataset.k===tab);b.lastChild.textContent=(b.dataset.k==="wait"?all:begun).length}
@@ -2174,7 +2185,76 @@ const drawAll=()=>{
   if(!pg.hidden)page();
   if(refocus)(refocus[0].querySelector(`[data-f="${refocus[1]}"]`)||refocus[0].querySelector(".ti,.go"))?.focus({preventScroll:true});
   for(const k of nodes.keys())if(!used.has(k))nodes.delete(k)};
+// What "While you wait" shows of the sparks.
+sparkWork={list:()=>waiting().filter(s=>s.state==="waiting"&&!leaving.has(s.id)).map(s=>({s,name:nameFor(s.project),level:RANKS.indexOf(priorityOf(s)[0]),isBare:!fullText(s)})),
+  urgentThreads:()=>new Set(started().filter(s=>s.priority==="critical").map(s=>s.thread)),lined:()=>sparks().filter(linedUp).length,art:s=>pic(s,0).querySelector("canvas"),start:s=>startOf(s,()=>sparks().find(x=>x.id===s.id)||s),
+  edit:id=>{location.hash="#sparks";view();clear();unpin();editing=id;draw();const f=document.querySelector("#sparks-view .ed form textarea");f?.focus({preventScroll:true});f?.scrollIntoView({block:"center"})}};
 showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);lead(on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
+
+// ---- While you wait: while a usage limit is reached, what only the person can do, one at a time
+// The order: what is urgent first, then what is quickest for the person. Ranks are compared number by number, and the first number says which of these it is:
+// 0 critical, 1 Claude did not get it, 2 failed, 3 waiting for over a day | 4 pick an option, 5 a question or request, 6 a short reply, 7 a long reply or links, 8 a file to try, 9 a thread without a task yet | 10 a spark without details
+{const box=$("meanwhile"),DAY=864e5,SHORT=600,passed=new Set();let now="",open=false,wasFull=null,wake=0,heard="";
+const some=(n,one,many=one+"s")=>`${n} ${n===1?one:many}`,when=d=>+new Date(d)||0,long=d=>{const n=Math.floor((Date.now()-d)/DAY);return n<2?"over a day":n+" days"};
+const chore=(t,critical)=>{
+  const i=t.info||{},k=group(t),at=when(since(t)),is=(rank,why,head,act="Open the thread")=>({id:t.id,key:t.id+snoozeKey(t),t,rank,why,head,act});
+  if(astray(t)){const h=handPhase(t),lost=h==="asleep"||h==="bad";return is([1,at],lost?"not sent to Claude":h==="unsure"?"may not have reached Claude":"Claude hasn't started",lost?"Claude did not get this. Paste it in the thread, and Claude starts after the reset.":"Open the thread to see whether Claude got this.",lost?"Copy and open thread":undefined)}
+  // Nothing can be done before the reset about one that the usage limit itself stopped.
+  if(handing(t)||!["waiting","failed","review"].includes(k)||k==="failed"&&i.isFull)return null;
+  const own=()=>{
+    if(k==="failed")return is([2,when(t.lastActivity)],(t.state==="stopped"?"stopped ":limited(t)?"could not start ":"failed ")+ago(t.lastActivity),i.reason||(limited(t)?"Too many threads are on at once. Release some to make room.":"Open the thread to see what went wrong."));
+    if(unstarted(t))return is([9,-at],"needs a task","Nothing has started here yet. Write what you want done.","Write in the thread");
+    const asked=k==="waiting"||i.todo&&!OFFER.test(i.todo),n=i.options?.length||0,isCard=!!i.question&&k==="waiting",q=isCard?1:sentences(i.text).filter(x=>x.endsWith("?")).length,links=new Set([...(i.sum?.links||[]).map(l=>l.u),...i.prs||[]]).size,size=(i.text||"").length;
+    if(asked){const r=isCard&&n>1?is([4,n,at],`pick one of ${n} options`,i.question,"Answer in the thread"):is([5,q||1,at],q>1?`${q} questions to answer`:q?"one question to answer":"Claude asks for something",isCard?i.question:i.todo||i.need||i.last||"Claude waits for your answer.","Answer in the thread");
+      if(k==="waiting"&&Date.now()-at>DAY)return{...r,rank:[3,at],why:`waiting for ${long(at)}, ${r.why}`};return r}
+    const head=i.sum?.lead||i.last||"Claude has something for you to look at.";
+    if(i.file&&i.file.at===i.lastAt)return is([8,at],"a file to try",head);
+    return links||size>SHORT?is([7,links,size],links?`${some(links,"link")} to check`:"a longer reply to read",head):is([6,at],"a short reply to read",head)};
+  const r=own();return critical.has(t.id)&&r.rank[0]>0?{...r,rank:[0,...r.rank],why:"critical, "+r.why}:r};
+const seed=({s,name,level,isBare})=>{const at=when(s.at),x={id:s.id,key:s.id+s.title+s.text,s,name,isBare};
+  return level===0?{...x,rank:[0,isBare?10:4,at],why:isBare?"critical spark without details":"critical spark, not started",head:s.title}:isBare&&level<3?{...x,rank:[10,level,at],why:PRI_WORD[level]+" priority",head:s.title}:null};
+const PRI_WORD=["critical","high","normal"];
+const sorted=list=>list.sort((a,b)=>{for(let n=0;n<Math.max(a.rank.length,b.rank.length);n++){const d=(a.rank[n]||0)-(b.rank[n]||0);if(d)return d}return 0});
+const isUrgent=x=>x.rank[0]<4,isExtra=x=>x.rank[0]===10;
+const chores=()=>{const critical=sparkWork.urgentThreads();return sorted([...projects.flatMap(p=>p.threads).map(t=>chore(t,critical)),...sparkWork.list().map(seed)].filter(Boolean))};
+const act=(text,f,fn,cls="mwb")=>{const b=el("button",{type:"button",className:cls,textContent:text});b.dataset.f=f;b.addEventListener("click",fn);return b};
+const link=(x,cls,text)=>{const a=el("a",{className:cls,href:linkTo(x.t),target:"_blank",rel:"noopener",textContent:text});a.dataset.f=cls+(cls==="mwt"?x.id:"");if(x.act==="Copy and open thread")a.addEventListener("click",()=>pasteHand(x.t));return a};
+const whyOf=x=>{const w=isUrgent(x)?"Urgent: "+x.why:x.why;return w[0].toUpperCase()+w.slice(1)};
+const deck=(x,list)=>{
+  const need=list.filter(y=>!isExtra(y)),own=isExtra(x)?list.filter(isExtra):need,n=own.indexOf(x)+1,count=isExtra(x)?`${n} of ${some(own.length,"spark")} that could use details`:own.length===1?"1 thing needs you":`${n} of ${own.length} that need you`;
+  const next=()=>{passed.add(x.key);if(list.every(y=>passed.has(y.key)))passed.clear();now="";drawWait(true);heard=box.querySelector(".mwn")?.textContent+". "+box.querySelector("h3")?.textContent;tell()};
+  const first=x.t?link(x,"mwb main",x.act):x.isBare?act("Add details","edit",()=>sparkWork.edit(x.id),"mwb main"):sparkWork.start(x.s);
+  if(x.t)first.ariaLabel=x.act+": "+x.t.title;else if(x.isBare)first.ariaLabel="Add details: "+x.s.title;
+  const mark=x.t&&group(x.t)==="review"&&x.t.info?.lastAt&&act("Mark reviewed","done",()=>{mine.add(x.t.id);reviewed={...reviewed,[x.t.id]:x.t.info.lastAt};save();draw()});if(mark)mark.ariaLabel="Mark reviewed: "+x.t.title;
+  return el("div",{className:"mwdeck"},x.t?portrait(x.t.id):sparkWork.art(x.s),el("div",{},el("p",{className:"mwn"},el("span",{textContent:count}),el("b",{textContent:whyOf(x)})),el("h3",{textContent:x.head}),
+    el("p",{},...x.t?[el("span",{textContent:x.t.title+" "}),toProject(x.t.p.id,x.t.p.name)]:[toProject(x.s.project,x.name)]),
+    el("div",{className:"mwacts"},first,mark,list.length>1&&act("Next one","next",next),list.length>1&&all(list))))};
+const all=list=>{const b=act(open?"Hide the list":`Show all ${list.length}`,"all",()=>{open=!open;drawWait(true)});b.ariaExpanded=String(open);return b};
+const rows=(list,x)=>el("ol",{className:"mwall",ariaLabel:"In this order"},...list.map(y=>{const li=el("li",{},y.t?link(y,"mwt",y.t.title):act(y.s.title,"mwt"+y.id,()=>sparkWork.edit(y.id),"mwt"),el("span",{textContent:whyOf(y)}),el("span",{textContent:y.t?y.t.p.name:y.name}));if(y===x)li.ariaCurrent="true";return li}));
+// Nothing needs the person: say what goes on by itself.
+const rest=()=>{const every=projects.flatMap(p=>p.threads),n=every.filter(paused).length,h=every.filter(t=>handing(t)&&!paused(t)&&handPhase(t)==="sent"&&t.state!=="working").length+sparkWork.lined(),what=[n&&some(n,"paused thread"),h&&`${h} lined up`].filter(Boolean).join(" and ");
+  return el("div",{className:"mwdeck"},el("div",{},el("h3",{textContent:"Nothing needs you now."}),el("p",{textContent:what?`${what} ${n+h===1?"goes":"go"} on ${startsAt()}.`:"You can write in threads and line up sparks now. Claude keeps them until the reset."})))};
+const said=el("p",{className:"sr"});said.setAttribute("role","status");const tell=()=>{said.textContent=heard};
+const top=el("div",{className:"mwbar"}),body=el("div"),lower=el("div");box.append(top,body,lower,said);box.tabIndex=-1;
+// Claude is back: one message, with the sound of something to review.
+const back=paused=>{const a=more.alerts;if(!a.on)return;const close=el("button",{type:"button",className:"text",textContent:"Close",ariaLabel:"Close message about the usage limit"}),n=el("div",{className:"toast sp"},el("p",{textContent:"Claude is back."+(paused?` ${some(paused,"paused thread")} ${paused===1?"goes":"go"} on in a few minutes.`:"")}),close);
+  n.style.setProperty("--c","var(--work)");close.addEventListener("click",()=>n.remove());$("toasts").append(n);fade(n,close);if(TUNES[a.sound.review]&&!hush())play(a.sound.review)};
+// "sure" draws the next one even while the panel is in use. Otherwise what is shown stays while it is pointed at or focused.
+drawWait=sure=>{
+  if(!projects||!moreRead||!loaded)return;
+  const till=fullTill(),stopped=projects.flatMap(p=>p.threads).filter(paused).length;
+  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||(readings.at(-1)?.ms||0)>wasFull.ms))back(wasFull.stopped);
+  wasFull=till?{till,ms:readings.at(-1)?.ms||0,stopped}:null;
+  clearTimeout(wake);if(till&&till-Date.now()<DAY)wake=setTimeout(draw,till-Date.now()+500);
+  box.hidden=!till;if(!till){passed.clear();now="";open=false;return}
+  const span=fullNow().some(l=>l.name==="weekly"&&l.at===till)||till-Date.now()>18e6?7*DAY:18e6,part=Math.round(100*Math.max(0,Math.min(1,1-(till-Date.now())/span)));
+  redo(top,[till,part,inside(till)],()=>[el("i",{ariaHidden:"true",style:`width:${part}%`}),el("p",{},el("span",{textContent:`Claude is back ${/^\d/.test(until(till))?"at ":""}${until(till)}`}),el("span",{textContent:"in "+inside(till)}))]);
+  const had=box.contains(document.activeElement),list=chores(),busy=!sure&&(points.matches&&box.matches(":hover")||!!box.querySelector(":focus-visible")),x=busy&&list.find(y=>y.id===now)||list.find(y=>!passed.has(y.key))||list[0];now=x?.id||"";if(list.length<2)open=false;
+  const sig=y=>[y.key,y.rank[0],whyOf(y),y.head,y.act,y.t?.title,y.name];
+  redo(body,x?[sig(x),list.indexOf(x),list.length,list.filter(isExtra).length,open,startsAt(),x.t?[actOf(x.t.id),group(x.t)]:awake(x.s.project)]:["none",rest().textContent],()=>[x?deck(x,list):rest()]);
+  redo(lower,open?list.map(sig).concat(now):[],()=>open?[rows(list,x)]:[]);
+  // The button that was pressed can be gone with what it was about.
+  if(had&&document.activeElement===document.body)(box.querySelector(".mwacts :is(a,button)")||box).focus({preventScroll:true})}}
 
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
