@@ -59,6 +59,8 @@ const LIMIT_CODE = 'init_container_limit'
 // How long a report that a machine is on is believed, and how old a refusal can be to still tell the count.
 const COUNT_FOR_MS = 15 * 60_000
 const REFUSED_FOR_MS = 5 * 60_000
+// Proof that more machines work together takes newer reports, because one that stopped since would count too.
+const PROOF_FOR_MS = 7 * 60_000
 // Waits before each try to start a stopped thread, in minutes: while it looks full, and while there seems to be room. The
 // page has the same numbers. After 12 hours it is left to the person.
 const FULL_GAPS = [5, 10, 20, 40, 60]
@@ -76,6 +78,7 @@ export const NUDGE = "Control Center: there may be room again, so this thread ca
 let seen: { threads: Rec[]; sessions: Map<string, string>; archived: Set<string>; machines: Rec } = { threads: [], sessions: new Map(), archived: new Set(), machines: {} }
 let lastReport: Rec[] = []
 let lineAt = 0
+const CHAT_READ = { limit: 15, cursor: 'newest_first:' }
 let isJustStarted = false
 // How long to wait for Claude here to take a handoff. One that is busy takes it after its turn.
 const TAKE_MS = 5_000
@@ -137,6 +140,9 @@ export function newest(messages: Rec[], began = ''): Rec {
     } else if (card.kind === 'error') {
       // Such as Claude's limit for tasks at the same time, which leaves the thread's state at working.
       out.error ??= { at, code: str(card.code), text: clip(str(card.text), 300) }
+    } else if (card.kind === undefined && body.startsWith(NUDGE.slice(0, 40))) {
+      // The plugin's own message to go on. Something happened, but Claude said nothing.
+      out.event ??= { at, text: '' }
     } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
       out.reply ??= { at, text: clip(body, 3000) }
       const code = began ? null : /\bSpark [0-9a-z]{6}(?=\W*$)/.exec(body)
@@ -345,11 +351,11 @@ async function sendHandoffs($: EngineInterface, savedAt: string, handoffs: Rec):
 }
 
 // Threads of every project share the document, so a refused write may only mean that another card was answered.
-async function claim($: EngineInterface, path: string, id: string, at: string): Promise<boolean> {
+async function claim($: EngineInterface, path: string, id: string, at: string, more: Rec = {}): Promise<boolean> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const { head, data } = await readDoc($, path)
     if (typeof head.version !== 'number' || head.exists !== true || obj(data[id]).at === at) return false
-    const ops = [{ op: 'merge', path, data: { [id]: { at, state: 'claimed', by: ownThread } }, ifVersion: head.version }]
+    const ops = [{ op: 'merge', path, data: { [id]: { at, state: 'claimed', by: ownThread, ...more } }, ifVersion: head.version }]
     if (await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops }).then(() => true, () => false)) return true
   }
   return false
@@ -374,7 +380,7 @@ export async function sendReleases($: EngineInterface, savedAt: string, wants: R
     if (!at || want.project !== projectId || !session) continue
     const isOwn = id === ownThread && to === 'off'
     if (isOwn && age < OTHERS_FIRST_MS) continue
-    if (!(await claim($, 'sync/released', id, at))) continue
+    if (!(await claim($, 'sync/released', id, at, { to }))) continue
     const answer = (state: string): Promise<void> => merge($, 'sync/released', async () => ({ [id]: { at, state, to, by: ownThread } })).catch(() => undefined)
     // Nothing runs here once its own machine is off, so that answer goes first.
     if (isOwn) await answer('done')
@@ -417,9 +423,9 @@ export function learn(old: Limit, { kind, on, at }: { kind: 'worked' | 'refused'
 }
 
 // The machines that are on in all projects, main chats included, by what each project last reported.
-async function countOn($: EngineInterface): Promise<number> {
+export async function countOn($: EngineInterface, forMs = COUNT_FOR_MS): Promise<number> {
   const now = await $.clock.now()
-  const isOn = (at: unknown): boolean => now - Date.parse(str(at)) <= COUNT_FOR_MS
+  const isOn = (at: unknown): boolean => now - Date.parse(str(at)) <= forMs
   let on = 0
   let cursor = ''
   for (let page = 0; page < 5; page++) {
@@ -445,16 +451,17 @@ export async function lookAtLimit($: EngineInterface): Promise<void> {
   const at = new Date(now).toISOString()
   const live = new Set(seen.threads.filter(t => t.resolved !== true && !seen.archived.has(str(t.id))).map(t => str(t.id)))
   const stopped = new Map(lastReport.filter(r => live.has(str(r.id)) && stoppedAt(r)).map(r => [str(r.id), stoppedAt(r)]))
-  const chat = await call($, 'hearthbot', 'read_project_chat', { limit: 15, cursor: 'newest_first:' }).then(x => parseJson(x.join('\n')).messages, () => undefined)
-  if (Array.isArray(chat) && stoppedAt(newest(chat.map(obj)))) stopped.set(projectId, stoppedAt(newest(chat.map(obj))))
+  const chat = await call($, 'hearthbot', 'read_project_chat', CHAT_READ).then(x => parseJson(x.join('\n')).messages, () => undefined)
+  const main = Array.isArray(chat) ? newest(chat.map(obj)) : undefined
+  if (main && stoppedAt(main)) stopped.set(projectId, stoppedAt(main))
   const last = [...stopped.values()].sort().at(-1) ?? ''
   const known = (await readDoc($, 'sync/limit')).data
   const isRefused = last > str(known.seen) && now - Date.parse(last) <= REFUSED_FOR_MS
   if (isRefused || isJustStarted) {
-    const on = await countOn($)
+    const [on, proven] = [await countOn($), isJustStarted ? await countOn($, PROOF_FOR_MS) : 0]
     await merge($, 'sync/limit', async () => {
       let limit = limitOf((await readDoc($, 'sync/limit')).data)
-      if (isJustStarted) limit = learn(limit, { kind: 'worked', on, at })
+      if (isJustStarted) limit = learn(limit, { kind: 'worked', on: proven, at })
       if (isRefused) limit = learn(limit, { kind: 'refused', on, at })
       return { ...limit, ...(isRefused ? { seen: last } : {}) }
     })
@@ -462,11 +469,19 @@ export async function lookAtLimit($: EngineInterface): Promise<void> {
   }
   const line = (await readDoc($, 'sync/queue')).data
   const change: Rec = {}
-  for (const [id, since] of stopped) if (!line[id] && now - Date.parse(since) < GIVE_UP_MS) change[id] = { since, tries: 0, project: projectId }
+  for (const [id, since] of stopped) {
+    const old = obj(line[id])
+    const from = Date.parse(str(old.since))
+    const asked = str(obj((id === projectId ? main : lastReport.find(r => r.id === id))?.ask).at)
+    // Sent again after the line gave up: it starts anew. Sent again before that: it keeps its place, and the waits start over.
+    if (!(Date.parse(since) - from < GIVE_UP_MS)) {
+      if (now - Date.parse(since) < GIVE_UP_MS) change[id] = { since, tries: 0, project: projectId, ...(old.triedAt ? { triedAt: { __delete__: true } } : {}) }
+    } else if (Date.parse(asked) > Math.max(from, Date.parse(str(old.triedAt)) || 0)) change[id] = { tries: 0, triedAt: asked }
+  }
   for (const [id, value] of Object.entries(line)) {
     // A thread that was just nudged shows the nudge before it shows whether it started.
     const isTrying = now - Date.parse(str(obj(value).triedAt)) < 2 * 60_000 && (live.has(id) || id === projectId)
-    if (obj(value).project === projectId && !stopped.has(id) && !isTrying) change[id] = { __delete__: true }
+    if (obj(value).project === projectId && !stopped.has(id) && !isTrying && (id !== projectId || main)) change[id] = { __delete__: true }
   }
   if (Object.keys(change).length) await merge($, 'sync/queue', async () => change)
 }
@@ -485,16 +500,24 @@ export async function workQueue($: EngineInterface): Promise<void> {
   const at = new Date(now).toISOString()
   const save = async (change: Rec, ifVersion: unknown): Promise<boolean> => call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path: 'sync/queue', data: change, ifVersion }] }).then(() => true, () => false)
   if (!(await save({ _awake: { [projectId]: at } }, head.version))) return
+  // A card moved into or out of Resolved on the page may not have changed in Claude yet.
+  const moves = obj((await readDoc($, 'sync/request')).data.moves)
+  if (waits.every(([id]) => obj(moves[id]).resolved === true)) return
   const { refused } = limitOf((await readDoc($, 'sync/limit')).data)
   const on = await countOn($)
+  // The last report can be hours old, and a thread may have been reopened since.
+  const latestList = await listThreads($)
+  seen = { ...latestList, machines: seen.machines }
   const isFull = refused > 0 && on >= refused
   // One step a minute in the whole account: an archived thread or a nudge.
+  let hasStep = false
   const step = async (change: Rec): Promise<boolean> => {
     const latest = await readDoc($, 'sync/queue')
-    if (now - Date.parse(str(latest.data._last)) < LINE_MS || Object.keys(change).some(id => !latest.data[id])) return false
-    return save({ _last: at, ...change }, latest.head.version)
+    if (!hasStep && now - Date.parse(str(latest.data._last)) < LINE_MS || Object.keys(change).some(id => !latest.data[id])) return false
+    hasStep = await save({ _last: at, ...change }, latest.head.version)
+    return hasStep
   }
-  const rested = isFull ? resting(now) : []
+  const rested = isFull ? resting(now).filter(t => obj(moves[str(t.id)]).resolved !== false) : []
   if (rested.length) {
     if (!(await step({})) || (await makeRoom($, rested, at))) return
   }
@@ -503,9 +526,18 @@ export async function workQueue($: EngineInterface): Promise<void> {
     const tries = Number(w.tries) || 0
     return now - Date.parse(str(w.triedAt) || str(w.since)) >= (gaps[Math.min(tries, gaps.length - 1)] ?? 0) * 60_000
   }
-  const first = waits.find(([id, w]) => id !== ownThread && isDue(w) && (w.project === projectId || now - Date.parse(str(awake[str(w.project)])) < LINE_AWAKE_MS))
+  const first = waits.find(([id, w]) => id !== ownThread && obj(moves[id]).resolved !== true && isDue(w) && (w.project === projectId || now - Date.parse(str(awake[str(w.project)])) < LINE_AWAKE_MS))
   if (!first || first[1].project !== projectId) return
   const [id, wait] = first
+  // It may have gone on by itself, or been resolved, since the last report.
+  const isMain = id === projectId
+  const read = await call($, 'hearthbot', isMain ? 'read_project_chat' : 'read_thread', isMain ? CHAT_READ : { thread_id: id, limit: 30 })
+  const messages = parseJson(read.join('\n')).messages
+  const thread = seen.threads.find(t => t.id === id)
+  if (!isMain && (!thread || thread.resolved === true || seen.archived.has(id)) || !stoppedAt(newest(Array.isArray(messages) ? messages.map(obj) : []))) {
+    await merge($, 'sync/queue', async () => ({ [id]: { __delete__: true } }))
+    return
+  }
   if (!(await step({ [id]: { triedAt: at, tries: (Number(wait.tries) || 0) + 1 } }))) return
   if (id === projectId) await call($, 'hearthbot', 'message_coordinator', { text: NUDGE })
   else await call($, 'hearthbot', 'message_thread', { thread_id: id, text: NUDGE })
@@ -639,7 +671,7 @@ async function projectName($: EngineInterface, id: string): Promise<string> {
   return ''
 }
 
-export async function report($: EngineInterface): Promise<string> {
+async function listThreads($: EngineInterface): Promise<{ threads: Rec[]; sessions: Map<string, string>; archived: Set<string> }> {
   const threads: Rec[] = []
   const sessions = new Map<string, string>()
   const archived = new Set<string>()
@@ -654,6 +686,11 @@ export async function report($: EngineInterface): Promise<string> {
     cursor = str(data.next_cursor)
     if (!cursor) break
   }
+  return { threads, sessions, archived }
+}
+
+export async function report($: EngineInterface): Promise<string> {
+  const { threads, sessions, archived } = await listThreads($)
   await findOwn($, sessions, threads).catch(() => undefined)
   // A thread id starts with its project's id: cmsg_<24 characters><message>.
   const key = /^cmsg_(\w{24})/.exec(str(threads[0]?.id))?.[1]

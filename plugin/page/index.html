@@ -286,7 +286,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <div><div id="kinds" role="group" aria-label="Show"></div><div id="shelves"></div></div></div></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div>
 <dialog id="alerts" aria-labelledby="alh"><h2 id="alh">Alerts</h2><p id="heard" class="meta"></p><form method="dialog" id="alf"></form></dialog>
-<dialog id="using" aria-labelledby="ush"><h2 id="ush">What's using the room</h2><div id="usb"></div><form method="dialog"><div class="ends"><button id="usd">Done</button></div></form></dialog>
+<dialog id="using" aria-labelledby="ush"><h2 id="ush">What's using the room</h2><div id="usb"></div><p id="uss" class="sr" role="status"></p><form method="dialog"><div class="ends"><button id="usd">Done</button></div></form></dialog>
 <dialog id="theme" aria-labelledby="thh"><h2 id="thh">Theme</h2><h3 id="thb">Brightness</h3><div id="thm" role="group" aria-labelledby="thb"></div><h3 id="tha">Accent colour</h3><div id="thc" role="group" aria-labelledby="tha"></div><label id="own"><input type="color" id="thi">Pick your own colour</label><p class="meta">The header and buttons use deep shades of it so their text stays readable. Status and project colours stay the same.</p><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
@@ -634,7 +634,7 @@ const limited=t=>!t.resolved&&!!t.info?.limitAt;
 // Claude's limit on machines that are on at once. The plugin learns it and tries stopped threads again; it has the same waits.
 const ROOM_FROM="0.33.0",FULL_GAPS=[5,10,20,40,60],ROOM_GAPS=[0,2,5,10,20,30],GIVE_UP=432e5,LET_WAIT=6e4;
 let limit={},inQueue={},released={};const letting=new Map();// thread id to what was asked for it here: {at, to, sure}
-const lined=()=>Object.entries(inQueue).filter(([id,q])=>id[0]!=="_"&&q?.since&&Date.now()-new Date(q.since)<GIVE_UP&&(!id.startsWith("cmsg_")||(projects||[]).some(p=>p.threads.some(t=>t.id===id&&!t.resolved)))).sort((a,b)=>new Date(a[1].since)-new Date(b[1].since));
+const lined=()=>Object.entries(inQueue).filter(([id,q])=>id[0]!=="_"&&q?.since&&Date.now()-new Date(q.since)<GIVE_UP&&(!id.startsWith("cmsg_")||(projects||[]).some(p=>p.threads.some(t=>t.id===id&&group(t)!=="resolved")))).sort((a,b)=>new Date(a[1].since)-new Date(b[1].since));
 // Such a thread needs nothing from the person while a thread of its project is awake to try again. The plugin notes it a moment after the refusal.
 const inLine=t=>limited(t)&&awake(t.p.id,ROOM_FROM)&&(inQueue[t.id]?Date.now()-new Date(inQueue[t.id].since)<GIVE_UP:Date.now()-new Date(t.info.limitAt)<12e4);
 const chatOn=p=>p.chat?.on===true&&fresh(p.chat.at);
@@ -1297,7 +1297,7 @@ const LEAST=["resolved","idle","snoozed","failed","review","waiting","working"];
 const useRow=(t,isOff)=>{
   const k=group(t),phase=letPhase(t.id),asked=letting.get(t.id),mine=asked&&(asked.to==="on")===isOff,can=awake(t.p.id,ROOM_FROM),label=isOff?"Bring back":"Release",busy=!isOff&&(t.state==="working"&&!limited(t)||mine&&phase==="busy");
   const btn=(text,f,fn)=>{const b=el("button",{type:"button",className:"quiet mark",textContent:text,ariaLabel:`${text}: ${t.title}`});b.dataset.f=f+t.id;b.addEventListener("click",fn);return b};
-  const note=mine&&{ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase];
+  const note=mine&&{ask:isOff?"Bringing it back…":"Releasing…",none:`Nobody in ${t.p.name} answered. Try again.`,failed:"Claude refused. Try again.",busy:"It started working just now."}[phase]||!asked&&isOff&&released[t.id].state==="failed"&&"Claude refused to bring it back.";
   const li=el("li",{},el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · ${isOff?released[t.id].by==="line"?"archived by itself to make room":"released":S.find(s=>s[0]===k)[3]} · ${ago(isOff?released[t.id].at:t.lastActivity)}`}),note&&el("p",{className:"note",textContent:note})));
   if(mine&&phase==="ask")return li;
   if(!can)li.append(el("p",{textContent:`Needs an awake thread in ${t.p.name}`}));
@@ -1307,7 +1307,8 @@ const useRow=(t,isOff)=>{
 const drawRoom=()=>{
   const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;if(b.lastChild.textContent!==text)b.lastChild.textContent=text;b.title="What's using the room";b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
   if(!$("using").open)return;
-  const every=projects.flatMap(p=>p.threads),off=every.filter(t=>released[t.id]?.state==="done"&&released[t.id].to==="off"&&machineOf(t)==="off"&&Date.now()-new Date(released[t.id].at)<864e5).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
+  const heard=[...letting.keys()].map(id=>[id,letPhase(id)]).at(-1),about=heard&&projects.flatMap(p=>p.threads).find(t=>t.id===heard[0]);if(about){const back=letting.get(about.id).to==="on",tell=`${about.title}: ${{ask:back?"bringing it back":"releasing",done:back?"brought back":"released",busy:"it started working just now",failed:"Claude refused",none:"nobody answered"}[heard[1]]}`;if($("uss").textContent!==tell)$("uss").textContent=tell}
+  const every=projects.flatMap(p=>p.threads),off=every.filter(t=>released[t.id]&&(released[t.id].state==="done")===(released[t.id].to==="off")&&machineOf(t)==="off"&&Date.now()-new Date(released[t.id].at)<864e5).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
     on=every.filter(t=>machineOf(t)==="on"&&!off.includes(t)).sort((a,b)=>LEAST.indexOf(group(a))-LEAST.indexOf(group(b))||new Date(a.lastActivity)-new Date(b.lastActivity)),
     chats=projects.filter(chatOn),list=(name,items)=>items.length?[el("h3",{textContent:name}),el("ul",{},...items)]:[];
   const body=[el("p",{className:"meta",textContent:text[0].toUpperCase()+text.slice(1)+". Claude limits how many cloud machines can be on at once, and doesn't say the number, so this is an estimate."+(r.max?` It last refused one with ${r.max} on.`:limit.worked?` The most seen on together is ${limit.worked}.`:"")}),
