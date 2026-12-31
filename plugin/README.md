@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.35.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.41.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -204,9 +204,30 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 - **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
+## Model and effort
+
+Each spark starts its thread at one of four levels:
+
+| Level | For | Model and effort |
+| --- | --- | --- |
+| Quick | Look something up | Haiku, medium |
+| Light | Small, clear jobs | Sonnet, medium |
+| Standard | Most work | The project's usual |
+| Deep | Hard or risky work | Opus, high |
+
+- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. A dashed border means that the level is suggested.
+- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs and Deep for risky ones. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
+- **Change levels**, at the bottom of the list, sets the model and effort of each level.
+- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none.
+- **A thread that already runs** shows its model and effort on its card. Pick another there and the thread's own plugin changes it, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it.
+
+What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 5.6 per token ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Claude does not publish how plan limits weigh each model, only that the model and the effort count ([usage limits](https://support.claude.com/en/articles/11647753-understanding-usage-limits)).
+
+Changing the model of a long thread first costs tokens, because the new model reads the whole thread again. Changing only the effort does not on recent models ([prompt caching](https://code.claude.com/docs/en/prompt-caching)).
+
 ## Resource use
 
-As of plugin 0.35.0, for one thread:
+As of plugin 0.41.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -218,9 +239,13 @@ As of plugin 0.35.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 360 KB, once per new page version |
+| Page update | About 380 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
+
+### Levels and tokens
+
+Suggesting, showing and changing a level uses no tokens. A spark that starts at another level than Standard adds about 40 tokens to the message for the main chat.
 
 ### Sparks and tokens
 
@@ -251,14 +276,15 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, how full its context is, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
+- For each open thread: title, state, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended.
 - The size of each project's main chat, when it last answered and whether its model changed since.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
-- Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
+- Your sparks: title, text, project, where each came from, priority, level, the thread it became, and which ones share a thread.
+- The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
 ## What it changes
@@ -266,6 +292,8 @@ Everything goes to your own page's database.
 When you rename a thread on the page, the plugin in that thread gives it the new name in Claude. Claude refuses this for a thread you named yourself in Claude. The page then shows that the new name applies only there.
 
 When you move a card into or out of Resolved, the plugin in that thread resolves or reopens it in Claude. This is the only status Claude lets a thread change. Other moves show only on the page. If the thread is no longer running, the page says that the move applies only there.
+
+When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
 
 When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
@@ -277,4 +305,4 @@ When you press Release or Bring back, the plugin in one of that project's thread
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn.
-- When you press Start or Sync now, rename a thread, move a card, hand one to Claude or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
+- When you press Start or Sync now, rename a thread, change its model, move a card, hand one to Claude or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
