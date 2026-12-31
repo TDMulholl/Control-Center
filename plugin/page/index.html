@@ -184,7 +184,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 #sparks-view [hidden]{display:none!important}#sparks-view{padding-top:10px}
 .bar1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g5);border-bottom:4px solid var(--c);padding-bottom:var(--g2)}.back{color:inherit;display:inline-flex;align-items:center;min-height:var(--ctl);margin-left:auto}
 .tabs{display:flex;gap:var(--g5)}.tab{background:none;color:var(--dim);border:0;border-radius:var(--r1);padding:0;font-size:var(--f4);display:flex;align-items:center;gap:var(--g2);min-height:44px}.tab em{font-style:normal;font-weight:800}.tab[aria-pressed=true]{color:var(--ink);font-weight:800}.tab:hover{color:var(--ink)}
-.ctl,.opt{display:flex;align-items:center;gap:var(--g2)}.ctl{flex:1 1 420px;justify-content:flex-end}.ctl input{flex:0 1 220px;font-size:var(--f2)}.fb{display:none}.ctl .mark,.bulk .mark,.mkr .mark{margin:0;width:auto}.ctl .set{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}:is(.opt,.seg,.chips) [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl,.opt{display:flex;align-items:center;gap:var(--g2)}.ctl{flex:1 1 420px;justify-content:flex-end}.ctl input{flex:0 1 220px;font-size:var(--f2)}.fb{display:none}.ctl .mark,.bulk .mark,.mkr .mark{margin:0;width:auto}.ctl .set{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}:is(.opt,.chips) [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--g2);padding-top:var(--g3)}.pchip{display:flex;align-items:center;gap:var(--g2);padding:0 12px 0 5px;font-size:var(--f2)}.pchip:first-child{padding:0 12px}.pchip em{font-style:normal;font-weight:800}.pf{display:grid;place-items:center;flex:none;width:26px;height:26px;color:#fff;border-radius:var(--r1)}.pf svg{width:20px;height:20px}
 .bulk{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);padding:10px 12px;margin-top:var(--g3);background:var(--hover);border-radius:var(--r2);font-size:var(--f2)}.bulk b{flex:1 1 140px}.ck{flex:none;width:24px;height:24px;min-height:0;margin:14px 0 0;accent-color:var(--spark)}
 /* A box for each project. Boxes in a row start level, and the next row starts under the tallest. */
@@ -203,7 +203,19 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 /* The list of levels opens around the button, with the current level on the button itself. */
 #levels{position:absolute;z-index:6;display:grid;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);box-shadow:0 10px 28px #0009;max-height:calc(100dvh - 16px);overflow:hidden auto}#levels .lv{border-color:transparent;border-radius:0}#levels .lv:not(.critical):is(:hover,:focus-visible){background:var(--hover)}#levels :focus-visible{outline-offset:-3px}#levels .critical:focus-visible{outline-color:var(--bg)}
 #levels [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--ink);border-radius:var(--r2)}#levels .lv span:not(.bars){width:56px}#levels em{font-style:normal;font-weight:400;color:var(--dim)}#levels .critical em{color:inherit}#levels .none{padding:0 10px;font-weight:400;color:var(--ink);border-top-color:var(--line)}
-.ed .mk{display:grid;gap:var(--g2);width:100%}.mkr{display:flex;flex-wrap:wrap;gap:var(--g2)}.mkr .mark{flex:1 1 150px}.mkr .sk{flex:1 1 150px;font-size:var(--f2)}.end{display:flex;gap:var(--g2)}.seg{display:flex;flex:1 0 100%}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:0 10px;font-size:var(--f2)}.seg button:first-child{border-radius:var(--r2) 0 0 var(--r2);margin:0}.seg button:last-child{border-radius:0 var(--r2) var(--r2) 0}
+.ed .mk{display:grid;gap:var(--g2);width:100%}.mkr{display:flex;flex-wrap:wrap;gap:var(--g2)}.mkr .mark{flex:1 1 150px}.mkr .sk{flex:1 1 150px;font-size:var(--f2)}.end{display:flex;gap:var(--g2)}
+.cat-i{display:inline-flex;flex:none}.kd:has(.cat-i){display:inline-flex;align-items:center;gap:5px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g2)}.mkr .cats{flex:1 0 100%}.cat{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:var(--f2);font-weight:600}.cats [aria-pressed=true]{background:color-mix(in srgb,var(--spark) 18%,var(--bg));color:var(--ink);border:2px solid var(--spark)}.cats .guess{border-style:dashed}.cats [aria-pressed=true] .cat-i{color:var(--spark)}
+@container (max-width:380px){.cats{grid-template-columns:1fr 1fr}}
+/* The spark added last: its baby robot, and what it says is open for changes. */
+.wrap{overflow:clip;max-width:520px;margin:var(--g1) var(--g3) var(--g2)}.hush::placeholder{color:transparent}
+.pin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--g3);align-items:start;padding:0 2px 2px 0}.art{padding-top:6px}.talk{position:relative;display:grid;gap:var(--g2);padding:var(--g2);background:var(--hover);border:1px solid var(--spark);border-radius:var(--r2);transform-origin:0 34px}.talk::before{content:"";position:absolute;left:-7px;top:28px;width:12px;height:12px;background:var(--hover);border:solid var(--spark);border-width:0 0 1px 1px;transform:rotate(45deg)}
+#sparks-view .talk textarea{border:0;background:none;font-weight:600;padding:7px 4px;min-height:var(--ctl);max-height:40vh;resize:none;overflow:auto}.why{margin:0;font-size:var(--f1);color:var(--dim)}
+.talk .cats{display:flex;gap:6px}.talk .cat{flex:0 0 42px;overflow:hidden;padding:0}.talk .cat>span:last-child{display:none}.talk .cat[aria-pressed=true]{flex:0 1 auto;padding:0 12px}.talk .cat[aria-pressed=true]>span:last-child{display:inline}
+.pend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.both{display:contents}.pend>button{font-size:var(--f2)}.pin .mark{margin:0;width:auto}.pin .start{background:none;color:var(--ink);border:1px solid var(--idle)}.pin .hoff{padding:0 9px}.col .pin .kdots{display:flex;width:44px;padding:0}.pend .pri{width:122px}
+.rest{display:grid;grid-template-columns:1fr 1fr;gap:var(--g2)}.rest>*{min-width:0;font-size:var(--f2)}.rest :is(select,input){width:100%}.rest button{justify-self:start}
+.landed{animation:land 1.6s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--spark) 30%,var(--bg))}}@media(prefers-reduced-motion:reduce){.landed{animation:none}}
+@container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.pri){padding-inline:6px}.pend .hoff svg{display:none}.pend .pri{flex:1 1 120px}.rest{grid-template-columns:1fr}}
 .stt::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}.leap{position:fixed;left:0;top:0;z-index:8;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform-origin:0 0}
 .toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.sp p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
 /* The title opens the same details, so a narrow column can go without the "..." button. */
@@ -237,7 +249,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
 <details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details>
 <div id="board"></div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.14</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.15</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
 <dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
@@ -258,7 +270,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
 // "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
-// "sparks/<id>" = {title, text, kind:"feature"|"bug"|"other", project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
+// "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone}} (0.8)
 // "sync/request" also has handoffs:{thread id:{at, project, note}}: cards moved to Claude Handoff that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, triedAt, sentAt}} (0.20)
@@ -608,7 +620,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.22.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.23.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1471,14 +1483,25 @@ const alike=x=>String(x||"").replace(/\s+/g," ").trim().toLowerCase();
 const sinceStart=(s,t)=>new Date(t.lastActivity)>=new Date(s.startedAt)-3e5;
 const sparkThread=(s,list,taken=new Set())=>{const free=list.filter(t=>!taken.has(t.id)),code="Spark "+sparkCode(s);
   return(free.find(t=>(t.words||"").includes(code))||free.filter(t=>sinceStart(s,t)&&alike(t.title)===alike(s.title)&&!(s.twins||[]).includes(t.id)).sort((a,b)=>new Date(a.lastActivity)-new Date(b.lastActivity))[0])?.id||""};
+// A spark's category, guessed from its title by its first matching line here, so it uses no tokens. "Fix" and "add" say little on their own, so they come late.
+const GUESSES=[
+  ["bug",/\b(bugs?|broken|crash\w*|errors?|wrong|stuck|fails to|doesn'?t|does not|isn'?t|won'?t|can'?t|not (?:working|showing|loading|saving)|stopped)\b/i],
+  ["research",/^(?:please |can you )?(assess\w*|investigat\w*|research\w*|explor\w*|compar\w*|analy[sz]\w*|audit|review|find out|look into|check|test|suggest\w*|consider|plan|write|document|summari[sz]e|assemble|do an? (?:assessment|review|audit))\b/i],
+  ["design",/\b(re-?design\w*|designs?|layout|look and feel|looks?|style\w*|themes?|thematic|colou?rs?|icons?|borders?|fonts?|spacing|condense|compact|tidy|clean up|align\w*|bigger|smaller|taller|wider|left side|right side|top of (?:the )?(?:screen|page)|switch .+ and|animations?|mock-?ups?)\b/i],
+  ["research",/\b(assessment|optimi[sz]ation|guide|how-to|readme|investigation)\b/i],
+  ["bug",/^fix\b/i],
+  ["feature",/\b(add|let|allow|able to|ability|functionality|feature|support|show|pick|move|make sure|should|way to|button|filter|counter|custom\w*|auto\w*|when|if|new|clear|share|sound|warn\w*|remind\w*|open|give|sync|export)\b/i]];
+const guessKind=text=>{const line=String(text).split("\n")[0].replaceAll("’","'");for(const[k,r]of GUESSES){const m=r.exec(line);if(m)return[k,(m[1]||m[0]).toLowerCase()]}return["other",""]};
+// The category and the word that gave it. A guess is never saved, so it also covers older sparks. "other" without kindBy means that nobody chose.
+const kindOf=s=>s.kind!=="other"||s.kindBy==="hand"?[s.kind,""]:guessKind(s.title.trim()||s.text.trim());
 // High, normal or low, and why. The person's choice, else a plain rule that reads the spark's own words, so it uses no tokens.
 const priorityOf=s=>{if(s.priority)return[s.priority,""];const words=s.title+" "+s.text,w=/\b(crash\w*|broken|wrong|error|lost|fails?)\b/i.exec(words);
-  return w?["high",`it says "${w[0].toLowerCase()}"`]:s.kind==="bug"?["high","it's a bug"]:/\b(maybe|someday|nice to have)\b/i.test(words)?["low",`it says "${/\b(maybe|someday|nice to have)\b/i.exec(words)[0].toLowerCase()}"`]:Date.now()-new Date(s.at)>30*864e5?["low","it has waited over 30 days"]:["normal","nothing stands out"]};
+  return w?["high",`it says "${w[0].toLowerCase()}"`]:kindOf(s)[0]==="bug"?["high","it's a bug"]:/\b(maybe|someday|nice to have)\b/i.test(words)?["low",`it says "${/\b(maybe|someday|nice to have)\b/i.exec(words)[0].toLowerCase()}"`]:Date.now()-new Date(s.at)>30*864e5?["low","it has waited over 30 days"]:["normal","nothing stands out"]};
 let readSparks=()=>{},readStarts=()=>{},growUp=()=>{},drawSparks=()=>{},showSparks=()=>{};{
-const KIND={feature:"Feature",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
+const KIND={feature:"Feature",design:"Design",research:"Research",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
 const EMPTY="No sparks yet. Add a feature, a bug or anything else for later. In a project's thread, start a message with \"Spark:\" to add one.";
 // Baby and half-grown robots, 32x32 with 8 frames like the others, in the colours, antenna and feet that the full robot will have.
-const young=new Map(),TOY={feature:"star",bug:"bug",other:"block"};
+const young=new Map(),TOY={feature:"star",design:"brush",research:"lens",bug:"bug",other:"block"};
 const kid=(stage,kind,id)=>{
   const h=hash(id),[b0,s0,l0]=SKINS[h%8],ant=(h>>>5)%4,ft=(h>>>9)%3,key=[stage,kind,h%8,ant,ft].join();if(young.has(key))return young.get(key);
   const c=document.createElement("canvas"),g=c.getContext("2d"),K="#16202c",ST="#c9d3df",DK="#4a5464",EYE="#7ff0ff";c.width=256;c.height=32;
@@ -1507,12 +1530,13 @@ const kid=(stage,kind,id)=>{
     else{
       const up=[0,1,2,2,1,0,0,0][f];R(bx-2,by+1,2,2,s0);R(bx-3,by+2,2,2,ST);R(bx+BW,by+1-(up>1?1:0),2,2,s0);R(bx+BW+1,by+1-up,2,2,ST);
       if(TOY[kind]==="star"){const y=by-3-up;R(bx+BW+3,y+4,1,4,DK);GLYPH.star.forEach((l,j)=>[...l].forEach((v,i)=>v==="1"&&R(bx+BW+1+i,y-1+j,1,1,"#ffd04f")));if(f%4===2){R(bx+BW+7,y-3,1,1,"#fff2c4");R(bx+BW,y-3,1,1,"#fff2c4")}if(f%4===0)R(bx+BW+8,y+3,1,1,"#fff2c4")}
+      if(TOY[kind]==="brush"){const x=bx+BW+3,y=by-6-up;R(x,y+4,1,8,"#c98a4b");R(x-1,y+3,3,1,ST);R(x-1,y,3,3,"#b48cff");R(x-1,y-1,2,1,"#b48cff");R(x-1,y,1,2,"#e0cfff");R(20,29,7,2,"#c98a4b");R(21,29,1,1,"#ff7cc4");R(23,29,1,1,"#7ff0ff");R(25,29,1,1,"#ffd04f")}
+      if(TOY[kind]==="lens"){const x=bx+BW+1,y=by-6-up;R(x+1,y,4,1,ST);R(x,y+1,1,4,ST);R(x+5,y+1,1,4,ST);R(x+1,y+5,4,1,ST);R(x+1,y+1,4,4,"#2b6a78");R(x+1,y+1,2,1,"#c9fbff");R(x+1,y+2,1,1,"#c9fbff");R(x+2,y+6,2,3,"#c98a4b")}
       if(TOY[kind]==="bug"){const x=20+[0,1,2,2,2,1,0,0][f],L=f%2,d=f<4,X=(o,w=1)=>d?x+o:x+8-o-w,Q="#ff5a52";R(X(2,4),25,4,1,Q);R(X(1,6),26,6,1,Q);R(X(0,7),27,7,3,Q);R(X(2,3),25,3,1,"#ffb0a8");R(X(3),26,1,4,K);R(X(1),27,1,1,K);R(X(5),27,1,1,K);R(X(1),29,1,1,K);R(X(5),29,1,1,K);R(X(7,2),27,2,3,DK);R(X(8),27,1,1,"#fff");R(X(8),25+L,1,1,ST);R(X(1+L),30,1,1,ST);R(X(4),30,1,1,ST);R(X(6-L),30,1,1,ST)}
       if(TOY[kind]==="block"){const y=up>0?-1-up:0;R(20,25,6,6,"#6aa8ff");R(20,25,6,1,"#b9d6ff");R(25,26,1,5,"#3569c0");R(22,27,2,2,"#fff");R(21,19+y,5,5,"#a6dc5b");R(21,19+y,5,1,"#d6f3a8");R(25,20+y,1,4,"#6a9c2a")}}}
   young.set(key,c);return c};
 const btn=(text,cls,fn,f)=>{const b=el("button",{type:"button",className:cls,textContent:text});b.addEventListener("click",fn);if(f)b.dataset.f=f;return b};
 const pick=(name,opts,val,fn,f)=>{const s=el("select",{className:"mark",ariaLabel:name},...opts.map(([value,textContent])=>el("option",{value,textContent})));s.value=val;s.addEventListener("change",()=>fn(s.value));if(f)s.dataset.f=f;return s};
-const seg=(name,opts,val,fn)=>{const g=el("div",{className:"seg",role:"group",ariaLabel:name});for(const[v,t]of opts){const b=btn(t,"quiet",()=>{for(const x of g.children)x.ariaPressed=String(x===b);fn(v)});b.ariaPressed=String(v===val);g.append(b)}return g};
 const svg=(d,n=18)=>`<svg viewBox="0 0 9 9" width="${n}" height="${n}" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg>`,PLUS=svg("M3 0h3v3h3v3H6v3H3V6H0V3h3z");
 const face=id=>{const g=el("span",{className:"pf"},glyph(lookOf(id).i));g.style.background=HUES[lookOf(id).c][1];return g};
 // A short message, with Undo when there is something to undo. It holds while it is pointed at or focused.
@@ -1524,9 +1548,10 @@ let docs=null,refused=false,again=()=>{};const held=new Map(),busy=new Map();
 // Changes that could not be saved, by spark. One message holds them all, and stays until it is answered.
 const lost=new Map();let trouble=null;
 const warn=()=>{trouble?.remove();trouble=null;if(!lost.size)return;const[[,{doc,was}]]=lost;
-  trouble=el("div",{className:"toast sp"},el("p",{textContent:lost.size>1?`${lost.size} changes could not be saved.`:`"${(doc||was)?.title}" could not be ${doc?"saved":"deleted"}.`}),btn("Try again","text",()=>{const all=[...lost],sets=new Map();lost.clear();warn();for(const[id,x]of all)if(x.was?.state==="waiting"&&x.doc?.by==="plugin"){const k=x.doc.group||id;sets.set(k,[...sets.get(k)||[],{...x.was,id,hand:x.doc.hand}])}else put(id,x.doc);for(const set of sets.values())again(set,set[0].hand)}),btn("Discard","text",()=>{lost.clear();warn()}));$("toasts").append(trouble)};
+  trouble=el("div",{className:"toast sp"},el("p",{textContent:lost.size>1?`${lost.size} changes could not be saved.`:`"${(doc||was)?.title}" could not be ${doc?"saved":"deleted"}.`}),btn("Try again","text",()=>{const all=[...lost],sets=new Map();lost.clear();warn();for(const[id,x]of all)if(x.was?.state==="waiting"&&x.doc?.by==="plugin"){const k=x.doc.group||id;sets.set(k,[...sets.get(k)||[],{...x.was,id,hand:x.doc.hand}])}else put(id,x.doc);for(const set of sets.values())again(set,set[0].hand)}),btn("Discard","text",()=>{if(lost.has(pinned))pinned="";lost.clear();warn();draw()}));$("toasts").append(trouble)};
 const known=s=>s&&typeof s.title==="string"&&s.title.trim()&&ID.test(s.id)?{...s,text:typeof s.text==="string"?s.text:"",kind:KIND[s.kind]?s.kind:"other",project:String(s.project||""),from:s.from||{},priority:PRI[s.priority]?s.priority:undefined,group:typeof s.group==="string"&&ID.test(s.group)?s.group:undefined,hand:s.hand&&typeof s.hand==="object"?{note:String(s.hand.note||"").slice(0,HAND_NOTE)}:undefined,state:s.state==="starting"&&s.startedAt||s.state==="started"&&s.thread?s.state:"waiting"}:null;
-const sparks=()=>{const m=new Map((docs||[]).map(s=>[s.id,s]));for(const[id,{doc}]of held)doc?m.set(id,{...doc,id}):m.delete(id);return[...m.values()].map(known).filter(Boolean)};
+let pinned="";// the id of the spark in the speech bubble. Its version that could not be saved still counts, so nothing typed there is lost.
+const sparks=()=>{const m=new Map((docs||[]).map(s=>[s.id,s])),l=lost.get(pinned)?.doc;if(l)m.set(pinned,{...l,id:pinned});for(const[id,{doc}]of held)doc?m.set(id,{...doc,id}):m.delete(id);return[...m.values()].map(known).filter(Boolean)};
 const put=async(id,doc)=>{
   const mark={doc},wait=busy.get(id),was=sparks().find(s=>s.id===id);held.set(id,mark);if(lost.delete(id))warn();draw();
   const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]]})();
@@ -1535,8 +1560,10 @@ const put=async(id,doc)=>{
   finally{if(held.get(id)===mark)held.delete(id);if(busy.get(id)===done)busy.delete(id);draw()}};
 readSparks=()=>db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()});
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
-const add=(project,words)=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim(),now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);
-  return put(id,{title:line.length>100?line.slice(0,99)+"…":line,text,kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
+// The first line is the title.
+const titled=words=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim();return{title:line.length>100?line.slice(0,99)+"…":line,text}};
+const add=(project,words)=>{const now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);unpin();if(!picking)pinned=id;
+  return put(id,{...titled(words),kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
 // The sparks that share this one's thread, with itself. They start, wait and go back together.
 const isMate=(a,b)=>!!a.group&&a.group===b.group&&a.startedAt===b.startedAt,mates=s=>s.group?sparks().filter(x=>x.state!=="waiting"&&isMate(x,s)):[s];
 const back=s=>{const at=phase(s);if(s.hand&&["send","sent","unsure"].includes(at))tellHand(`"${s.title}" is back in the list, but Claude may still get it. If its thread appears, stop it there.`);for(const m of mates(s)){const{startedAt,thread,twins,by,sent,group,hand,...x}=m;put(m.id,{...x,state:"waiting"})}};
@@ -1552,7 +1579,7 @@ tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");ret
 // The robot flickers between the two sizes while it grows.
 const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
 const begin=s=>{if(s.state==="starting")return copy(s,s.group||s.hand?pasteOf(mates(s)):undefined);
-  const next={...s,state:"starting",startedAt:new Date().toISOString(),...twinsOf(s)};copy(next);shown="";put(s.id,next);grow(s.id,kid(0,s.kind,s.id),kid(1,s.kind,s.id))};
+  const next={...s,state:"starting",startedAt:new Date().toISOString(),...twinsOf(s)};copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
 // Start without pasting: "starts/<project id>" asks the plugin in any awake thread of that project to send the sparks to its main chat.
 // For an hour after its thread's last turn ("until") such a plugin looks every 15 seconds and reports every 5 minutes.
 const starts=new Map(),queue=new Map(),filing=new Set(),saving=new Set(),WAIT=3e4,GONE=6e4,HOUR=36e5;
@@ -1583,7 +1610,7 @@ const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const wan
 const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.title)===alike(s.title)).map(t=>t.id);return twins.length?{twins}:{}};
 // With "group", all of them share one thread, so they go together or not at all.
 const send=async(id,list,group,hand)=>{const at=new Date().toISOString();shown="";
-  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,s.kind,s.id),kid(1,s.kind,s.id));return job}));
+  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
   if(group&&ok.includes(false)){await Promise.all(list.map((s,n)=>ok[n]&&put(s.id,s)));for(const s of list){saving.delete(s.id);lost.set(s.id,{doc:{...s,state:"starting",by:"plugin",group,...hand?{hand}:{}},was:s})}warn();draw();return}
   const q=queue.get(id)||new Set();queue.set(id,q);list.forEach((s,n)=>{saving.delete(s.id);if(ok[n])q.add(s.id)});await file(id);draw()};
 const MOST=6,combine=(list,hand)=>send(list[0].project,list,byWeight(byRank(list))[0].id,hand);
@@ -1613,7 +1640,7 @@ const march=async(list,one)=>{
       if(cap)for(const[a,b,w,h,q]of[[2,0,12,3,"#fff"],[1,1,14,2,"#fff"],[1,3,15,2,"#1d3557"],[7,1,3,2,"#ffcf5a"]]){g.fillStyle=q;g.fillRect(16+a*2,10+b*2,w*2,h*2)}
       c.style.transform=`translate(${Math.round(x-32)}px,${Math.round(y-64)}px) rotate(${turn}deg) scale(${size})`}};
   const from=list.map((s,i)=>{const r=[...document.querySelectorAll(`[data-kid="${s.id}"] canvas`)].map(c=>c.getBoundingClientRect()).find(r=>r.width&&r.bottom>0&&r.top<innerHeight);return r?{x:r.left+r.width/2,y:r.bottom}:{x:W/2+i*30-60,y:innerHeight+70}});
-  document.body.append(fx);const kids=list.map(s=>actor(kid(0,s.kind,s.id),s.id)),lead=actor(null,CAPTAIN,true),gap=Math.min(46,(W-150)/n),mid=W/2+(one?26:n*gap/2),at=i=>mid-52-(one?0:i*gap),len=650+n*110,rest=()=>one?kids.slice(0,1):kids,size=one?1.25:1;
+  document.body.append(fx);const kids=list.map(s=>actor(kid(0,kindOf(s)[0],s.id),s.id)),lead=actor(null,CAPTAIN,true),gap=Math.min(46,(W-150)/n),mid=W/2+(one?26:n*gap/2),at=i=>mid-52-(one?0:i*gap),len=650+n*110,rest=()=>one?kids.slice(0,1):kids,size=one?1.25:1;
   try{
     await glide(750,t=>{floor.style.transform=`scaleX(${Math.min(1,t*1.4)})`;lead(mix(-40,mid,out(t)),y);kids.forEach((k,i)=>k(from[i].x,from[i].y))});
     await glide(len,t=>{lead(mid,y,{k:0});kids.forEach((k,i)=>{const u=ease(Math.min(1,Math.max(0,(t*len-i*110)/650)));k(mix(from[i].x,at(i),u),mix(from[i].y,y,u)-Math.sin(Math.PI*u)*90,{turn:u<1?u*360:0})})});
@@ -1639,7 +1666,7 @@ growUp=()=>{
 // ---- Cards. Kept while nothing on them changes, so what is open or typed stays.
 const F={q:"",kind:"",sort:"pri",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
 const note=s=>{const g=priorityOf(s),t=s.from.where==="thread"&&threadBy(s.from.thread);return[s.skill&&`Skill: ${s.skill}.`,s.from.where==="page"?"Added here.":s.from.where==="chat"?"From the project's chat.":t?`From ${t.title}.`:"From a thread.",g[1]&&`Priority suggested: ${g[1]}.`].filter(Boolean).join(" ")};
-const pic=(s,stage,t)=>{const c=t?portrait(t.id):el("canvas",{width:32,height:32});if(!t){c.sheet=stage===2?sheet("hop",0,s.id):kid(stage,s.kind,s.id);c.off=hash(s.id)%8;c.className="bot";paint(c,beat())}
+const pic=(s,stage,t)=>{const c=t?portrait(t.id):el("canvas",{width:32,height:32});if(!t){c.sheet=stage===2?sheet("hop",0,s.id):kid(stage,kindOf(s)[0],s.id);c.off=hash(s.id)%8;c.className="bot";paint(c,beat())}
   const n=nameOf(t?t.id:s.id),p=el("span",{className:"pet",title:n},c,el("span",{className:"plate"},el("span",{textContent:n})));p.dataset.kid=s.id;p.dataset.stage=stage;p.style.setProperty("--skin",SKINS[hash(s.id)%8][0]);return p};
 // The page suggests High at most. Critical is only ever set by hand.
 const barsOf=p=>el("span",{className:"bars",ariaHidden:"true"},...[1,2,3,4].map(n=>el("i",{className:n<=PRI[p][1]?"on":""})));
@@ -1670,27 +1697,34 @@ const openLevels=(b,{p,own,choose,find,same,stays})=>{const again=levels?.b===b;
 const levelOf=ks=>{const l=ks.map(lvOf),one=l.every(x=>x[0]===l[0][0]);return[one?l[0][0]:"",l.some(x=>x[1])]};
 const levelsOf=ks=>{const[p,own]=levelOf(ks),ids=ks.map(s=>s.id),b=levelBtn(b=>openLevels(b,{p,own,stays:true,choose:v=>setLevel(ks,v),find:()=>bulk.hidden?null:bulk.querySelector('[data-f="bp"]'),same:()=>{const now=sparks().filter(s=>picked.has(s.id)&&s.state==="waiting");return now.length===ids.length&&now.every(s=>ids.includes(s.id))&&""+levelOf(now)===""+[p,own]}}),"bp");
   showLevel(b,p,own,p?nameLevel(p,own).replace("Priority","Priority of the selected sparks"):"Set priority of the selected sparks");return b};
-const toStart=(s,text,f)=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:text,ariaLabel:`${text}: ${s.title}`,title:`Copies the text and opens ${nameFor(s.project)}`});a.dataset.f=f;a.addEventListener("click",()=>begin(s));return a};
+const toStart=(s,text,f,now=()=>s)=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:text,ariaLabel:`${text}: ${s.title}`,title:`Copies the text and opens ${nameFor(s.project)}`});a.dataset.f=f;a.addEventListener("click",()=>begin(now()));return a};
 // A link, because it opens the project where the text is pasted.
 const toPaste=(list,f)=>{const n=nameFor(list[0].project),a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(list[0].project),target:"_blank",rel:"noopener",textContent:list.length>1?`Copy ${list.length} to paste`:"Copy to paste",title:`Copies the text and opens ${n}`});a.dataset.f=f;a.addEventListener("click",()=>{copyAll(list);if(f==="cp"&&!$("copier"))toCard(list[0])});return a};
-const startOf=s=>{if(!awake(s.project))return toStart(s,"Start","go");const b=btn("Start","mark start",()=>send(s.project,[s]),"go");b.ariaLabel="Start: "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`;return b};
+// "now" gives the spark as it is when the button is pressed.
+const startOf=(s,now=()=>s)=>{if(!awake(s.project))return toStart(s,"Start","go",now);const b=btn("Start","mark start",()=>{const x=now();send(x.project,[x])},"go");b.ariaLabel="Start: "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`;return b};
 // Hand off is always there: with no thread awake to send it, its text can be copied, as with Start.
 const HANDI=svg("M0 4h4v1H0zM3 2h1v5H3zM4 3h1v3H4zM5 4h1v1H5zM7 1h2v7H7z",16);
 const toHand=(text,go,f,full)=>{const b=btn("","mark hoff"+(full?" full":""),go,f);b.innerHTML=HANDI;b.append(el("span",{textContent:text}));return b};
-const handOf=s=>{const b=toHand("Hand off",()=>handSparks([s]),"hand");b.ariaLabel="Hand off: "+s.title;b.title="Starts its thread, and Claude finishes it alone, then asks for your review";return b};
+const handOf=(s,now=()=>s)=>{const b=toHand("Hand off",()=>handSparks([now()]),"hand");b.ariaLabel="Hand off: "+s.title;b.title="Starts its thread, and Claude finishes it alone, then asks for your review";return b};
 const handsOf=(ks,isOne,go)=>{const n=ks.length;if(n>MOST){const b=toHand(`Hand off takes up to ${MOST}`,()=>{},"bh");b.disabled=true;return[b]}
   return[toHand(`Hand off ${n}`,()=>go(false),"bh",true),isOne&&toHand("Hand off as 1",()=>go(true),"bg")]};
 const openChat=s=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:"Open main chat"});a.dataset.f="go";return a};
 const withN=s=>{const n=mates(s).length-1;return n>0?`, with ${n} other${n>1?"s":""}`:""};
 const FIRST="The main chat may be asking you first";
+// Categories. A dashed edge marks the page's guess, as it does for a suggested priority. Pressing the person's own choice takes it off.
+const ART={feature:["000010000","000111000","111111111","011111110","001111100","011111110","011000110","110000011","000000000"],design:["000000011","000000111","000001110","000011100","001101000","011110000","111100000","111000000","000000000"],research:["001111000","010000100","100000010","100000010","100000010","010000100","001111110","000000111","000000011"],bug:["010000010","001000100","000111000","101111101","011010110","001111100","111010111","001111100","010000010"],other:["000000000","011111110","010000010","010000010","010000010","010000010","010000010","011111110","000000000"]};
+const mark=(k,n)=>{const i=el("span",{className:"cat-i",ariaHidden:"true"});i.innerHTML=svg(ART[k].flatMap((r,y)=>[...r].map((v,x)=>v==="1"?`M${x} ${y}h1v1h-1z`:"")).join(""),n);return i};
+const catRow=(kind,own,fn)=>{const g=el("div",{className:"cats",role:"group",ariaLabel:"Category"}),bs=Object.keys(KIND).slice(0,-1).map(k=>{const b=btn("","quiet cat",()=>fn(b.ariaPressed==="true"&&!b.classList.contains("guess")?"other":k));b.append(mark(k,18),el("span",{textContent:KIND[k]}));return[k,b]});g.append(...bs.map(x=>x[1]));
+  g.set=(kind,own)=>{for(const[k,b]of bs){const on=k===kind;b.ariaPressed=String(on);b.classList.toggle("guess",on&&!own);b.ariaLabel=b.title=KIND[k]+(on&&!own?", suggested":"")}};g.set(kind,own);return g};
+const ownKind=s=>s.kind!=="other"||s.kindBy==="hand";
 const form=s=>{
-  const v={kind:s.kind,project:s.project,priority:s.priority||"auto"},t=el("textarea",{rows:4,maxLength:4000,value:s.text||s.title,ariaLabel:"Text"}),sk=el("input",{placeholder:"Skill (optional)",ariaLabel:"Skill",value:s.skill||"",className:"sk"}),end=()=>{editing="";draw();document.querySelector(`#sparks-view [data-spark="${s.id}"] .ti`)?.focus({preventScroll:true})};
+  const v={kind:s.kind,kindBy:s.kindBy,project:s.project,priority:s.priority||"auto"},t=el("textarea",{rows:4,maxLength:4000,value:s.text||s.title,ariaLabel:"Text"}),sk=el("input",{placeholder:"Skill (optional)",ariaLabel:"Skill",value:s.skill||"",className:"sk"}),end=()=>{editing="";draw();document.querySelector(`#sparks-view [data-spark="${s.id}"] .ti`)?.focus({preventScroll:true})};
   // The suggestion follows what is typed.
-  const now=()=>lvOf({...s,title:t.value===(s.text||s.title)?s.title:"",text:t.value,kind:v.kind,priority:v.priority==="auto"?undefined:v.priority}),level=()=>showLevel(lv,...now(),nameLevel(...now()));
+  const typed=()=>({...s,title:t.value===(s.text||s.title)?s.title:"",text:t.value,kind:v.kind,kindBy:v.kindBy,priority:v.priority==="auto"?undefined:v.priority}),now=()=>lvOf(typed()),level=()=>{showLevel(lv,...now(),nameLevel(...now()));cats.set(kindOf(typed())[0],ownKind(v))},cats=catRow("other",true,x=>{v.kind=x;v.kindBy="hand";level()});
   const lv=levelBtn(b=>{const[p,own]=now();openLevels(b,{p,own,choose:x=>{v.priority=x||"auto";level()},find:()=>lv.isConnected?lv:null,same:()=>true})},"lv");level();t.addEventListener("input",level);
-  const f=el("form",{className:"mk"},t,el("div",{className:"mkr"},seg("Type",Object.entries(KIND),v.kind,x=>{v.kind=x;level()}),pick("Project",[...ids(),...ids().includes(s.project)?[]:[s.project]].map(id=>[id,nameFor(id)]),v.project,x=>v.project=x),lv,sk),el("div",{className:"end"},el("button",{textContent:"Save"}),btn("Cancel","quiet",end)));
-  f.addEventListener("submit",e=>{e.preventDefault();const text=t.value.trim(),line=text.split("\n")[0].trim();if(!text)return t.focus();
-    const now=sparks().find(x=>x.id===s.id)||s;put(s.id,{...now,title:text===now.text?now.title:line.length>100?line.slice(0,99)+"…":line,text,kind:v.kind,project:v.project,priority:v.priority==="auto"?undefined:v.priority,skill:sk.value.trim()||undefined});end()});
+  const f=el("form",{className:"mk"},t,el("div",{className:"mkr"},cats,pick("Project",[...ids(),...ids().includes(s.project)?[]:[s.project]].map(id=>[id,nameFor(id)]),v.project,x=>v.project=x),lv,sk),el("div",{className:"end"},el("button",{textContent:"Save"}),btn("Cancel","quiet",end)));
+  f.addEventListener("submit",e=>{e.preventDefault();const text=t.value.trim();if(!text)return t.focus();
+    const now=sparks().find(x=>x.id===s.id)||s;put(s.id,{...now,...text===now.text?{}:titled(text),kind:v.kind,kindBy:v.kindBy,project:v.project,priority:v.priority==="auto"?undefined:v.priority,skill:sk.value.trim()||undefined});end()});
   f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();end()}});return f};
 const card=(s,main)=>{
   if(!main&&editing===s.id)return el("li",{className:"t ed"},form(s));
@@ -1700,7 +1734,7 @@ const card=(s,main)=>{
   const tick=!main&&picking&&el("input",{type:"checkbox",className:"ck",checked:picked.has(s.id),ariaLabel:"Select "+s.title});if(tick){tick.dataset.f="ck";tick.addEventListener("change",()=>{tick.checked?picked.add(s.id):picked.delete(s.id);draw()})}
   const news=late?threadsOf(s.project).filter(t=>sinceStart(s,t)&&!born.has(t.id)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)):[];
   return el("li",{className:"t"+(leaving.has(s.id)?" off":"")},tick,pic(s,begun?1:0),el("div",{className:"card"},el("div",{className:"name"},title,main&&toProject(s.project,nameFor(s.project))),
-    el("p",{className:"meta"},el("span",{className:"kd",textContent:KIND[s.kind]}),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),s.hand&&begun&&!late?el("span",{textContent:"For Claude to finish"}):leaving.has(s.id)&&el("span",{className:"wf",textContent:"Goes to Claude in a moment"})),
+    el("p",{className:"meta"},el("span",{className:"kd"},mark(kindOf(s)[0],14),KIND[kindOf(s)[0]]),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),s.hand&&begun&&!late?el("span",{textContent:"For Claude to finish"}):leaving.has(s.id)&&el("span",{className:"wf",textContent:"Goes to Claude in a moment"})),
     late&&news.length&&pick("Its thread: "+s.title,[["","Pick its thread"],...news.map(t=>[t.id,t.title])],"",id=>{const t=threadBy(id);if(t){join(s,t);draw()}},"list"),
     el("div",{className:"acts"},...at==="send"||isStuck(s)&&!main?[]:begun?[isStuck(s)?toPaste(mates(s),"go"):at==="sent"&&!late?isSlow(s)&&openChat(s):toStart(s,"Copy again","go"),btn("Not started","quiet mark",()=>back(s),"no")]:[(main||!picking)&&!leaving.has(s.id)&&startOf(s),(main||!picking)&&!leaving.has(s.id)&&handOf(s),priority(s),dots]),
     open&&!begun&&el("div",{className:"xt"},s.text.trim()&&s.text.trim()!==s.title&&el("p",{className:"say",textContent:s.text.startsWith(s.title)?s.text.slice(s.title.length).trim():s.text}),el("p",{className:"meta",textContent:note(s)}),el("div",{className:"acts"},btn("Edit","quiet mark",()=>{stay(s.id);editing=s.id;draw();document.querySelector("#sparks-view form textarea")?.focus()},"edit"),btn("Delete","quiet mark",()=>remove([s]),"del")))))};
@@ -1720,10 +1754,6 @@ const byRank=list=>{const r=s=>RANKS.indexOf(priorityOf(s)[0]),at=s=>new Date(s.
 const cols=new Map(),newest=id=>Math.max(0,...threadsOf(id).map(t=>new Date(t.lastActivity).getTime()||0));
 // The project used last comes first. The order holds while the page is open, so nothing moves under the pointer.
 const ids=()=>{const have=waiting().map(s=>s.project),all=[...new Set([...everyProject().map(p=>p.id).filter(id=>!bar.hidden.includes(id)||have.includes(id)),...have])];order??=[...all].sort((a,b)=>newest(b)-newest(a));for(const id of all)if(!order.includes(id))order.push(id);return order.filter(id=>all.includes(id))};
-// A new spark's baby jumps from its box up to the number.
-const leap=(id,from)=>{const n=secs.spark.a.firstChild,a=from.getBoundingClientRect(),b=n.getBoundingClientRect();if(still||document.hidden||b.top<$("top").getBoundingClientRect().bottom)return;
-  const c=el("canvas",{width:32,height:32,className:"leap",ariaHidden:"true"});c.sheet=kid(0,"other",id);c.off=0;document.body.append(c);
-  glide(620,t=>{const e=ease(t);c.style.transform=`translate(${mix(a.left,b.left-8,e)}px,${mix(a.top-40,b.top-22,e)-46*Math.sin(Math.PI*t)}px) scale(${1-.4*e})`;paint(c,Math.floor(t*8))}).then(()=>{c.remove();return glide(300,t=>{n.style.transform=t<1?`scale(${1+.25*Math.sin(Math.PI*t)})`:""})})};
 // What a start costs now, from the main chat's size and last use, which the plugin saves.
 const costLine=(box,id,mine)=>{const c=chatOf(id),till=c?.until?.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),asleep=!awake(id)&&mine.some(s=>s.state==="waiting");box.hidden=!c&&!asleep;box.classList.toggle("cold",!!c&&!till);
   redo(box,[till,c?.size,asleep],()=>[c&&el("i",{ariaHidden:"true"}),c&&el("b",{textContent:till?`Cheap to start until ${till}`:"Costs more to start now",title:"Claude keeps the main chat ready for an hour after its last turn. After that, the next turn reads all of it again."}),c&&el("span",{textContent:`Main chat: ${Math.max(1,Math.round(c.size/1e3))}k tokens`}),asleep&&el("span",{textContent:"No thread is awake here, so Start copies the text to paste."})].filter(Boolean))};
@@ -1731,19 +1761,65 @@ const costLine=(box,id,mine)=>{const c=chatOf(id),till=c?.until?.toLocaleTimeStr
 const toCard=s=>document.querySelector(`#sparks-view [data-spark="${s.id}"] .ti`)?.focus({preventScroll:true});
 const stuckLine=(box,id,n,list)=>{box.classList.toggle("on",!!list.length);redo(box,[n,list],()=>{if(!list.length)return[];const at=phase(list[0]);
   return[el("p",{textContent:at==="unsure"?`${n}'s main chat may not have ${list.length>1?"these":"this"}. Look there first.`:at==="asleep"?`Not sent. No thread in ${n} is awake.`:`Not sent. No thread in ${n} could send ${list.length>1?"these":"this"}.`}),toPaste(list,"cp"),btn("Not started","quiet mark",()=>{for(const s of list)back(s);toCard(list[0])},"nb")]})};
+// ---- The spark added last stays open under its add box, in a speech bubble of its baby robot. It saves as it is typed in.
+let pinEd=null;
+const inPin=id=>sparks().find(s=>s.id===id);
+const whyOf=s=>s.kindBy==="hand"?s.kind==="other"?"No category.":"You picked this. Press it again for none.":kindOf(s)[1]?`Guessed from "${kindOf(s)[1]}". Pick another if it's wrong.`:"The title gave no hint. Pick one.";
+const bubble=id=>{
+  const s=inPin(id),get=()=>inPin(id)||s,save=x=>put(id,{...get(),...x});let timer=0,shut=false;const typed=new Set(),seen={text:s.text,skill:s.skill||""};
+  const text=el("textarea",{rows:1,maxLength:4000,value:s.text,ariaLabel:"Text of the new spark"}),skill=el("input",{placeholder:"Skill (optional)",ariaLabel:"Skill",className:"sk",maxLength:100,value:seen.skill}),boxes={text,skill};
+  const fit=()=>{text.style.height="auto";text.style.height=text.scrollHeight+"px"};
+  // Saves what was typed, from that box alone, because the other may have changed on another open page. Emptied text keeps what was there.
+  const flush=()=>{clearTimeout(timer);if(!typed.size||inPin(id)?.state!=="waiting")return;const now=get(),t=text.value.trim(),k=skill.value.trim(),x={...typed.has("text")&&t&&t!==now.text?titled(t):{},...typed.has("skill")&&k!==(now.skill||"")?{skill:k||undefined}:{}};typed.clear();if("text"in x)seen.text=x.text;if("skill"in x)seen.skill=k;if(Object.keys(x).length)save(x)};
+  for(const k in boxes)boxes[k].addEventListener("input",()=>{typed.add(k);fit();clearTimeout(timer);timer=setTimeout(flush,350)});
+  // For the buttons that end it: the newest version, and the bubble closes with the next drawing.
+  const last=()=>{flush();const x=get();if(lost.has(id))save({});pinned="";return x};
+  const settle=()=>{if(document.activeElement!==document.body)return;toCard(s);if(document.activeElement===document.body)column(get().project).box.focus({preventScroll:true})};
+  const done=async()=>{if(shut)return;shut=true;const had=node.contains(document.activeElement);last();pinned=id;tidy();await closing(ed);if(pinned===id)pinned="";draw();document.querySelector(`#sparks-view [data-spark="${id}"]`)?.classList.add("landed");if(had)settle()};
+  const cats=catRow("other",true,k=>{flush();save({kind:k,kindBy:"hand"})}),why=el("p",{className:"why"}),art=el("div",{className:"art"}),starts=el("span",{className:"both"}),level=el("span",{className:"both"}),del=btn("Delete","quiet mark",()=>remove([last()]));
+  const proj=pick("Project",[...new Set([...ids(),s.project])].map(id=>[id,nameFor(id)]),s.project,v=>{flush();save({project:v})}),rest=el("div",{className:"rest",hidden:true},proj,skill,del);
+  const dots=btn("","quiet mark kdots",()=>{rest.hidden=!rest.hidden;dots.ariaExpanded=String(!rest.hidden)});dots.append(el("i"),el("i"),el("i"));dots.ariaLabel="More settings";dots.ariaExpanded="false";
+  const talk=el("div",{className:"talk"},text,cats,why,el("div",{className:"pend"},btn("Done","",()=>done()),starts,level,dots),rest),node=el("section",{className:"pin",ariaLabel:"Just added"},art,talk),wrap=el("div",{className:"wrap"},node);wrap.dataset.spark=id;
+  for(const e of[starts,del])e.addEventListener("click",()=>settle());
+  node.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.stopPropagation();done()}});
+  const show=()=>{const x=get(),[k]=kindOf(x);for(const k in boxes){const v=x[k]||"";if(!typed.has(k)&&v!==seen[k]){boxes[k].value=seen[k]=v;fit()}}cats.set(k,ownKind(x));why.textContent=whyOf(x);proj.value=x.project;
+    redo(art,[k,nameOf(id)],()=>[pic(x,0)]);redo(starts,[x,awake(x.project),nameFor(x.project)],()=>[startOf(x,last),handOf(x,last)]);redo(level,[lvOf(x),priorityOf(x),x.title],()=>[priority(x)])};
+  // Drops what an animation left half done, and what was still to be saved.
+  const tidy=()=>{clearTimeout(timer);ed.stop?.();ed.stop=null};
+  const ed={id,node:wrap,art,talk,cats,fit,flush,done,show,tidy};show();return ed};
+// Closes it at once, with what was typed.
+const unpin=()=>{pinEd?.flush();pinned=""};
+// The spark in the bubble, or nothing when it was deleted or started, here or on another open page.
+const pinNow=()=>{const s=pinned&&inPin(pinned);if(!s||s.state!=="waiting")pinned="";if(pinEd&&pinEd.id!==pinned){pinEd.tidy();pinEd.node.remove();pinEd=null}if(!pinned)return null;if(pinEd)pinEd.show();else pinEd=bubble(pinned);return s};
+// "at" had the focus before the columns were put in place.
+const seat=(c,at)=>{const ed=pinEd,w=ed.node,isNew=!w.parentNode;if(w.parentNode===c.root)return;c.root.insertBefore(w,c.ul);ed.fit();if(w.contains(at))at.focus({preventScroll:true});w.scrollIntoView({block:"nearest"});
+  if(isNew){heard.textContent=`Added "${inPin(ed.id).title}". It is open for changes after this box.`;opening(ed,c)}};
+// The robot jumps out of the plus button and lands, the bubble grows from it, and the categories follow one by one. Timed here like all of the page's animations, so it also runs when Windows has effects off.
+const part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),spring=t=>1+2.2*(t-1)**3+1.2*(t-1)**2;
+const opening=(ed,{box,plus})=>{
+  if(still||document.hidden)return;
+  const{node:w,art,talk,cats}=ed,H=w.offsetHeight,c=el("canvas",{width:32,height:32,className:"leap",ariaHidden:"true"}),parts=()=>[w,talk,...cats.children,...art.querySelectorAll("canvas,.plate")];let on=true;
+  c.sheet=art.querySelector("canvas").sheet;c.off=0;document.body.append(c);box.classList.add("hush");
+  ed.stop=()=>{on=false;c.remove();box.classList.remove("hush");for(const e of parts())e.style.height=e.style.opacity=e.style.transform=""};
+  glide(720,t=>{if(!on)return;const bot=art.querySelector("canvas"),a=part(t,0,.5),b=part(t,.5,.8),e=ease(a),p=plus.getBoundingClientRect(),q=bot.getBoundingClientRect();
+    w.style.height=H*out(part(t,0,.42))+"px";if(t<.5)w.scrollIntoView({block:"nearest"});bot.style.opacity=0;art.querySelector(".plate").style.opacity=b;
+    c.style.transform=`translate(${mix(p.left-8,q.left,e)}px,${mix(p.top-10,q.top,e)-54*Math.sin(Math.PI*a)}px) scale(${mix(.5,1,part(a,0,.35))*bot.offsetWidth/64})`;paint(c,Math.floor(t*12));
+    talk.style.opacity=b>0?1:0;talk.style.transform=`scale(${Math.max(.05,spring(b))})`;[...cats.children].forEach((x,i)=>x.style.transform=`scale(${Math.max(.01,spring(part(t,.68+i*.05,.85+i*.05)))})`)}).then(()=>{if(on){ed.stop();ed.fit()}})};
+const closing=ed=>{if(still||document.hidden)return;const{node:w,art,talk}=ed,H=w.offsetHeight;return glide(260,t=>{const e=ease(t);talk.style.transform=`scale(${Math.max(.05,1-part(e,0,.6))})`;talk.style.opacity=e<.6?1:0;art.style.opacity=1-part(e,.5,1);w.style.height=H*(1-part(e,.35,1))+"px"})};
+addEventListener("resize",()=>pinEd?.fit());document.addEventListener("visibilitychange",()=>{if(document.hidden)pinEd?.flush()});
 const column=id=>{let c=cols.get(id);if(c)return c;
   const box=el("textarea",{rows:1,maxLength:4000}),plus=btn("","plus",()=>box.value.trim()?go():box.focus()),head=el("div",{className:"lh"}),ul=el("ul",{className:"kg"}),size=()=>{box.style.height="auto";box.style.height=Math.max(box.scrollHeight+2,48)+"px"};plus.innerHTML=PLUS;
-  const go=()=>{const text=box.value;if(!text.trim())return;box.value="";size();box.focus({preventScroll:true});add(id,text);leap(String(Date.now()),box)};
-  box.addEventListener("input",size);box.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}});
+  const go=()=>{const text=box.value;if(!text.trim())return;box.value="";size();box.focus({preventScroll:true});add(id,text)};
+  box.addEventListener("input",size);box.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}else if(e.key==="Escape"&&!e.isComposing&&pinEd?.node.parentNode===c.root){e.stopPropagation();pinEd.done()}});
   const cost=el("p",{className:"mc"}),strip=el("div",{className:"stuck",role:"status"});
   c={root:el("section",{className:"col"},head,cost,el("div",{className:"onebox"},box,plus),ul,strip),cost,strip,head,ul,box,plus,sig:""};cols.set(id,c);return c};
-const pg=el("div",{id:"sparks-view",hidden:true}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search sparks",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
+const pg=el("div",{id:"sparks-view",hidden:true}),heard=el("p",{className:"sr",role:"status"}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search sparks",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
 const clear=()=>{F.q=F.kind=q.value=kinds.value="";F.only.clear();draw()},none=btn("Clear filters","quiet",()=>{clear();q.focus()});
-const kinds=pick("Type",[["","All types"],["feature","Features"],["bug","Bugs"],["other","Other"]],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"pri",v=>{F.sort=v;draw()}),several=btn("Select several","quiet mark",()=>{picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
+const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"pri",v=>{F.sort=v;draw()}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
 const ctl=el("div",{className:"ctl"},q,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts,several),wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
 q.addEventListener("input",()=>{F.q=q.value;draw()});
-for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
-pg.append(name,head,chips,line,none,grid,bulk,done,rest);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
+for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{unpin();tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
+pg.append(name,heard,head,chips,line,none,grid,bulk,done,rest);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
 // A menu that does something to the selected sparks, then is ready again.
 const menuFor=(name,opts,fn,f)=>{const s=pick(name,opts,"",v=>{s.value="";if(v)fn(v)},f);return s};
 // Three squares that become one.
@@ -1754,8 +1830,8 @@ const redo=(box,sig,make)=>{sig=JSON.stringify(sig);if(box.dataset.sig===sig)ret
 const page=()=>{
   const all=waiting(),begun=started().sort((a,b)=>new Date(b.startedAt)-new Date(a.startedAt)).filter((s,n,l)=>!s.group||l.findIndex(x=>isMate(x,s))===n),wait=tab==="wait",words=F.q.trim().toLowerCase(),some=words||F.kind;
   for(const b of tabs.children){b.ariaPressed=String(b.dataset.k===tab);b.lastChild.textContent=(b.dataset.k==="wait"?all:begun).length}
-  const list=byRank(all.filter(s=>(!F.kind||s.kind===F.kind)&&(!words||`${s.title} ${s.text} ${nameFor(s.project)}`.toLowerCase().includes(words)))),here=ids();for(const id of F.only)if(!here.includes(id))F.only.delete(id);
-  const show=here.filter(id=>(!F.only.size||F.only.has(id))&&(!some||list.some(s=>s.project===id)));
+  const list=byRank(all.filter(s=>(!F.kind||kindOf(s)[0]===F.kind)&&(!words||`${s.title} ${s.text} ${nameFor(s.project)}`.toLowerCase().includes(words)))),here=ids();for(const id of F.only)if(!here.includes(id))F.only.delete(id);
+  const pin=docs&&wait?pinNow():null,show=here.filter(id=>pin?.project===id||(!F.only.size||F.only.has(id))&&(!some||list.some(s=>s.project===id)));
   ctl.hidden=!wait||!all.length;chips.hidden=!wait||here.length<2;grid.hidden=!wait||!docs;done.hidden=wait;rest.hidden=wait||begun.length<=many;rest.textContent=`Show ${Math.min(30,begun.length-many)} more`;head.classList.toggle("open",filters);more1.ariaExpanded=String(filters);wipe.hidden=!some&&!F.only.size;kinds.classList.toggle("set",!!F.kind);several.ariaPressed=String(picking);several.textContent=picking?"Stop selecting":"Select several";
   redo(chips,[here.map(id=>[id,nameFor(id),lookOf(id),all.filter(s=>s.project===id).length]),[...F.only]],()=>[["","All projects"],...here.map(id=>[id,nameFor(id)])].map(([id,n])=>{const b=btn("","quiet pchip",()=>{if(!id)F.only.clear();else F.only.has(id)?F.only.delete(id):F.only.add(id);draw()},"p"+id);b.append(...id?[face(id),el("span",{textContent:n}),el("em",{textContent:all.filter(s=>s.project===id).length})]:[n]);b.ariaPressed=String(id?F.only.has(id):!F.only.size);return b}));
   for(const id of picked)if(!all.some(s=>s.id===id))picked.delete(id);
@@ -1764,9 +1840,9 @@ const page=()=>{
   const text=refused&&!docs?"Sparks could not be loaded. Reopen this page to try again.":!docs?"Loading sparks…":!wait?begun.length?"":"Nothing started yet. Press Start on a spark to turn it into a thread.":!all.length?EMPTY:!show.length?"No sparks match.":"";line.hidden=!text;if(line.textContent!==text)line.textContent=text;none.hidden=!wait||!docs||!all.length||!!show.length;
   if(!docs)return;
   if(!wait){place(done,begun.slice(0,many).map(s=>keep(s,"done")));return}
-  place(grid,show.map(id=>{const c=column(id),n=nameFor(id),mine=list.filter(s=>s.project===id),of=all.filter(s=>s.project===id).length;
+  const at=document.activeElement;place(grid,show.map(id=>{const c=column(id),n=nameFor(id),mine=list.filter(s=>s.project===id&&s.id!==pin?.id),of=all.filter(s=>s.project===id).length,n1=mine.length+(pin?.project===id);
     c.root.ariaLabel=n;c.box.ariaLabel=c.plus.ariaLabel="Add to "+n;c.box.placeholder="Add to "+n;c.root.style.setProperty("--h",HUES[lookOf(id).c][1]);
-    redo(c.head,[n,lookOf(id),mine.length,of],()=>{const a=toProject(id,n);a.dataset.f="to";return[a,el("span",{className:"n",textContent:mine.length===of?of:`${mine.length} of ${of}`})]});place(c.ul,mine.map(s=>keep(s,"page")));costLine(c.cost,id,mine);stuckLine(c.strip,id,n,all.filter(s=>s.project===id&&isStuck(s)));return c.root}))};
+    redo(c.head,[n,lookOf(id),n1,of],()=>{const a=toProject(id,n);a.dataset.f="to";return[a,el("span",{className:"n",textContent:n1===of?of:`${n1} of ${of}`})]});place(c.ul,mine.map(s=>keep(s,"page")));costLine(c.cost,id,pin?.project===id?[...mine,pin]:mine);stuckLine(c.strip,id,n,all.filter(s=>s.project===id&&isStuck(s)));return c.root}));if(pin)seat(column(pin.project),at)};
 
 // ---- The number, first in the top row, and the section on the main page, which only the person opens
 const a0=el("a",{href:"#sparks",title:"Open the Sparks page"},el("b"),"Sparks"),sec=el("details",{id:"spark",className:"sec"},el("summary",{},el("h2",{textContent:"Sparks"}),el("em",{className:"tag",hidden:true}),el("span")),el("div")),mainList=el("ul",{className:"kg"}),mainNone=el("p",{className:"none"});
@@ -1781,7 +1857,7 @@ const drawAll=()=>{
   if(!pg.hidden)page();
   if(refocus)(refocus[0].querySelector(`[data-f="${refocus[1]}"]`)||refocus[0].querySelector(".ti,.go"))?.focus({preventScroll:true});
   for(const k of nodes.keys())if(!used.has(k))nodes.delete(k)};
-showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";picking=false;picked.clear();columns();draw()}}}
+showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
 
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
