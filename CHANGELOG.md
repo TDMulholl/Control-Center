@@ -2,6 +2,13 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.33
+
+- Close on every card takes a thread off the page and archives it in Claude, with 8 seconds to undo. A working thread asks first. On a phone it is in the "..." menu.
+- A button under the last section lists the closed threads, with Bring back. A closed thread also returns by itself when something new happens in it.
+
+Plugin 0.41.0 ships this page.
+
 ## 2.27
 
 - "Known limitations" in the footer opens a list of what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, or sort it by date or area.

@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.27 (plugin 0.35.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.33 (plugin 0.41.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -20,10 +20,11 @@ Current version: 2.27 (plugin 0.35.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has an animation library, opened from the footer: view every robot animation and alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
-- On a phone, keeps Snooze, Move to and Mark reviewed behind the "..." button on each card. They open inside the card.
+- On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
+- Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a section below adds a forecast, and stays in sight as one line while you scroll.
 - Has a robot room in the header, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.

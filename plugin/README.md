@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.35.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.41.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -96,6 +96,22 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
 
+### Closing a thread
+
+Resolved is for work that is finished and that you still want to see. **Close** is for a thread you are done with: its card leaves the page and the thread is archived in Claude.
+
+- **Where:** Close is beside Snooze when you point at a card. Where there is no room for the word it is only an x. On a phone it is "Close thread" in the card's "..." menu.
+- **Undo:** you have 8 seconds. The time waits while you point at the message. Nothing is asked of Claude before it is over.
+- **A thread that is working** or waits on a build asks first, because closing stops it, and work it has not saved may be lost.
+- **Closed threads:** the button under the last section lists them, with **Bring back**. A closed thread also comes back by itself when you write in it, when it asks or replies something new, or when it is reopened.
+- **Nothing is deleted.** Archiving takes a thread out of Claude's own list and keeps its messages. To [delete one for good](https://code.claude.com/docs/en/claude-code-on-the-web), use its menu in Claude.
+- **Tokens:** none.
+
+Known limits:
+
+- Archiving and bringing back need this page open and an awake thread in that project, one used in the last hour with plugin 0.34.0 or newer. Until then the thread is closed only here, and the list says so.
+- A thread you archive in Claude yourself keeps its card here until you close it.
+
 ### Claude's limit on tasks at the same time
 
 Claude limits how many cloud machines can be on at once. Over the limit, a thread answers "Too many tasks at once" and does nothing. A machine can stay on for over an hour after its thread's last turn, so finished threads use up room too.
@@ -117,7 +133,7 @@ Known limits:
 The page and the plugin use no tokens, so they go on working when your 5-hour or weekly limit is used up. Only Claude's own work stops, and by default it [goes on by itself after the reset](https://code.claude.com/docs/en/claude-projects). That can be turned off in Project settings > General.
 
 - **Works as always:** reading, search, snoozing, moving and reviewing cards, and adding and editing sparks on the Sparks page.
-- **Works while a thread is awake:** Sync now, Rename, Resolved, Release, Bring back, and "Spark:" in a thread. Threads take no turns at the limit, so after about an hour none may be awake. A message you write in one should wake it, and Claude answers it after the reset.
+- **Works while a thread is awake:** Sync now, Rename, Resolved, archiving what you close, Release, Bring back, and "Spark:" in a thread. Threads take no turns at the limit, so after about an hour none may be awake. A message you write in one should wake it, and Claude answers it after the reset.
 - **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
 
 Known limits:
@@ -206,7 +222,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.35.0, for one thread:
+As of plugin 0.41.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -257,7 +273,7 @@ Everything goes to your own page's database.
 - The size of each project's main chat, when it last answered and whether its model changed since.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
-- What it learned about Claude's limit on machines, the threads waiting for room, and the threads released or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
+- What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, the thread it became, and which ones share a thread.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
 
@@ -271,10 +287,10 @@ When you press Start or Hand off on a spark, the plugin in one of that project's
 
 When you hand a thread to Claude, the plugin in one of that project's threads sends that thread one message, once, and nothing older than 2 minutes. In its own thread it gives Claude the message as a prompt from the plugin. Claude then starts to work there.
 
-When you press Release or Bring back, the plugin in one of that project's threads archives or unarchives that thread, once, and nothing older than 2 minutes. When Claude's limit is reached and a thread waits for room, it also archives resolved threads by itself, and sends the waiting thread, or the project's main chat, a short message to go on.
+When you press Close, Release or Bring back, the plugin in one of that project's threads archives or unarchives that thread, once, and nothing older than 2 minutes. When Claude's limit is reached and a thread waits for room, it also archives resolved threads by itself, and sends the waiting thread, or the project's main chat, a short message to go on.
 
 ## When it runs
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn.
-- When you press Start or Sync now, rename a thread, move a card, hand one to Claude or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
+- When you press Start or Sync now, rename a thread, move a card, hand one to Claude, close one or release one on the page (checked every 15 seconds in that same hour, then every 5 minutes for up to 12 hours, while the thread's machine is up).
