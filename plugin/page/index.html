@@ -1374,7 +1374,7 @@ const priority=s=>{const[p]=priorityOf(s),own=!!s.priority,bars=el("span",{class
   if(!own)w.title="Suggested. Pick one to set it yourself.";return w};
 const toStart=(s,text,f)=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:text,ariaLabel:`${text}: ${s.title}`,title:`Copies the text and opens ${nameFor(s.project)}`});a.dataset.f=f;a.addEventListener("click",()=>begin(s));return a};
 // A link, because it opens the project where the text is pasted.
-const toPaste=(list,f)=>{const n=nameFor(list[0].project),a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(list[0].project),target:"_blank",rel:"noopener",textContent:list.length>1?`Copy ${list.length} to paste`:"Copy to paste",title:`Copies the text and opens ${n}`});a.dataset.f=f;a.addEventListener("click",()=>copyAll(list));return a};
+const toPaste=(list,f)=>{const n=nameFor(list[0].project),a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(list[0].project),target:"_blank",rel:"noopener",textContent:list.length>1?`Copy ${list.length} to paste`:"Copy to paste",title:`Copies the text and opens ${n}`});a.dataset.f=f;a.addEventListener("click",()=>{copyAll(list);if(f==="cp"&&!$("copier"))toCard(list[0])});return a};
 const startOf=s=>{if(!awake(s.project))return toStart(s,"Start","go");const b=btn("Start","mark start",()=>send(s.project,[s]),"go");b.ariaLabel="Start: "+s.title;b.title=`Sends it to ${nameFor(s.project)}'s main chat`;return b};
 const openChat=s=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:"Open main chat"});a.dataset.f="go";return a};
 const FIRST="The main chat may be asking you first";
@@ -1419,8 +1419,10 @@ const leap=(id,from)=>{const n=secs.spark.a.firstChild,a=from.getBoundingClientR
 // What a start costs now, from the main chat's size and last use, which the plugin saves.
 const costLine=(box,id,mine)=>{const c=chatOf(id),till=c?.until?.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),asleep=!awake(id)&&mine.some(s=>s.state==="waiting");box.hidden=!c&&!asleep;box.classList.toggle("cold",!!c&&!till);
   redo(box,[till,c?.size,asleep],()=>[c&&el("i",{ariaHidden:"true"}),c&&el("b",{textContent:till?`Cheap to start until ${till}`:"Costs more to start now",title:"Claude keeps the main chat ready for an hour after its last turn. After that, the next turn reads all of it again."}),c&&el("span",{textContent:`Main chat: ${Math.max(1,Math.round(c.size/1e3))}k tokens`}),asleep&&el("span",{textContent:"No thread is awake here, so Start copies the text to paste."})].filter(Boolean))};
+// The button that was pressed is gone, so the focus goes to the spark.
+const toCard=s=>document.querySelector(`#sparks-view [data-spark="${s.id}"] .ti`)?.focus({preventScroll:true});
 const stuckLine=(box,id,n,list)=>{box.classList.toggle("on",!!list.length);redo(box,[n,list],()=>{if(!list.length)return[];const at=phase(list[0]);
-  return[el("p",{textContent:at==="unsure"?`${n}'s main chat may not have ${list.length>1?"these":"this"}. Look there first.`:at==="asleep"?`Not sent. No thread in ${n} is awake.`:`Not sent. No thread in ${n} could send ${list.length>1?"these":"this"}.`}),toPaste(list,"cp"),btn("Not started","quiet mark",()=>{for(const s of list)back(s)},"nb")]})};
+  return[el("p",{textContent:at==="unsure"?`${n}'s main chat may not have ${list.length>1?"these":"this"}. Look there first.`:at==="asleep"?`Not sent. No thread in ${n} is awake.`:`Not sent. No thread in ${n} could send ${list.length>1?"these":"this"}.`}),toPaste(list,"cp"),btn("Not started","quiet mark",()=>{for(const s of list)back(s);toCard(list[0])},"nb")]})};
 const column=id=>{let c=cols.get(id);if(c)return c;
   const box=el("textarea",{rows:1,maxLength:4000}),plus=btn("","plus",()=>box.value.trim()?go():box.focus()),head=el("div",{className:"lh"}),ul=el("ul",{className:"kg"}),size=()=>{box.style.height="auto";box.style.height=Math.max(box.scrollHeight+2,48)+"px"};plus.innerHTML=PLUS;
   const go=()=>{const text=box.value;if(!text.trim())return;box.value="";size();box.focus({preventScroll:true});add(id,text);leap(String(Date.now()),box)};
@@ -1465,7 +1467,7 @@ drawSparks=()=>{
   used=new Set();refocus=null;
   if(sec.open){mainNone.textContent=all.length?"":docs?EMPTY:refused?"Sparks could not be loaded. Reopen this page to try again.":"Loading sparks…";mainNone.hidden=!!all.length;place(mainList,byRank(all).map(s=>keep(s,"main")))}
   if(!pg.hidden)page();
-  if(refocus)refocus[0].querySelector(`[data-f="${refocus[1]}"]`)?.focus({preventScroll:true});
+  if(refocus)(refocus[0].querySelector(`[data-f="${refocus[1]}"]`)||refocus[0].querySelector(".ti,.go"))?.focus({preventScroll:true});
   for(const k of nodes.keys())if(!used.has(k))nodes.delete(k)};
 showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";picking=false;picked.clear();columns();draw()}}}
 
