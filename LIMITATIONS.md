@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.28. 82 in all: 0 critical, 4 high, 24 medium, 54 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -621,6 +621,14 @@ A closed thread comes back when something new happens in it. The page compares C
 - **Possible fix:** Use only Claude's times.
 - **Who can fix it:** Control Center
 - **Area:** Cards
+
+### The Originality Report can miss changes
+
+A thread has to save whose idea each change was, and it judges that by the words in the conversation. So a version can lack entries, or credit the wrong one.
+
+- **What you can do:** Open a change in the report and pick whose idea it was. For a missing one, tell a thread in the Control Center project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
 
 ## Without tokens, at a usage limit
 

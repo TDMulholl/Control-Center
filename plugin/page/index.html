@@ -288,6 +288,14 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 #shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,220px));gap:0 var(--g3);border-bottom:1px solid var(--line)}#shelf a{display:grid;align-content:start;padding:0 0 10px;margin-bottom:-1px;color:inherit;text-decoration:none;border-bottom:4px solid transparent;border-radius:var(--r2) var(--r2) 0 0}
 #shelf canvas{display:block;width:100%;image-rendering:pixelated;background:#0b0e13;border:4px solid light-dark(var(--idle),#3a4250);border-bottom-width:10px;border-radius:var(--r2);margin-bottom:var(--g2)}#shelf .n{font-weight:800;line-height:1.25}#shelf .s{font-size:var(--f2);line-height:1.3;color:var(--dim)}#shelf a:hover .n{text-decoration:underline;text-underline-offset:3px}#shelf a[aria-current]{border-bottom-color:var(--lit)}#shelf a[aria-current] canvas{border-color:var(--lit)}
 @media(max-width:560px){#shelf{display:flex;overflow-x:auto;gap:var(--g2);margin:0 -16px;padding:4px 16px 0;scroll-padding:16px}#shelf a{flex:0 0 138px;margin:0}}
+/* Originality Report: the share, then the changes by version */
+#ideas-view{--cl:light-dark(#b4481c,#ff9a66)}#iscore{display:flex;justify-content:space-between;gap:var(--g4);margin:var(--g5) 0 var(--g2)}#iscore[hidden],#itools[hidden]{display:none}#iscore div:last-child{text-align:right}#iscore b{display:block;font-size:var(--fn);line-height:1.05;font-weight:800;color:var(--c)}#iscore span{font-weight:600}
+#ibar{display:flex;gap:var(--g1);height:28px}#ibar:empty,#ideas-view .meta:empty{display:none}#ibar i{background:var(--c);min-width:8px}#ideas-view .meta{margin-top:var(--g2)}
+#itools{display:flex;flex-wrap:wrap;gap:var(--g2);margin:24px 0 0}#itools input{flex:1 1 220px;min-height:var(--ctl)}#ipick{display:flex;flex-wrap:wrap;gap:var(--g1)}#ipick button{min-height:var(--ctl);padding:0 var(--g3);font-weight:600}#ipick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.irel{margin-top:24px}.irel>h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:0 0 4px;font-size:var(--f4);font-weight:800;border-bottom:4px solid var(--line)}.irel>h3 span{font-weight:600;font-size:var(--f2);color:var(--dim)}
+.idea{border-bottom:1px solid var(--line)}.idea>summary{display:flex;align-items:center;gap:var(--g3);min-height:46px;padding:8px 6px;font-weight:600}.idea>summary:hover{background:var(--hover)}.idea .t{flex:1;min-width:0;overflow-wrap:anywhere}.idea .who{flex:none;width:92px;display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:700;color:var(--c)}.idea .who::before{content:"";flex:none;width:10px;height:10px;background:var(--c)}
+.iwhy{padding:0 6px 14px 134px;display:flex;flex-wrap:wrap;gap:var(--g2) var(--g4);align-items:center}.iwhy div{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}.iwhy p{margin:0}.iwhy label{display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:600}.iwhy select{min-height:var(--ctl);min-width:0}
+@media(max-width:560px){.iwhy{padding-left:6px}}
 /* Known limitations: the list, and the chosen one beside it. In a narrow window it opens under its row instead. */
 #limits-view>*{max-width:1068px}#limhead{display:flex;flex-wrap:wrap;gap:var(--g2);align-items:center;margin-bottom:var(--g1)}#limhead h2{flex:1 1 200px;font-size:var(--f5);outline:0}
 #limtools{display:flex;flex-wrap:wrap;gap:var(--g2);margin:14px 0 6px}#limtools :is(input,select){min-height:var(--ctl)}#limtools input{flex:2 1 220px}#limtools label{flex:1 1 170px;display:flex;align-items:center;gap:var(--g2);font-size:var(--f2);font-weight:600;white-space:nowrap}#limtools select{flex:1}#limsay:empty{display:none}
@@ -319,6 +327,9 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <p class="meta">What Control Center can't do, or gets wrong, and what you can do about it.</p>
 <div id="limtools"><input id="limfind" type="search" placeholder="Search limitations" aria-label="Search limitations"><label><span>Sort</span><select id="limsort" aria-label="Sort"><option value="severity">Most severe</option><option value="newest">Newest</option><option value="area">Area</option></select></label><label><span>Show</span><select id="limarea" aria-label="Show"><option value="">All areas</option></select></label></div>
 <p id="limsay" class="meta" role="status"></p><div id="limtwo"><div id="limrows"></div><section id="limone" aria-live="polite" aria-label="Chosen limitation"></section></div></main>
+<main id="ideas-view" data-report="Originality Report" data-at="ideas" hidden><h2 tabindex="-1">Originality Report</h2><p class="meta">Whose idea each change in Control Center was: yours or Claude's.</p>
+<div id="iscore" hidden></div><div id="ibar" aria-hidden="true"></div><p id="irest" class="meta"></p><p id="imiss" class="meta"></p>
+<div id="itools" hidden><input id="ifind" type="search" placeholder="Search changes" aria-label="Search changes"><div id="ipick" role="group" aria-label="Show"></div></div><p id="isay" class="meta" role="status"></p><div id="ilist"></div></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
 <div id="lib"><section id="stage" aria-label="Selected animation"><canvas id="big"></canvas><div><h3 id="tname"></h3><p id="twhen"></p><p class="of" id="tof"></p><div class="keys"><button id="lprev" class="quiet" type="button" aria-label="Previous animation" title="Previous">←</button><button id="lplay" class="quiet" type="button">Pause</button><button id="lnext" class="quiet" type="button" aria-label="Next animation" title="Next">→</button><button id="lslow" class="quiet" type="button" aria-pressed="false">Slow</button></div></div>
 <div id="uses"><button id="use" type="button" role="switch" aria-checked="true">Robots use this</button><span id="usenote"></span></div>
@@ -415,7 +426,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"run-guess","severity":"low","area":"Sparks","title":"The suggested level can be wrong","what":"It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.","around":"Pick the level yourself, or turn suggestions off under Change levels.","cause":"choice","found":"2026-12-31"},
 {"id":"run-no-fable","severity":"low","area":"Sparks","title":"Fable can't be picked","what":"It is left out because it can bill usage credits on top of the plan.","around":"Pick it inside the thread.","cause":"choice","found":"2026-12-31"},
 {"id":"add-by-hand","severity":"low","area":"What is shown","title":"You can't add or change a limitation on the page","what":"The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.","around":"Tell a thread in the Control Center project what you found.","fix":"An Add button on the page.","cause":"choice","found":"2026-12-31"},
-{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"}
+{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"},
+{"id":"ideas-by-thread","severity":"low","area":"What is shown","title":"The Originality Report can miss changes","what":"A thread has to save whose idea each change was, and it judges that by the words in the conversation. So a version can lack entries, or credit the wrong one.","around":"Open a change in the report and pick whose idea it was. For a missing one, tell a thread in the Control Center project.","cause":"choice","found":"2026-12-31"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"}]}</script>
@@ -429,6 +441,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, apart:[words by which it is not put with alike sparks (2.27)], state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "prefs/reading" = {keep: characters of a reply the plugin saves, 3000, 6000 or 12000} (0.33). By itself, because an older page open elsewhere writes prefs/more without what it doesn't know
 // A spark started while a usage limit was reached also has after: when that limit resets, and Claude can begin (2.28)
+// "credits/<id>" = whose idea a change was: {title, who:"you"|"claude"|"own" (Claude, without asking)|"both"|"none" (not known), why, how:"said"|"notes", version, "" until it is released, "no" when the person turned Claude's idea down, at:"YYYY-MM-DD", hand: the who picked on this page, which wins}. Threads save them
+// "prefs/credits" = {upto: the last version with all its entries, since: the day from which ideas that were turned down are saved}. The Originality Report is on the shelf only when it exists
 // "limits/<id>" = a limitation that a thread found after this version: {severity, area, title, what, cause, found, around?, fix?, group?}, as in limitations.json
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
@@ -2621,6 +2635,61 @@ hearLimits=()=>{if(heard||!db||$("limits-view").hidden)return;heard=true;const f
 const many=i=>[...added,...SHIPPED.items].filter(x=>rank(x)===i).length;
 REPORTS.limitations={open:on=>limits(on),fact:()=>`${added.length+SHIPPED.items.length} known, ${many(0)?many(0)+" critical":many(1)+" high"}`,
   draw:R=>{const most=Math.max(1,...LEVELS.map((_,i)=>many(i)));LEVELS.forEach((l,i)=>{const w=many(i)&&Math.max(2,many(i)/most*84);R(6,5+i*9,84,6,SCREEN.line);R(6,5+i*9,w,6,SCREEN[l[2].slice(2)])})}}}
+// ---- Originality Report: whose idea each change was. Threads save the entries, and only the person's own pick is written here.
+let hearIdeas=()=>{},readIdeas=()=>{};{
+const WHO={you:["You","--review","You"],claude:["Claude","--cl","Claude, you said yes"],own:["Claude","--cl","Claude, without asking"],both:["Both","--build","Both"],none:["Not known","--dim","Not known"]};
+const FILTERS=[["","All"],["you","You"],["claude","Claude"],["both","Both"],["no","Turned down"]],isWho=w=>typeof w==="string"&&Object.hasOwn(WHO,w),isVer=v=>typeof v==="string"&&/^\d+(\.\d+)*$/.test(v),text=v=>typeof v==="string"?v:"";
+// Above 0 when version a is newer than b
+const after=(a,b)=>{const x=a.split("."),y=b.split(".");for(let i=0;i<Math.max(x.length,y.length);i++){const d=(+x[i]||0)-(+y[i]||0);if(d)return d}return 0};
+let list=null,mark=null,heard=false,only="",saving=Promise.resolve();const held=new Map(),open=new Set();
+const whoOf=x=>held.get(x.id)?.who||(isWho(x.hand)?x.hand:x.who),isClaude=x=>["claude","own"].includes(whoOf(x));
+const paint=(e,who)=>{e.style.setProperty("--c",`var(${WHO[who][1]})`);return e};
+const day=t=>{const d=new Date(text(t)+"T12:00");return isNaN(d)?"":d.toLocaleDateString("en",{month:"long",day:"numeric",year:"numeric"})};
+const released=()=>(list||[]).filter(x=>isVer(x.version)),count=(xs,...who)=>xs.filter(x=>who.includes(whoOf(x))).length;
+const sentence=(xs,down)=>{const[both,yes,own,none]=["both","claude","own","none"].map(w=>count(xs,w)),out=[];
+  if(both)out.push(`${both} came from both of you.`);
+  if(yes)out.push(`You said yes to ${yes} of Claude's${own?`; ${own} went in without asking you first`:""}.`);else if(own)out.push(`${own} of Claude's went in without asking you first.`);
+  if(none)out.push(`${none} ${none===1?"is":"are"} not known.`);
+  const first=xs.map(x=>x.version).sort(after)[0];if(first&&after(first,"1.0")>0)out.push(`Versions before ${first} are not sorted.`);
+  const since=text(mark?.since),no=down.filter(x=>text(x.at)>=since).length,ok=xs.filter(x=>whoOf(x)==="claude"&&text(x.at)>=since).length;
+  if(day(since)&&no)out.push(`Since ${day(since)} you said yes to ${ok} of ${ok+no} of Claude's suggestions (${Math.round(100*ok/(ok+no))}%).`);
+  return out.join(" ")};
+const find=$("ifind");
+const drawIdeas=()=>{if($("ideas-view").hidden)return;
+  const xs=released(),down=(list||[]).filter(x=>x.version==="no"),some=xs.length+down.length>0,[you,his,both]=[count(xs,"you"),count(xs,"claude","own"),count(xs,"both")],all=you+his+both,share=n=>all?`, ${Math.round(100*n/all)}%`:"";
+  $("iscore").hidden=$("itools").hidden=!some;
+  $("iscore").replaceChildren(paint(el("div",{},el("b",{textContent:you}),el("span",{textContent:(you===1?"your idea":"your ideas")+share(you)})),"you"),paint(el("div",{},el("b",{textContent:his}),el("span",{textContent:"Claude's"+share(his)})),"claude"));
+  $("ibar").replaceChildren(...[["you",you],["both",both],["claude",his]].filter(([,n])=>n).map(([w,n])=>{const i=paint(el("i"),w);i.style.flex=n;return i}));
+  $("irest").textContent=sentence(xs,down);
+  const ver=$("ver").textContent.replace("Version ","");$("imiss").textContent=isVer(mark?.upto)&&isVer(ver)&&after(ver,mark.upto)>0?`Version ${ver} has no entries yet.`:"";
+  if(only==="no"&&!down.length)only="";
+  const now=document.activeElement,at=now?.closest?.(".idea")?.dataset.id,part=now?.matches("select")?"select":"summary",onPick=$("ipick").contains(now);
+  $("ipick").replaceChildren(...FILTERS.filter(([v])=>v!=="no"||down.length).map(([v,t])=>{const b=el("button",{type:"button",className:"quiet",textContent:t,ariaPressed:String(only===v)});b.addEventListener("click",()=>{only=v;drawIdeas()});return b}));
+  const q=find.value.trim().toLowerCase(),fits=x=>!q||(x.title+" "+text(x.why)).toLowerCase().includes(q),kept=only==="no"?[]:xs.filter(x=>fits(x)&&(!only||(only==="claude"?isClaude(x):whoOf(x)===only)));
+  const row=x=>{const who=whoOf(x),isDown=x.version==="no",from=isDown?day(x.at):held.has(x.id)||isWho(x.hand)?"Set by you.":x.how==="notes"?"From the project notes, not your own words.":x.how==="said"?"From your messages or sparks.":"";
+    const pick=isDown?null:el("select",{},...Object.entries(WHO).map(([v,w])=>el("option",{value:v,textContent:w[2]})));if(pick){pick.value=who;pick.addEventListener("change",()=>change(x.id,pick.value))}
+    const d=el("details",{className:"idea",open:open.has(x.id)},el("summary",{},paint(el("span",{className:"who",textContent:WHO[who][0]}),who),el("span",{className:"t",textContent:x.title})),el("div",{className:"iwhy"},el("div",{},text(x.why)&&el("p",{textContent:x.why}),from&&el("p",{className:"meta",textContent:from})),pick&&el("label",{},"Whose idea",pick)));
+    d.dataset.id=x.id;d.addEventListener("toggle",()=>{if(d.isConnected)d.open?open.add(x.id):open.delete(x.id)});return d};
+  const part2=(name,own,noun)=>el("section",{className:"irel"},el("h3",{},name,el("span",{textContent:`${own.length} ${noun}${own.length===1?"":"s"}`})),...own.map(row));
+  const downs=!only||only==="no"?down.filter(fits):[];
+  $("ilist").replaceChildren(...[...new Set(kept.map(x=>x.version))].sort((a,b)=>after(b,a)).map(v=>part2("Version "+v,kept.filter(x=>x.version===v),"change")),...(downs.length?[part2("Turned down",downs,"suggestion")]:[]),
+    ...(list&&!kept.length&&!downs.length?[el("p",{className:"none",textContent:some?"No changes match. Clear the search or show all.":"Nothing is saved here yet."})]:[]));
+  if(at||onPick)((at&&$("ilist").querySelector(`[data-id="${CSS.escape(at)}"] ${part}`))||$("ipick").querySelector("[aria-pressed=true]"))?.focus({preventScroll:true})};
+const redraw=()=>{drawIdeas();shelf()};
+// One write at a time, and only the pick: a thread may be changing the rest.
+const change=(id,who)=>{const mine={who};held.set(id,mine);$("isay").textContent="";redraw();
+  saving=saving.then(()=>db.doc("credits/"+id).update({hand:who})).then(()=>{list=list.map(x=>x.id===id?{...x,hand:who}:x)},()=>{if(held.get(id)===mine)$("isay").textContent="That could not be saved. Try again."}).then(()=>{if(held.get(id)===mine){held.delete(id);redraw()}})};
+find.addEventListener("input",drawIdeas);
+hearIdeas=()=>{if(heard||!db)return;heard=true;
+  db.collection("credits").onSnapshot(q=>{$("isay").textContent="";list=q.docs.map(d=>({...d.data(),id:d.id})).filter(x=>text(x.title).trim()&&isWho(x.who)&&(x.version==="no"||x.version===""||isVer(x.version))).sort((a,b)=>a.id.localeCompare(b.id,"en",{numeric:true}));redraw()},()=>{heard=false;$("isay").textContent="The report could not be loaded. Open it again to retry."})};
+readIdeas=()=>{db.doc("prefs/credits").onSnapshot(s=>{mark=s.exists?s.data():null;redraw()},()=>{});if(!$("ideas-view").hidden)hearIdeas()};
+REPORTS.ideas={ready:()=>!!mark,
+  open:on=>{if(!on)return;find.value="";only="";open.clear();$("isay").textContent="";drawIdeas();hearIdeas()},
+  // The figure is asked for when Reports shows, so that is when the entries are first read.
+  fact:()=>{hearIdeas();if(!list)return"";const xs=released();return`${count(xs,"you")} yours, ${count(xs,"claude","own")} Claude's`},
+  // A column for each of the newest versions: yours above the line, Claude's below
+  draw:R=>{const xs=released(),vs=[...new Set(xs.map(x=>x.version))].sort(after).slice(-14),of=(v,...w)=>count(xs.filter(x=>x.version===v),...w),most=Math.max(1,...vs.flatMap(v=>[of(v,"you","both"),of(v,"claude","own","both")]));R(6,21,84,1,SCREEN.line);
+    vs.forEach((v,i)=>{const up=of(v,"you","both")/most*16,dn=of(v,"claude","own","both")/most*16;R(6+i*6,20-up,4,up,SCREEN.review);R(6+i*6,23,4,dn,"#ff9a66")})}}}
 const onSparks=()=>location.hash==="#sparks";
 const view=()=>{const sp=onSparks(),wasSp=!$("sparks-view").hidden;if(sp!==wasSp){showSparks(sp);scrollTo(0,0);// a number that leads back scrolls to its section, which was hidden until now
     if(wasSp)setTimeout(()=>secs[location.hash.slice(1)]?.s.scrollIntoView())}
@@ -2680,7 +2749,7 @@ else{
       note=n?`${n} of ${projects.length} project${projects.length>1?"s":""} synced. Any others update when one of their threads runs.`:"No active thread answered. Each project updates when one of its threads next runs.";
       $("sync").disabled=false;$("sync").lastChild.textContent="Sync now";draw();timer=setTimeout(()=>{note="";draw()},2e4)},3e4)});
   readSparks();readStarts();
-  hearLimits();
+  hearLimits();readIdeas();
   db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
     const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
