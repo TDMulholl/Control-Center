@@ -1,7 +1,7 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.21: a Critical level for sparks and a priority list that opens around its button.",
   "author": {
     "name": "TDMulholl"
