@@ -2,12 +2,20 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
-## 2.15
+## 2.17
 
 - Sparks page: move each project where you want it, and make it wider, up to the whole width.
 - Drag the six dots on a project to move it, by mouse or touch. With a mouse, drag a side to resize it. Press the dots for a menu that does both, and resets the layout.
 - The arrangement is saved for all your devices. Until you move a project, the one you used last still comes first.
 - Sparks in a wide project use its whole width.
+
+Plugin 0.25.0 ships this page.
+
+## 2.15
+
+- Every spark has a category: Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from the title, for no tokens, and a dashed edge marks a guess. Yours always wins.
+- The spark you add last opens under its box, in a speech bubble of its baby robot. Change the text, category, priority, project or skill there, start it or hand it off. It saves as you type.
+- Each category has an icon on the cards and a toy for the robot. The filter "All types" is now "All categories".
 
 Plugin 0.23.0 ships this page.
 

@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.23.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.25.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -123,6 +123,11 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
+- **The spark you add last** opens under its box on the Sparks page, in a speech bubble of its robot. It saves as you type, and closes with **Done**, Escape, Start, Hand off, Delete, the next spark you add, or when you leave the Sparks page. The cursor stays in the box, so you can add several in a row. Sparks from a thread or a main chat don't open by themselves.
+- **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble or under Edit and it stays yours; press your own pick again for none. The guess:
+  - knows English words only, and leaves about a third of short titles without a category
+  - follows the first line, so it can change when you edit that
+  - also covers sparks you saved before 2.15 without a type
 - **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
@@ -151,7 +156,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Resource use
 
-As of plugin 0.23.0, for one thread:
+As of plugin 0.25.0, for one thread:
 
 | What | How much |
 | --- | --- |
