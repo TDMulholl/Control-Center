@@ -211,7 +211,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 @media(max-width:560px){#libhead h2{flex:1 0 100%}#libhead>*{flex:1;justify-content:center}}
 @media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Sparks. The thread tools leave its page; one bar holds what the page shows on the left and how on the right. */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#usage,#nil),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#nil),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
 nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));padding-left:10px;font-weight:600}
 #sparks-view [hidden]{display:none!important}#sparks-view{padding-top:10px}
 .bar1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g5);border-bottom:4px solid var(--c);padding-bottom:var(--g2)}.back{color:inherit;display:inline-flex;align-items:center;min-height:var(--ctl);margin-left:auto}
@@ -219,6 +219,10 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .ctl,.opt{display:flex;align-items:center;gap:var(--g2)}.ctl{flex:1 1 420px;justify-content:flex-end}.ctl input{flex:0 1 220px;font-size:var(--f2)}.fb{display:none}.ctl .mark,.bulk .mark,.mkr .mark{margin:0;width:auto}.ctl .set{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}:is(.opt,.chips) [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--g2);padding-top:var(--g3)}.pchip{display:flex;align-items:center;gap:var(--g2);padding:0 12px 0 5px;font-size:var(--f2)}.pchip:first-child{padding:0 12px}.pchip em{font-style:normal;font-weight:800}.pf{display:grid;place-items:center;flex:none;width:26px;height:26px;color:#fff;border-radius:var(--r1)}.pf svg{width:20px;height:20px}
 .bulk{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);padding:10px 12px;margin-top:var(--g3);background:var(--hover);border-radius:var(--r2);font-size:var(--f2)}.bulk b{flex:1 1 140px}.ck{flex:none;width:24px;height:24px;min-height:0;margin:14px 0 0;accent-color:var(--spark)}
+/* The controls stay under the numbers and the usage limits (see "The spark controls stay in view"). --under is where all that ends, because --h is the colour of a project inside its box. Then the projects are one row that scrolls sideways, and a row above the search box is out of sight. */
+.ctrls.keep{position:sticky;z-index:3;top:calc(var(--h,140px) + var(--pin,0px) - var(--lead,0px))}.ctrls.keep::before{content:"";position:absolute;z-index:-1;inset:calc(var(--lead,0px) - 12px) -16px -8px;background:var(--bg)}.ctrls.atop::before{border-bottom:3px solid var(--line)}.ctrls.atop.led :is(.tabs,.back){visibility:hidden}.ctrls.atop .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ctrls.atop .pchip{flex:none}
+#threads-view:has(.ctrls.atop) #shade{border-color:#0000}#threads-view:has(.ctrls.atop) #counts::before{border-color:#0000}
+#sparks-view :is(a,button,summary,input,select,textarea,.wrap,li.t){scroll-margin-top:calc(var(--under,0px) + 8px)}#sparks-view .ctrls :is(a,button,input,select){scroll-margin-top:0}
 /* A box for each project. Boxes in a row start level, and the next row starts under the tallest. */
 .cols{display:grid;gap:var(--g4);padding-top:var(--g4)}.col{position:relative;border:1px solid var(--line);border-radius:var(--r2);overflow:clip;container-type:inline-size}
 .lh{display:flex;align-items:center;gap:var(--g2);min-height:48px;padding:0 var(--g1) 0 var(--g3);background:color-mix(in srgb,var(--h) 22%,var(--bg));border-top:4px solid var(--h);font-size:var(--f4);font-weight:800}.lh .n{margin-left:auto;white-space:nowrap}.lt{display:flex;align-items:center;gap:var(--g2);flex:1;min-width:0}.solo .lh{padding-right:var(--g3)}
@@ -381,6 +385,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"light-less-motion","severity":"low","area":"Cards","title":"The light on a card ignores a device's \"less motion\" setting","what":"The light that runs along the outline moves even when the device asks for less motion, like the robots.","around":"\"Pause robots\" stops it.","fix":"Follow the setting for all animations at once.","cause":"ours","found":"2026-12-31"},
 {"id":"same-height-blank","severity":"low","area":"Cards","title":"A short card beside a tall one has blank space","what":"Cards in a row are as tall as the tallest. Opening Show more or a checklist on one makes its whole row taller.","around":"Close the tall card's checklist, or use Compact view.","cause":"choice","found":"2026-12-31"},
 {"id":"pinned-rows-room","severity":"low","area":"Layout","title":"The pinned rows leave less room for cards","what":"With the header, the status numbers and usage limits keep about 330 to 370 pixels at the top of a computer window and about 270 on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.","around":"Use a taller window.","cause":"choice","found":"2026-12-31"},
+{"id":"spark-controls-room","severity":"low","area":"Sparks","title":"The pinned spark controls take room, and scroll away in a low window","what":"On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 390 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page. On a phone that also happens while sparks are selected, because their bar at the bottom is tall.","around":"Use a taller window, or scroll up to the controls.","cause":"choice","found":"2026-12-31"},
 {"id":"spark-edit-lost","severity":"medium","area":"Sparks","title":"Leaving the Sparks page drops an unsaved edit","what":"With a spark's edit form open, Back to threads or any number at the top leaves the page without saving or asking. The spark keeps its old text. Ticked sparks are unticked too. The speech bubble of a new spark does save.","around":"Press Save before you leave the page.","fix":"Save the open edit when leaving, as the speech bubble does.","cause":"ours","found":"2026-12-31"},
 {"id":"limit-is-estimate","severity":"medium","area":"Task limit","title":"The room left under the task limit is an estimate","what":"Claude does not publish how many cloud machines can be on at once. The plugin learns it from starts that work and starts that are refused, so the counter says \"limit not known yet\" until the first refusal, and can be off by a few. Projects without the plugin are not counted, and reports can be 15 minutes old.","around":"Read the counter as \"about\".","cause":"Claude","found":"2026-12-31"},
 {"id":"limit-needs-awake-thread","severity":"medium","area":"Task limit","title":"Releases and retries need an awake thread in the same project","what":"A thread stopped by the task limit is tried again, and Release and Bring back work, only while another thread of its project is awake with plugin 0.34 or newer. Otherwise the thread shows under Failed as before.","around":"Release something in another project, or write in the thread again.","cause":"Claude","found":"2026-12-31"},
@@ -1721,20 +1726,24 @@ const drawUsage=()=>{
 let pinned=false,peek=false,fullH=0,lineH=0;
 const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").hidden&&!$("threads-view").hidden;
 drawSign();setInterval(()=>{if(!document.hidden)drawSign()},200);
-const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0);
-const fitUsage=()=>{const u=$("usage");u.open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-u.getBoundingClientRect().height+"px":""};
+let barH=0,fitBar=()=>{},stickBar=()=>{};// the spark controls, set with their page
+const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0)+barH;
+// The margin is set together with the change that it makes good. A layout in between would let the browser scroll along, and the page jumps back.
+const fitUsage=()=>{const u=$("usage");u.open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-(peek?u.getBoundingClientRect().height:lineH)+"px":""};
 const stick=()=>{
   if(!pins()){$("counts").classList.remove("atop");if(pinned){pinned=peek=false;$("usage").classList.remove("atop");fitUsage()}return}
   const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),on=!!$("usage").offsetHeight&&b+14<h+$("counts").offsetHeight+12;
   $("counts").classList.toggle("atop",a<h+8);
   // A pace that is being changed stays open.
   if(on!==pinned){pinned=on;peek=on&&$("gauges").contains(document.activeElement);$("usage").classList.toggle("atop",on);fitUsage()}};
+// Whether the browser may scroll along with a change. It takes both elements to stop it.
+const anchoring=v=>{for(const e of[document.documentElement,document.body])e.style.overflowAnchor=v};
 const measure=()=>{
   const u=$("usage"),nums=$("counts").getBoundingClientRect().height,shown=!u.hidden&&!!u.offsetParent,css=document.documentElement.style;
   // Both heights are read by opening and closing it, which would take the focus from a pace that is being changed. The browser must not scroll along with that, so its scroll anchoring is off meanwhile.
   if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
-  else if(shown){css.overflowAnchor="none";u.classList.add("atop");u.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");u.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
-  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+12+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();if(css.overflowAnchor){void u.offsetHeight;css.overflowAnchor=""}};
+  else if(shown){anchoring("none");u.classList.add("atop");u.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");u.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
+  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+12+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();fitBar();if(css.overflowAnchor){void u.offsetHeight;anchoring("")}};
 {const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
@@ -2442,7 +2451,22 @@ const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v
 const ctl=el("div",{className:"ctl"},q,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts,together,several),wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
 q.addEventListener("input",()=>{F.q=q.value;draw()});
 for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{unpin();tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
-pg.append(name,heard,head,chips,line,none,grid,bulk,done,rest,dropline);new ResizeObserver(()=>arrange()).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
+const ctrls=el("div",{className:"ctrls"},head,chips),barEdge=el("div",{className:"edge"});
+pg.append(name,heard,barEdge,ctrls,line,none,grid,bulk,done,rest,dropline);new ResizeObserver(()=>arrange()).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
+// ---- The spark controls stay in view
+// They stop under the usage limits, where the projects take one row. A margin keeps the place that the other rows had, so no spark moves. They scroll away where too little room would be left for sparks.
+const ROOM=200,topOf=e=>e.getBoundingClientRect().top;let barFull=0,barLow=0,skip=0;
+stickBar=()=>{const was=ctrls.classList.contains("atop"),on=barH>0&&topOf(barEdge)<under()-barH-skip;if(on===was)return;ctrls.classList.toggle("atop",on);ctrls.style.marginBottom=on?barFull-barLow+"px":"";
+  const p=on&&F.only.size&&chips.querySelector("[aria-pressed=true]");if(p){const c=chips.getBoundingClientRect(),r=p.getBoundingClientRect();if(r.left<c.left||r.right>c.right)chips.scrollLeft+=r.left-c.left-16}};
+fitBar=()=>{const css=document.documentElement.style,was=css.overflowAnchor,x=chips.scrollLeft,on=pins()&&!pg.hidden,high=()=>ctrls.getBoundingClientRect().height;anchoring("none");
+  ctrls.classList.remove("atop");ctrls.style.marginBottom="";barFull=high();skip=!ctl.hidden&&topOf(ctl)>=tabs.getBoundingClientRect().bottom?topOf(ctl)-topOf(ctrls):0;ctrls.classList.toggle("led",skip>0);ctrls.classList.add("atop");barLow=high();ctrls.classList.remove("atop");
+  // Opening Filter does not count, or it would take the controls away from the pointer. With sparks selected, their bar needs that room.
+  const opt=$("sparkopt"),more=filters&&more1.offsetHeight&&!picked.size?opt.offsetHeight+8:0,h=barLow-skip+11;barH=0;barH=on&&innerHeight-under()-h+more-bulk.offsetHeight>=ROOM?h:0;
+  ctrls.classList.toggle("keep",barH>0);css.setProperty("--lead",skip+"px");css.setProperty("--under",under()+"px");stickBar();chips.scrollLeft=x;void ctrls.offsetHeight;anchoring(was)};
+{const o=new ResizeObserver(measure);o.observe(ctrls);o.observe(bulk)}addEventListener("scroll",stickBar,{passive:true});
+// Another choice starts at its first spark, which can be far above.
+{const first=()=>{const y=topOf(barEdge)+scrollY+barFull-under();if(ctrls.classList.contains("atop")&&scrollY>y)scrollTo({top:y,behavior:"instant"})};
+q.addEventListener("input",first);for(const s of[kinds,sorts])s.addEventListener("change",first);ctrls.addEventListener("click",e=>{if(wipe.contains(e.target)||e.target.closest(".tab,.pchip"))first()})}
 // A menu that does something to the selected sparks, then is ready again.
 const menuFor=(name,opts,fn,f)=>{const s=pick(name,opts,"",v=>{s.value="";if(v)fn(v)},f);return s};
 // Three squares that become one.

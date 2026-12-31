@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.28. 82 in all: 0 critical, 4 high, 24 medium, 54 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -487,6 +487,14 @@ With the header, the status numbers and usage limits keep about 330 to 370 pixel
 - **What you can do:** Use a taller window.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Layout
+
+### The pinned spark controls take room, and scroll away in a low window
+
+On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 390 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page. On a phone that also happens while sparks are selected, because their bar at the bottom is tall.
+
+- **What you can do:** Use a taller window, or scroll up to the controls.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
 
 ### Automatic retries and making room are not yet seen in real use
 
