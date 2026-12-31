@@ -312,7 +312,7 @@ As of plugin 0.37.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Time per project | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow |
+| Time per project | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, in your own page's database |
 | Page update | About 470 KB, once per new page version |
 

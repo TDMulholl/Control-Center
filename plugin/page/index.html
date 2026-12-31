@@ -279,7 +279,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.sp p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}.toast.sp a{flex:none;display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2)}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
 /* The title opens the same details, so a narrow column can go without the "..." button. */
 @container (max-width:340px){.col .kdots{display:none}}
-@media(max-width:960px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
+@media(max-width:1200px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
 /* The bar no longer holds search, "Group alike" and Filter beside the tabs. */
 @media(max-width:699px){.bar1 .ctl{order:3;flex:1 0 100%}}
 @media(max-width:560px){nav{grid-auto-columns:minmax(28px,auto)}nav a[aria-current]{padding-left:4px!important}.ctl{order:3;flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;padding-block:var(--g3) 3px;scrollbar-width:none}.pchip{flex:none}}
@@ -839,7 +839,7 @@ const limited=t=>!t.resolved&&!!t.info?.limitAt;
 const PAUSE_OVER=9e5,stopAsks=t=>!t.resolved&&!!t.info?.pausedTill&&!!t.info.question&&!(new Date(t.info.since)>new Date(t.info.askedAt)),paused=t=>{const n=Date.now()-Date.parse(t.info?.pausedTill);return!t.resolved&&!stopAsks(t)&&n<(t.state==="working"?0:PAUSE_OVER)};
 // When the usage limits that are reached now reset, or 0: by the last reading, or by a thread that was stopped after it.
 const fullNow=()=>[["five_hour","5-hour"],["seven_day","weekly"]].map(([k,name])=>{const l=readings.findLast(x=>x.limits.some(l=>l.kind===k))?.limits.find(l=>l.kind===k);return{name,at:l?.used>=100&&Date.parse(l.resetsAt)||0}}).filter(l=>l.at>Date.now());
-const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<(readings.at(-1)?.ms||0))).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
+const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<limitsAt())).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
 // Kept with what is asked for while a limit is reached: Claude can begin only then.
 const afterNow=()=>{const at=fullTill();return at?{after:new Date(at).toISOString()}:{}};
 // Claude's limit on machines that are on at once. The plugin learns it and tries stopped threads again; it has the same waits.
@@ -1739,7 +1739,9 @@ const verdict=f=>{
   return{say,when,runsdry:out||f.used>=100,nearly:out||f.used>=90}};
 const usageOpen=()=>more.usage.wide??true;
 $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
-const useDays=new Map();let readings=[];
+const useDays=new Map(),lostDays=new Set();let readings=[];// the usage rows of each UTC day, and the days that could not be read
+// When the limits were last read. A thread that has just started saves a row without any.
+const limitsAt=()=>readings.findLast(r=>r.limits.length)?.ms||0;
 const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait();drawDay()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
 const spent=(list,from)=>{
@@ -1806,9 +1808,10 @@ const measure=()=>{
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
 let watched="";
 const watchUsage=()=>{
-  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const first=!watched;watched=today;watchUsage.off?.();
-  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{});
-  if(first)for(let n=1;n<8;n++)db.doc("usage/"+day(n)).get().then(s=>{if(s.exists){useDays.set(day(n),s.data());gather()}}).catch(()=>{})};
+  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const last=watched;watched=today;watchUsage.off?.();
+  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{lostDays.add(today);gather()});
+  // A page that slept missed what was saved after it stopped listening, so the days since then are read again.
+  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);db.doc("usage/"+d).get().then(s=>{lostDays.delete(d);useDays.set(d,s.exists?s.data():{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
 setInterval(()=>{watchUsage();drawUsage()},6e4);
 
 // ---- Dragging a card to another status
@@ -1987,7 +1990,7 @@ const dayTimes=new Map(),SETTLED=432e5,startOf=day=>{const[y,m,d]=day.split("-")
 const docsFor=(from,to)=>[...new Set([from,to].map(x=>new Date(x).toISOString().slice(0,10)))];
 // The times of a day: at once while it is not settled, else from its saved document. Undefined while that loads, null when it can't be read.
 const timeOn=day=>{
-  const from=+startOf(day),to=+startOf(plusDays(day,1));if(Date.now()<to+SETTLED)return timesOf(from,to,docsFor(from,to).map(k=>useDays.get(k)));
+  const from=+startOf(day),to=+startOf(plusDays(day,1));if(Date.now()<to+SETTLED){const days=docsFor(from,to).filter(k=>k<=new Date().toISOString().slice(0,10)),missing=days.filter(k=>!useDays.has(k));return missing.length?missing.some(k=>lostDays.has(k))?null:undefined:timesOf(from,to,days.map(k=>useDays.get(k)))}
   if(!dayTimes.has(day)&&db){dayTimes.set(day,undefined);loadTime(day,from,to).then(x=>dayTimes.set(day,x),()=>dayTimes.set(day,null)).then(drawDay)}return dayTimes.get(day)};
 const loadTime=async(day,from,to)=>{
   const read=async p=>{const s=await db.doc(p).get();if(s.metadata?.fromCache)throw 0;return s.exists?s.data():undefined},saved=await read("time/"+day),pairs=a=>a.reduce((l,x,i)=>(i%2?l.at(-1).push(x*1e3):l.push([x*1e3]),l),[]);
@@ -2697,8 +2700,8 @@ const back=paused=>{const a=more.alerts;if(!a.on)return;const close=el("button",
 drawWait=sure=>{
   if(!projects||!moreRead||!loaded)return;
   const till=fullTill(),stopped=projects.flatMap(p=>p.threads).filter(paused).length;
-  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||(readings.at(-1)?.ms||0)>wasFull.ms))back(wasFull.stopped);
-  wasFull=till?{till,ms:readings.at(-1)?.ms||0,stopped}:null;
+  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||limitsAt()>wasFull.ms))back(wasFull.stopped);
+  wasFull=till?{till,ms:limitsAt(),stopped}:null;
   clearTimeout(wake);if(till&&till-Date.now()<DAY)wake=setTimeout(draw,till-Date.now()+500);
   box.hidden=!till;if(!till){passed.clear();now="";open=false;return}
   const span=fullNow().some(l=>l.name==="weekly"&&l.at===till)||till-Date.now()>18e6?7*DAY:18e6,part=Math.round(100*Math.max(0,Math.min(1,1-(till-Date.now())/span)));

@@ -152,3 +152,41 @@ test('a reading with nothing new still says that this plugin counts turns', asyn
   await measure()
   expect(rows.map(r => [r.work, r.you])).toEqual([[{}, undefined]])
 })
+test('saves a turn that ended while a later save was planned, though another reading came first', async () => {
+  const { rows, fire, measure, later } = await start()
+  await measure()
+  now += 20 * SEC
+  await fire('turn.start', { turnId: 'a' })
+  now += 20 * SEC
+  await fire('turn.complete', { durationMs: 20 * SEC }) // plans a save 61 seconds from here
+  await later(25 * SEC)
+  await measure() // saves the first turn
+  const began = at()
+  await fire('turn.start', { turnId: 'b' })
+  now += 20 * SEC
+  await fire('turn.complete', { durationMs: 20 * SEC })
+  await later(3 * MIN)
+  expect(Object.assign({}, ...rows.map(r => r.work))[began]).toBe(20)
+})
+test('tries a refused later save again, but not for ever', async () => {
+  const { rows, state, fire, measure, later } = await start()
+  await measure()
+  const began = at()
+  await fire('turn.start', { turnId: 't' })
+  now += 20 * SEC
+  await fire('turn.complete', { durationMs: 20 * SEC })
+  state.isRefused = true
+  await later(70 * SEC)
+  state.isRefused = false
+  await later(70 * SEC)
+  expect(rows.at(-1).work).toEqual({ [began]: 20 })
+  const saved = rows.length
+  await fire('turn.start', { turnId: 'u' })
+  now += 20 * SEC
+  await fire('turn.complete', { durationMs: 20 * SEC })
+  state.isRefused = true
+  await later(20 * MIN)
+  state.isRefused = false
+  await later(20 * MIN)
+  expect(rows.length).toBe(saved)
+})

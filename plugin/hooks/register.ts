@@ -946,11 +946,17 @@ function endTurn($: EngineInterface, now: number): void {
   turnAt = 0
   if (Math.abs(took - (savedWork.get(at) ?? -Infinity)) <= CLOSE_S) work.delete(at)
   else work.set(at, took)
-  if (!work.size || isReadingLate) return
+  if (work.size) readLater($, READING_MS + 1_000)
+}
+
+// One more reading, for turns that none has saved yet. When another reading came first, or it fails, it tries again a few times.
+function readLater($: EngineInterface, wait: number, left = 3): void {
+  if (isReadingLate) return
   isReadingLate = true
-  $.clock.after(READING_MS + 1_000, () => {
+  $.clock.after(wait, async () => {
+    if (projectId && work.size) await read($)
     isReadingLate = false
-    if (projectId && work.size) read($)
+    if (projectId && work.size && left) readLater($, Math.max(0, lastReadingAt + READING_MS - (await $.clock.now())) + 1_000, left - 1)
   })
 }
 
@@ -1026,8 +1032,8 @@ async function saveSparks($: EngineInterface, { message, thread, project, items 
   if (ops.length) await call($, 'claude-artifacts', 'db_write', { slug, ops })
 }
 
-function read($: EngineInterface): void {
-  reading($)
+function read($: EngineInterface): Promise<unknown> {
+  return reading($)
     .then(text => $.store.set('usage', text))
     .catch(error => $.store.set('usage', `failed: ${String(error).slice(0, 400)}`))
     .catch(() => undefined)
