@@ -105,6 +105,7 @@ Move a card to Claude Handoff, by holding its robot or with "Move to", and Claud
 
 ### Known limits of Claude Handoff
 
+- Start and hand off works only while the page stays open until the thread appears.
 - A thread of the same project must have been used in the last hour to pass it on.
 - A thread that waits for your approval might still ask for it, because the handoff can reach it as a message from another thread. This has not been tried in real use yet.
 - "Don't merge, release, delete or message anyone" is an instruction, not a lock.
@@ -124,6 +125,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 - **Priority** is yours when you set it. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
+- **Start and hand off** starts a spark's thread and hands it to [Claude](#claude-handoff) once that thread has said what the work is. The message has 8 seconds to cancel and a note. A spark without details waits for your press, because Claude makes every choice you don't note. Keep the page open until the thread appears: if you close it, the thread waits for you, as with Start. The button shows only while a thread of that project can pass the handoff on. It uses the tokens of a start, plus those of the work.
 - **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
   - Claude names the thread. It posts the gist of each spark, then waits for you.
   - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
