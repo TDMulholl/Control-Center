@@ -2,6 +2,15 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.15
+
+- Sparks page: move each project where you want it, and make it wider, up to the whole width.
+- Drag the six dots on a project to move it, by mouse or touch. With a mouse, drag a side to resize it. Press the dots for a menu that does both, and resets the layout.
+- The arrangement is saved for all your devices. Until you move a project, the one you used last still comes first.
+- Sparks in a wide project use its whole width.
+
+Plugin 0.23.0 ships this page.
+
 ## 2.14
 
 - Hand off, beside Start on every spark: Claude does the work in a new thread and then asks for your review. It replaces "Start and hand off" and no longer needs the page to stay open or a thread with the newest plugin.

@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.22.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.23.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -141,11 +141,17 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
   - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
+- **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
+  - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
+  - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
+  - Press the dots for a menu that does the same, and to reset the layout.
+  - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
+  - Until you move one, the project you used last comes first. After that, new projects come last.
 - **The Sparks section** on the main page stays closed until you open it.
 
 ## Resource use
 
-As of plugin 0.22.0, for one thread:
+As of plugin 0.23.0, for one thread:
 
 | What | How much |
 | --- | --- |
