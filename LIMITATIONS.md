@@ -630,6 +630,13 @@ A closed thread comes back when something new happens in it. The page compares C
 - **Who can fix it:** Control Center
 - **Area:** Cards
 
+### The page can't tell a foldable from a small tablet
+
+The low header for an unfolded phone goes by a touch screen held sideways that is 700 to 1,000 pixels wide. A small tablet of that size gets it too, and a larger foldable keeps the tall one. It may also change while a keyboard is open. It was tested at those sizes, not on a real foldable.
+
+- **Who can fix it:** Control Center
+- **Area:** Phone
+
 ## Without tokens, at a usage limit
 
 What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.

@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
-:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:24px;--fn:clamp(24px,3vw + 12px,36px);--r1:4px;--r2:6px;--g1:4px;--g2:8px;--g3:12px;--g4:16px;--g5:20px;--g6:28px;--ctl:36px}@media(pointer:coarse){:root{--ctl:44px}}
+:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:24px;--fn:clamp(24px,3vw + 12px,36px);--r1:4px;--r2:6px;--g1:4px;--g2:8px;--g3:12px;--g4:16px;--g5:20px;--g6:28px;--ctl:36px;--gap:8px}@media(pointer:coarse){:root{--ctl:44px}}@media(pointer:coarse),(max-width:560px){:root{--gap:0px}}
 :root{color-scheme:light dark;--k0:#0f4146;--k1:#0a2f33;--k2:#072327;--k3:#17555a;--k4:#226a6d;--k5:#3f8583;--k6:#a9cfca;--k7:#17757c;--k8:#3a9a92;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
 --wait:light-dark(#b06c00,#ffb400);--on:#f2fbf8;--fail:light-dark(#d91f1a,#ff5a52);--review:light-dark(#7a3fd0,#b48cff);--work:light-dark(#0a5cff,#5b95ff);--build:light-dark(#007c89,#3cc6d4);--idle:light-dark(#7b828d,#8d95a1);--done:light-dark(#00874c,#2fc27c);--spark:light-dark(#c2247f,#ff7cc4);--hand:light-dark(#547a00,#b5d943)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
@@ -34,9 +34,10 @@ footer{color-scheme:dark;background:var(--k1);color:var(--on);border-top:3px sol
 .need{margin:6px 0 0;font-size:var(--f3);overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:var(--f2)}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:var(--r1);padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:var(--g2);background:var(--k0);color:var(--on);border:0;border-bottom:4px solid var(--k2);border-radius:var(--r2);min-height:var(--ctl);padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
-/* On phones and narrow pages the robots get a low strip of their own under the title. A screen too short for the tall room, such as a phone on its side, keeps the strip beside the title. */
-@media(max-height:500px){#band,h1{height:84px}#brand{flex-basis:347px}h1{width:383px}#scene{border:0}}
-@media(max-width:560px),(max-width:860px) and (min-height:501px){#band{display:block;height:auto}h1{position:static;width:auto;height:58px;margin:0 -16px;box-shadow:none}#news.bad{position:static;margin:0 -16px}#scene{height:84px;border:0}}
+/* On phones and narrow pages the robots get a low strip of their own under the title. A screen too short for the tall room, such as a phone on its side, keeps the strip beside the title. So does an unfolded phone held sideways. */
+@media(max-height:500px),(pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px){#band,h1{height:84px}#brand{flex-basis:347px}h1{width:383px}#scene{border:0}}
+@media(max-height:500px) and (pointer:coarse),(pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px){#rail #go{padding-block:2px}}
+@media(max-width:560px),(max-width:860px) and (min-height:501px) and (not ((pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px))){#band{display:block;height:auto}h1{position:static;width:auto;height:58px;margin:0 -16px;box-shadow:none}#news.bad{position:static;margin:0 -16px}#scene{height:84px;border:0}}
 /* The label of a robot in the header: its name, thread and status, in the style of the name tags. */
 #tip{position:absolute;z-index:9;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:11px 12px 9px;display:grid;gap:1px;color:#f1f3f6;text-decoration:none;font-size:var(--f2);line-height:1.35;background:linear-gradient(var(--skin) 0 5px,#232a36 5px);border-radius:var(--r1);box-shadow:0 6px 18px #0009}
 #tip[hidden]{display:none}#tip::before{content:"";position:absolute;top:-8px;left:calc(var(--at) - 10px);width:20px;height:8px;border:solid #8797a8;border-width:0 2px}
@@ -70,7 +71,7 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 #shut ul{list-style:none;margin:0;padding:0;display:block}#shut li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#shut li>div{flex:1 1 170px}#shut li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#shut li p,#shut .meta{margin:0;font-size:var(--f2);color:var(--dim)}#shut li .ask{flex-basis:100%;color:inherit}
 .tool[aria-expanded=true]{background:var(--k3)}
 @media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
-#v,#f[hidden]{display:none}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
+#v,#f[hidden]{display:none}#one>:is(#room,#several){padding-inline:9px}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
 @media(max-width:375px){.sub .badge svg:last-child{display:none}nav a,nav a.hot,nav a.hot+a:not(.hot){letter-spacing:-.6px;padding-left:1px}nav a.hot{padding-left:3px!important}}
 /* The menu shows only beside the thread list. Its tray is part of the header, so it pushes the page down and covers nothing. */
 #menu{position:absolute;right:8px;top:2px;z-index:2;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--on)}#menu[aria-expanded=true]{background:var(--k4)}body:has(#threads-view[hidden],#one[hidden]) :is(#menu,#tray){display:none}
@@ -147,8 +148,10 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .mini{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.uses[open] .mini{display:none}
 .uses .nearly{background:light-dark(color-mix(in srgb,var(--fail) 6%,var(--bg)),color-mix(in srgb,var(--fail) 13%,var(--bg)))}.uses .runsdry strong{color:var(--fail)}.uses .runsdry .to{background:repeating-linear-gradient(90deg,var(--fail) 0 4px,#0000 4px 8px);opacity:1}
 /* The numbers and the usage limits stay under the header while the page scrolls (see "What stays in view"). A phone on its side has no room for that. */
-.edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#usage{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + 8px)}#usage{top:calc(var(--h,140px) + var(--nums,76px) + 12px)}#counts:has(.fx){z-index:6}}
-#counts.atop::before{content:"";position:absolute;z-index:-1;inset:-8px -16px -4px;background:var(--bg)}#counts.atop:not(:has(~#usage.atop))::before{border-bottom:3px solid var(--line)}#shade{display:none;position:fixed;z-index:3;inset:var(--h,140px) 0 auto;height:calc(var(--pin,0px) + 12px);background:var(--bg);border-bottom:3px solid var(--line)}#usage.atop+#shade{display:block}#usage.atop[open]+#shade{border-color:#0000}
+.edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#usage{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + var(--gap))}#usage{top:calc(var(--h,140px) + var(--nums,76px) + var(--gap) + 4px)}#counts:has(.fx){z-index:6}
+/* The ground under the numbers is always there and reaches under the header. A phone scrolls without waiting for the script, so cards would show through a ground that the script adds. */
+#counts::before{content:"";position:absolute;z-index:-1;inset:calc(-8px - var(--gap)) -16px -4px;background:var(--bg)}#counts:has(.fx)::before{top:calc(-1*var(--gap))}}
+#counts.atop:not(:has(~#usage.atop))::before{border-bottom:3px solid var(--line)}#shade{display:none;position:fixed;z-index:3;inset:var(--h,140px) 0 auto;height:calc(var(--pin,0px) + 12px);background:var(--bg);border-bottom:3px solid var(--line)}#usage.atop+#shade{display:block}#usage.atop[open]+#shade{border-color:#0000}
 #usage.atop[open]{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 28px)}#usage.atop[open] #gauges{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 80px);overflow:auto}
 /* Phones have the limits on the wall screens only. */
 @media(max-width:560px),(max-height:500px) and (pointer:coarse){#usage{display:none}}
@@ -424,7 +427,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"run-guess","severity":"low","area":"Sparks","title":"The suggested level can be wrong","what":"It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.","around":"Pick the level yourself, or turn suggestions off under Change levels.","cause":"choice","found":"2026-12-31"},
 {"id":"run-no-fable","severity":"low","area":"Sparks","title":"Fable can't be picked","what":"It is left out because it can bill usage credits on top of the plan.","around":"Pick it inside the thread.","cause":"choice","found":"2026-12-31"},
 {"id":"add-by-hand","severity":"low","area":"What is shown","title":"You can't add or change a limitation on the page","what":"The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.","around":"Tell a thread in the Control Center project what you found.","fix":"An Add button on the page.","cause":"choice","found":"2026-12-31"},
-{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"}
+{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"},
+{"id":"foldable-by-size","severity":"low","area":"Phone","title":"The page can't tell a foldable from a small tablet","what":"The low header for an unfolded phone goes by a touch screen held sideways that is 700 to 1,000 pixels wide. A small tablet of that size gets it too, and a larger foldable keeps the tall one. It may also change while a keyboard is open. It was tested at those sizes, not on a real foldable.","cause":"ours","found":"2026-12-31"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"}]}</script>
@@ -1100,7 +1104,7 @@ const card=(t,shown)=>{
     z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z);sets.push(["Snooze",SNOOZES.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
   if(moved)button("Undo move",()=>setMove(t,""));
   const shuts=goneRead&&hand!=="undo"&&hand!=="send";if(shuts){const x=el("button",{type:"button",className:"quiet mark shuts",ariaLabel:"Close: "+t.title,title:"Take it off this page and archive it in Claude"},cross(),el("span",{textContent:"Close"}));x.addEventListener("click",()=>shutThread(t));own.append(x)}
-  if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown),give=!t.resolved&&!handing(t),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})),...give?[el("hr"),el("option",{value:"handoff",textContent:"Hand off to Claude"})]:[]);if(give)one.push(["Hand off to Claude",()=>handOff(t)]);m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
+  if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown),give=!t.resolved&&!handing(t),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})),...give?[el("hr"),el("option",{value:"handoff",textContent:"Hand off to Claude"})]:[]);if(give){one.push(["Hand off to Claude",()=>handOff(t)]);if(!choosing&&choosable(t))one.push(["Hand off with others",()=>{choose(true);chosen.add(t.id);draw()}])}m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
   if(moreRead&&!t.resolved&&runNow(t)){const opts=runOpts(t),r=el("select",{className:"mark runs",ariaLabel:"Runs on: "+t.title},el("option",{value:"",textContent:runNow(t)}),...opts.map(([value,textContent])=>el("option",{value,textContent})));r.addEventListener("change",()=>{const o=opts.find(o=>o[0]===r.value);r.value="";o?.[2]()});own.append(r);sets.push(["Runs on "+runNow(t),opts.map(([,n,fn])=>[n,fn])])}
   if(shuts)sets.push(["Done with it?",[["Close thread",()=>shutThread(t)]]]);
   const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)(points.matches&&!more.compact?head.lastChild:buttons).append(own);
@@ -1741,10 +1745,12 @@ const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").h
 drawSign();setInterval(()=>{if(!document.hidden)drawSign()},200);
 const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0);
 const fitUsage=()=>{const u=$("usage");u.open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-u.getBoundingClientRect().height+"px":""};
+// The room between the header and the numbers. By touch there is none.
+const gap=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"))||0;
 const stick=()=>{
   if(!pins()){$("counts").classList.remove("atop");if(pinned){pinned=peek=false;$("usage").classList.remove("atop");fitUsage()}return}
-  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),on=!!$("usage").offsetHeight&&b+14<h+$("counts").offsetHeight+12;
-  $("counts").classList.toggle("atop",a<h+8);
+  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),g=gap(),on=!!$("usage").offsetHeight&&b+14<h+$("counts").offsetHeight+g+4;
+  $("counts").classList.toggle("atop",a<h+g);
   // A pace that is being changed stays open.
   if(on!==pinned){pinned=on;peek=on&&$("gauges").contains(document.activeElement);$("usage").classList.toggle("atop",on);fitUsage()}};
 const measure=()=>{
@@ -1752,7 +1758,7 @@ const measure=()=>{
   // Both heights are read by opening and closing it, which would take the focus from a pace that is being changed. The browser must not scroll along with that, so its scroll anchoring is off meanwhile.
   if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
   else if(shown){css.overflowAnchor="none";u.classList.add("atop");u.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");u.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
-  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+12+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();if(css.overflowAnchor){void u.offsetHeight;css.overflowAnchor=""}};
+  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+gap()+4+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();if(css.overflowAnchor){void u.offsetHeight;css.overflowAnchor=""}};
 {const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
@@ -1823,6 +1829,12 @@ const passOn=async(ids,note)=>{
   try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
   // An unanswered request is taken back, so that it can't be sent late.
   setTimeout(()=>{draw();if(projects.flatMap(p=>p.threads).some(t=>ids.includes(t.id)&&more.handoffs[t.id]&&handPhase(t)==="bad"&&handed?.[t.id]?.at!==more.handoffs[t.id].at))askSync().catch(()=>{})},HAND_WAIT+200);for(const ms of[HAND_WAIT*2,HAND_QUIET+2e4])setTimeout(draw,ms+200)};
+// By touch, a tap anywhere on a card ticks it while several are being selected, also on its robot, title and pencil. Its other buttons still work.
+const byTouch=matchMedia("(pointer:coarse)"),tapPicks=(root,on)=>root.addEventListener("click",e=>{
+  if(!on()||!byTouch.matches)return;const c=e.target.closest("li.t")?.querySelector(":scope>.ck"),name=e.target.closest("a.go,.ti,.pen,.pet");
+  if(!c||e.target===c||!name&&e.target.closest("a,button,summary,select,input,textarea,.drawer"))return;
+  e.preventDefault();e.stopPropagation();c.click()},true);
+tapPicks($("board"),()=>choosing);
 // The bar for the selected cards.
 const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({preventScroll:true})};
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
@@ -2485,10 +2497,11 @@ const column=id=>{let c=cols.get(id);if(c)return c;
   const cost=el("p",{className:"mc"}),strip=el("div",{className:"stuck",role:"status"});
   c={root:el("section",{className:"col"},el("div",{className:"lh"},head,grip),cost,el("div",{className:"onebox"},box,plus),ul,strip,...sides),packs:new Map(),cost,strip,head,grip,ul,box,plus,sig:""};cols.set(id,c);return c};
 const pg=el("div",{id:"sparks-view",hidden:true}),heard=el("p",{className:"sr",role:"status"}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
+tapPicks(grid,()=>picking);
 const clear=()=>{F.q=F.kind=q.value=kinds.value="";F.only.clear();draw()},none=btn("Clear filters","quiet",()=>{clear();q.focus()});
 const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["own","My order"],["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"own",v=>{F.sort=v;draw()}),together=btn("","quiet mark group",()=>{if(!layoutRead)return noLayout();const{loose,...l}=layout;saveLayout(loose?l:{...l,loose:true})}),grouped=el("b",{ariaHidden:"true"}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
 together.setAttribute("role","switch");together.ariaLabel="Group alike";together.title="Frames the sparks that look alike, on all your devices";together.hidden=true;together.append("Group alike ",grouped);
-const ctl=el("div",{className:"ctl"},q,together,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts,several),wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
+const ctl=el("div",{className:"ctl"},q,together,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts),several,wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
 q.addEventListener("input",()=>{F.q=q.value;draw()});
 for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{unpin();tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
 pg.append(name,heard,head,chips,line,none,grid,bulk,done,rest,dropline);new ResizeObserver(()=>arrange()).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
@@ -2716,7 +2729,7 @@ $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)
 // On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
 const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
 const fit=()=>{menu(false);const[find,sync,bell,today,all,compact,several]=["find","sync","bell","today","all","compact","several"].map($);
-  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact,several);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
+  if(phone.matches){$("tray").append(find,sync,bell,today,all,compact);$("one").append(several)}else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
 phone.addEventListener("change",()=>{fit();draw()});fit();
 $("menu").addEventListener("click",()=>menu($("tray").hidden));
 $("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
