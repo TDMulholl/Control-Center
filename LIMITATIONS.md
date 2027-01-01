@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 157 in all: 0 critical, 3 high, 33 medium, 121 low.
+Checked for version 2.34. 158 in all: 0 critical, 3 high, 34 medium, 121 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -296,6 +296,15 @@ The plugin tells Claude to wait for one release, but doesn't stop it. If the pag
 - **What you can do:** Protect the main branch on GitHub if nothing may go out without you.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Plugin
+
+### "Already done?" goes by words, and a resolved thread may not have done the work
+
+It compares titles, so it misses work that is named in other words, and shows sparks that only share words with a thread. It can't tell whether a resolved thread finished its work, and looks only in the spark's own project.
+
+- **What you can do:** Open the thread before you delete. Undo brings the sparks back for 10 seconds.
+- **Possible fix:** Letting Claude read the sparks and threads, which takes tokens each time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
 
 ## Low
 
