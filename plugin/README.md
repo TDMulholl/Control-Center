@@ -200,7 +200,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Game features | One switch for everything game-like, on at first. There are no game features yet |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | The order of the buttons (last used or your own), each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
-| Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
+| Threads | How much of a long reply is read, when a morning snooze ends, which sections open when a thread arrives, and which ways to test a version you have: **Start testing** and **Pick up the checklist** |
 | Limits | How far back the pace is measured, whether the plugin makes room by itself, and your Claude plan |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, a copy by hand, restoring one, and resetting everything |
@@ -386,6 +386,7 @@ Its alert has the sound you picked for Ready for review. The section opens by it
 - **Answers are the same** as on the card, with the next check after each one. The arrows go through the checks without an answer. In a narrow window they go line by line.
 - **A popup doesn't block it**, and pressing it doesn't close an open list, so you can test those too.
 - **After a reload** it comes back at the same check, in the same browser only. It uses no tokens.
+- **To do without it**, turn off **Pick up the checklist** under Options > Threads. Its button then leaves the card, a strip that is open closes, and Start testing has no **My page**.
 
 For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
 
@@ -403,6 +404,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Close** or Escape goes back to the card. Your answers and a note you began are kept.
 - If the copy is of another version than the card, it says so.
 - On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
+- **To do without it**, turn off **Start testing** under Options > Threads. The card and the strip then link the test copy, which opens in a new tab.
 - None of this uses tokens.
 
 ### Celebrations
