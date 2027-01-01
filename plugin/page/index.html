@@ -1142,6 +1142,8 @@ const roomText=({on,max,sure,waiting}=roomOf())=>{const n=`${sure?"":"at least "
 const nth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In line.":nth(n+1)+" in line."};
 const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
+// Whether a text asks something. A name that ends with a question mark, such as a button called **Done?**, is not a question: the sentence goes on after it.
+const questions=t=>sentences(String(t||"").replace(/(\*\*|`)([^*`\n]+)\?\1(?=,|[ \t]+[a-z])/g,"$2")).some(x=>x.endsWith("?"));
 // Finished work that waits to go out with others: the newest reply says so on a line of its own, and asks nothing.
 const SHIP=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))[*_]*[\s.:,;!]*/im;
 // A request without a question mark. Steps to test, such as "Open the page", are not one.
@@ -1149,7 +1151,7 @@ const NEEDS=/^(?:please|pick|choose|approve|confirm)\b|\b(?:tell me|you need to|
 // The same words after the first sentence of the opening get a line of their own. A later answer in such a thread can say that its work still waits.
 const shipLine=x=>{const[p]=x.split(/\n\s*\n/);return p.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi,"$1\n")+x.slice(p.length)};
 const STILL=/\b(?:branch|it|this|work|changes?|fix|feature|rest)\b[^.?!]{0,40}\bstill (?:waits?|waiting) for (?:(?:the|a) )?(?:next build|(?:next )?(?:batch|release))(?=[.,;:!)]|\s*$|\s+(?:and|with|so)\b)/i,MAYBE=/\b(?:if|when|until|once|whether)\b/i;
-const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!sentences(i.text).some(x=>x.endsWith("?"))};
+const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!questions(i.text)};
 // A spark tells what was asked better than its thread's title, which Claude writes. Set below: the words of the sparks a thread came from, and whether the sparks were read.
 let sparkSays=()=>[],sparksKnown=()=>false;
 // The word "analyze" anywhere in what was asked. As a noun it can be about something with that name, such as the status.
@@ -1161,13 +1163,13 @@ const analyzed=t=>sparkSays(t).some(x=>WORD.test(x)&&!MAKING.test(x))||WORD.test
 const TO_TEST=/^[\s#*_]*what to test\b/im;
 // Claude can't go on, or has nothing yet: it asks for something first thing, or a short answer without points holds a question.
 const ASKS_FOR=/\bI (?:still )?need\b[^.?!]{0,60}\byou(?:r)?\b|\bneeds? you\b|\b(?:tell|send|give|show) me\b|\bwaiting (?:on|for) you\b/i;
-const needsYou=i=>sentences(i.text.split(/\n\s*\n/)[0]).some(x=>x.endsWith("?")||ASKS_FOR.test(x)&&!OFFER.test(x)&&!/\bif\b/i.test(x))||i.text.length<600&&listed(i.text).length<3&&!PAPER.test(i.text)&&sentences(i.text).some(x=>x.endsWith("?"));
+const needsYou=i=>{const first=i.text.split(/\n\s*\n/)[0];return questions(first)||sentences(first).some(x=>ASKS_FOR.test(x)&&!OFFER.test(x)&&!/\bif\b/i.test(x))||i.text.length<600&&listed(i.text).length<3&&!PAPER.test(i.text)&&questions(i.text)};
 // Only the opening message of a thread that a spark started, which ends with the spark's code.
 const isGist=i=>!i.ask&&!i.byHand&&/\bSpark [0-9a-z]{6}[^0-9a-z]*$/.test(i.text);
 // Claude calls some finished threads blocked. One that opens with "ready for review" and asks nothing waits for a look, not for an answer.
 const READY=/\bready for (?:your )?review\b/i;
 const onlyReady=t=>{const i=t.info;if(!i?.raw||i.question||i.event||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return false;const all=sentences(i.text),own=i.text.split(/\n\s*\n/).filter(x=>!/^\s*(?:[-*]\s|\d+\.|#|>|\|)/.test(x)).flatMap(x=>sentences(x));
-  return READY.test(all[0])&&!UNDONE.test(all[0])&&!all.some(x=>x.endsWith("?"))&&!own.some(x=>(NEEDS.test(x)||YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x))};
+  return READY.test(all[0])&&!UNDONE.test(all[0])&&!questions(i.text)&&!own.some(x=>(NEEDS.test(x)||YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x))};
 // What an assessment or an analysis came back with, which the person goes through to decide on further work: the newest reply says so on a line of its own,
 // or an assessment was asked for and there is a list, a table or a document, while nothing was built. A short answer later on keeps such a thread here. A question at the end is part of it, an open card is not.
 const FOUND=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?(?:(?:findings|list|analysis)(?: ready)?|ready) to go through(?=[*_]*(?:[.,:;!(]|\s*$))[*_]*[\s.:,;!]*/im;
@@ -1191,8 +1193,8 @@ const listed=t=>{
     run.names.push(plain(/^\*\*(.+?)\*\*/.exec(s)?.[1]||s,60).replace(/[:.*]+$/,""))}
   return runs.filter(r=>!r.skip).reduce((a,r)=>r.names.length>a.length?r.names:a,[])};
 const finds=t=>{const i=t.info;if(!i?.raw||t.resolved||i.question||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0)||unstarted(t)||jobOf(t))return false;
-  if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
-  if(sentences(i.text.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x)))return false;if(sure)return!TO_TEST.test(i.text);
+  if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i)||SHIP.test(shipLine(i.text))||TO_TEST.test(i.text))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
+  if(sentences(i.text.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x)))return false;if(sure)return true;
   return(ASSESS.test(t.title)||ASSESS.test(i.ask||"")||own.length>0&&own.every(x=>ASSESS.test(x)||LOOK.test(x)))&&(listed(i.text).length>2||PAPER.test(i.text)||ASSESS.test(t.title)&&base(t)!=="waiting"&&(gives(i)||!!handBack(t)))};
 const kind=t=>{
   const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
