@@ -310,12 +310,13 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Claude names the thread. It posts the gist of each spark, then waits for you.
   - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
   - Its robot is that of the spark with the highest priority.
-  - Its message holds one code for all its sparks. Only that code links them, not a title. If no thread is found after 15 minutes, you can pick it from a list.
+  - Its message holds one code for all its sparks. Only that code links them, not a title.
   - The page saves your request. The plugin in any awake thread of that project picks it up within about 15 seconds and sends it to the project's main chat, which starts the threads. Claude in the thread that sends it is not interrupted and uses no tokens. You have nothing to set up.
   - A thread is awake for about an hour after its last turn. When none is, the project's box says so, and Start copies the text and opens the project instead: paste it in the project's chat and send it. The page offers the same when no thread could send a request within 30 seconds.
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
-  - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
+  - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread, also when Claude leaves out the word "Spark". Without the code it looks for a thread with the same title.
+  - If no thread is found after 15 minutes, you can pick it from a list. The likeliest come first: threads made soon after you pressed Start, with a title that shares the spark's words. This uses no tokens.
 - **Alike sparks** of one project sit together in a dashed frame, with the words they share: "3 alike: map". **Combine into 1** and **Hand off as 1** then take one press for the whole group. Groups are listed first in their project, above the single sparks. No tokens are used.
   - Two to six sparks make a group when their titles share a telling word. Words that fit any spark, such as "add", "page" or "button", don't count, nor does a word in nearly all sparks of the project. "Maps" counts as "map", and a few words for one thing count as one, such as "guide" and "readme".
   - A spark with that word only in its text joins once two titles share it.
@@ -418,7 +419,7 @@ To use fewer tokens:
 
 Everything goes to your own page's database.
 
-- For each open thread: title, state, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
+- For each open thread: title, state, when it was made, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended. For one that a usage limit stopped, when the limit resets and whether Claude goes on by itself.
 - The size of each project's main chat, when it last answered and whether its model changed since.
