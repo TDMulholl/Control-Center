@@ -205,6 +205,39 @@ function mistakes(read) {
   return problems
 }
 
+const UPKEEP = 'UPKEEP.md'
+/** Upkeep that nobody went through for this version of the page, or that the README sums up wrongly. */
+function upkeepMistakes(root) {
+  if (!existsSync(join(root, UPKEEP))) return [`${UPKEEP}: is missing`]
+  const read = reader(root)
+  const text = read(UPKEEP)
+  const page = PLACES.find(p => p.kind === 'page' && p.file === PAGE).pattern.exec(read(PAGE))?.[2]
+  const problems = []
+  const checked = /^_Checked for version ([\d.]+)\._$/m.exec(text)?.[1]
+  if (!checked) problems.push(`${UPKEEP}: should say "_Checked for version ${page}._"`)
+  else if (checked !== page) problems.push(`${UPKEEP}: checked for ${checked}, expected ${page}. Go through its jobs, then change it`)
+
+  const groups = text.split(/^## /m).slice(1).map(part => ({ title: part.split('\n')[0], rows: part.match(/^\| \*\*.*$/gm) })).filter(({ rows }) => rows)
+  if (!groups.length) problems.push(`${UPKEEP}: lists no jobs`)
+  const summary = /^## Upkeep\n([^]*?)(?=^## |$(?![^]))/m.exec(read('README.md'))?.[1]
+  if (!summary) problems.push('README.md: has no "## Upkeep" section')
+  for (const { title, rows } of groups) {
+    let sum = 0
+    for (const row of rows) {
+      // The last cell, such as "4,000" or "25,000, measured".
+      const tokens = /\| (\d[\d,]*)(?:, measured)? \|$/.exec(row)?.[1]
+      if (tokens) sum += Number(tokens.replaceAll(',', ''))
+      else problems.push(`${UPKEEP}: ${row.split('**')[1]}: has no number of tokens`)
+    }
+    const total = sum.toLocaleString('en-US')
+    const line = `| ${title} | ${total} |`
+    if (!text.includes(`\n${line}\n`)) problems.push(`${UPKEEP}: the token summary should say "${line}"`)
+    const words = `**${title}** (${rows.length} jobs, about ${total} tokens)`
+    if (summary && !summary.includes(words)) problems.push(`README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)
+  }
+  return problems
+}
+
 function isNewer(a, b) {
   const [x, y] = [a, b].map(v => v.split('.').map(Number))
   const i = [0, 1, 2].find(n => (x[n] ?? 0) !== (y[n] ?? 0))
@@ -246,7 +279,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {
