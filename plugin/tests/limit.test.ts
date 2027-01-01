@@ -30,7 +30,7 @@ let clock = Date.parse('2026-12-31T10:00:00Z')
 type Row = { x: string; state?: string; resolved?: number; on?: boolean; stopped?: number; asked?: number; wentOn?: boolean; archived?: boolean; running?: boolean }
 // What the plugin calls, answered here.
 let $: any
-async function world(rows: Row[], { docs = {}, others = {}, refuses = '', chatStopped = false }: any = {}) {
+async function world(rows: Row[], { docs = {}, others = {}, refuses = '', lost = '', chatStopped = false }: any = {}) {
   // Each test starts an hour later, so nothing the plugin remembers from the last one holds it up.
   clock += 60 * MIN
   const iso = (minutesAgo: number) => new Date(clock - minutesAgo * MIN).toISOString()
@@ -69,7 +69,7 @@ async function world(rows: Row[], { docs = {}, others = {}, refuses = '', chatSt
       if (tool === 'get_session') return [JSON.stringify({ ccr: row ? { id: `session_${row.x}`, session_status: row.archived ? 'SESSION_STATUS_ARCHIVED' : row.running ? 'SESSION_STATUS_RUNNING' : 'SESSION_STATUS_IDLE', ...(row.archived ? {} : { connection_status: row.on ? 'connected' : 'disconnected' }) } : { id: 'session_own' } })]
       if (tool === 'archive_session') { row!.archived = true; row!.on = false; return ['{}'] }
       if (tool === 'unarchive_session') { row!.archived = false; return ['{}'] }
-      if (tool === 'db_get') { const d = db.get(args.path); return [JSON.stringify(d ? { exists: true, version: d.version } : { exists: false }), JSON.stringify(d?.data ?? {})] }
+      if (tool === 'db_get') { if (args.path === lost) return null; const d = db.get(args.path); return [JSON.stringify(d ? { exists: true, version: d.version } : { exists: false }), JSON.stringify(d?.data ?? {})] }
       if (tool === 'db_list') return ['{"count":1,"nextCursor":""}', `<untrusted-document-x>\n${[...db].filter(([p]) => p.startsWith(`${args.collection}/`)).map(([p, d]) => JSON.stringify({ id: p.split('/')[1], version: d.version, data: d.data })).join('\n')}\n</untrusted-document-x>`]
       if (tool === 'db_write') {
         const { path, data, ifVersion } = args.ops[0]
@@ -191,6 +191,27 @@ test('archives nothing while there is room, or while nothing waits', async () =>
   const idle = await world([own, { x: 'r', resolved: 40, on: true }], { docs: { ...FULL, 'sync/queue': {} } })
   await workQueue($)
   expect(idle.named('archive_session')).toEqual([])
+})
+const NO_ROOM = { docs: { ...FULL, 'prefs/options': { room: false } } }
+const waits = (): Row[] => [own, { x: 'r', resolved: 40, on: true }, { x: 'o', on: true }, { x: 'c', state: 'working', stopped: 8 }]
+test('archives nothing when making room by itself is switched off, and still tries the waiting thread', async () => {
+  const w = await world(waits(), NO_ROOM)
+  await workQueue($)
+  expect(w.named('archive_session')).toEqual([])
+  expect(nudged(w)).toEqual([id('c')])
+})
+test('archives when the options say nothing about room, or say yes', async () => {
+  for (const data of [{}, { room: true }, { calm: true }]) {
+    const w = await world(waits(), { docs: { ...FULL, 'prefs/options': data } })
+    await workQueue($)
+    expect(w.named('archive_session')).toEqual([{ session_id: 'session_r' }])
+  }
+})
+test('archives nothing when the options can not be read', async () => {
+  const w = await world(waits(), { docs: FULL, lost: 'prefs/options' })
+  await workQueue($)
+  expect(w.named('archive_session')).toEqual([])
+  expect(nudged(w)).toEqual([id('c')])
 })
 test('makes one step a minute, also when another project made it', async () => {
   const w = await world([own, { x: 'r', resolved: 40, on: true }, { x: 'c', state: 'working', stopped: 8 }], { docs: { ...FULL, 'sync/queue': { _last: new Date(clock + 60 * MIN).toISOString() } } })

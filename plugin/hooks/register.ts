@@ -3,7 +3,7 @@ import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.37.0'
+const VERSION = '0.38.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -142,7 +142,7 @@ export function parseJson(text: string): Rec {
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text)
 
-// How many characters of a reply are kept, as chosen on the page under Alerts (prefs/reading, keep). A longer reply keeps
+// How many characters of a reply are kept, as chosen on the page under Options (prefs/reading, keep). A longer reply keeps
 // its start and its end, because the end is where a question often is.
 const KEEPS = [3_000, 6_000, 12_000]
 const KEEP = 6_000
@@ -601,7 +601,7 @@ export async function workQueue($: EngineInterface): Promise<void> {
     return hasStep
   }
   const rested = isFull ? resting(now).filter(t => obj(moves[str(t.id)]).resolved !== false) : []
-  if (rested.length) {
+  if (rested.length && (await mayMakeRoom($))) {
     if (!(await step({})) || (await makeRoom($, rested, at))) return
   }
   const gaps = refused > 0 && !isFull ? ROOM_GAPS : FULL_GAPS
@@ -629,6 +629,9 @@ export async function workQueue($: EngineInterface): Promise<void> {
 // The threads of this project that may be archived to make room, the one resolved longest ago first.
 const resting = (now: number): Rec[] => seen.threads.filter(t => t.resolved === true && t.state !== 'working' && t.id !== ownThread && !seen.archived.has(str(t.id)) && obj(seen.machines[str(t.id)]).is === 'connected' && now - Date.parse(str(t.resolvedAt)) >= RESTED_MS)
   .sort((a, b) => str(a.resolvedAt).localeCompare(str(b.resolvedAt)))
+
+// The person can switch this off in the page's options. When that can't be read, nothing is archived this time.
+const mayMakeRoom = ($: EngineInterface): Promise<boolean> => readDoc($, 'prefs/options').then(x => x.data.room !== false, () => false)
 
 // Archives one of them. The page can bring it back.
 async function makeRoom($: EngineInterface, rested: Rec[], at: string): Promise<boolean> {
