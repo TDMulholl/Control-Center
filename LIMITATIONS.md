@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 145 in all: 0 critical, 4 high, 32 medium, 109 low.
+Checked for version 2.34. 146 in all: 0 critical, 4 high, 32 medium, 110 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -427,8 +427,16 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 
 ### A removed screenshot can stay in storage
 
-The file is deleted once Undo is gone. If you close the page before that, or a spark is deleted elsewhere, it stays in your page's private storage, which holds 1 GB and 5,000 files.
+The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
 
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### A thread that you open again has no screenshots
+
+The screenshots of a spark are deleted an hour after its thread is resolved, also when you moved its card to Resolved by hand. This happens only while your page is open.
+
+- **What you can do:** Send the picture again in the thread.
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 

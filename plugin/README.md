@@ -404,6 +404,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - The thread that grows from the spark opens them itself: with Start when you tell it to begin, with Hand off before it begins. Start waits for a picture that is still being saved.
   - The page makes each one small enough for a thread to open, at most 2,000 pixels on its longest side and 1 MB. That also leaves out where a photo was taken.
   - In a thread or a main chat, send the picture with your "Spark:" message. Claude then saves it with the spark, which takes one reply.
+  - Once the spark's thread is resolved, they are deleted an hour later, to save space. Your page does this while it is open. The spark itself stays. If you open the thread again after that, send the picture again.
   - They are private, in Claude's storage for your page, and not in the [backups](#backups).
 - **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble and it stays yours; press your own pick again for none. The guess:
   - knows English words only, and leaves about a third of short titles without a category
