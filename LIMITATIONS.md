@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 126 in all: 0 critical, 4 high, 33 medium, 89 low.
+Checked for version 2.33. 127 in all: 0 critical, 4 high, 32 medium, 91 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -176,15 +176,6 @@ The words can reach the thread as a message from another thread, and one that wa
 - **What you can do:** Answer the approval in the thread.
 - **Who can fix it:** Claude or the browser
 - **Area:** Claude Handoff
-
-### Leaving the Sparks page drops an unsaved edit
-
-With a spark's edit form open, Back to threads or any number at the top leaves the page without saving or asking. The spark keeps its old text. Ticked sparks are unticked too. The speech bubble of a new spark does save.
-
-- **What you can do:** Press Save before you leave the page.
-- **Possible fix:** Save the open edit when leaving, as the speech bubble does.
-- **Who can fix it:** Control Center
-- **Area:** Sparks
 
 ### The room left under the task limit is an estimate
 
@@ -515,7 +506,7 @@ The page guesses from English words in the title only, so some sparks stay witho
 
 Earlier versions saved "Other" for every spark that was typed in, so the page can't tell a choice from none.
 
-- **What you can do:** Press the wrong category under Edit to take it off.
+- **What you can do:** Press the wrong category in the opened spark to take it off.
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
@@ -785,7 +776,23 @@ What is quick is judged from the kind of question and the length of the reply. I
 
 Dragging puts sparks in order within their project only.
 
-- **What you can do:** Open the spark, press Edit and pick the project.
+- **What you can do:** Open the spark with its three dots and pick the project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### An opened spark pushes the ones under it down
+
+A spark opens in its place in the list and is about three times as tall, so the sparks under it move down until it closes.
+
+- **What you can do:** Press Done or Escape to close it.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### A changed spark can be taken back only for a short while
+
+A spark saves as you type, and Escape keeps the changes. Undo shows for about 10 seconds after the spark closes. After that the old words are gone.
+
+- **What you can do:** Press Undo in the message before it goes.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
