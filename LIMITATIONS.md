@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 142 in all: 0 critical, 4 high, 31 medium, 107 low.
+Checked for version 2.34. 143 in all: 0 critical, 4 high, 31 medium, 108 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1107,6 +1107,14 @@ After your last answer the page resolves the thread unless it asks you something
 - **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### A row in a batch has no buttons, and batches fold again when the page is reloaded
+
+Threads in a batch show as rows without Move to, Close and Mark reviewed. "Show as cards" brings those back for one batch, and is not remembered after a reload or on another device.
+
+- **What you can do:** Press "Show as cards" on the batch, or hold a row's robot to move the thread.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 
