@@ -301,6 +301,14 @@ Its alert has the sound you picked for Ready for review. The section opens by it
 
 For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
 
+## Using a pen
+
+The page notices a pen once it comes near the screen. Until then, and for a mouse or a finger, nothing changes. None of this uses tokens.
+
+- **Notepad.** Press **Write** at the right edge, or **Add spark** with the pen, for ruled paper: beside the cards on a wide screen, under them on a tall one. Each line becomes one spark, and its robot shows beside it with the category the page guesses. The tabs pick the project, and one press saves all the lines, with Undo. The page doesn't read handwriting itself: your device turns it into text, as Android 14 and newer do in text fields. Lines you haven't saved stay on that device.
+- **Circle cards.** Draw a line around one or more cards on the main page. A card counts when about a third of what you see of it is inside. A menu opens where the pen stopped: Hand off (up to 6), Snooze until tomorrow, Move to Resolved and Move to Idle. Snoozing and moving have Undo. Resolved threads, and those already handed to Claude, are left out. While **Select several** is on, a circle ticks the cards instead.
+- A finger still scrolls, and a tap with the pen still presses. The pen doesn't drag thread cards: use a finger on the robot, or a mouse.
+
 ## Handing off to Claude
 
 Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." menu), or hold its robot and drop it on that row, and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.

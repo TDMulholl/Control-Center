@@ -66,6 +66,7 @@ _Checked for version 2.33._
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has an animation library, opened from the footer: view every robot animation and alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
+- With a pen, such as on a foldable phone: write sparks by hand on a notepad, one on each line, and draw around cards to hand off, snooze or move them together. [Using a pen](plugin/README.md#using-a-pen)
 - On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
