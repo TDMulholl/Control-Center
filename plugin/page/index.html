@@ -67,6 +67,25 @@ nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 .tst>.text{margin-left:-8px}.stage{display:flex;justify-content:center;margin:0 0 var(--g2);padding:var(--g2) 0 6px;overflow:hidden}.stagec{display:block;max-width:100%;height:auto;image-rendering:pixelated}.tb>div{margin-bottom:var(--g2)}.name a.go+.badge{margin-left:6px}.tdone summary{font-size:var(--f2);color:var(--dim)}.tdone li{display:flex;align-items:center;gap:var(--g2);padding:2px 0 2px 20px}.tdone li>span{flex:1;min-width:0;overflow-wrap:anywhere}.row li.t:has(.tst){flex-wrap:wrap}.row .tst{flex:1 0 100%;margin:0 0 var(--g3)}
 @container (min-width:540px){.tst .tk:not(.note){display:flex;flex-wrap:nowrap;position:absolute;top:6px;right:0;padding:0}.tst details:has(+.tk:not(.note))>summary{padding-right:254px}}
 @media(pointer:coarse){.tst .mark{min-height:44px}.tst a{min-height:44px}.tst .tk:not(.note){top:2px}}
+.ttop{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);margin-bottom:var(--g2)}.ttop p{margin:0;flex:1 1 180px}.pair{display:flex;gap:var(--g2);margin-left:auto}.pair .mark{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto}.lift{border-color:var(--test)}@media(max-width:560px){.pair{flex:1 1 100%}}
+/* The picked-up testing card, a strip over the header in the header's own colours. It lets the page through until it is used. Forms: "low" has the answers in one line and the small buttons as icons, "tape" shows one line of a check, "rows" puts that in two rows. */
+#picked{--c:#ff8f3f;color-scheme:dark;--bg:var(--k2);--ink:var(--on);--dim:var(--k6);--hover:var(--k3);--idle:var(--k5);position:fixed;z-index:14;margin:0!important;color:var(--ink);font-size:var(--f2);line-height:1.34;text-align:left}
+.pcard{display:grid;grid-template:"who txt ans ends" minmax(0,1fr) "nav txt ans ends" auto/auto minmax(0,1fr) auto auto;gap:0 14px;height:var(--tall);padding:8px 16px 10px;border:3px solid var(--c);background:color-mix(in srgb,var(--bg) 70%,#0000);overflow:hidden;text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg),0 0 5px var(--bg)}#picked :is(button,a){text-shadow:none}#picked.k-all .pcard{height:auto;min-height:var(--tall)}
+@media(hover:hover){#picked:not(.k-moving):hover .pcard{background:var(--bg)}}#picked:not(.k-moving):has(textarea:focus,:focus-visible) .pcard,#picked.k-all:not(.k-moving) .pcard{background:var(--bg)}
+.k-who{grid-area:who;display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;gap:0 6px;cursor:grab;touch-action:none;user-select:none}.k-who b{display:block;font-size:var(--f4);line-height:1.1}.k-who span{white-space:nowrap}.k-moving,.k-moving *{cursor:grabbing!important}
+#picked .k-grip{display:flex;align-items:center;gap:4px;min-height:0;padding:0;border:0;background:none;color:var(--dim);cursor:grab;touch-action:none}#picked .k-grip:hover{color:var(--ink)}.k-grip canvas{width:48px;height:48px;image-rendering:pixelated}
+#picked .ic{display:grid;place-items:center;flex:none;width:30px;height:30px;min-height:30px;padding:0;border:0;background:none;color:var(--ink);border-radius:var(--r1)}#picked .ic:hover{background:var(--hover)}
+.k-txt{grid-area:txt;display:flex;flex-direction:column}.k-txt h3{display:flex;align-items:center;gap:10px;margin:0 0 3px;font-size:var(--f3);line-height:1.25;color:#ffb27d}.k-txt p{margin:0;color:var(--ink);font-size:var(--f2);line-height:1.34;overflow-wrap:anywhere}.k-over>.k-txt{justify-content:center}
+.k-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 18px;min-height:0;overflow:hidden;flex:0 1 auto}#picked:not(.k-all) .k-also{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k-also{flex:none;margin-top:3px!important}
+.k-txt textarea{flex:1 1 0;height:0;min-height:0;resize:none;font:inherit;font-size:var(--f3);color:inherit;background:var(--k1);border:1px solid var(--idle);border-radius:var(--r1);padding:6px 8px;outline-offset:-2px}
+.k-ans,.k-ends{display:flex;flex-direction:column;justify-content:center;gap:5px}.k-ans{grid-area:ans}.k-ends{grid-area:ends}#picked .mark{display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:34px;padding:0 12px;white-space:nowrap;text-decoration:none;color:var(--ink)}#picked a.mark{border:1px solid var(--idle);border-radius:var(--r2);font-weight:600}#picked .mark.quiet{background:var(--bg)}#picked .mark:not(.quiet){color:var(--bg)}#picked .yes{border-color:#2fc27c}#picked .no{border-color:#ff5a52}
+.k-nav{grid-area:nav;justify-self:center;position:relative;z-index:1;display:flex;gap:2px}#picked .k-more{min-height:24px;margin:0;padding:0 6px;font-size:var(--f2)}#picked .k-more[hidden]{display:none}
+.k-low:not(.k-tape) .pcard{grid-template:"who txt ans" minmax(0,1fr) "who txt ends" auto/auto minmax(0,1fr) auto;padding-block:4px 5px}.k-low:not(.k-tape) :is(.k-ans,.k-ends){flex-direction:row;align-items:center}.k-low:not(.k-tape) .k-ends{justify-content:flex-end}.k-low .k-more{order:-1}.k-low:not(.k-tape) .k-nav{grid-area:ends;justify-self:start}.k-low .k-txt h3{margin:0;font-size:var(--f2)}#picked.k-low:not(.k-tape) .k-cols p{font-size:var(--f1);line-height:1.3}#picked.k-low .mark{min-height:32px}
+.k-tape .pcard{align-items:center;grid-template:"who txt nav ans ends" minmax(0,1fr)/auto minmax(0,1fr) auto auto auto;gap:0 10px;padding:1px 12px}.k-tape :is(.k-ans,.k-ends){flex-direction:row;gap:5px}.k-tape .k-txt h3{font-size:var(--f1);white-space:nowrap}.k-tape .k-txt p{line-height:1.25}.k-tape .k-who b{font-size:var(--f3)}.k-pips{display:flex;gap:4px;flex:none}.k-pips i{width:6px;height:6px;background:var(--k5)}.k-pips .on{background:var(--c)}
+.k-tape .pcard:has(textarea){align-items:stretch}.k-tape .pcard:has(textarea)>:not(.k-txt){align-self:center}.k-tape .k-txt:has(textarea){padding-block:5px}.k-tape .k-txt:has(textarea) h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.k-small .k-who>div{display:none}.k-small .pcard{column-gap:4px;padding-inline:6px}
+.k-rows .pcard{grid-template:"who txt nav" minmax(0,1fr) "ans ans ends" auto/auto minmax(0,1fr) auto;gap:2px 8px;padding:3px 10px 5px}.k-rows .k-who>div,.k-rows .k-grip svg,.k-rows .pcard:has(textarea) .k-ends{display:none}.k-rows .k-ans{justify-content:flex-start}.k-rows .k-grip canvas{width:36px;height:36px}.k-rows .pcard:has(textarea){grid-template:"who txt" minmax(0,1fr) "ans ans" auto/auto minmax(0,1fr)}
+@media(pointer:coarse){#picked .ic{width:40px;height:44px;min-height:44px}#picked .mark,#picked.k-low .mark{min-height:44px}#picked .k-more{min-height:44px}.k-low:not(.k-tape) .pcard{padding-block:3px}}@media(max-width:420px){#picked.k-rows .mark{padding-inline:10px}.k-rows .pcard{column-gap:4px}}@media(max-width:350px){#picked.k-rows .mark{padding-inline:6px}.k-rows .k-ans{gap:4px}#picked.k-rows .k-ends .ic{width:36px}}
+#spot{position:fixed;z-index:13;display:grid;place-items:center;border:3px dashed #ff8f3f;color:#fff;font-size:var(--f2);font-weight:600;background:#0006;pointer-events:none}#spot[hidden]{display:none}#spot.on{background:#ff8f3f55}
 /* One row under the numbers. On a phone these controls sit in the header's menu, and the search opens here. */
 #one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#menu,#tray[hidden]{display:none}
 /* Only the threads that are powered on, and the line that says what this hides. */
@@ -777,7 +796,7 @@ const CUES={
     else{R(15,9,1,2,K);R(20,9,1,2,K);R(17,0,2,2,W);R(19,1,8,1,W);R(26,1,2,3,W);R(25,4,4,3,M);R(25,7,1,2,M);R(28,7,1,2,M)}}]};
 const paintCue=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);CUES[c.kind][1]((x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},c.on,n+c.off)};
 const cue=(t,kind)=>{const c=el("canvas",{width:36,height:CUES[kind][0],className:"cue "+kind});c.kind=kind;c.on=machineOf(t)==="on";c.off=hash(t.id)%8;paintCue(c,beat());return c};
-const pet=t=>{const n=nameOf(t.id),m=machineOf(t),full=contextOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.${full?` Context ${full}% full.`:""}`,b=el("button",{type:"button",className:"pet "+m,title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));if(full&&!more.compact)b.append(el("span",{className:"ctx"+(full>=90?" top":"")},el("b",{textContent:full+"%"}),"context"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
+const pet=t=>{const n=nameOf(t.id),m=machineOf(t),full=contextOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.${full?` Context ${full}% full.`:""}`,b=el("button",{type:"button",className:"pet "+m+(isUp(t.id)?" taken":""),title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));if(full&&!more.compact)b.append(el("span",{className:"ctx"+(full>=90?" top":"")},el("b",{textContent:full+"%"}),"context"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
 const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
 const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
 
@@ -1053,6 +1072,8 @@ const kind=t=>{
   return reviewed[t.id]===i.lastAt||!gives(i)&&!handBack(t)?"idle":"review"};
 // A thread waiting on a build is shown under Working, because it needs nothing from the person.
 // A release with something left to test is there instead of where its thread would be. Before it goes live that also covers its "May I release it?", but never a thread at work, one that failed, or one that Claude itself stopped to ask for something.
+// The picked-up testing card hears a press on itself before anything else does, so a list or popup that is being tested stays open. Listeners run in the order they were added, so this one comes first.
+let isUp=()=>false,pressUp=()=>{},drawUp=()=>{};addEventListener("pointerdown",e=>pressUp(e),true);
 let listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},tendOver=()=>{},overNow=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,isOver=()=>false,goTo=()=>{};
 const toTest=(t,k)=>{const x=testOf(t);return!!x?.open.length&&!limited(t)&&(["review","idle","release","analysis"].includes(k)||k===(x.live?"resolved":"waiting")&&!(k==="waiting"&&t.info?.event))};
 const state=t=>{const k=kind(t);return k==="build"?"working":toTest(t,k)?"testing":k};
@@ -1368,7 +1389,7 @@ setInterval(()=>{if(!document.hidden&&!resting())for(const r of document.querySe
 let still=false;const calmer=matchMedia("(prefers-reduced-motion:reduce)");
 // Everything that moves by itself stands still: the robots were paused, or the device asks for less motion and that is to be followed.
 const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("change",()=>{room();packing()});
-const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot,#picked .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1638,6 +1659,7 @@ const draw=()=>{syncOptions();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
+  drawUp();
 };
 
 // ---- Kept choices, moves between sections, celebrations
@@ -3436,7 +3458,7 @@ const endOf=id=>{const on=ENDS.filter(k=>funOn(k)),was=played.get(id)?.end;if(on
 // With every finish off, the crew gathers all the same.
 const stageOf=(id,x)=>!(heardTests>1&&funOn("build"))?"":x.open.length?endOf(id)||"curtain":!x.live&&x.all&&funOn("live")?"liftoff":"";
 const showOf=(t,x)=>{const items=askedIn(x).map(i=>{const a=answer(t.id,i);return{name:i.name,id:i.thread||t.id,is:!a?"":["works","problem","later"].includes(a.is)?a.is:"works",at:typeof a?.at==="string"?a.at:""}});return{id:t.id,version:x.version,items,done:items.filter(i=>i.is).sort((a,b)=>a.at.localeCompare(b.at))}};
-testSig=t=>{const x=listsNow.get(t.id);return x&&[x,saidIn(t.id),stageOf(t.id,testOf(t))]};
+testSig=t=>{const x=listsNow.get(t.id);return x&&[x,saidIn(t.id),stageOf(t.id,testOf(t)),isUp(t.id)]};
 // Its thread has nothing more to do or to ask once it is live and all is tested.
 isOver=t=>{const x=testOf(t),todo=t.info?.todo;return!!x?.live&&!x.open.length&&!t.resolved&&!t.info?.question&&!(todo&&!OFFER.test(todo))&&["review","idle","release"].includes(group(t))};
 // Only what changed is saved over what is there now, which this page may not have read yet. "over" says that the page resolved the thread once, so one that is reopened stays open.
@@ -3484,28 +3506,105 @@ const later=(t,x,i)=>respond(t,[i],"later","",[{names:[i.name],spark:newSpark(t,
 // A spark holds 4,000 characters, so a long rest goes into several.
 const restLater=(t,x)=>{const parts=[];for(const i of x.open){const text=i.name+"\n"+steps(i),p=parts.at(-1);if(p&&p.text.length+text.length+2<=4000){p.text+="\n\n"+text;p.names.push(i.name)}else parts.push({text,names:[i.name]})}
   respond(t,x.open,"later","",parts.map(({text,names},n)=>({names,spark:newSpark(t,{title:"Test the rest of version "+nameIt(x)+(parts.length>1?`, part ${n+1} of ${parts.length}`:""),text,kind:"other",priority:"low",from:{where:"thread",thread:t.id}})})),true)};
-const focusTest=(id,name,what)=>{const e=document.querySelector(`li.t[data-id="${CSS.escape(id)}"] [data-f="${CSS.escape(what+" "+name)}"]`);if(!e?.offsetWidth)return false;e.focus({preventScroll:true});return true};
+const focusTest=(id,name,what)=>{const e=document.querySelector(`:is(#picked,li.t[data-id="${CSS.escape(id)}"]) [data-f="${CSS.escape(what+" "+name)}"]`);if(!e?.offsetWidth)return false;e.focus({preventScroll:true});return true};
 const fold=(d,key)=>{d.open=unfolded.has(key);d.addEventListener("toggle",()=>d.open?unfolded.add(key):unfolded.delete(key));return d};
 // Safari leaves the focus in the note when a button is tapped, and a card is not redrawn while one is typed in.
-const leave=()=>document.activeElement?.closest?.(".tk textarea")?.blur();
+const leave=()=>document.activeElement?.closest?.(".tk textarea,#picked textarea")?.blur();
 const redrawn=t=>{leave();const c=cards.get(t.id);if(c)c.sig="";draw()};
+// What a check can be answered with: three buttons, or the note of a problem with its two. The card and the picked-up card share them.
+const named=(b,i,what)=>{b.ariaLabel=`${b.textContent}: ${i.name}`;b.dataset.f=what+" "+i.name;return b};
+const answerBtns=(t,x,i)=>{const key=t.id+"|"+i.name;
+  if(!notes.has(key))return[named(btn("Works","quiet mark yes",()=>respond(t,[i],"works")),i,"works"),named(btn("Problem","quiet mark no",()=>{notes.set(key,"");redrawn(t);focusTest(t.id,i.name,"note")}),i,"problem"),named(btn("Later","quiet mark",()=>later(t,x,i)),i,"later")];
+  const note=el("textarea",{value:notes.get(key),maxLength:1000,placeholder:"What is wrong?",ariaLabel:"What is wrong with "+i.name});note.dataset.f="note "+i.name;note.addEventListener("input",()=>notes.set(key,note.value));
+  return[note,btn("Save as a spark","mark",()=>{const v=note.value.trim();if(!v)return note.focus();respond(t,[i],"problem",v,[{names:[i.name],spark:newSpark(t,{title:`${i.name}: ${v.replace(/\s+/g," ")}`,text:`${v}\n\n${madeBy(t,x)} What was tested: ${i.name}.\n${steps(i)}`,kind:"bug",kindBy:"hand",from:{where:"thread",thread:i.thread||t.id}})}])}),btn("Cancel","quiet mark",()=>{notes.delete(key);redrawn(t);focusTest(t.id,i.name,"problem")})]};
 testBlock=(t,x)=>{
   const linked=(text,id)=>el("a",{href:linkTo({id,p:t.p}),target:"_blank",rel:"noopener",textContent:text}),line=(b,v)=>v&&el("p",{},el("b",{textContent:b+" "}),v);
-  const named=(b,i,what)=>{b.ariaLabel=`${b.textContent}: ${i.name}`;b.dataset.f=what+" "+i.name;return b};
   const row=i=>{const key=t.id+"|"+i.name,top=el("summary",{textContent:i.name});top.dataset.f="open "+i.name;
     const body=fold(el("details",{},top,el("div",{className:"tb"},line("Where:",i.where),i.do.length?el("div",{},el("b",{textContent:"Do:"}),i.do.length>1?el("ol",{},...i.do.map(s=>el("li",{textContent:s}))):el("p",{textContent:i.do[0]})):el("p",{textContent:"Its thread says what to test."}),line("See:",i.see),line("Claude chose:",i.chose),i.thread&&linked("Open the thread that made it",i.thread))),key);
-    if(!notes.has(key))return el("li",{},body,el("div",{className:"tk"},named(btn("Works","quiet mark yes",()=>respond(t,[i],"works")),i,"works"),named(btn("Problem","quiet mark no",()=>{notes.set(key,"");redrawn(t);focusTest(t.id,i.name,"note")}),i,"problem"),named(btn("Later","quiet mark",()=>later(t,x,i)),i,"later")));
-    const note=el("textarea",{value:notes.get(key),maxLength:1000,placeholder:"What is wrong?",ariaLabel:"What is wrong with "+i.name});note.dataset.f="note "+i.name;note.addEventListener("input",()=>notes.set(key,note.value));
-    return el("li",{},body,el("div",{className:"tk note"},note,btn("Save as a spark","mark",()=>{const v=note.value.trim();if(!v)return note.focus();respond(t,[i],"problem",v,[{names:[i.name],spark:newSpark(t,{title:`${i.name}: ${v.replace(/\s+/g," ")}`,text:`${v}\n\n${madeBy(t,x)} What was tested: ${i.name}.\n${steps(i)}`,kind:"bug",kindBy:"hand",from:{where:"thread",thread:i.thread||t.id}})}])}),btn("Cancel","quiet mark",()=>{notes.delete(key);redrawn(t);focusTest(t.id,i.name,"problem")})))};
+    return el("li",{},body,el("div",{className:notes.has(key)?"tk note":"tk"},...answerBtns(t,x,i)))};
   const SAID={works:"Works",problem:"Problem",later:"Later"};
   const kind=stageOf(t.id,x);
+  if(isUp(t.id)&&x.open.length)return el("div",{className:"tst"},kind?gala.stage(kind,showOf(t,x)):null,el("div",{className:"ttop"},el("p",{textContent:"Picked up. It stays over every page until you put it back."}),btn("Put back","quiet mark",()=>putBack())));
   return el("div",{className:"tst"},kind?gala.stage(kind,showOf(t,x)):null,
     // Once it is live, the steps that were written for the copy may still need it.
-    (!x.live||x.copy&&x.open.some(i=>!i.live))&&el("p",{},x.live?"Live now. ":x.open.length?"Not live yet. ":"All tested. Nothing goes live until you say so in its thread. ",x.copy&&el("a",{href:x.copy,target:"_blank",rel:"noopener",textContent:"Open the test copy"})),x.isBare&&el("p",{textContent:"Its thread saved no steps, so these are the names of the changes."}),
+    (!x.live||x.open.length)&&el("div",{className:"ttop"},(!x.live||x.copy&&x.open.some(i=>!i.live))&&el("p",{},x.live?"Live now. ":x.open.length?"Not live yet. ":"All tested. Nothing goes live until you say so in its thread. ",x.copy&&el("a",{href:x.copy,target:"_blank",rel:"noopener",textContent:"Open the test copy"})),x.open.length&&el("div",{className:"pair"},upBtn(t,x))),x.isBare&&el("p",{textContent:"Its thread saved no steps, so these are the names of the changes."}),
     x.open.length?el("ol",{},...x.open.map(row)):null,
     x.done.length?fold(el("details",{className:"tdone"},el("summary",{textContent:`${x.done.length} done: ${summary(t.id,x)}`}),el("ol",{},...x.done.map(i=>{const a=answer(t.id,i);return el("li",{},el("span",{textContent:`${i.name}: ${SAID[a.is]||"Answered"}${a.note?". "+clip(a.note,200):""}`}),named(btn("Undo","quiet mark",()=>unsay(t,[i.name])),i,"undo"))}))),t.id+"|"):null,
     x.wait?el("p",{className:"meta",textContent:`${x.wait} more can only be tested once it is live.`}):null,x.none&&el("p",{className:"meta",textContent:"Nothing to test: "+x.none}),
     x.open.length>1?btn("Later for the rest","text",()=>restLater(t,x)):null)};
+// ---- The picked-up testing card: one check at a time, over every page and popup until it is put back. It opens in the header's robot room and can be dragged anywhere. The header is only measured, never changed.
+// "up" is {id, one: the name of its check, n: its place among the open ones, part: the line of it in the one-line form, at: where it was dragged to, or null in the header}.
+let up=null,upSig="",upAll=false,upBack=null;try{upBack=JSON.parse(localStorage.ccUp||"null")}catch{}
+const upBox=el("section",{id:"picked"}),upSpot=el("div",{id:"spot",hidden:true,textContent:"Drop here to put it back in the header"});document.body.append(upSpot);
+const keepUp=()=>{try{if(up)localStorage.ccUp=JSON.stringify({id:up.id,one:up.one});else localStorage.removeItem("ccUp")}catch{}};
+isUp=id=>up?.id===id;
+const UP={lift:"M4 0h1v1h1v1h1v1H5v3H4V3H2V2h1V1h1zM0 7h9v2H0z",down:"M4 0h1v3h2v1H6v1H5v1H4V5H3V4H2V3h2zM0 7h9v2H0z",left:"M5 1h1v1H5v1H4v1H3v1h1v1h1v1h1v1H5V7H4V6H3V5H2V4h1V3h1V2h1z",right:"M3 1h1v1h1v1h1v1h1v1H6v1H5v1H4v1H3V7h1V6h1V5h1V4H5V3H4V2H3z",dots:"M2 1h2v2H2zM5 1h2v2H5zM2 4h2v2H2zM5 4h2v2H5zM2 7h2v2H2zM5 7h2v2H5z",copy:"M0 0h9v9H0V0zM1 3v5h7V3z",home:"M0 0h9v3H0zM4 4h1v1h1v1h1v1H5v2H4V7H2V6h1V5h1z"};
+const upIcon=(k,n=14)=>{const s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");for(const[a,v]of Object.entries({viewBox:"0 0 9 9",width:n,height:n,"aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(a,v);p.setAttribute("fill","currentColor");p.setAttribute("d",UP[k]);s.append(p);return s};
+const iconBtn=(k,label,fn)=>{const b=btn("","ic",fn);b.ariaLabel=b.title=label;b.append(upIcon(k));return b};
+const fingers=matchMedia("(pointer:coarse)");
+// Its place and form. The strip's foot is at the foot of the header, so it can grow up over the title but never down over the project buttons. Where the header is too low for that, it takes the whole header and shows one line.
+const upShape=()=>{const r=q=>$(q).getBoundingClientRect(),W=document.documentElement.clientWidth,b=r("band"),c=r("scene"),under=c.top>b.top+20,coarse=fingers.matches,foot=Math.max(0,b.top)+b.height;
+  let x=under?0:c.left,w=under?W:c.width,h=Math.max(c.height,w<600?coarse?112:100:coarse?104:84);const one=h>foot;if(one){x=0;w=W;h=foot}
+  const at={x,y:foot-h,w,h};if(up.at)w=Math.min(w,760);
+  return{at,w,h,tape:one||w<600,rows:!one&&w<600,low:h<110||w<600,small:one&&w<760}};
+const placeUp=()=>{const k=upShape(),W=document.documentElement.clientWidth;let{x,y}=k.at;
+  upBox.className=[up.at?"free":"docked",...["tape","rows","low","small"].filter(n=>k[n]),upAll&&"all"].filter(Boolean).map(n=>"k-"+n).join(" ");upBox.style.width=k.w+"px";upBox.style.setProperty("--tall",k.h+"px");const h=upBox.offsetHeight;
+  if(up.at){x=up.at.x=Math.max(0,Math.min(up.at.x,W-k.w));y=up.at.y=Math.max(0,Math.min(up.at.y,innerHeight-h))}
+  // Over a popup it goes to the foot of the window if it would cover the popup's top.
+  else{const d=upBox.closest("dialog")?.getBoundingClientRect();if(d&&Math.max(0,d.bottom-(innerHeight-h))<Math.max(0,y+h-d.top))y=innerHeight-h}
+  upBox.style.left=x+"px";upBox.style.top=y+"px"};
+const glide=(from,isIn,done)=>{if(resting()||!from?.width)return done?.();const t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/240),e=1-(1-t)**3,k=isIn?1-e:e;upBox.style.transform="";const b=upBox.getBoundingClientRect();upBox.style.transform=t<1?`translate(${(from.left-b.left)*k}px,${(from.top-b.top)*k}px)`:"";if(t<1)requestAnimationFrame(f);else done?.()};f()};
+const cardOf=id=>{const c=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);return c?.offsetWidth?c:null};
+const upBtn=(t,x)=>{const b=btn("","quiet mark lift",()=>pickUp(t));b.append(upIcon("lift"),"Pick up");b.title="Keep the checks in sight over the header while you use the page";b.ariaLabel="Pick up: "+x.title;return b};
+// Shows the strip at a check, or at the first one that is open.
+const pickUp=(t,name)=>{const from=cardOf(t.id)?.getBoundingClientRect();up={id:t.id,one:name||testOf(t).open[0]?.name,n:0,part:0,at:null};upAll=false;upSig="";draw();glide(from,true);upBox.querySelector(".k-grip")?.focus({preventScroll:true})};
+const dropUp=()=>{up=null;upBox.remove();upBox.replaceChildren();keepUp()};
+const putBack=()=>{const was=up,t=threadBy(up.id),isDone=!testOf(t)?.open.length;glide(cardOf(was.id)?.getBoundingClientRect(),false,()=>{if(up!==was)return;dropUp();draw();if(isDone)return;const c=cardOf(was.id)?.querySelector(".lift");if(c?.offsetWidth)c.focus({preventScroll:true});else say(`${testOf(t).title} is back on its card.`,()=>pickUp(t,was.one)).style.setProperty("--c","var(--test)")})};
+const homeUp=()=>{const from=upBox.getBoundingClientRect();up.at=null;drawUp();placeUp();glide(from,true);upBox.querySelector(".k-grip").focus({preventScroll:true})};
+// One line at a time: a long text is cut at the end of a sentence, or else between two words.
+const cutUp=(text,n)=>{const out=[];for(const s of text.match(/.+?(?:[.!?]["')]*(?=\s+[A-Z"]|\s*$)|$)/gs)||[]){let r=s.trim();if(out.length&&!out.at(-1).endsWith("…")&&out.at(-1).length+r.length<n){out[out.length-1]+=" "+r;continue}
+  while(r.length>n){const at=r.lastIndexOf(" ",n-1);out.push(r.slice(0,at>0?at:n)+"…");r=r.slice(at>0?at+1:n)}if(r)out.push(r)}return out};
+const NO_STEPS="Its thread says what to test.";
+const linesOf=(i,n)=>[["Where:",i.where],...i.do.length?i.do.map((s,k)=>[i.do.length>1?`Do ${k+1}:`:"Do:",s]):[["",NO_STEPS]],["See:",i.see],["Claude chose:",i.chose]].flatMap(([b,v])=>v?cutUp(v,n).map(v=>[b,v]):[]);
+// How many letters two lines hold.
+const roomFor=k=>Math.max(26,Math.floor((k.w-(k.rows?fingers.matches?k.h>120?134:180:150:fingers.matches?k.small?470:500:k.small?370:450))/7.1)*2-(k.w<360?26:12));
+// Runs after each redraw of the page, and changes nothing while nothing changed.
+const startUp=()=>{const b=upBack;upBack=null;const t=b&&typeof b.id==="string"&&threadBy(b.id),x=t&&testOf(t);if(x&&x.open.length&&!up)up={id:t.id,one:b.one,n:0,part:0,at:null};else if(b)keepUp()};
+const tended=tendTests;tendTests=()=>{tended();if(!testsKnown())return;if(upBack)startUp();if(up&&!(threadBy(up.id)&&listsNow.has(up.id)))dropUp()};
+drawUp=()=>{if(!up)return;const t=threadBy(up.id),x=t&&testOf(t);if(!x)return;
+  const names=x.open.map(i=>i.name),over=!names.length;if(!over&&!names.includes(up.one)){up.one=names[up.n]||names[0];up.part=0;upAll=false}up.n=Math.max(0,names.indexOf(up.one));keepUp();
+  const k=upShape(),i=x.open[up.n],isNote=!over&&notes.has(t.id+"|"+i.name),n=k.tape?roomFor(k):0,sig=JSON.stringify([up.id,up.one,up.part,!!up.at,{...k,at:0},n,x.open,x.version,x.copy,over&&summary(t.id,x),isNote,upAll]);if(sig===upSig&&upBox.isConnected)return;upSig=sig;
+  const was=upBox.contains(document.activeElement)?document.activeElement:null,key=e=>e.dataset.f||e.ariaLabel||e.textContent,at=was?.matches("textarea")&&[was.selectionStart,was.selectionEnd,was.scrollTop],wasKey=was&&key(was);
+  upBox.ariaLabel=x.title+", picked up";
+  const grip=btn("","k-grip",()=>{});grip.ariaLabel=grip.title="Move: drag it, or use the arrow keys";grip.append(portrait(t.id),upIcon("dots",12));
+  grip.addEventListener("keydown",e=>{const d={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(!d)return;e.preventDefault();const r=upBox.getBoundingClientRect();up.at={x:r.left+d[0],y:r.top+d[1]};if(d[1]<0&&up.at.y<=k.at.y)up.at=null;drawUp();placeUp()});
+  const go=d=>()=>{const next=x.open[(up.n+d+names.length)%names.length],lines=k.tape?linesOf(i,n).length:1;if(k.tape&&up.part+d>=0&&up.part+d<lines)up.part+=d;else{up.one=next.name;up.part=k.tape&&d<0?linesOf(next,n).length-1:0}upAll=false;drawUp()};
+  const nav=!isNote&&!over&&(k.tape||names.length>1)?el("span",{className:"k-nav"},iconBtn("left",k.tape?"Previous line":"Previous check",go(-1)),iconBtn("right",k.tape?"Next line":"Next check",go(1))):null;
+  const who=el("div",{className:"k-who"},grip,el("div",{},el("b",{textContent:x.version||"Test"}),el("span",{textContent:over?"All tested":names.length+" left"})));
+  const copy=!over&&x.copy?el("a",{href:x.copy,target:"_blank",rel:"noopener",className:k.low?"ic":"quiet mark",title:"Test copy",ariaLabel:"Test copy"},k.low?upIcon("copy"):"Test copy"):null,back=over?btn("Done","quiet mark",putBack):k.low?iconBtn("down","Put back",putBack):btn("Put back","quiet mark",putBack);back.classList.add("put");
+  const more=btn(upAll?"Less":"More","text k-more",()=>{upAll=!upAll;drawUp()});more.ariaExpanded=String(upAll);more.hidden=true;
+  const txt=el("div",{className:"k-txt"}),ans=el("div",{className:"k-ans"}),ends=el("div",{className:"k-ends"},up.at&&iconBtn("home","Back to the header",homeUp),copy,back,more),line=(b,v)=>el("p",{},b&&el("b",{textContent:b+" "}),v);
+  if(over)txt.append(el("h3",{textContent:"All tested"}),el("p",{textContent:summary(t.id,x)+"."}));
+  else{txt.append(el("h3",{textContent:i.name}));const own=answerBtns(t,x,i);if(isNote)txt.append(own.shift());ans.append(...own);
+    if(!isNote&&k.tape){const l=linesOf(i,n);up.part=Math.min(up.part,l.length-1);const p=line(...l[up.part]);p.setAttribute("aria-live","polite");txt.firstChild.append(el("span",{className:"k-pips",title:`Line ${up.part+1} of ${l.length}`},...l.map((_,m)=>el("i",{className:m===up.part?"on":""}))));txt.append(p)}
+    else if(!isNote){const p=i.do.length?line("Do:",i.do.length>1?i.do.map((s,m)=>`${m+1}. ${s}`).join(" "):i.do[0]):line("",NO_STEPS);if(i.where)p.prepend(el("b",{textContent:"Where: "}),i.where+" ");
+      txt.append(el("div",{className:"k-cols"},p,i.see&&line("See:",i.see)));if(i.chose&&(!k.low||upAll)){const c=line("Claude chose:",i.chose);c.className="k-also";txt.append(c)}}}
+  upBox.replaceChildren(el("div",{className:over?"pcard k-over":"pcard"},who,nav,txt,ans,ends));if(!upBox.isConnected)upHome().append(upBox);placeUp();
+  // Only whole lines show, and "More" only when there is more.
+  const c=txt.querySelector(".k-cols"),isCut=e=>!!e&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);if(c){const cut=isCut(c);if(cut&&!upAll){const lh=parseFloat(getComputedStyle(c.firstChild).lineHeight);c.style.maxHeight=Math.max(1,Math.floor((c.clientHeight+1)/lh))*lh+"px"}more.hidden=!upAll&&!cut&&!isCut(txt.querySelector(".k-also"))&&!(k.low&&i.chose)}
+  if(was){const e=[...upBox.querySelectorAll("button,textarea,a")].find(e=>key(e)===wasKey);e?.focus({preventScroll:true});if(at&&e){e.setSelectionRange(at[0],at[1]);e.scrollTop=at[2]}}};
+pressUp=e=>{if(!up||!upBox.contains(e.target))return;
+  // A finish that plays ends at any press, also here.
+  if(!$("fx"))e.stopImmediatePropagation();if(e.button||!e.isPrimary||e.target.closest("button:not(.k-grip),textarea,a"))return;
+  const r=upBox.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,rx=(sx-r.left)/r.width,dy=sy-r.top,id=e.pointerId,here=upShape().at,isNear=m=>m.clientY-dy<here.y+56;let on=false;if(!e.target.closest(".k-grip"))e.preventDefault();
+  const move=m=>{if(m.pointerId!==id)return;m.stopImmediatePropagation();if(!on){if(Math.hypot(m.clientX-sx,m.clientY-sy)<6)return;on=true;up.at={x:r.left,y:r.top};drawUp()}
+      up.at={x:m.clientX-Math.min(rx,.9)*upBox.offsetWidth,y:m.clientY-dy};placeUp();upBox.classList.add("k-moving");if(upSpot.parentNode!==upBox.parentNode)upBox.before(upSpot);upSpot.hidden=false;upSpot.classList.toggle("on",isNear(m));Object.assign(upSpot.style,{left:here.x+"px",top:here.y+"px",width:here.w+"px",height:here.h+"px"})},
+    end=m=>{if(m.pointerId!==id)return;for(const[n,f]of hears)removeEventListener(n,f,true);upSpot.hidden=true;if(!on||!up)return;if(isNear(m))up.at=null;drawUp();placeUp()},hears=[["pointermove",move],["pointerup",end],["pointercancel",end]];
+  for(const[n,f]of hears)addEventListener(n,f,true)};
+const fitUp=()=>{if(up){drawUp();placeUp()}};addEventListener("resize",fitUp);new ResizeObserver(fitUp).observe($("band"));
+// A popup makes everything outside it unusable, so the strip lives in the newest open one.
+const upHome=()=>[...document.querySelectorAll("dialog[open]")].at(-1)||document.body;
+new MutationObserver(()=>{if(up&&upBox.firstChild&&upBox.parentNode!==upHome()){upHome().append(upBox);placeUp()}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["open"]});
 const readTests=()=>{const hear=(name,take)=>{let first=true;const known=()=>{if(first){first=false;heardTests++}draw()};db.collection(name).onSnapshot(s=>{take(s.docs.map(d=>[d.id,d.data()]));known()},known)};
   hear("tests",all=>{lists.clear();for(const[id,v]of all){const x=aThread(id)&&readList(v);if(x)lists.set(id,x)}});
   hear("tested",all=>{answers.clear();played.clear();for(const[id,v]of all){if(v?.over)overs.add(id);if(isMap(v?.played))played.set(id,{...v.played,at:typeof v.at==="string"?v.at:""});if(v?.said&&typeof v.said==="object")answers.set(id,Object.fromEntries(Object.entries(v.said).filter(([,a])=>a&&typeof a==="object")))}})};
