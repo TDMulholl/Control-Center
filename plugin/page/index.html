@@ -270,7 +270,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 /* What a thread runs on: the same bars and list as a priority, in blue and with one step more. */
 .rb i{height:4px}.rb i:nth-child(2){height:7px}.rb i:nth-child(3){height:10px}.rb i:nth-child(4){height:13px}.rb i:nth-child(5){height:16px}.rb{color:var(--work)}.run{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink)}
 .lv.fable{color:var(--bg);background:var(--work);border-color:var(--work)}.lv.fable .rb{color:inherit}#levels.wide .lv>*{flex:none}#levels.wide .lv>span:not(.bars){width:76px}#levels.wide .bars{width:28px}#levels small{margin-left:auto;padding-left:var(--g3);font-size:var(--f1);font-weight:400;color:var(--dim)}#levels .fable small{color:inherit}#levels .tip em{color:var(--ink);font-weight:600}#levels .set{padding:0 10px;font-weight:400;text-align:left;border-top-color:var(--line)}#levels .fable.tip em{color:inherit}
-#levels [role=group]{display:grid}#levels [role=group] p{margin:0;padding:var(--g2) 10px 2px;font-size:var(--f1);color:var(--dim)}#levels [role=group]+[role=group]{border-top:1px solid var(--line)}
+#levels [role=group]{display:grid}#levels [role=group] p{margin:0;padding:var(--g2) 10px 2px;font-size:var(--f1);color:var(--dim)}#levels [role=group]+[role=group]{border-top:1px solid var(--line)}#levels .note{margin:0;width:0;min-width:100%;padding:var(--g2) 10px;border-top:1px solid var(--line);font-size:var(--f1);color:var(--dim)}
 #levels.wide .lv .rb+span{width:66px}#levels.wide [role=group] .lv .rb+span{width:80px}#levels.wide small{padding-left:var(--g2)}@media(max-width:400px){#levels.wide .lv{gap:6px;padding:0 8px}#levels.wide em{font-size:var(--f1)}}
 .own .lv.runs{width:auto;max-width:min(220px,100%);overflow:hidden}.own .runs::after{content:"";flex:none;margin-left:auto;width:8px;height:14px;background:currentColor;clip-path:polygon(50% 0,100% 36%,0 36%,0 64%,100% 64%,50% 100%,0 64%,0 36%)}
 #her{display:grid;grid-template-columns:max-content 1fr;gap:var(--g1) var(--g4);margin:var(--g3) 0}#her[hidden]{display:none}#her dt{color:var(--dim)}#her dd{margin:0;font-weight:600;overflow-wrap:anywhere}#hek{display:flex;align-items:center;gap:var(--g2);min-height:var(--ctl);margin-top:var(--g3);font-weight:600;cursor:pointer}#hek[hidden]{display:none}#hek input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--work)}
@@ -285,10 +285,10 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .pin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--g3);align-items:start;padding:0 2px 2px 0}.art{padding-top:6px}.talk{position:relative;display:grid;gap:var(--g2);padding:var(--g2);background:var(--hover);border:1px solid var(--spark);border-radius:var(--r2);transform-origin:0 34px}.talk::before{content:"";position:absolute;left:-7px;top:28px;width:12px;height:12px;background:var(--hover);border:solid var(--spark);border-width:0 0 1px 1px;transform:rotate(45deg)}
 #sparks-view .talk textarea{border:0;background:none;font-weight:600;padding:7px 4px;min-height:var(--ctl);max-height:40vh;resize:none;overflow:auto}.why{margin:0;font-size:var(--f1);color:var(--dim)}
 .talk .cats{display:flex;gap:6px}.talk .cat{flex:0 0 42px;overflow:hidden;padding:0}.talk .cat>span:last-child{display:none}.talk .cat[aria-pressed=true]{flex:0 1 auto;padding:0 12px}.talk .cat[aria-pressed=true]>span:last-child{display:inline}
-.pend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.both{display:contents}.pend>button{font-size:var(--f2)}.pin .mark{margin:0;width:auto}.pin .start{background:none;color:var(--ink);border:1px solid var(--idle)}.pin .hoff{padding:0 9px}.col .pin .kdots{display:flex;width:44px;padding:0}.pinset{display:grid;grid-template-columns:minmax(0,122px) auto;justify-content:start;gap:6px;width:100%}.pinset .lv{grid-column:1}.pinset .lv{min-width:0;font-size:var(--f2)}
+.pend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.both{display:contents}.pend>button{font-size:var(--f2)}.pin .mark{margin:0;width:auto}.pin .start{background:none;color:var(--ink);border:1px solid var(--idle)}.pin .hoff{padding:0 9px}.col .pin .kdots{display:flex;width:44px;padding:0}.pinset{display:grid;grid-template-columns:minmax(0,136px) auto;justify-content:start;gap:6px;width:100%}.pinset .lv{grid-column:1}.pinset .lv{width:100%;min-width:0;font-size:var(--f2)}
 .rest{display:grid;grid-template-columns:1fr 1fr;gap:var(--g2)}.rest>*{min-width:0;font-size:var(--f2)}.rest :is(select,input){width:100%}.rest button{justify-self:start}
 .landed{animation:land 1.6s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--spark) 30%,var(--bg))}}@media(prefers-reduced-motion:reduce){.landed{animation:none}}
-@container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.lv){padding-inline:6px}.pend .hoff svg{display:none}.rest{grid-template-columns:1fr}}
+@container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.lv){padding-inline:6px}.pend .hoff svg{display:none}.pinset .lv{gap:5px;padding-inline:5px}.rest{grid-template-columns:1fr}}@container (max-width:310px){.pinset .lv::after{display:none}}
 .stt::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}.leap{position:fixed;left:0;top:0;z-index:8;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform-origin:0 0}
 /* While you wait: what the person can do while a usage limit is reached, one at a time */
 #meanwhile{margin:var(--g3) 0;background:var(--k0);color:var(--on);border-radius:var(--r2);overflow:hidden}#meanwhile[hidden]{display:none}#meanwhile :focus-visible{outline-color:var(--on)}
@@ -994,7 +994,9 @@ let sparkSays=()=>[],sparksKnown=()=>false;
 // The word "analyze" anywhere in what was asked. As a noun it can be about something with that name, such as the status.
 const WORD=/\banaly[sz](?:e[sd]?|ing)\b|\b(?:analysis (?:of|on|into)|(?:do|perform|run|make|give me|get me|want|need) (?:\w+ ){0,3}analysis(?! (?:status|section|card|colou?r|page|bucket|number)))\b/i,LOOK=/^(?:please )?(?:look into|find out|suggested|recommended|assessments?)\b/i;
 // What was asked for with that word is an analysis whatever the answer looks like, unless something was made.
-const analyzed=t=>sparkSays(t).some(x=>WORD.test(x))||WORD.test(t.info.ask600||"")||WORD.test(t.title)&&!MAKE.test(t.title);
+// A spark that begins with what to make has the word only in passing. "Analyze the errors and fix them" still is one.
+const MAKING=/^(?:(?:please|can you|could you)[,.]?\s+)*(?:add|build|fix|make|implement|change|create|remove|delete|move|rename|update|replace|merge)\b/i;
+const analyzed=t=>sparkSays(t).some(x=>WORD.test(x)&&!MAKING.test(x))||WORD.test(t.info.ask600||"")||WORD.test(t.title)&&!MAKE.test(t.title);
 const TO_TEST=/^[\s#*_]*what to test\b/im;
 // Claude can't go on, or has nothing yet: it asks for something first thing, or a short answer without points holds a question.
 const ASKS_FOR=/\bI (?:still )?need\b[^.?!]{0,60}\byou(?:r)?\b|\bneeds? you\b|\b(?:tell|send|give|show) me\b|\bwaiting (?:on|for) you\b/i;
@@ -1003,7 +1005,7 @@ const needsYou=i=>sentences(i.text.split(/\n\s*\n/)[0]).some(x=>x.endsWith("?")|
 const isGist=i=>!i.ask&&!i.byHand&&/\bSpark [0-9a-z]{6}[^0-9a-z]*$/.test(i.text);
 // Claude calls some finished threads blocked. One that opens with "ready for review" and asks nothing waits for a look, not for an answer.
 const READY=/\bready for (?:your )?review\b/i;
-const onlyReady=t=>{const i=t.info;if(!i?.raw||i.question||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return false;const all=sentences(i.text),own=i.text.split(/\n\s*\n/).filter(x=>!/^\s*(?:[-*]\s|\d+\.|#|>|\|)/.test(x)).flatMap(x=>sentences(x));
+const onlyReady=t=>{const i=t.info;if(!i?.raw||i.question||i.event||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return false;const all=sentences(i.text),own=i.text.split(/\n\s*\n/).filter(x=>!/^\s*(?:[-*]\s|\d+\.|#|>|\|)/.test(x)).flatMap(x=>sentences(x));
   return READY.test(all[0])&&!UNDONE.test(all[0])&&!all.some(x=>x.endsWith("?"))&&!own.some(x=>(NEEDS.test(x)||YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x))};
 // What an assessment or an analysis came back with, which the person goes through to decide on further work: the newest reply says so on a line of its own,
 // or an assessment was asked for and there is a list, a table or a document, while nothing was built. A short answer later on keeps such a thread here. A question at the end is part of it, an open card is not.
@@ -1622,7 +1624,7 @@ const draw=()=>{syncOptions();
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
-  columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
+  followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
 };
 
@@ -1812,6 +1814,8 @@ const askReleases=async list=>{
   try{const ref=db.doc("sync/released"),s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({});await askSync()}catch{}
   setTimeout(()=>{drawRoom();if(list.some(([t])=>letPhase(t.id)==="none"))askSync().catch(()=>{})},LET_WAIT+200)};
 // Awake threads do the releasing, one after another. So Release all asks for a few at a time in each project, and for the awake ones last and singly: one that goes too early can take unfinished ones with it.
+// Fable and the older versions came with plugin 0.41. A thread that is awake with an older one leaves them out without a word.
+const RUN_FROM="0.41.0",oldPlugin=t=>{const r=projects.find(p=>p.id===t.p.id)?.reporters?.[t.id];return typeof r?.v==="string"&&older(r.v,RUN_FROM)&&new Date(r.until)>Date.now()};
 const reports=t=>{const r=projects.find(p=>p.id===t.p.id)?.reporters?.[t.id];return typeof r?.v==="string"&&!older(r.v,ROOM_FROM)&&Date.now()-new Date(r.at)<=6*6e4&&new Date(r.until)>Date.now()};
 const releaseAll=ts=>{asked=ts.map(t=>t.id);unsent=[...asked];drawRoom()};
 const askNext=()=>{
@@ -2554,9 +2558,10 @@ const listPrice=m=>{if(!m)return-1;const id=newestId(m),p=PRICES[id.replace("cla
 const olderThan=m=>{const id=newestId(m),kind=/^claude-([a-z]+)/.exec(id)?.[1],now=NEWEST[kind]&&newestId(kind);return now&&versionOf(id)<versionOf(now)?[modelName(now),listPrice(id)>listPrice(now)]:null};
 // What threads of a project usually run on: what most of them have. Without enough of them the page can't tell.
 const usuals=new WeakMap(),usualOf=id=>{const c=projects?.find(p=>p.id===id)?.contexts;if(!c)return null;if(!usuals.has(c)){const n=new Map(),l=Object.values(c).filter(x=>bareId(x?.model)&&EFFORTS[x.effort]).map(x=>bareId(x.model)+" "+x.effort);for(const x of l)n.set(x,(n.get(x)||0)+1);const[x,most]=[...n].sort((a,b)=>b[1]-a[1])[0]||[];usuals.set(c,l.length>2&&most>l.length/2?{model:x.split(" ")[0],effort:x.split(" ")[1]}:null)}return usuals.get(c)};
-const standardOf=id=>{const s=runs.levels.standard,u=usualOf(id);return{model:s.model||u?.model||"",effort:s.effort||u?.effort||""}};
-// Whether a level is more than Standard in a project. Where the page can't tell what is usual there, Deep and Fable are.
-const isAbove=(k,id)=>{if(k==="standard")return false;if(k==="fable")return true;const std=standardOf(id),x=runs.levels[k];if(!std.model||!std.effort)return k==="deep";return listPrice(x.model||std.model)>listPrice(std.model)||weigh("effort",x.effort||std.effort)>weigh("effort",std.effort)};
+// What a level comes down to in a project: what it leaves open is the project's own setting, never Standard's.
+const levelIn=(k,id)=>{const x=runs.levels[k],u=usualOf(id);return{model:x.model||u?.model||"",effort:x.effort||u?.effort||""}},standardOf=id=>levelIn("standard",id);
+// Whether a level is more than Standard in a project. Where the page can't tell what is usual there, Deep and Fable are, and so is a level that leaves open what Standard sets.
+const isAbove=(k,id)=>{if(!RUNS[k]||k==="standard")return false;if(k==="fable")return true;const std=standardOf(id),to=levelIn(k,id);return["model","effort"].some(f=>!runs.levels[k][f]&&!runs.levels.standard[f]?false:!to[f]?true:!std[f]?k==="deep":weigh(f,to[f])>weigh(f,std[f]))};
 // The level is suggested from the spark's own words, so it uses no tokens. What each level is for follows Claude's own advice: https://platform.claude.com/docs/en/about-claude/models/choosing-a-model and https://code.claude.com/docs/en/model-config
 // Risky work, a cause that hides, something that was tried before, and very large work. One of them makes a job Deep. Very large work that also hides its cause or beat an earlier try is for Fable.
 const RISK=/\b(security|vulnerab\w*|migrat\w*|data loss|privacy|payments?|passwords?|encrypt\w*)\b/i,HIDES=/\b(root cause|intermittent\w*|race condition|memory leak|(?:at )?random(?:ly)?(?= (?:fail|crash|stop|break|freez)\w*)|(?:no idea|don'?t know|not sure|can'?t tell) why|sometimes (?:fail|crash|break|stop|freez)\w*)\b/i,
@@ -2570,7 +2575,7 @@ const runGuess=s=>{const words=s.title+(alike(s.text)===alike(s.title)?"":" "+s.
   const huge=saidIn(HUGE,words),stuck=saidIn(AGAIN,words)||saidIn(HIDES,words),hard=saidIn(RISK,words)||stuck;
   if(huge&&stuck)return["fable",`${said(huge)} and "${stuck[0].toLowerCase()}"`];if(hard)return["deep",said(hard)];
   // Nothing smaller is suggested where it would not be less than usual.
-  const[kind,by]=kindOf(s),less=(k,why)=>{const x=runs.levels[k],std=standardOf(s.project);return isAbove(k,s.project)||std.model&&listPrice(x.model||std.model)===listPrice(std.model)&&(x.effort||std.effort)===std.effort?usual:[k,why]};let m;
+  const[kind,by]=kindOf(s),less=(k,why)=>{const x=levelIn(k,s.project),std=standardOf(s.project);return isAbove(k,s.project)||std.model&&listPrice(x.model)===listPrice(std.model)&&x.effort===std.effort?usual:[k,why]};let m;
   // A bug has a cause to find first. "Fix the label" is only a small job.
   if(words.length<=300&&!BIG.test(words)&&(kind!=="bug"||by==="fix")&&(m=SMALL.exec(words)))return less("light",said(m));
   if(runs.suggest!=="thrifty"||kind==="bug"||MAKES.test(words))return usual;
@@ -2587,7 +2592,7 @@ const levelName=(k,id)=>{const{model,effort}=runs.levels[k],u=k==="standard"&&!m
 const levelShort=(k,id)=>{const{model,effort}=k==="standard"?standardOf(id):runs.levels[k];return[model&&modelWord(model),effort&&EFFORTS[effort]].filter(Boolean).join(" \u00b7 ")||PROJECT_SETS};
 const barsFor=(n,of)=>el("span",{className:"bars rb",ariaHidden:"true"},...Array.from({length:of},(_,i)=>el("i",{className:i<n?"on":""})));
 let sparkOptions={};// what the Options page needs from the sparks
-let drawWait=()=>{},readSparks=()=>{},readStarts=()=>{},growUp=()=>{},openRuns=()=>{},drawSparks=()=>{},showSparks=()=>{},sparkWork=null;{
+let drawWait=()=>{},readSparks=()=>{},readStarts=()=>{},growUp=()=>{},openRuns=()=>{},followList=()=>{},drawSparks=()=>{},showSparks=()=>{},sparkWork=null;{
 const KIND={feature:"Feature",design:"Design",research:"Research",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"],hold:["On hold",0,"Not for now"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
 const EMPTY="No sparks yet. Add a feature, a bug or anything else for later. In a project's thread, start a message with \"Spark:\" to add one.";
 // Baby and half-grown robots, 32x32 with 8 frames like the others, in the colours, antenna and feet that the full robot will have.
@@ -2815,7 +2820,7 @@ const showRun=(b,k,own,name)=>{b.className="lv rn"+(k==="fable"?" fable":"")+(ow
 const runPick=(s,save=v=>setRunOf([s],v))=>{const[p,own,why,hint]=runOf(s),b=levelBtn(b=>{const home=b.closest("main");openLevels(b,{of:levelsFor([s],hint,why),p,own,choose:save,find:()=>home.querySelector(`[data-spark="${s.id}"] [data-f="run"]`),same:()=>{const now=sparks().find(x=>x.id===s.id);return now&&""+runOf(now).slice(0,2)===""+[p,own]}})},"run");
   showRun(b,p,own,`${nameRun(p,own,hint)}. ${s.title}`);b.title=`${RUNS[p][0]}: ${levelName(p,s.project)}.${own?"":` ${hint?RUNS[hint][0]+" suggested":"Suggested"} because ${why}.`}`;return b};
 const runMark=s=>{const[k,,why,hint]=runOf(s);return hint?el("span",{className:"run",title:`Runs on Standard until you pick ${RUNS[hint][0]}. Suggested because ${why}.`,textContent:RUNS[hint][0]+" suggested"}):k!=="standard"&&el("span",{className:"run",title:levelName(k)},chipOf(k),RUNS[k][0])};
-let levels=null;
+let levels=null;followList=()=>levels?.follow();
 // p: the level now, own: set by hand, choose: takes the new level, find: the button after the page was drawn again, same: whether the level is still p, stays: the button stays in view when the page scrolls.
 const openLevels=(b,{p,own,choose,find,same,stays,of=PRIS})=>{const again=levels?.b===b;levels?.end();if(again)return;
   const box=el("div",{id:"levels",className:of.wide?"wide":"",role:"menu",ariaLabel:of.name}),wide=innerWidth;
@@ -2826,7 +2831,7 @@ const openLevels=(b,{p,own,choose,find,same,stays,of=PRIS})=>{const again=levels
   for(const[text,fn]of of.more||[]){const o=btn(text,"lv set",()=>{back();fn()});o.role="menuitem";all.push(o)}
   // With groups, as [name, how many rows], each gets its heading.
   const cur=rows.find(o=>o.ariaChecked==="true");let at=0;for(const[name,n]of of.groups||[]){const g=el("div",{role:"group",ariaLabel:name},el("p",{textContent:name,ariaHidden:"true"}),...rows.slice(at,at+=n));box.append(g)}
-  box.append(...all.slice(at));b.closest("main").append(box);
+  if(of.note)box.append(el("p",{className:"note",textContent:of.note}));box.append(...all.slice(at));b.closest("main").append(box);
   // The level now goes on the button. A button that stays in view can't be scrolled clear of the edge, so there the list moves instead.
   const set=()=>{const at=b.getBoundingClientRect();box.style.minWidth=Math.min(at.width,320)+"px";const z=box.getBoundingClientRect(),q=(cur||box).getBoundingClientRect(),head=under()+8,top=z.height+head+8>innerHeight?8:head,x=Math.max(6,Math.min(at.left-q.left+z.left,document.documentElement.clientWidth-z.width-6));let y=at.top+(at.height-q.height)/2-q.top+z.top;if(stays)y=Math.max(top,Math.min(y,innerHeight-z.height-8));
     box.style.left=x+scrollX+"px";box.style.top=y+scrollY+"px";b.ariaExpanded="true";return[y+z.height+8-innerHeight,y-top]};
@@ -2837,9 +2842,9 @@ const openLevels=(b,{p,own,choose,find,same,stays,of=PRIS})=>{const again=levels
   box.addEventListener("keydown",e=>{const i=all.indexOf(document.activeElement),to={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:-1}[e.key];if(to!==undefined){e.preventDefault();all.at(to%all.length).focus()}else if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();e.stopPropagation();back()}})};
 // The same list for a thread that already runs: how hard it thinks, and its model. Each can be changed by itself.
 const THINKS={max:"Can overthink",xhigh:"Long, hard work",high:"Bugs, careful work",medium:"Most work",low:"Quick and simple"},FITS={[FABLE]:"The hardest work",opus:"Most work",sonnet:"Small, clear jobs",haiku:"Look it up"};
-openRuns=(b,t,find)=>{const now=setOn(t),is=runPhase(t),id=bareId(now.model),es=Object.keys(THINKS),olds=Object.keys(MODELS).filter(m=>!KINDS_OF[m]),ms=[...Object.keys(FITS),...olds],mine=olderThan(now.model),sig=()=>JSON.stringify([setOn(t).model,setOn(t).effort,runPhase(t)]),was=sig(),on=k=>es.includes(k)?k===now.effort:newestId(k)===id,tier=m=>({haiku:1,sonnet:2,opus:3,fable:4})[/haiku|sonnet|opus|fable/.exec(m)];
+openRuns=(b,t,find)=>{const now=setOn(t),is=runPhase(t),id=bareId(now.model),es=Object.keys(THINKS),olds=Object.keys(MODELS).filter(m=>!KINDS_OF[m]),behind=oldPlugin(t),ms=[...Object.keys(FITS),...olds].filter(m=>!behind||KINDS_OF[m]||newestId(m)===id),mine=olderThan(now.model),sig=()=>JSON.stringify([setOn(t).model,setOn(t).effort,runPhase(t)]),was=sig(),on=k=>es.includes(k)?k===now.effort:newestId(k)===id,tier=m=>({haiku:1,sonnet:2,opus:3,fable:4})[/haiku|sonnet|opus|fable/.exec(m)];
   openLevels(b,{p:"",own:false,find,same:()=>sig()===was,choose:k=>on(k)||changeRun(t,es.includes(k)?"effort":"model",k),of:{name:"Runs on: "+t.title,wide:true,keys:[...es,...ms],groups:[["Effort",es.length],["Model",ms.length]],isOn:on,cls:k=>k===FABLE?"fable":"",pic:k=>es.includes(k)?barsFor(STEPS.indexOf(k)+1,5):barsFor(tier(k),4),text:k=>es.includes(k)?EFFORTS[k][0].toUpperCase()+EFFORTS[k].slice(1):modelName(newestId(k)),
-    says:k=>{if(es.includes(k))return THINKS[k];if(mine&&modelName(newestId(k))===mine[0])return mine[1]?"Newer, costs less":"Newer, same price";const o=olderThan(k);return o?o[1]?"Older, costs more":"Older, same price":FITS[k]},more:is?[[is==="ask"?"Cancel the change":"Hide the note",()=>askRun(t)]]:[]}})};
+    says:k=>{if(es.includes(k))return THINKS[k];if(mine&&modelName(newestId(k))===mine[0])return mine[1]?"Newer, costs less":"Newer, same price";const o=olderThan(k);return o?o[1]?"Older, costs more":"Older, same price":FITS[k]},note:behind&&"This thread has an older plugin, so Fable and older versions are left out until its machine restarts.",more:is?[[is==="ask"?"Cancel the change":"Hide the note",()=>askRun(t)]]:[]}})};
 // One button for the selected sparks. It shows their level when they share one.
 const levelOf=ks=>{const l=ks.map(lvOf),one=l.every(x=>x[0]===l[0][0]);return[one?l[0][0]:"",l.some(x=>x[1])]};
 const levelsOf=ks=>{const[p,own]=levelOf(ks),ids=ks.map(s=>s.id),b=levelBtn(b=>openLevels(b,{p,own,stays:true,choose:v=>setLevel(ks,v),find:()=>bulk.hidden?null:bulk.querySelector('[data-f="bp"]'),same:()=>{const now=sparks().filter(s=>picked.has(s.id)&&s.state==="waiting");return now.length===ids.length&&now.every(s=>ids.includes(s.id))&&""+levelOf(now)===""+[p,own]}}),"bp");
