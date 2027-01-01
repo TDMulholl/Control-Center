@@ -135,7 +135,7 @@ On a phone, the search line has the search box and four buttons without words. I
 
 ### The guide
 
-"Guide", left of Options, explains how to use the page: 32 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
+"Guide", left of Options, explains how to use the page: 34 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
 
 - **Show me** goes to the real button, puts a ring around it and keeps the steps beside it. You can use the page meanwhile. Escape, or "Back to guide", returns to the topic you were reading.
 - It never opens a closed section for you. It points at the section, then at the button once you open it. If nothing on your page has the button at the moment, it says so.
@@ -157,13 +157,14 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
 | Limits | How far back the pace is measured, and whether the plugin makes room by itself |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
-| Backup | Copy a backup, restore one, and reset everything |
+| Backup | Whether the plugin backs up by itself, the saved backups, a copy by hand, restoring one, and resetting everything |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
 - **The usage alert** comes once for each limit until it resets, on each device, and only while the page is open.
 - **Reset** at the end of a section sets only that section back. Undo shows for 10 seconds. Added projects and sparks stay.
-- **Copy backup** copies text to keep in a file. It holds everything you wrote in your sparks, so keep it private. Snoozes, moved cards, robot names, handoffs and closed threads are not in it.
-- **Restoring** first shows what will change. Your options are replaced, and sparks that are missing come back. Sparks that are here stay as they are, and none are removed.
+- **Back up by itself** is on at first: see [Backups](#backups).
+- **Copy backup** copies your options and sparks as text to keep in a file. It holds everything you wrote in your sparks, so keep it private.
+- **Restoring** takes a saved backup file or the copied text, and first shows what will change. Your options and robot names are replaced. What is missing comes back, and with a saved file that includes snoozes, titles, checklists and the readings behind the reports. What is here stays as it is, and nothing is removed. Handoffs under way and moved cards don't come back, because Claude would act on them again.
 - None of this uses tokens.
 
 ### Long replies
@@ -491,6 +492,27 @@ What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 
 
 Changing the model of a long thread first costs tokens, because the new model reads the whole thread again. Changing only the effort does not on recent models ([prompt caching](https://code.claude.com/docs/en/prompt-caching)).
 
+### Backups
+
+The plugin saves your page's data to a second private page, "Control Center Backup", which it makes the first time. It saves at most every 15 minutes in your whole account, only while a thread is awake, and only what changed. No tokens are used.
+
+It keeps every backup of the last 3 hours, one an hour for a day, one a day for 30 days, and one a month after that. If more than half of your sparks disappear at once, the backup from before that stays for good.
+
+To also keep the backups as files on a Windows computer:
+
+1. On your page, open **Options**, then **Backup**, and press **Open backups**.
+2. In the Claude desktop app, press **Install on this computer** on that page, or **Install as app** in its menu. Open it from then on as an app.
+3. In the app, press **Allow and start**. It writes each backup to "Control Center backups" in your Documents, or a folder you pick.
+
+Keep the app open, also minimized, to keep getting files. It catches up when you open it again. It keeps the newest 10 files and one a day for 30 days, and touches no other files. Every file holds all of your data as plain text, so keep the folder private.
+
+To get your data back, open **Options**, then **Backup**, on any Control Center page, press **Choose a file**, and pick the newest one. Without the app, **Download** on the backup page gives you the same file.
+
+- **To stop,** turn off "Back up by itself". If you delete the backup page while it is on, the plugin makes a new one.
+- **If you share the backup page,** the plugin stops saving to it, and your page says so.
+- **Both pages are in the same Claude account.** Only the files on your computer are outside it.
+
+
 ## Resource use
 
 As of plugin 0.41.0, for one thread:
@@ -506,7 +528,8 @@ As of plugin 0.41.0, for one thread:
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
-| Page update | About 640 KB, once per new page version |
+| Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
+| Page update | About 650 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -556,8 +579,11 @@ Everything goes to your own page's database.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.
+- A copy of all this on the second private page, except what the plugin can report again, and files on your computer if you install that page as an app. See [Backups](#backups).
 
 ## What it changes
+
+It makes two private pages in your artifacts: Control Center, and Control Center Backup for [backups](#backups). It brings both up to date, and takes old backups out of the second one.
 
 When you rename a thread on the page, the plugin in that thread gives it the new name in Claude. Claude refuses this for a thread you named yourself in Claude. The page then shows that the new name applies only there.
 
@@ -575,4 +601,5 @@ When you press Close, Release or Bring back, the plugin in one of that project's
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn. While a usage limit is reached, until 15 minutes after the reset, at most 12 hours after that turn.
+- After a report, at most every 15 minutes in the whole account, a backup.
 - When you press Start, rename a thread, change its model, move a card, hand one to Claude, close one or release one on the page (checked every 15 seconds in that same time, then every 5 minutes for up to 12 hours, while the thread's machine is up).

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 139 in all: 0 critical, 4 high, 31 medium, 104 low.
+Checked for version 2.33. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -225,12 +225,12 @@ The page sends Fable by its full name. That Claude takes it, for a new thread an
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
-### A backup is made only when you copy one
+### Backup files reach the computer only while the backup app is open
 
-The page makes none by itself. Sparks added after your last copy are lost if the page is deleted.
+Claude lets only an installed app write files, and nothing starts it with Windows by itself. Without it, backups are only in your Claude account, beside the page they protect.
 
-- **What you can do:** Copy a backup under Options now and then, and keep it in a private file.
-- **Who can fix it:** Control Center
+- **What you can do:** Keep the app open or minimized. It catches up when you open it.
+- **Who can fix it:** Claude or the browser
 - **Area:** Data
 
 ### A thread on an older plugin still makes room by itself
@@ -819,12 +819,28 @@ A thread has to save whose idea each change was, and it judges that by the words
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
-### A backup leaves out snoozes, moved cards, robot names, handoffs and closed threads
+### A restore leaves out moved cards, handoffs and closed threads
 
-It holds your options and sparks. After a restore, threads show where Claude puts them.
+Claude would act on them again. After a restore, threads show where Claude puts them. A copy made by hand also leaves out snoozes, robot names and history.
 
-- **What you can do:** Snooze or move them again.
+- **What you can do:** Move the cards again. Use a saved backup file instead of a copy by hand.
 - **Who can fix it:** Made this way on purpose
+- **Area:** Data
+
+### The automatic backup runs only while a thread is awake
+
+Sparks you add while all threads sleep are backed up when the next one wakes. Up to 15 minutes of changes can be missing at any time.
+
+- **What you can do:** Press Copy backup before something risky.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### The backup app asks for access to your files again after an update
+
+Claude drops the permission with each new version of a page. Until you press Allow and start, no files are written.
+
+- **What you can do:** Open the app after an update and press Allow and start. The backup page has its own version, so this is rare.
+- **Who can fix it:** Claude or the browser
 - **Area:** Data
 
 ### A usage alert comes once on each device

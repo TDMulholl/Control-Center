@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Center Backup</title>
+<meta name="claude:search" content="Automatic backups of the Control Center page: its sparks, options and history. Installed as a desktop app, it also writes each backup to a file on the computer.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","menu-bar"]}</script>
+<style>
+:root{color-scheme:light dark;--k0:#0f4146;--k1:#0a2f33;--k2:#072327;--k3:#17555a;--k5:#3f8583;--k6:#a9cfca;--on:#f2fbf8;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--card:light-dark(#f3f4f6,#191e26);--good:light-dark(#00874c,#2fc27c);--warn:light-dark(#b06c00,#ffb400);--ctl:36px}
+@media(pointer:coarse){:root{--ctl:44px}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}[hidden]{display:none!important}
+header{background:var(--k0);color:var(--on);border-bottom:4px solid var(--k2);padding:18px 20px}header>div,main{max-width:860px;margin:auto}h1{margin:0;font-size:24px;line-height:1.2}header p{margin:4px 0 0;color:var(--k6);font-size:14px}
+main{padding:22px 20px 40px;display:grid;gap:24px}section{background:var(--card);border-radius:6px;overflow:clip}h2{margin:0;padding:10px 20px;font-size:18px;background:var(--k0);color:var(--on);border-bottom:4px solid var(--k2)}section>div{padding:14px 20px 16px}
+p{margin:0 0 8px;max-width:64ch;overflow-wrap:anywhere}.dim{color:var(--dim);font-size:14px}#state{display:flex;gap:10px;align-items:baseline;font-weight:600}#state::before{content:"";flex:none;width:10px;height:10px;background:var(--dim)}#state.good::before{background:var(--good)}#state.warn::before{background:var(--warn)}
+button{font:inherit;font-weight:600;min-height:var(--ctl);padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}button.quiet{background:none;color:inherit;border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--k5);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}input{font:inherit;min-height:var(--ctl);padding:0 10px;border:1px solid var(--dim);border-radius:6px;background:var(--bg);color:inherit;flex:1 1 240px}
+#saves{list-style:none;margin:0;padding:0}#saves li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#saves li:first-child{border-top:0}#saves li>div{flex:1}#saves b{display:block;font-weight:600}ol{margin:0;padding-left:22px}li{padding:2px 0}
+</style></head><body>
+<header><div><h1>Control Center Backup</h1><p>Saved by itself while a thread is awake. <span id="ver">Version 1</span></p></div></header>
+<main>
+<section aria-labelledby="h-disk"><h2 id="h-disk">On this computer</h2><div>
+<p id="state" role="status">Loading…</p><p id="more" class="dim"></p>
+<div class="row"><button id="allow" hidden>Allow and start</button><button id="manage" hidden>Open permissions</button><button id="install" hidden></button><button id="again" hidden>Try again</button><button id="show" class="quiet" hidden>Show files</button><button id="change" class="quiet" hidden>Change folder</button></div>
+<form id="folder" class="row" hidden><input id="where" aria-label="Folder for the backups" autocomplete="off" spellcheck="false"><button>Save folder</button><button type="button" id="leave" class="quiet">Cancel</button></form>
+</div></section>
+<section aria-labelledby="h-saves"><h2 id="h-saves">Backups</h2><div><p id="none" hidden>No backups yet. The first one comes within 15 minutes of work in a thread.</p><p id="said" class="dim" role="status"></p><ul id="saves"></ul><div class="row"><button id="all" class="quiet" hidden>Show all</button></div></div></section>
+<section aria-labelledby="h-back"><h2 id="h-back">Put one back</h2><div><ol><li>Take a file from your computer, or press Download above.</li><li>On the Control Center page, open Options and go to Backup.</li><li>Press Choose a file. It shows what comes back before anything changes.</li></ol></div></section>
+</main>
+<script type="module">
+// The plugin saves here (plugin/hooks/backup.ts): "saves/<id>" = {at, page: the page it is of, parts, docs, sparks: how many, isKept}, "lists/<id>-<n>" = {docs:{path: stamp}}, "copies/<page>_<path with _ for />_<stamp>" = a document as it was.
+// This page saves "state/disk" = {at, save, folder, error}: what the computer has, which the plugin passes on to the Control Center page, and "state/folder" = {path}.
+// Raise "Version" above only when it is worth it: the app then asks again whether it may save files.
+const $=id=>document.getElementById(id),el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
+const USUAL="~/Documents/Control Center backups",DAY=864e5,NAME=/^control-center-(\d{4}-\d\d-\d\d)-(\d{6})Z-([\w-]{8})\.json$/;
+const nameOf=id=>{const m=/^(\d{4})(\d\d)(\d\d)T(\d{6})Z_(.{8})$/.exec(id);return m?`control-center-${m[1]}-${m[2]}-${m[3]}-${m[4]}Z-${m[5]}.json`:""};
+const when=at=>new Date(at).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),many=(n,one)=>`${n} ${one}${n===1?"":"s"}`;
+const db=await claude.use("db"),[desktop,downloads]=await Promise.all([claude.use("desktop"),claude.use("downloads")]),disk=desktop?.fs;
+let saves=null,folder=USUAL,isAll=false,isBusy=false,isDue=false,trouble="",last=null,lastFile="",may="";
+
+// ---- A save as one file, whole by itself
+const copies=new Map();
+const fileOf=async s=>{const docs={};
+  // All at once the first time. What that leaves out is read one by one.
+  if(!copies.size)await db.collection("copies").get().then(c=>{for(const d of c.docs)copies.set(d.id,d.data())},()=>{});
+  for(let n=0;n<s.parts;n++){const l=await db.doc(`lists/${s.id}-${n}`).get();if(!l.exists)throw Error("half");
+    await Promise.all(Object.entries(l.data().docs).map(async([path,stamp])=>{const k=`${s.page.slice(0,8)}_${path.replace("/","_")}_${stamp}`;
+      if(!copies.has(k)){const c=await db.doc("copies/"+k).get();if(!c.exists)throw Error("half");copies.set(k,c.data())}docs[path]=copies.get(k)}))}
+  if(Object.keys(docs).length!==s.docs)throw Error("half");
+  return JSON.stringify({what:"Control Center backup",v:2,at:s.at,page:s.page,docs:Object.fromEntries(Object.entries(docs).sort(([a],[b])=>a<b?-1:1))},null,1)};
+
+// ---- On the computer
+// The newest 10, one a day for 30 days, the newest of every page there has been, and those the plugin keeps for good.
+const wanted=names=>{const days=new Set,pages=new Set,keep=new Set((saves||[]).filter(s=>s.isKept).map(s=>nameOf(s.id)));
+  return new Set([...names].sort().reverse().filter((x,i)=>{const[,day,,page]=NAME.exec(x),isNew=!pages.has(page),isDay=!days.has(day);pages.add(page);days.add(day);return i<10||isNew||keep.has(x)||isDay&&Date.now()-Date.parse(day)<=30*DAY}))};
+const WHY={ENOSPC:"There is no room on the disk.",EPERM:"This folder can't be written to.",EACCES:"This folder can't be written to.",ENOENT:"This folder can't be reached.",half:"The newest backup could not be read whole."};
+const write=async()=>{
+  await disk.mkdir(folder,{recursive:true});
+  const there=(await disk.readdir(folder)).filter(f=>f.isFile).map(f=>f.name),own=there.filter(x=>NAME.test(x)),byName=new Map(saves.map(s=>[nameOf(s.id),s]).filter(([x])=>x)),keep=wanted(new Set([...own,...byName.keys()]));
+  for(const x of there)if(x.endsWith(".json.tmp")&&NAME.test(x.slice(0,-4)))await disk.rm(`${folder}/${x}`);
+  let failed=null;
+  // The newest first. One that can't be read doesn't hold up the others.
+  for(const x of[...byName.keys()].filter(x=>keep.has(x)&&!own.includes(x)).sort().reverse()){let text;
+    try{text=await fileOf(byName.get(x))}catch(e){failed??=e;continue}
+    const to=`${folder}/${x}`;await disk.writeFile(to+".tmp",text,"utf8");
+    if((await disk.stat(to+".tmp")).size!==new TextEncoder().encode(text).length)throw Error("ENOSPC");
+    await disk.rename(to+".tmp",to);own.push(x)}
+  for(const x of own)if(!keep.has(x))await disk.rm(`${folder}/${x}`);
+  const newest=own.filter(x=>keep.has(x)).sort().at(-1);if(newest)lastFile=`${folder}/${newest}`;
+  const s=byName.get(newest),path=await disk.realpath(folder).catch(()=>folder);
+  if(s&&(last?.save!==s.id||last.folder!==path||last.error))await db.doc("state/disk").set({at:new Date().toISOString(),save:s.id,folder:path,error:""});
+  if(failed)throw failed};
+const sync=async()=>{if(!disk||!saves)return;if(isBusy){isDue=true;return}isBusy=true;
+  try{may=await desktop.permissions.state("full-access");if(may==="granted"){if(saves.length)await write();trouble=""}}
+  catch(e){const code=Object.keys(WHY).find(k=>String(e.message).startsWith(k));trouble=WHY[code]||"The backup could not be saved here.";if(last?.error!==trouble)await db.doc("state/disk").set({at:last?.at||"",save:last?.save||"",folder:last?.folder||folder,error:trouble}).catch(()=>{})}
+  isBusy=false;draw();if(isDue){isDue=false;sync()}};
+
+// ---- What shows
+const draw=async()=>{const on=(id,v)=>$(id).hidden=!v,say=(text,cls,more="")=>{$("state").textContent=text;$("state").className=cls;$("more").textContent=more};
+  const isOn=disk&&may==="granted";on("allow",disk&&may==="prompt");on("manage",disk&&may==="denied");on("again",isOn&&trouble);on("show",isOn&&lastFile);on("change",isOn&&$("folder").hidden);if(!isOn)on("folder",false);
+  const has=last?.at&&`Newest file: ${when(last.at)}, in ${last.folder}.`;
+  if(disk){if(!may)say("Loading…","");else if(may==="prompt")say("Not saving files yet","warn","Claude asks once whether this app may change files. It writes only to its own folder in Documents.");else if(may==="granted")trouble?say(trouble,"warn",has||""):last?.at?say("Saving to this computer","good",has+" Keep this app open. If it was closed, it catches up when you open it."):say("Ready","good","The first file comes with the first backup.");else say("This app may not save files","warn",may==="denied"?"Turn on full access to let it.":"Claude doesn't allow it here now. Close the app and open it again.")}
+  else{const st=await desktop?.install?.state().catch(()=>"")??"";on("install",st==="available"||st==="installed"&&desktop.install.open);$("install").textContent=st==="installed"?"Open the app":"Install on this computer";
+    const how=st==="available"||st==="installed"?"The app writes each backup to a file while it is open.":"To save files too, open this page in the Claude desktop app and choose Install as app from its menu.";
+    if(last?.error)say("The app could not save the newest backup","warn",last.error);else if(last?.at)say("Your computer has a copy","good",has);else say("No files on your computer yet","warn",how)}
+  if(!saves)return;
+  on("none",!saves.length);const list=[...saves].reverse();on("all",!isAll&&list.length>10);
+  $("saves").replaceChildren(...(isAll?list:list.slice(0,10)).map(s=>{const b=downloads&&el("button",{className:"quiet",textContent:"Download",ariaLabel:"Download the backup of "+when(s.at)});
+    b?.addEventListener("click",async()=>{b.disabled=true;$("said").textContent="";try{await downloads.save({filename:nameOf(s.id),data:new Blob([await fileOf(s)],{type:"application/json"})})}catch(e){if(e?.code!=="declined")$("said").textContent=e?.message==="half"?"This backup could not be read whole. Take another one.":"The file could not be saved here. Try it in a browser."}b.disabled=false});
+    return el("li",{},el("div",{},el("b",{textContent:when(s.at)}),el("span",{className:"dim",textContent:`${many(s.sparks,"spark")}, ${many(s.docs,"item")} in all`})),...(b?[b]:[]))}))};
+
+$("allow").onclick=async()=>{await desktop.permissions.request(["full-access","menu-bar"]).catch(()=>{});sync()};
+$("manage").onclick=async()=>{await desktop.permissions.manage().catch(()=>{});sync()};
+$("install").onclick=async()=>{const s=await desktop.install.state();await desktop.install[s==="installed"?"open":"request"]().catch(()=>{});draw()};
+$("again").onclick=()=>sync();$("show").onclick=()=>desktop.shell.showItemInFolder(lastFile).catch(()=>{$("more").textContent="The folder could not be opened: "+folder});
+$("all").onclick=()=>{isAll=true;draw()};
+$("change").onclick=()=>{$("folder").hidden=false;$("change").hidden=true;$("where").value=folder;$("where").focus()};$("leave").onclick=()=>{$("folder").hidden=true;draw();$("change").focus()};
+$("folder").onsubmit=async e=>{e.preventDefault();const path=$("where").value.trim().replace(/(?<=[^:])[\\/]+$/,"")||USUAL;$("folder").hidden=true;await db.doc("state/folder").set({path}).catch(()=>{trouble="The folder could not be saved."});folder=path;sync()};
+
+if(!db)$("state").textContent="Sign in to Claude to see your backups.";
+else{
+  // The folder first, so that nothing is written to the usual one by mistake.
+  let isSet=!disk;
+  if(disk)for(let n=0;!isSet&&n<5;n++)try{const f=await db.doc("state/folder").get();if(!f.metadata?.fromCache||f.exists){folder=f.data()?.path||USUAL;isSet=true}else throw 0}catch{await new Promise(r=>setTimeout(r,2e3))}
+  db.doc("state/disk").onSnapshot(s=>{last=s.exists?s.data():null;draw()},()=>{});
+  db.collection("saves").onSnapshot(s=>{if(s.metadata?.fromCache)return;saves=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at<b.at?-1:1);draw();if(isSet)sync()},()=>{$("state").textContent="The backups could not be loaded. Close this page and open it again."});
+  if(disk){setInterval(sync,6e5);
+    const c=Object.assign(document.createElement("canvas"),{width:256,height:256}),x=c.getContext("2d");x.fillStyle="#0f4146";x.fillRect(0,0,256,256);x.fillStyle="#f2fbf8";for(const y of[56,112,168]){x.fillRect(56,y,144,36)}x.fillStyle="#2fc27c";for(const y of[56,112,168])x.fillRect(172,y+12,12,12);
+    const icon=c.toDataURL("image/png");desktop.app?.dock?.setIcon(icon).catch(()=>{});
+    // The icon by the clock. Only once it is allowed, so that it never asks by itself.
+    const tray=async()=>{if(await desktop.permissions.state("menu-bar").catch(()=>"")==="granted")desktop.tray?.set({icon,iconIsTemplate:false,toolTip:"Saves your Control Center backups",click:()=>desktop.window.show().catch(()=>{})}).catch(()=>{})};tray();$("allow").addEventListener("click",()=>setTimeout(tray,3e3))}
+}
+</script></body></html>

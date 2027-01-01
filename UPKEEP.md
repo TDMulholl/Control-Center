@@ -36,10 +36,11 @@ _Checked for version 2.33._
 | Job | When | How | Caught | Tokens |
 | --- | --- | --- | --- | --- |
 | **Install steps** | The plugin's name, repository or install command changes | Change them in both READMEs | Check | 1,500 |
-| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, and add it to "What it saves" in the plugin README | By eye | 3,000 |
+| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, add it to "What it saves" in the plugin README, and add a new collection to `WHOLE` or `DAILY` in `plugin/hooks/backup.ts` and to `MORE_KEPT` in the page, or it has no backup | By eye | 3,000 |
 | **Backup and reset** | An option is added | Put it on the Options page, in its section's reset, in the backup and in the plugin README's list of options | By eye | 4,000 |
 | **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
 | **Animation library** | A robot animation or sound is added, changed or taken out, or a status or spark category is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
+| **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
 | **Where a check starts** | A page is added, or gets another address | Name it in `onPage`, so that Start testing can say on which page a check starts. Reports are named by themselves | By eye | 500 |
 | **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
@@ -94,7 +95,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | When | Tokens |
 | --- | --- |
 | At each release | 44,700 |
-| When something changes | 34,000 |
+| When something changes | 34,500 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.

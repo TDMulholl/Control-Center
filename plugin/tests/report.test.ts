@@ -141,7 +141,9 @@ async function run($: any, on: any, answer: (tool: string, args: any) => { texts
   on('session.messages', () => ({ value: [] }) as any)
   on('mcp.call', (_: any, e: any) => {
     calls.push({ tool: e.tool, args: e.args })
-    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_1"}}' : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'] }
+    // The automatic backup is off here. It has tests of its own.
+    const isOptions = e.tool === 'db_get' && e.args.path === 'prefs/options'
+    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_1"}}' : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}', ...isOptions ? ['{"backup":false}'] : []] }
     return { value: { content: texts.map(text => ({ type: 'text', text })), isError } } as any
   })
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
