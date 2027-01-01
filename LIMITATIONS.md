@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.34. 142 in all: 0 critical, 4 high, 31 medium, 107 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -568,7 +568,7 @@ With the header, the status numbers and usage limits keep about 315 to 335 pixel
 
 ### The pinned spark controls take room, and scroll away in a low window
 
-On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 390 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page. On a phone that also happens while sparks are selected, because their bar at the bottom is tall.
+On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 440 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page, so on a phone they stay only in a window of about 700 pixels or more. On a phone they also scroll away while sparks are selected, because their bar at the bottom is tall.
 
 - **What you can do:** Use a taller window, or scroll up to the controls.
 - **Who can fix it:** Made this way on purpose
@@ -616,11 +616,11 @@ Sparks are grouped when their titles share a telling word. Two that say the same
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### Alike sparks are framed only on the Sparks page
+### Alike sparks in two projects are not framed together
 
-The Sparks section of the main page shows them apart, and a group never spans two projects.
+A group never spans two projects.
 
-- **What you can do:** Open the Sparks page.
+- **What you can do:** Move one of them to the other project in its details.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -908,7 +908,7 @@ If you open the page later, it resolves them then. Machines are released only wi
 
 ### Some sparks can't be dragged to the trash
 
-The spark you just added, while it is open under its box, sparks in the section on the main page, and sparks that are starting can't be held. While you select several, none can.
+The spark you just added, while it is open under its box, and sparks that are starting can't be held. While you select several, none can.
 
 - **What you can do:** Use Delete in the spark's details, or in the bar for selected sparks.
 - **Who can fix it:** Made this way on purpose
@@ -929,6 +929,14 @@ Claude doesn't tell the page which plan you have, so the sign shows the one you 
 
 - **What you can do:** Press the sign and pick the new plan.
 - **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Reports, Guide and Options are pictures only in a window up to 1,000 pixels wide
+
+The Threads and Sparks tabs are in the same line, so the words go to leave room for your projects.
+
+- **What you can do:** Point at a picture to read its name, or make the window wider. Screen readers still read the names.
+- **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### On a phone some statuses lose their name when eight or more show
