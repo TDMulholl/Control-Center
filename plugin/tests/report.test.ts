@@ -398,6 +398,10 @@ test('does not take a handoff for a reply from Claude', () => {
   expect(d.reply.at).toBe('T5')
   expect((newest([{ id: 'm9', author: 'agent', created_at: 'T9', body: 'Claude Handoff: ready for review.' }, ...MESSAGES]) as any).reply.at).toBe('T9')
 })
+test('tells a handed-off thread to stop for a look the owner has not approved', () => {
+  expect(HANDOFF_TEXT).toMatch(/looks? they haven't approved[^.]*\bask[^.]*\bbefore\b/)
+  expect(HANDOFF_TEXT).not.toMatch(/a look to be approved/)
+})
 test('takes no words from the page but the note', async ($, on) => {
   expect(HANDOFF_TEXT.length <= 1700).toBe(true)
   expect(HANDOFF_TEXT.includes('handed this thread to you')).toBe(true)
