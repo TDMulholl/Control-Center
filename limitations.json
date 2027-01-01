@@ -1,5 +1,5 @@
 {
-"checked":"2.33",
+"checked":"2.34",
 "items":[
 {"id": "long-reply-question", "severity": "low", "area": "Statuses", "title": "A question in the middle of a very long reply can be missed", "what": "The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.", "around": "Under Options, in Threads, set \"Read long replies\" to More.", "fix": "Look for questions in the whole reply before it is shortened.", "cause": "ours", "found": "2026-12-31"},
 {"id": "alerts-need-open-page", "severity": "high", "area": "Alerts", "title": "Alerts work only while the page is open", "what": "Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.", "around": "Keep the page open.", "cause": "ours", "found": "2026-12-31"},
