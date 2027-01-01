@@ -3330,7 +3330,7 @@ const handOf=(s,now=()=>s)=>{const b=toHand("Hand off",()=>handSparks([now()]),"
 // Sparks combine within their project: "most" is the largest number in one, "into" the number of threads that come of it.
 const joinOf=ks=>{const per=new Map();for(const s of ks)per.set(s.project,(per.get(s.project)||0)+1);const most=Math.max(0,...per.values());return{into:per.size,can:most>1,most}};
 const intoText=({into},n)=>into>1?`Makes ${into} threads, one for each project, that hold all ${n} sparks`:`Makes one thread that holds all ${n} sparks`;
-const handsOf=(ks,go)=>{const n=ks.length,j=joinOf(ks),joins=j.can&&j.most<=MOST,b=toHand(n>MOST?joins?`Up to ${MOST}`:`Hand off takes up to ${MOST}`:`Hand off ${n}`,()=>go(false),"bh",n<=MOST);b.disabled=n>MOST;if(b.disabled)b.title=`Hand off takes up to ${MOST} sparks, unless they are combined`;if(!joins)return[b];
+const handsOf=(ks,go)=>{const n=ks.length,j=joinOf(ks),joins=j.can&&j.most<=MOST&&j.into<=MOST,b=toHand(n>MOST?joins?`Up to ${MOST}`:`Hand off takes up to ${MOST}`:`Hand off ${n}`,()=>go(false),"bh",n<=MOST);b.disabled=n>MOST;if(b.disabled)b.title=`Hand off takes up to ${MOST} sparks, unless they are combined`;if(!joins)return[b];
   const a=toHand(`Hand off as ${j.into}`,()=>go(true),"bg");a.title=intoText(j,n);return[b,a]};
 const openChat=s=>{const a=el("a",{className:"mark start",href:"https://claude.ai/code/project/"+encodeURIComponent(s.project),target:"_blank",rel:"noopener",textContent:"Open main chat"});a.dataset.f="go";return a};
 const withN=s=>{const n=mates(s).length-1;return n>0?`, with ${n} other${n>1?"s":""}`:""};

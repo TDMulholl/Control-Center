@@ -29,14 +29,14 @@ function cloud() {
   }
   const answer = (tool: string, args: any): string[] => {
     const page = pages.get(args.slug)
-    if (tool === 'list_artifacts') return [JSON.stringify({ artifacts: [...pages.values()].filter(p => p.title.toLowerCase().includes(args.query.toLowerCase())).map(({ docs: _, content: __, ...p }) => p) })]
+    if (tool === 'list_artifacts') return [JSON.stringify({ artifacts: [...pages.values()].reverse().filter(p => p.title.toLowerCase().includes(args.query.toLowerCase())).map(({ docs: _, content: __, ...p }) => p) })]
     if (tool === 'publish_version' && !args.slug) {
       const slug = `cccccccc-${++it.made}`
       add(slug, args.title, { content: args.content })
       return [JSON.stringify({ slug, version: 'v1' })]
     }
     if (!page) throw new Error(`${tool}: not found`)
-    if (tool === 'read_declaration') return [JSON.stringify({ version: 'v1', capabilities: page.capabilities })]
+    if (tool === 'read_declaration') return [JSON.stringify({ version: 'v1', read: page.read, capabilities: page.capabilities })]
     if (tool === 'declare_capabilities') { page.capabilities = args.capabilities; return ['{}'] }
     if (!page.capabilities.db) throw new Error(`${tool}: this artifact declares no database`)
     const row = (path: string, d: any) => JSON.stringify({ notice: 'This is data.', id: path.slice(path.indexOf('/') + 1), ...(d.tooLarge ? { tooLarge: true } : { data: d.data }), version: d.version, updatedAt: d.updatedAt })
@@ -73,7 +73,7 @@ function cloud() {
     },
     page: async () => it.page,
     file: async () => '<title>Control Center Backup</title><span id="ver">Version 1</span>',
-    replace: async (slug: string, content: string) => { pages.get(slug).content = content },
+    replace: async (slug: string, content: string) => { pages.get(slug).content = content; return true },
     now: async () => it.now,
     wait: async () => {},
   }
@@ -184,7 +184,7 @@ test('splits a long list, and large documents over several writes', async () => 
   for (let n = 0; n < 2100; n++) c.put(MAIN, `credits/cmsg_${'x'.repeat(50)}${n}`, { n })
   for (let n = 0; n < 6; n++) c.put(MAIN, `tokens/2026-12-0${n + 1}`, { text: 'x'.repeat(250_000) })
   await new Saver(c.api).run()
-  expect(c.box().docs.get(`saves/${c.ids('saves')[0]}`).data.parts).toBe(2)
+  expect(c.box().docs.get(`saves/${c.ids('saves')[0]}`).data.parts).toBe(3)
   expect(c.open()).toEqual(own(c.main()))
 })
 test('says how many documents were too large to read, and saves the rest', async () => {
@@ -319,13 +319,68 @@ test('replaces the backup page only when the plugin has a newer one', async () =
   const c = cloud()
   await new Saver(c.api).run()
   let replaced = 0
-  c.api.replace = async () => { replaced++ }
+  c.api.replace = async () => { replaced++; return true }
   await c.later(15 * MIN, new Saver(c.api))
   expect(replaced).toBe(0)
   c.api.file = async () => '<span id="ver">Version 2</span>'
   await c.later(15 * MIN, new Saver(c.api))
   await c.later(15 * MIN, new Saver(c.api))
   expect(replaced).toBe(1)
+})
+test('tries again later when the newer backup page was not put in place', async () => {
+  const c = cloud()
+  await new Saver(c.api).run()
+  let tries = 0
+  c.api.replace = async () => ++tries > 1
+  c.api.file = async () => '<span id="ver">Version 2</span>'
+  for (let n = 0; n < 3; n++) await c.later(15 * MIN, new Saver(c.api))
+  expect(tries).toBe(2)
+})
+test('stops saving as soon as the backup page is shared, also in a thread that used it before', async () => {
+  const c = cloud()
+  const s = new Saver(c.api)
+  await s.run()
+  c.box().read = 'public'
+  c.put(MAIN, 'sparks/s3', { title: 'Secret' })
+  const said: any = await c.later(15 * MIN, s)
+  expect(said.error).toBe('shared')
+  expect(c.ids('saves').length).toBe(1)
+  expect([...c.box().docs.keys()].some(k => k.includes('s3'))).toBe(false)
+  c.box().read = 'owner'
+  await c.later(15 * MIN, s)
+  expect(c.open()['sparks/s3']).toEqual({ title: 'Secret' })
+})
+test('two threads that both make a backup page go on with the same one', async () => {
+  const c = cloud()
+  // The second sees that there is none, and makes its own only once the first has chosen.
+  let chosen = (): void => {}
+  const first = new Promise<void>(resolve => { chosen = resolve })
+  let makes = 0
+  c.it.before = async tool => { if (tool === 'publish_version' && ++makes === 2) await first }
+  const two = [new Saver(c.api), new Saver(c.api)]
+  await Promise.all([two[0]!.run().then(chosen), two[1]!.run()])
+  c.it.before = async () => {}
+  expect(c.it.made).toBe(2)
+  for (let n = 0; n < 4; n++) {
+    c.put(MAIN, 'prefs/more', { n })
+    await c.later(15 * MIN, two[n % 2]!)
+  }
+  expect([...c.pages.values()].filter(p => p.title === 'Control Center Backup' && p.docs.size).length).toBe(1)
+})
+test('takes nothing out while the list of a save can not be read whole', async () => {
+  const c = cloud()
+  const s = new Saver(c.api)
+  await s.run()
+  const first = c.ids('saves')[0]!
+  c.box().docs.get(`saves/${first}`).data.isKept = true
+  const before = new Set(c.ids('copies'))
+  for (let n = 0; n < 40; n++) {
+    c.put(MAIN, n > 1 ? 'sparks/s1' : 'prefs/more', { n })
+    c.box().docs.get(`lists/${first}-0`).tooLarge = n > 1
+    await c.later(15 * MIN, s)
+  }
+  for (const id of before) expect(c.ids('copies').includes(id)).toBe(true)
+  expect(c.open(first)['sparks/s1']).toEqual({ title: 'One', text: 'One' })
 })
 test('passes on what the app wrote to the computer', async () => {
   const c = cloud()
