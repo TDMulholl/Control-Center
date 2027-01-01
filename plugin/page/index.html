@@ -4331,8 +4331,8 @@ const chore=(t,critical)=>{
   const i=t.info||{},k=group(t),at=when(since(t)),is=(rank,why,head,act="Open the thread")=>({id:t.id,key:t.id+snoozeKey(t),t,rank,why,head,act});
   if(isGone(t))return null;
   if(astray(t)){const h=handPhase(t),lost=h==="asleep"||h==="bad";return is([1,at],lost?"not sent to Claude":h==="unsure"?"may not have reached Claude":"Claude hasn't started",lost?"Claude did not get this. Paste it in the thread, and Claude starts after the reset.":"Open the thread to see whether Claude got this.",lost?"Copy and open thread":undefined)}
-  // Nothing can be done before the reset about one that the usage limit itself stopped.
-  if(handing(t)||!["waiting","failed","review","testing","analysis"].includes(k)||k==="failed"&&i.isFull)return null;
+  // Nothing can be done before the reset about one that the usage limit itself stopped, and an analysis marked reviewed was seen.
+  if(handing(t)||!["waiting","failed","review","testing","analysis"].includes(k)||k==="failed"&&i.isFull||k==="analysis"&&isLooked(t))return null;
   const own=()=>{
     if(k==="failed")return is([2,when(t.lastActivity)],(t.state==="stopped"?"stopped ":limited(t)?"could not start ":"failed ")+ago(t.lastActivity),i.reason||(limited(t)?"Too many threads are on at once. Release some to make room.":"Open the thread to see what went wrong."));
     if(unstarted(t))return is([9,-at],"needs a task","Nothing has started here yet. Write what you want done.","Write in the thread");
