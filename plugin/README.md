@@ -223,7 +223,7 @@ The page and the plugin use no tokens, so they go on working when your 5-hour or
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 - **While you wait:** while a limit is reached, a panel above the Usage limits section shows when Claude is back and one thing at a time that only you can do.
   - Urgent things come first: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
-  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except low priority ones.
+  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except those that are low priority or on hold.
   - Each says why it is there. "Next one" skips it and "Show all" lists them in order. Snoozed threads, and those the limit itself stopped, are left out.
   - After the reset the panel goes away and one message, with the sound for reviews, says that Claude is back.
 
@@ -328,7 +328,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that
   - also covers sparks you saved before 2.15 without a type
-- **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
+- **Priority** is Critical, High, Normal, Low or On hold. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
   - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it. This uses no tokens.
   - With many ticked, that list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
