@@ -1093,7 +1093,7 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 
 ### Celebrations play only on the page that is open
 
-The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off plays when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
+The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
 
 - **What you can do:** Press Play beside it under Options &gt; Celebrations.
 - **Who can fix it:** Control Center
