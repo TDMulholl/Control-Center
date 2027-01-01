@@ -116,7 +116,7 @@ The Sparks page has the same line of limits, and its controls stay in view under
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
-"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaway truck, and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick or trip off for every device. Each status keeps at least one. The robots of sparks and the power pad have no switch, because there is one for each category and state. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 

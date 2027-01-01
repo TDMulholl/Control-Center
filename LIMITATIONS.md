@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 132 in all: 0 critical, 4 high, 31 medium, 97 low.
+Checked for version 2.33. 133 in all: 0 critical, 4 high, 31 medium, 98 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -541,6 +541,14 @@ How full a context is comes from the last report, for the 30 threads with the la
 - **What you can do:** Open the thread to see the current number.
 - **Who can fix it:** Control Center
 - **Area:** Threads
+
+### The animation library leaves out whole scenes
+
+It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.
+
+- **What you can do:** See them where they happen, such as by handing off a spark.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
 
 ### The light on a card ignores a device's "less motion" setting at first
 

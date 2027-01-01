@@ -575,6 +575,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"new-spark-covers","severity":"low","area":"Sparks","title":"An open new spark covers the sparks under it","what":"In a window wider than a phone, the speech bubble of the spark you just added lies over the first sparks of its project, and over the project below if the list is short. Since 2.33 it is one row taller, because its level always shows. Moving with the Tab key can reach a spark that is covered.","around":"Press Done, or Escape in the bubble or its add box.","cause":"choice","found":"2026-12-31"},
 {"id":"heist-less-motion","severity":"low","area":"Sparks","title":"The getaway truck ignores a device's \"less motion\" setting at first","what":"Handing off a spark plays the truck even when Windows \"Animation effects\" is off or the device asks for less motion, like the page's other robots.","around":"Turn on \"Less motion when this device asks for it\" under Options, in Look.","cause":"choice","found":"2026-12-31"},
 {"id":"context-age","severity":"low","area":"Threads","title":"The context warning can be old or missing","what":"How full a context is comes from the last report, for the 30 threads with the latest activity, and only once a thread in that project runs plugin 0.28.0 or newer.","around":"Open the thread to see the current number.","cause":"ours","found":"2026-12-31"},
+{"id":"library-no-scenes","severity":"low","area":"What is shown","title":"The animation library leaves out whole scenes","what":"It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.","around":"See them where they happen, such as by handing off a spark.","cause":"choice","found":"2027-01-01"},
 {"id":"light-less-motion","severity":"low","area":"Cards","title":"The light on a card ignores a device's \"less motion\" setting at first","what":"The light that runs along the outline moves even when the device asks for less motion, like the robots.","around":"Turn on \"Less motion when this device asks for it\" under Options, in Look.","cause":"choice","found":"2026-12-31"},
 {"id":"same-height-blank","severity":"low","area":"Cards","title":"A short card beside a tall one has blank space","what":"Cards in a row are as tall as the tallest. Opening Show more or a checklist on one makes its whole row taller.","around":"Close the tall card's checklist, or use Compact view.","cause":"choice","found":"2026-12-31"},
 {"id":"pinned-rows-room","severity":"low","area":"Layout","title":"The pinned rows leave less room for cards","what":"With the header, the status numbers and usage limits keep about 330 to 370 pixels at the top of a computer window and about 270 on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.","around":"Use a taller window.","cause":"choice","found":"2026-12-31"},
@@ -2947,6 +2948,7 @@ const levelName=(k,id)=>{const{model,effort}=runs.levels[k],u=k==="standard"&&!m
 const levelShort=(k,id)=>{const{model,effort}=k==="standard"?standardOf(id):runs.levels[k];return[model&&modelWord(model),effort&&EFFORTS[effort]].filter(Boolean).join(" \u00b7 ")||PROJECT_SETS};
 const barsFor=(n,of)=>el("span",{className:"bars rb",ariaHidden:"true"},...Array.from({length:of},(_,i)=>el("i",{className:i<n?"on":""})));
 let sparkOptions={};// what the Options page needs from the sparks
+
 // Baby and half-grown robots, 32x32 with 8 frames like the others, in the colours, antenna and feet that the full robot will have.
 const young=new Map(),TOY={feature:"star",design:"brush",research:"lens",bug:"bug",other:"block"};
 const kid=(stage,kind,id)=>{
@@ -2983,6 +2985,7 @@ const kid=(stage,kind,id)=>{
       if(TOY[kind]==="block"){const y=up>0?-1-up:0;R(20,25,6,6,"#6aa8ff");R(20,25,6,1,"#b9d6ff");R(25,26,1,5,"#3569c0");R(22,27,2,2,"#fff");R(21,19+y,5,5,"#a6dc5b");R(21,19+y,5,1,"#d6f3a8");R(25,20+y,1,4,"#6a9c2a")}}}
   young.set(key,c);return c};
 const THIEF=(()=>{let n=0;while(hash("claude"+n)%8!==4)n++;return"claude"+n})();
+let sparkBots={};// what the animation library needs from them
 let drawWait=()=>{},readSparks=()=>{},readStarts=()=>{},growUp=()=>{},openRuns=()=>{},followList=()=>{},drawSparks=()=>{},showSparks=()=>{},sparkWork=null;{
 const KIND={feature:"Feature",design:"Design",research:"Research",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"],hold:["On hold",0,"Not for now"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
 const EMPTY="No sparks yet. Add a feature, a bug or anything else for later. In a project's thread, start a message with \"Spark:\" to add one.";
@@ -3126,6 +3129,7 @@ POSES.getaway=[({R,bot,f})=>{const k=f%4,y=k%2?0:1;bot({x:8,y,hx:2,face:"back",h
   R(X,Y-1,16,3,"#4a5468");R(X+1,Y-4,14,3,"#2b303d");R(X+3,Y-6,10,2,"#2b303d");R(X+6,Y-8,4,2,"#4a5468");R(X,Y,16,1,"#6b7690")}];
 // The stolen ones do the usual work, in a hard hat.
 POSES.toil=[1,0,2].map(n=>c=>POSES.working[n]({...c,bot:o=>{c.bot({...o,hat:false});const R=c.R,X=(o.x??8)+(o.hx||0),Y=7+(o.y||0)+(o.hy||0)-(o.air||0);R(X+2,Y-4,12,4,"#ffcf5a");R(X+6,Y-5,4,5,"#ffe69a");R(X+3,Y-4,2,1,"#fff2c4");R(X-1,Y-1,18,2,"#ffb400");R(X-1,Y+1,18,1,"#b57800")}}));
+sparkBots={kid,kinds:Object.keys(KIND),thief:THIEF};
 let heist;// the theft that plays now: drop(ids) ends it when it has one of them
 const march=async(list,one)=>{
   if(resting()||document.hidden||$("fx")||!list.length)return;
@@ -3971,7 +3975,8 @@ drawWait=sure=>{
 
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
-// [part, title, colour, when it is used, names in the order of POSES]
+// Every animation a robot has belongs here. How to add one, and what stays out, is in UPKEEP.md under "Keeping the animation library up to date". The release check compares this list with the page.
+// [part, title, colour, when it is used, pose, names in the order of POSES, HOW, KIND, CUES or TUNES]
 const SHELVES=[
   ["status","Waiting on you","wait","A thread is waiting on you.","waiting",["Question sign","Raised sign","Ringing a bell"]],
   ["status","Working","work","A thread is working.","working",["Typing","Hammering","Packing boxes"]],
@@ -3989,8 +3994,13 @@ const SHELVES=[
   ["trick","Header tricks","build","You click a robot in the header.","trick",["Spin","Hearts","Side dance","Juggling","Peekaboo"]],
   ["trick","Celebration","done","A thread finishes.","party",["Confetti jump"]],
   ["trip","Trips between statuses","work","A thread moves to another status.","trip",["Walk","Skateboard","Jetpack","Hop","Cartwheel","Moonwalk"]],
+  ["spark","Waiting sparks","spark","A spark waits to be started. Its toy shows its category.","baby",["Feature star","Design brush","Research lens","Toy bug","Building blocks"]],
+  ["spark","Starting a spark","spark","You started a spark, and its thread is not there yet.","packed",["Packed to go"]],
+  ["spark","Getaway truck","hand","You hand off a spark, and Claude drives away with it.","getaway",["Masked driver"]],
+  ["spark","Getaway crew","hand","A spark you handed off works on the truck.","toil",["Hammering in a hard hat","Typing in a hard hat","Packing in a hard hat"]],
+  ["power","Power","done","The pad and cable show if a thread's cloud machine is on.","power",["Machine on","Machine off"]],
   ["sound","Alert sounds","wait","A sound you can pick under Options.","sound",["Robot chatter","Chime","Alarm","Power up","Coin"]]];
-const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["sound","Sounds"]];
+const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["spark","Sparks"],["power","Power"],["sound","Sounds"]];
 const ITEMS=SHELVES.flatMap(([part,title,c,when,pose,names])=>names.map((name,v)=>({part,title,c,when,pose,v,name,how:pose==="trip"&&Object.keys(HOW)[v],tune:pose==="sound"&&Object.keys(TUNES)[v]})));
 let shelf="all",at=0,running=true,slow=false,touring=0,wear=[2,0,0],libT=0,libLast=0,sung=0;
 const wearer=()=>{for(let n=0;;n++){const h=hash("w"+n);if(h%8===wear[0]&&(h>>>5)%4===wear[1]&&(h>>>9)%3===wear[2])return"w"+n}};let who=wearer();
@@ -4006,11 +4016,13 @@ const show=(c,i,ms)=>{
   if(i.tune){
     const T=TUNES[i.tune],end=Math.max(...T.map(n=>n[1]+n[2])),p=(performance.now()-sung)/1e3,on=singing===i.tune&&p<end,H=48,W=c.width,y=q=>H-6-Math.log2(q/200)/3*(H-14);g.clearRect(0,0,W,H);
     for(const[,s,l,a,b]of T){const x0=4+s/end*(W-8),w=l/end*(W-8);for(let k=0;k<w-1;k+=3){const q=k/w,here=on&&p>=s+l*q;g.fillStyle=here?"#5b95ff":"#ffb400";const v=y(a+(b-a)*q);g.fillRect(Math.round(x0+k),Math.round(v),2,Math.round(H-2-v))}}return}
-  g.clearRect(0,0,32,32);const s=sheet(i.pose,i.v,who),f=Math.floor(ms/(i.pose==="trick"?170:s.slow?400:200))%8;g.drawImage(s,f*32,0,32,32,0,0,32,32)};
+  // As on a card: the robot on its pad, with the cable under it.
+  if(i.pose==="power"){const n=Math.floor(ms/200);g.clearRect(0,0,c.width,c.height);g.drawImage(sheet("idle",0,who),n%8*32,0,32,32,2,0,32,32);for(const[k,y]of[["pad",32],["plug",38]])CUES[k][1]((x,t,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y+t,w,h)},!i.v,n);return}
+  g.clearRect(0,0,32,32);const s=i.pose==="baby"?sparkBots.kid(0,sparkBots.kinds[i.v],who):i.pose==="packed"?sparkBots.kid(1,"other",who):sheet(i.pose,i.v,i.pose==="getaway"?sparkBots.thief:who),f=Math.floor(ms/(i.pose==="trick"?170:i.pose==="getaway"?120:i.pose==="toil"?110:s.slow?400:200))%8;g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 let singing="";
 const sing=i=>{wakeAudio();singing=i.tune;setTimeout(()=>{sung=performance.now();play(i.tune)},audio?.state==="running"?0:150)};
-const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:32;c.height=i.how||i.tune?48:32};
-const uses=i=>i.part==="sound"||i.pose==="party"?null:!isOff(i.pose,i.v);
+const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:i.pose==="power"?36:32;c.height=i.how||i.tune?48:i.pose==="power"?51:32};
+const uses=i=>!["status","trick","trip"].includes(i.part)||i.pose==="party"?null:!isOff(i.pose,i.v);
 const stage=()=>{const i=ITEMS[at],l=shown();$("stage").style.setProperty("--c",`var(--${i.c})`);size($("big"),i,true);$("tname").textContent=i.name;$("twhen").textContent=i.when;$("tof").textContent=`${l.indexOf(i)+1} of ${l.length}`;
   $("lplay").textContent=i.tune?"Play":running?"Pause":"Play";$("lslow").disabled=!!i.tune;$("lslow").ariaPressed=String(slow);
   const u=uses(i),last=i.part==="status"&&u&&onesOn(i.pose).length<2;$("uses").hidden=u===null;$("use").ariaChecked=String(u);$("use").disabled=!moreRead||last;$("usenote").textContent=last?"Each status keeps at least one.":"";
