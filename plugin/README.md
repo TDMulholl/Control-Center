@@ -61,7 +61,7 @@ Failed is in the numbers at the top only while a thread in any project has faile
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Analysis, Idle and Resolved stay closed** until you open them. A thread that newly arrives under Analysis opens that section.
 
-The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
+The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. The other sections close to one row while you hold it, and everything opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
 ### The order of the cards
 
@@ -81,6 +81,18 @@ In every section the urgent threads come first, whether their cloud machine is o
 | Resolved | The latest resolved |
 
 Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A build over 2 hours can be below other threads when its machine is off. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
+
+### Your own order
+
+Put the threads of any status in your own order. It is saved for all your devices and uses no tokens.
+
+- **With a mouse**, drag a card. A line between the cards shows where it lands.
+- **By touch**, hold the robot. The cards of its section close to rows, and a dashed row that says "Lands here" goes along with your finger. Near the top or bottom of the screen the page scrolls. Holding the robot with a mouse does the same.
+- **Without dragging**, choose Move up or Move down in Move to (on a phone, behind the "..." button).
+- Escape, or dropping it outside the sections, changes nothing.
+- The first time you do this in a section, a message offers Undo, and a line at the end of the section says that it is in your own order. **Back to automatic order** there ends it.
+- A thread that is new to the section goes where the automatic order has it among yours. One that leaves and comes back gets its old place. Threads that a search or a filter hides keep theirs.
+- Your order comes before urgency, so a thread that has waited over 24 hours doesn't move up by itself in such a section.
 
 ### The top of the page
 
