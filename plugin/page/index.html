@@ -1776,6 +1776,8 @@ const draw=()=>{syncOptions();
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
   drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
+  // The card in use stays where it is on the screen. Without this the browser holds on to another card while this one is made anew, and the page jumps.
+  const used=cards.get(document.activeElement?.closest?.("li.t")?.dataset.id),usedAt=used?.node.getBoundingClientRect(),inSight=usedAt?.height&&usedAt.bottom>under()&&usedAt.top<innerHeight,usedId=inSight&&used.node.dataset.id;
   for(const[k]of S){
     const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
     s.querySelector("summary span").textContent=list.length;
@@ -1788,13 +1790,15 @@ const draw=()=>{syncOptions();
       cards.set(t.id,{sig,node,k});return node});
     if(!nodes.length){if(!box.querySelector(".none"))box.replaceChildren(el("p",{className:"none",textContent:"None"}));continue}
     let ul=box.querySelector("ul");if(!ul){ul=el("ul");box.replaceChildren(ul)}
-    if(nodes.length!==ul.children.length||nodes.some((n,i)=>ul.children[i]!==n))ul.replaceChildren(...nodes);
+    // Only the cards that changed are swapped, so a note that is typed on another card keeps the focus.
+    nodes.forEach((n,i)=>{const c=ul.children[i];if(c!==n)c&&!nodes.includes(c)?c.replaceWith(n):ul.insertBefore(n,c||null)});while(ul.children.length>nodes.length)ul.lastChild.remove();
   }
   // Only threads that the search and the filter leave in view travel.
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   markCaught();followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
+  if(inSight){const c=cards.get(usedId),r=c.k===used.k&&live.has(usedId)&&c.node.getBoundingClientRect(),by=r&&r.height?r.top-usedAt.top:0;if(Math.abs(by)>1)scrollBy({top:by,behavior:"instant"})}
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
   drawUp();drawBench();
 };
