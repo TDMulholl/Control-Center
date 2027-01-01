@@ -210,7 +210,7 @@ A question often comes at the end of a reply. Of a reply over 6,000 characters t
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts.
 
-Every message in the corner has an X that closes it at once. The X never cancels or discards anything:
+Every message in the corner has an X that closes it at once. On a touch screen you can also swipe the message left or right: about halfway, or a quick flick. Let go sooner and it slides back. A mouse or a pen uses the X. Neither way cancels or discards anything:
 
 - A handoff goes on after its 8 seconds, and a closed thread stays closed. To a question, such as "Hand off anyway", it means no.
 - A message about something that could not be saved comes back after 5 minutes, until you press Try again or Discard.
