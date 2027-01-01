@@ -27,6 +27,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - Sparks: a button that finds the ones that look done or already have a thread, and offers to delete them.
 - Main page: its buttons in one strip that always fits on one line.
 - A how-to guide beside Options that explains each part in a few steps and points at the real button.
+- On an Android phone or tablet, a Full screen button that hides the bars of the browser and the phone.
 
 _Checked for version 2.33._
 
