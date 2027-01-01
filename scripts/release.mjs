@@ -323,7 +323,7 @@ function animationMistakes(page) {
   const context = createContext({})
   const say = what => `${PAGE}: animation library: ${what}`
   const parts = {}
-  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'SHELVES']) {
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'AURAS', 'POWER', 'SHELVES']) {
     try {
       const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
       parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
@@ -331,8 +331,8 @@ function animationMistakes(page) {
       if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
     } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
   }
-  const { POSES, HOW, TUNES, SOUNDS, KIND, SHELVES } = parts
-  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2 }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, AURAS, POWER, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length }
   for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
   const problems = []
   for (const [, title, , , pose, names] of SHELVES) {

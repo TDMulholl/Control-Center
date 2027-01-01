@@ -67,7 +67,8 @@ _Checked for version 2.34._
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
-- Has an animation library, opened from the footer: view every robot animation, those of sparks included, and every alert sound, and switch off the ones you do not like.
+- Puts an aura around each robot at work: the model sets its look, the effort its strength.
+- Has an animation library, opened from the footer: view every robot animation, those of sparks and the auras included, and every alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
 - With a pen, such as on a foldable phone: write sparks by hand on a notepad, one on each line, and draw around cards to hand off, snooze or move them together. [Using a pen](plugin/README.md#using-a-pen)
 - On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.

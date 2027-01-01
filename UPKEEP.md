@@ -39,7 +39,7 @@ _Checked for version 2.34._
 | **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, add it to "What it saves" in the plugin README, and add a new collection to `WHOLE` or `DAILY` in `plugin/hooks/backup.ts` and to `MORE_KEPT` in the page, or it has no backup | By eye | 3,000 |
 | **Backup and reset** | An option is added | Put it on the Options page, in its section's reset, in the backup and in the plugin README's list of options | By eye | 4,000 |
 | **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
-| **Animation library** | A robot animation or sound is added, changed or taken out, or a status or spark category is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
+| **Animation library** | A robot animation or sound is added, changed or taken out, or a status, spark category, effort or family of models is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
 | **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
 | **Where a check starts** | A page is added, or gets another address | Name it in `onPage`, so that Start testing can say on which page a check starts. Reports are named by themselves | By eye | 500 |
@@ -76,11 +76,14 @@ The library shows every animation a robot has and every alert sound, so that you
    | A trip between statuses | `HOW` | `trip` |
    | An alert sound | `TUNES`, and its name in `SOUNDS` | `sound`, with the same name |
    | A baby robot for a spark category | `KIND` and `TOY`, drawn in `kid` | `baby` |
+   | The aura of a family of models | `AURAS`, which has its colours and shape | `aura` |
+   | The strength of an effort | `POWER`, in order from weak to strong | `effort` |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
-4. Anything that is not in `POSES`, `HOW` or `TUNES` also needs a way to be drawn in `show`, and its size in `size`.
+4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
+5. Anything that is not in `POSES`, `HOW`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
 

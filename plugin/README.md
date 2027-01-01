@@ -120,7 +120,7 @@ The Sparks page has the same line of limits, and its controls stay in view under
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
-"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaway truck, and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick or trip off for every device. Each status keeps at least one. The robots of sparks and the power pad have no switch, because there is one for each category and state. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaway truck, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip or the aura of a model off for every device. Each status keeps at least one. The robots of sparks and the power pad have no switch, because there is one for each category and state. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 
@@ -168,7 +168,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Section | What you can set |
 | --- | --- |
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
-| Robots | Pause them all, and a link to the animation library |
+| Robots | Pause them all, turn the auras off, and a link to the animation library |
 | Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | The order of the buttons (last used or your own), each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
@@ -279,6 +279,8 @@ Known limits:
 ### Whether a machine is on
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
+
+A robot has an aura while its thread is at work, waits for release or needs you. The model sets how it looks: flames for Opus, waves for Sonnet, a breeze for Haiku, a star for Fable, and a plain glow for any other. The effort sets how strong it is, from Low at the feet to Max with lightning. It goes by the last report of what the thread runs on, and a thread without a reported effort shows Medium. Robots in the header have it too. It uses no tokens.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
