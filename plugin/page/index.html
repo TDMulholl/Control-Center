@@ -799,7 +799,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
 // "prefs/order" = {section key:[thread ids]}: the sections the person put in an own order, and threads that were in them (2.35). By itself, for the same reason
 // "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, ana: saved since Analysis opens by itself, sort: of the sparks, aura: robots have auras, room: the plugin may archive a resolved thread when Claude is full, fun:{on, sound, build, live, ends:{fireworks, curtain, giant, boss, domino}, when: "tested" or "live", the moment a finish plays}: which celebrations play, games: game features show, backup: the plugin saves all of this to the backup page}. By itself, for the same reason. The plugin reads "room"
-// "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, go: the page it starts on in the test copy, such as sparks, size: "phone" when it needs that width, thread: the one that made it}], plugin: the version of this plugin that the release brings, if it does, which the person updates to}: what to test of a release. Threads save it, and the page never writes it
+// "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, go: the page it starts on in the test copy, such as sparks, size: "phone" when it needs that width, thread: the one that made it}], added: [thread ids] whose work joined the batch after it was asked for, plugin: the version of this plugin that the release brings, if it does, which the person updates to}: what to test of a release. Threads save it, and the page never writes it
 // "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made, fix: true for a problem to fix before the release}}, over: when the page resolved its thread, played:{end: the finish of its card, n: how many were answered when it played, live: when its Lift-off played}}: the person's answers. Only the page saves them
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}} (0.8)
@@ -1285,7 +1285,7 @@ const shipLine=x=>{const[p]=x.split(/\n\s*\n/);return p.replace(/([.!][*_]*)[ \t
 const STILL=/\b(?:branch|it|this|work|changes?|fix|feature|rest)\b[^.?!]{0,40}\bstill (?:waits?|waiting) for (?:(?:the|a) )?(?:next build|(?:next )?(?:batch|release))(?=[.,;:!)]|\s*$|\s+(?:and|with|so)\b)/i,MAYBE=/\b(?:if|when|until|once|whether)\b/i;
 // The plugin keeps which reply said that the work waits, because a later answer leaves it out. That ends with new work, or when its batch went out.
 // A question alone doesn't take the thread away then, unless Claude says that it can't go on.
-let outAt=()=>0;// the newest reply of a thread that went out with a batch
+let outAt=()=>0,wentAt=()=>0,comeBack=()=>{};// the newest reply of a thread that went out with a batch, when a batch resolved it, and taking that back
 const stillWaits=t=>{const i=t.info;return!!i.waits&&!(outAt(t.id)>=Date.parse(i.waits.at))&&(base(t)!=="waiting"||!i.event&&!questions(i.text)&&!sentences(i.text).some(x=>(YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x)))};
 const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(stillWaits(t)||(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!questions(i.text))};
 // A spark tells what was asked better than its thread's title, which Claude writes. Set below: the words of the sparks a thread came from, and whether the sparks were read.
@@ -1411,9 +1411,12 @@ const versions=p=>{
 const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.info?.limitAt?[t.info.limitAt]:[],...t.blind?[t.lastActivity]:[]].join("|");
 // A card the person dragged stays where they put it until its thread has something new.
 const holds=t=>{const m=more.moves[t.id];return!!m&&(m.key===snoozeKey(t)||m.open===true&&!t.resolved&&new Date(t.lastActivity)-new Date(m.at)<6e4)};
-const movedTo=t=>{const m=holds(t)&&more.moves[t.id].to,to=m==="build"?"working":m;return to&&to!==state(t)?to:""};// "build" was a section until 2.0
+// One that went out with a batch stays resolved by that batch until something new comes: a move is forgotten when its thread's report is missing for a moment.
+const wentOn=t=>{const at=wentAt(t.id),i=t.info;return at&&!["working","failed"].includes(base(t))&&![i?.since,i?.lastAt,i?.askedAt].some(x=>Date.parse(x)>at)?at:0};
+const moveOf=t=>holds(t)?more.moves[t.id]:wentOn(t)?{to:"resolved",key:snoozeKey(t),at:new Date(wentOn(t)).toISOString(),open:!!t.resolved}:undefined;
+const movedTo=t=>{const m=moveOf(t)?.to,to=m==="build"?"working":m;return to&&to!==state(t)?to:""};// "build" was a section until 2.0
 // Resolved is the only status a thread can set in Claude. A move into or out of it is passed on.
-const toClaude=t=>{const to=movedTo(t),m=more.moves[t.id];return to&&m.at&&(to==="resolved")!==!!t.resolved?{resolved:to==="resolved",at:m.at}:null};
+const toClaude=t=>{const to=movedTo(t),at=moveOf(t)?.at;return to&&at&&(to==="resolved")!==!!t.resolved?{resolved:to==="resolved",at}:null};
 let movedAnswers={};
 const moveTag=t=>{const w=toClaude(t),tag=(textContent,title)=>el("span",{className:"tag dash",textContent,title});
   if(!w)return tag("Moved by you","Only in Control Center, until this thread has something new. Resolved is the only status Claude lets the plugin change.");
@@ -1544,7 +1547,7 @@ const clock=d=>new Date(d).toLocaleTimeString([],{hour:"numeric",minute:"2-digit
 const until=ms=>{const d=new Date(ms),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(days===0?"":days===1?"tomorrow at ":d.toLocaleDateString([],{weekday:"long"})+" at ")+clock(d)};
 const setSnooze=(t,ms)=>{const z={};for(const[id,v]of Object.entries(more.snooze))if(v.until>Date.now()&&id!==t.id)z[id]=v;if(ms)z[t.id]={until:ms,key:snoozeKey(t)};mine.add(t.id);more={...more,snooze:z};saveMore();draw()};
 const since=t=>t.info?.question&&t.info.askedAt||t.info?.lastAt||t.lastActivity;
-const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&more.moves[t.id].at||t.lastActivity);
+const doneAt=t=>+new Date(t.resolvedAt||movedTo(t)&&moveOf(t).at||t.lastActivity);
 // How each section is ordered: the lowest numbers first, and the latest activity first where they are equal.
 // The share of steps done, or -1 without a checklist or with one finished for an earlier request.
 const share=t=>{const i=t.info||{},s=i.steps||[],n=s.filter(x=>x.s==="done").length;return!s.length||n===s.length&&new Date(i.since)>new Date(i.stepsAt)?-1:n/s.length};
@@ -2711,7 +2714,7 @@ const handOff=(...ts)=>{
   if(!handed)return void tellHand(handLost?"Nothing was handed off, because this page could not read what was sent before. Reopen it and try again.":"Nothing was handed off yet, because this page is still loading. Try again in a moment.");
   ts=ts.filter(t=>!t.resolved);if(!ts.length)return;const asked=ts.some(toClaude),note=ts.length===1&&more.handoffs[ts[0].id]?.note||"";
   const from=new Map(ts.map(t=>[t.id,group(t)]));for(const t of ts)dropHand(t.id);
-  const all=projects.flatMap(p=>p.threads),now=new Date().toISOString(),had=new Map(ts.map(t=>[t.id,{move:holds(t)&&more.moves[t.id],snooze:more.snooze[t.id]}])),off=ts.filter(t=>!awake(t.p.id,HAND_FROM)),on=ts.filter(t=>!off.includes(t)),out=o=>Object.fromEntries(Object.entries(o).filter(([id])=>!ts.some(t=>t.id===id)));
+  const all=projects.flatMap(p=>p.threads),now=new Date().toISOString(),had=new Map(ts.map(t=>[t.id,{move:moveOf(t),snooze:more.snooze[t.id]}])),off=ts.filter(t=>!awake(t.p.id,HAND_FROM)),on=ts.filter(t=>!off.includes(t)),out=o=>Object.fromEntries(Object.entries(o).filter(([id])=>!ts.some(t=>t.id===id)));
   const keep=Object.fromEntries(Object.entries(more.handoffs).filter(([id])=>{const x=all.find(x=>x.id===id);return x&&!x.resolved&&(handing(x)||backFrom(x))}));
   more={...more,moves:out(more.moves),snooze:out(more.snooze),handoffs:{...keep,...Object.fromEntries(ts.map(t=>[t.id,{at:now,...note?{note}:{},...off.includes(t)?{asleep:true}:{pending:true},...t.state==="working"?{busy:true}:{}}]))}};
   // Only a card that leaves its section now, such as a snoozed one, needs no alert for it.
@@ -2750,7 +2753,7 @@ const within=p=>[...$("board").querySelectorAll("li.t")].filter(li=>{const r=li.
 markCaught=()=>{for(const li of $("board").querySelectorAll("li.t"))li.classList.toggle("caught",had.includes(li.dataset.id))};
 const end=()=>{had=[];markCaught();ring.hidden=true;wipeInk()};
 // Snooze or move them all, with one Undo. A thread that Claude resolved meanwhile is opened again by it.
-const change=(ts,words,to,fn)=>{const was=ts.map(t=>({id:t.id,k:group(t),move:more.moves[t.id],snooze:more.snooze[t.id]}));ts.forEach(fn);
+const change=(ts,words,to,fn)=>{const was=ts.map(t=>({id:t.id,k:group(t),move:moveOf(t)||more.moves[t.id],snooze:more.snooze[t.id]}));ts.forEach(fn);
   tellHand(`${ts.length>1?ts.length+" threads":`"${ts[0].title}"`} ${words}.`,()=>{const moves={...more.moves},snooze={...more.snooze},asked=was.some(x=>find(x.id)&&toClaude(find(x.id))),shut=[];
     for(const x of was){const t=find(x.id);mine.add(x.id);if(t?.resolved){shut.push([t,x.k]);continue}if(x.move)moves[x.id]=x.move;else delete moves[x.id];if(x.snooze)snooze[x.id]=x.snooze;else delete snooze[x.id]}
     more={...more,moves,snooze};saveMore();draw();for(const[t,k]of shut)setMove(t,k);if(asked&&!shut.length)askSync().catch(()=>{})})};
@@ -2776,7 +2779,7 @@ addEventListener("contextmenu",e=>{if(pts)e.preventDefault()},true);addEventList
 const pasteHand=t=>{const at=new Date().toISOString();const note=more.handoffs[t.id]?.note;copyFor({project:t.p.id},handText(note),"the thread");dropHand(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at,...afterNow(),...note?{note}:{}}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
 const setMove=(t,to)=>{
   if(to==="handoff")return handOff(t);
-  const from=group(t),wasSending=more.handoffs[t.id]&&handPhase(t)==="send";dropHand(t.id);
+  const from=group(t),wasSending=more.handoffs[t.id]&&handPhase(t)==="send";dropHand(t.id);if(to!=="resolved")comeBack(t.id);
   const m={};for(const x of projects.flatMap(p=>p.threads))if(holds(x)&&x.id!==t.id)m[x.id]=more.moves[x.id];
   const z={...more.snooze};delete z[t.id];const asked=!!toClaude(t);if(to&&to!==state(t))m[t.id]={to,key:snoozeKey(t),at:new Date().toISOString(),open:!!t.resolved};
   more={...more,moves:m,snooze:z};if(group(t)!==from)mine.add(t.id);saveMore();draw();
@@ -3340,6 +3343,8 @@ const put=async(id,doc)=>{
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
+wentAt=id=>Math.max(0,...(docs||[]).filter(s=>s.batch?.done&&s.batch.went?.includes(id)).map(s=>Date.parse(s.batch.done)||0));
+comeBack=id=>{for(const s of sparks())if(s.batch?.done&&s.batch.went?.includes(id))put(s.id,{...s,batch:{...s.batch,went:s.batch.went.filter(x=>x!==id)}})};
 outAt=id=>Math.max(0,...(docs||[]).filter(s=>s.batch?.done&&s.batch.out?.includes(id)).map(s=>Date.parse(s.batch.threads.find(x=>x.id===id)?.at)||0));
 sparkSays=t=>{if(saidFor!==docs){saidFor=docs;saidBy.clear();for(const s of docs||[])if(s.state==="started"&&s.thread&&!s.batch)saidBy.set(s.thread,[...saidBy.get(s.thread)||[],String(s.text||s.title||"").trim()])}return saidBy.get(t.id)||[]};
 sparksKnown=()=>!!docs||refused;
@@ -3985,7 +3990,9 @@ const a0=el("a",{},el("b"),"Sparks"),lead=on=>{a0.href=on?"#threads":"#sparks";a
 a0.style.setProperty("--c","var(--spark)");$("counts").prepend(a0);secs.spark={a:a0};lead(false);a0.addEventListener("click",e=>{if(e.detail>1)e.preventDefault()});// the second click of a double-click would undo the first
 drawSparks=()=>{drawAll();levels?.follow()};
 // ---- Batches ("Waiting for release")
-batches=()=>sparks().filter(s=>s.batch&&s.state!=="waiting"&&!s.batch.done);
+// What its building thread added to it later is numbered on from its list.
+const withLate=s=>{const had=new Set(s.batch.threads.map(t=>t.id)),late=(listsNow.get(s.thread)?.added||[]).filter(id=>!had.has(id));return late.length?{...s,batch:{...s.batch,threads:[...s.batch.threads,...late.map(id=>{const t=threadBy(id);return{id,title:t?.title||"",at:t?.info?.lastAt||""}})]}}:s};
+batches=()=>sparks().filter(s=>s.batch&&s.state!=="waiting"&&!s.batch.done).map(withLate);
 batchSays=s=>{const t=s.state==="started"&&threadBy(s.thread);return t?`${({testing:"ready for you to test",waiting:"waits for you",review:"ready for your review",working:"being built",failed:"stopped",snoozed:"snoozed"})[group(t)]||"built, not released yet"} in "${t.title}".`:isStuck(s)?"not sent to Claude yet.":"its thread is being started."};
 const BATCH_MOST=20,readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMap(p=>p.threads).filter(t=>group(t)==="release"&&!batchOf(t)&&!batches().some(s=>s.thread===t.id));
 // The numbers after "Released:" on a line of its own in the building thread's newest reply, or null.
@@ -3995,7 +4002,7 @@ const wentOut=s=>{const t=s.state==="started"&&threadBy(s.thread),i=t&&t.info;if
 const onlyAnswers=(t,x)=>!!t.info?.waits&&!newer(t.info.waits.at,x.at)&&ships(t)&&!questions(t.info.text);
 const untouched=(t,x)=>(t.info?.lastAt===x.at&&!newer(t.info.since,x.at)||onlyAnswers(t,x))&&!t.info.question&&["release","idle","review"].includes(group(t));
 const shipping=new Set();
-const closeBatch=(s,nums)=>{
+const closeBatch=(s,nums)=>{s=withLate(s);
   if(shipping.has(s.id))return;shipping.add(s.id);
   const all=s.batch.threads,out=all.filter((_,n)=>!nums||nums.includes(n+1)),ts=out.flatMap(x=>{const t=threadBy(x.id);return t&&!t.resolved&&untouched(t,x)?[t]:[]}),at=new Date().toISOString(),moves={};
   // The batch is saved first. If that fails nothing has moved, and it is tried again a minute later.
@@ -4012,7 +4019,7 @@ tendBatches=list=>{
   if(!moreRead||!goneRead||!releasedRead||!docs)return;
   for(const s of batches()){const n=wentOut(s);if(n)setTimeout(()=>{const now=sparks().find(x=>x.id===s.id);if(now?.batch&&!now.batch.done)closeBatch(now,n)})}
   if([...letting.keys()].some(id=>letPhase(id)==="ask"))return;
-  const ids=new Set(sparks().filter(s=>s.batch?.done&&Date.now()-new Date(s.batch.done)<36e5).flatMap(s=>s.batch.went)),ts=list.filter(t=>ids.has(t.id)&&group(t)==="resolved"&&machineOf(t)==="on"&&!letting.has(t.id)&&!keeper(t)&&awake(t.p.id,ROOM_FROM)&&(t.resolved||Date.now()-new Date(more.moves[t.id]?.at)>12e4));
+  const ids=new Set(sparks().filter(s=>s.batch?.done&&Date.now()-new Date(s.batch.done)<36e5).flatMap(s=>s.batch.went)),ts=list.filter(t=>ids.has(t.id)&&group(t)==="resolved"&&machineOf(t)==="on"&&!letting.has(t.id)&&!keeper(t)&&awake(t.p.id,ROOM_FROM)&&(t.resolved||Date.now()-new Date(moveOf(t)?.at)>12e4));
   // The awake ones do the releasing, so they go last and one at a time.
   const quiet=ts.filter(t=>!reports(t)),go=quiet.length?quiet.slice(0,4):ts.slice(0,1);if(go.length)setTimeout(()=>askReleases(go.map(t=>[t,"off"])))};
 drawBatches=()=>{
@@ -4039,11 +4046,12 @@ ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
 - This thread is the build of the batch, so a rule to hold builds does not apply to it.
 - Combine the branches on one new branch. Raise the version and write the changelog once, and test and review the whole once, as this project does it.
 - If one change breaks the rest, leave it out and say so.
-- Open one pull request, and make a private test copy if this project has those. Then stop.
+- Open one pull request, and make a private test copy if this project has those.
 - Before you stop, save a checklist for me on my Control Center page with db_write, as the document tests/<the id of this thread>:
-  {"project": "${project}", "version", "title", "copy": link of the test copy, "items": [{"name", "do": [steps], "see", "chose", "where", "live", "go", "size", "thread"}], "none"}
-  One item for each change that I can notice, at most 12, the one that would hurt most if broken first. "do": at most 3 short steps, from the page to open. "see": what should happen. "chose": what Claude decided there that I haven't confirmed. "where": only if it matters, such as a phone. "live": true only if it can't be tested before it is live. "go": the page it starts on, as in its address after "#", such as threads, sparks, preferences or limitations. "size": "phone" if it needs a phone's width. "thread": the id of the thread that made it. "none": one line on what I can't see. Leave out what is empty.
-  I answer on the page, and a problem becomes a spark there. An answer is not my yes to release. If you change something I already tested, give its item a new name, and I am asked again.
+  {"project": "${project}", "version", "title", "copy": link of the test copy, "items": [{"name", "do": [steps], "see", "chose", "where", "live", "go", "size", "thread"}], "none", "added"}
+  One item for each change that I can notice, at most 12, the one that would hurt most if broken first. "do": at most 3 short steps, from the page to open. "see": what should happen. "chose": what Claude decided there that I haven't confirmed. "where": only if it matters, such as a phone. "live": true only if it can't be tested before it is live. "go": the page it starts on, as in its address after "#", such as threads, sparks, preferences or limitations. "size": "phone" if it needs a phone's width. "thread": the id of the thread that made it. "none": one line on what I can't see. "added": the ids of threads whose work joined later, numbered on from the list above. Leave out what is empty.
+- Then stop, and ask with a decision card: "Release version <version>?", with "Release it", "Fix the problems first" and "Not yet". Only my choice there, or my words in this thread, is a yes. My answers on the page are not my yes.
+- If I choose to fix first: read tested/<the id of this thread> there and fix the answers with "fix": true, all at once. Other problems became sparks, so leave them. Renew the test copy, give each item you fixed a new name so that I am asked again, and ask with the same card.
 - Once it is live, end that reply and each later one in the thread with this line by itself, that word and then the numbers of what went live, with commas: "Released: <numbers>"
   My Control Center page reads that line and resolves their threads, so don't write it before.`;
 const makeBatch=(project,ts)=>{const now=Date.now(),s={id:"page-"+now.toString(36)+Math.random().toString(36).slice(2,8),title:`Build a batch of ${ts.length===1?"1 change":ts.length+" changes"}`,text:batchText(ts,project),kind:"feature",kindBy:"hand",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting",batch:{list:true,threads:ts.map(t=>({id:t.id,title:t.title,at:t.info?.lastAt||""}))}};
@@ -4055,7 +4063,7 @@ testsKnown=()=>heardTests>1&&(!!docs||refused);
 const words=(v,n)=>(Array.isArray(v)?v.filter(x=>typeof x==="string").join(" "):typeof v==="string"||typeof v==="number"?String(v):"").trim().slice(0,n),aThread=v=>/^cmsg_\w+$/.test(v)?v:"";
 const readList=v=>{const seen=new Set(),items=(Array.isArray(v?.items)?v.items:[]).slice(0,40).flatMap(x=>{const name=words(x?.name,100);if(!name||seen.has(name))return[];seen.add(name);
     return[{name,do:(Array.isArray(x.do)?x.do:[x.do]).map(s=>words(s,500)).filter(Boolean).slice(0,8),see:words(x.see,600),chose:words(x.chose,600),where:words(x.where,200),live:x.live===true,go:/^[a-z]{1,20}$/.test(x.go)?x.go:"",size:x.size==="phone"?"phone":"",thread:aThread(x.thread)}]});
-  return items.length?{items,version:words(v.version,20),title:words(v.title,100),project:words(v.project,60),copy:/^https:\/\/[^\s"<>]+$/.test(v.copy)?v.copy:"",none:words(v.none,400),plugin:/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v.plugin)?v.plugin:"",live:v.live===true||+new Date(words(v.live,40))>0?v.live:""}:null};
+  return items.length?{items,version:words(v.version,20),title:words(v.title,100),project:words(v.project,60),copy:/^https:\/\/[^\s"<>]+$/.test(v.copy)?v.copy:"",none:words(v.none,400),added:[...new Set((Array.isArray(v.added)?v.added:[]).map(aThread).filter(Boolean))].slice(0,40),plugin:/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v.plugin)?v.plugin:"",live:v.live===true||+new Date(words(v.live,40))>0?v.live:""}:null};
 // Worked out once for each redraw. A batch that went live without a list gets one with the names of its changes. A thread that Claude no longer lists is lent a card, so that its list is not lost.
 tendTests=()=>{
   listsNow=new Map(lists);
