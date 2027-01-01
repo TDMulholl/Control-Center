@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 155 in all: 0 critical, 3 high, 33 medium, 119 low.
+Checked for version 2.34. 157 in all: 0 critical, 3 high, 33 medium, 121 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -642,6 +642,22 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 - **What you can do:** Scroll past the cards with a lit pad. The page also alerts you about such a build.
 - **Possible fix:** Count a build over 2 hours as urgent too.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### In your own order, an urgent thread doesn't move up by itself
+
+A section you put in your own order keeps it. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
+
+- **What you can do:** Press "Back to automatic order" at the end of the section.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### A thread dropped on another status can't be given its place there at once
+
+The cards of other sections are closed or out of reach while you drag, so the thread goes where that section's order has it.
+
+- **What you can do:** Drag it again once it is there.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
