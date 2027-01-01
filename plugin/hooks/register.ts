@@ -199,9 +199,9 @@ export const pausedUntil = (rows: Rec[], now: number): number =>
   Math.max(0, ...rows.map(r => obj(r.error)).filter(e => e.goesOn === true).map(e => Date.parse(str(e.resetsAt))).filter(at => at > now))
 
 // The code that ends a message. Claude often leaves out the word "Spark", so a code that stands alone after a sentence
-// counts too. The page only looks for codes it gave out, so another word that gets through does no harm.
+// counts too, if it has a digit or "Code:" before it: the code is kept for good, so a word such as "merged" must not pass.
 function sparkCode(body: string): string {
-  const code = /\bSpark ([0-9a-z]{6})\W*$/.exec(body) ?? /(?:^|[.!?)\n]|\b[Cc]ode:)\W*([0-9a-z]{6})\W*$/.exec(body.slice(-60))
+  const code = /\bSpark ([0-9a-z]{6})\W*$/.exec(body) ?? /(?:\b[Cc]ode:\W*|(?:^|[.!?)\n])\W*(?=[a-z]*\d))([0-9a-z]{6})\W*$/.exec(body.slice(-60))
   return code ? `Spark ${code[1]}` : ''
 }
 

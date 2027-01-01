@@ -36,7 +36,7 @@ test('keeps the code of a first message that left out the word Spark', () => {
   expect(code('The gist.\n\n**1a2b3c**')).toBe('Spark 1a2b3c')
   expect(code('The gist, without releasing it. Code: abcdef')).toBe('Spark abcdef')
   expect(code('The gist. 1a2b3c', say('c', 'Built, as for Spark zzzzzz'))).toBe('Spark 1a2b3c')
-  for (const other of ['It is ready for your review', 'Merged as 1a2b3c', 'Ready. 1a2b3c is the code', 'Done. Thanks']) expect(code(other)).toBe(undefined)
+  for (const other of ['It is ready for your review', 'Merged as 1a2b3c', 'Ready. 1a2b3c is the code', 'See the list, e.g. branch', 'Done:\n- merged', 'Done. Thanks']) expect(code(other)).toBe(undefined)
 })
 test('passes on an error Claude left in the thread, such as its task limit', () => {
   const error = { id: 'm6', author: 'agent', created_at: 'T6', body: JSON.stringify({ kind: 'error', code: 'init_container_limit', text: 'Too many tasks at once.' }) }
