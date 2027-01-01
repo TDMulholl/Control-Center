@@ -188,13 +188,13 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 
 ### Development time
 
-"Development time" in Reports shows how long each project was worked on, for a day, 7 days or 30 days. "Earlier" and "Later" go to other days. "Day" also shows at what times. Its screen on the shelf has a column for each of the last 7 days, and the time of today.
+"Development time" in Reports shows how long each project was worked on, for a day, 7 days or 30 days. "Earlier" and "Later" go to other days. "Day" shows at what times, in a strip under each project's name. Its screen on the shelf has a column for each of the last 7 days, and the time of today.
 
 - **Active** is clock time with Claude at work or you writing. Threads that run at once count once, and breaks of up to 10 minutes are included. In the total, projects that run at once also count once.
 - **You** is an estimate, because Claude doesn't say when you read or test. Each message you send in a thread counts the time since your last one, in any project, if that is at most 10 minutes, and 2 minutes if it is longer ago. So no minute counts for two projects.
 - **Claude** adds up how long all threads worked, so it can be more than Active.
 - **Not counted:** the projects' main chats, chats outside projects, and commands that go on in the background after a reply.
-- **Earlier days:** before threads ran a plugin that times each turn, the page estimates from the usage readings, which came every few minutes. Those days have no You.
+- **Older plugins:** for threads on a plugin that doesn't time each turn yet, the page estimates from the usage readings, which came every few minutes. Your own time is missing there, and the report says so.
 - **Tokens:** none. The times go along with the usage readings that the plugin saves anyway.
 
 ### Closing a thread
