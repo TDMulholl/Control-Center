@@ -2831,7 +2831,7 @@ const openLevels=(b,{p,own,choose,find,same,stays,of=PRIS})=>{const again=levels
   for(const[text,fn]of of.more||[]){const o=btn(text,"lv set",()=>{back();fn()});o.role="menuitem";all.push(o)}
   // With groups, as [name, how many rows], each gets its heading.
   const cur=rows.find(o=>o.ariaChecked==="true");let at=0;for(const[name,n]of of.groups||[]){const g=el("div",{role:"group",ariaLabel:name},el("p",{textContent:name,ariaHidden:"true"}),...rows.slice(at,at+=n));box.append(g)}
-  if(of.note)box.append(el("p",{className:"note",textContent:of.note}));box.append(...all.slice(at));b.closest("main").append(box);
+  if(of.note){box.append(el("p",{id:"levelnote",className:"note",textContent:of.note}));box.setAttribute("aria-describedby","levelnote")}box.append(...all.slice(at));b.closest("main").append(box);
   // The level now goes on the button. A button that stays in view can't be scrolled clear of the edge, so there the list moves instead.
   const set=()=>{const at=b.getBoundingClientRect();box.style.minWidth=Math.min(at.width,320)+"px";const z=box.getBoundingClientRect(),q=(cur||box).getBoundingClientRect(),head=under()+8,top=z.height+head+8>innerHeight?8:head,x=Math.max(6,Math.min(at.left-q.left+z.left,document.documentElement.clientWidth-z.width-6));let y=at.top+(at.height-q.height)/2-q.top+z.top;if(stays)y=Math.max(top,Math.min(y,innerHeight-z.height-8));
     box.style.left=x+scrollX+"px";box.style.top=y+scrollY+"px";b.ariaExpanded="true";return[y+z.height+8-innerHeight,y-top]};
