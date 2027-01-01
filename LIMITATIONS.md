@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.35. 158 in all: 0 critical, 3 high, 34 medium, 121 low.
+Checked for version 2.35. 159 in all: 0 critical, 3 high, 34 medium, 122 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1234,6 +1234,14 @@ Project buttons go by your messages in threads and by what you open from this pa
 - **What you can do:** Under Options, in Projects, pick My own to set the order by hand.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
+
+### Your browser's own search finds only titles in a closed section
+
+To stay fast, the page makes the cards of a closed section when you open it. Until then your browser's own search finds only the titles of its threads, not their text.
+
+- **What you can do:** Open the section first, or use the search box, which looks at titles and projects in every section.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 

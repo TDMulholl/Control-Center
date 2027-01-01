@@ -85,6 +85,7 @@ The library shows every animation a robot has and every alert sound, so that you
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
 4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
 5. Anything that is not in `POSES`, `HOW`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
+6. Something new that moves on a card needs a class in `MOVING` and a line in `animate`, or it stands still. Don't give it a timer of its own: one clock moves everything, and only what is on the screen.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
 
