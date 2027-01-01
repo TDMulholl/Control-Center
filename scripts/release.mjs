@@ -75,7 +75,8 @@ const LEVELS = {
 const GROUPS = { 'no-tokens': ['Without tokens, at a usage limit', 'What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.'] }
 const CAUSES = { ours: 'Control Center', Claude: 'Claude or the browser', choice: 'Made this way on purpose' }
 const INLINE = /(<script type="application\/json" id="limlist">)[^]*?(?=<\/script>)/
-const isLate = problem => problem.startsWith(`${LIST}: checked for`)
+const SUMMARIES = ['In short', 'What it does to your token use']
+const isLate = problem => problem.startsWith(`${LIST}: checked for`) || /^README\.md: "[^"]+" was checked for /.test(problem)
 
 /** The list as the page holds it: one item on each line, and nothing in it can end the script element. */
 function inline({ checked, items, fixed }) {
@@ -152,6 +153,18 @@ function installMistakes(read) {
   })
 }
 
+/** The summaries in the README that nobody looked through for this version of the page. */
+function summaryMistakes(read, page) {
+  return SUMMARIES.flatMap(title => {
+    const section = new RegExp(`^## ${title}\\n([^]*?)(?=^## |$(?![^]))`, 'm').exec(read('README.md'))?.[1]
+    if (!section) return [`README.md: has no "## ${title}" section`]
+    const checked = /^_Checked for version ([\d.]+)\._\n*$(?![^])/m.exec(section)?.[1]
+    if (!checked) return [`README.md: "${title}" should end with "_Checked for version ${page}._"`]
+    if (checked === page) return []
+    return [`README.md: "${title}" was checked for ${checked}, expected ${page}. Compare it with what is new in ${CHANGELOG}, correct it, then change its version`]
+  })
+}
+
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
   const problems = []
@@ -187,7 +200,7 @@ function mistakes(read) {
   const differ = file => problems.push(`${file}: the limitations differ from ${LIST}. Run: node scripts/release.mjs list`)
   if (INLINE.exec(read(PAGE))?.[0].replace(/^[^>]*>/, '') !== inline(limits)) differ(PAGE)
   if (!wrong.length && read(READABLE) !== readable(limits)) differ(READABLE)
-  problems.push(...installMistakes(read))
+  problems.push(...installMistakes(read), ...summaryMistakes(read, page))
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
   return problems
 }
@@ -241,7 +254,7 @@ function main([command, ...args]) {
   if (command === 'bump') {
     if (args.length > 3) throw new Error('Put what is new in quotes')
     bump(root, ...args)
-    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, then run the check.`)
+    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, look through the two summaries at the top of README.md, then run the check.`)
     return
   }
   if (command === 'list') return list(root)
