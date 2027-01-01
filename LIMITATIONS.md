@@ -1107,13 +1107,12 @@ Claude shows one page inside another in some apps only. On an iPhone or iPad, in
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
-### On a phone, the field you type in can be hidden in the test copy
+### On a phone on its side, the field you type in can be hidden in the test copy
 
-With the keyboard open, the copy's header and the steps leave no room for the rest of the copy. What you type does arrive.
+With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that.
 
-- **What you can do:** Hide the steps and scroll, or open the test copy in its own tab.
-- **Possible fix:** Let the header scroll away and fold the steps while you type.
-- **Who can fix it:** Control Center
+- **What you can do:** Hold the phone upright, or open the test copy in its own tab.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### The test copy is not quite the real page
