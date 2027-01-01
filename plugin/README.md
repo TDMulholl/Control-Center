@@ -150,7 +150,8 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | Section | What you can set |
 | --- | --- |
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
-| Robots | Pause them all, whether they celebrate when a thread finishes, and a link to the animation library |
+| Robots | Pause them all, and a link to the animation library |
+| Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | Each project's icon, place in the header and alerts, and projects without the plugin |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
@@ -304,12 +305,48 @@ One card for each version, on the thread that built it, with a checklist of what
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
 - **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
 - **An answer is never an approval.** Nothing is released until you say so in the thread.
-- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
+- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. The card keeps the link to the test copy for steps that don't fit your own page. That copy can hold a newer version by then. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
 - **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
 
+### Pick up the card
+
+**Pick up** on a testing card puts its checks over the header, one at a time, so you can test while you move between pages.
+
+- **It opens in the header's robot room** and stays there on every page until you press **Put back**. The header itself doesn't change, and your project buttons stay free.
+- **You see through it** until you point at it or type in it.
+- **Move it** by dragging the robot, or with the arrow keys when the robot has the focus. Drop it on the header again, or press the button for that, and it goes back. It always opens in the header.
+- **Answers are the same** as on the card, with the next check after each one. The arrows go through the checks without an answer. In a narrow window they go line by line.
+- **A popup doesn't block it**, and pressing it doesn't close an open list, so you can test those too.
+- **After a reload** it comes back at the same check, in the same browser only. It uses no tokens.
+
 For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
+
+### Testing in the test copy
+
+**Start testing** on the card opens the test copy inside the page, with one check at a time beside it. It is there while the version has a test copy and a check that fits it.
+
+- **The copy opens on the page each check starts on**, if the list says which.
+- **Steps** can be ticked off. That is for you only and isn't saved.
+- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
+- **Hide the steps** with the arrow, and only the answers stay beside the copy.
+- **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
+- **My page** closes the copy, goes to the page of the check, and keeps the check in sight there.
+- **Start over** loads the copy again, as it was at the start.
+- **Close** or Escape goes back to the card. Your answers and a note you began are kept.
+- If the copy is of another version than the card, it says so.
+- On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
+- None of this uses tokens.
+
+### Celebrations
+
+- **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
+- **The last answer** sets off one of five finishes: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
+- **When the version goes live**, a rocket leaves, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
+- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, the rocket and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
+- Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
+- None of this uses tokens.
 
 ## Using a pen
 

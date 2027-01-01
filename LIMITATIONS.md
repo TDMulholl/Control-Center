@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 123 in all: 0 critical, 4 high, 32 medium, 87 low.
+Checked for version 2.33. 131 in all: 0 critical, 4 high, 32 medium, 95 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -940,6 +940,15 @@ The release check fails until someone says that the upkeep list was gone through
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
 
+### The test copy linked on a live version can hold a newer version
+
+Versions usually share one test copy. When the next version is put there, the card of the one before still links it, and its steps may no longer fit.
+
+- **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
+- **Possible fix:** A test copy for each version.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
 ### Only "Build a batch" asks for a checklist by itself
 
 A version that was released another way gets no card, unless its thread was told to save a list.
@@ -954,6 +963,61 @@ The answers of one version are saved together. An answer is added to what is sav
 
 - **What you can do:** Answer on one device at a time.
 - **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A picked-up testing card hides part of the header
+
+While it is in the header, the usage screens and the robots are behind it. On a phone, so is part of the title.
+
+- **What you can do:** Drag it somewhere else by its robot, or press Put back.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### A picked-up testing card stays over this page only
+
+It can't stay over a Claude thread, a test copy in another tab or another app. Picking it up isn't saved for your other devices either, though your answers are.
+
+- **What you can do:** Keep this page open beside what you test.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### Celebrations play only on the page that is open
+
+The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off plays when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
+
+- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### In some apps the test copy doesn't open beside its checks
+
+Claude shows one page inside another in some apps only. On an iPhone or iPad and in Safari, Start testing shows a link to the test copy instead. The checks and answers work all the same. It was tried in the Windows app only.
+
+- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The test copy is not quite the real page
+
+It has made-up data. Inside Start testing it can't paste from the clipboard or use the microphone or camera. Phone size is only the width of a phone, without its touch sizes, keyboard or browser. While the steps show, the copy is narrower than your page.
+
+- **What you can do:** Hide the steps for more room. Press My page to test with your own data, and use a real phone for what depends on one.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### W, P, L and Escape do nothing while you are in the test copy
+
+Once you click in the copy, it gets the keys.
+
+- **What you can do:** Press the buttons, or click beside the copy first.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A Lift-off can be silent
+
+Browsers allow sound only after you click or press a key on a page. If Lift-off plays as the page opens, it has no sound. The finish of a testing card is not affected, because your answer is a click.
+
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ## Without tokens, at a usage limit
