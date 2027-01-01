@@ -693,9 +693,11 @@ export async function rename($: EngineInterface, names: Rec): Promise<void> {
   await $.store.set('named', at)
 }
 
-// The model and effort the person picked on the page for a thread that already runs: {thread id: {at, model?, effort?}}.
-// A thread can only change itself. Nothing else is taken, so that a changed page can't pick a model that costs extra.
-const MODELS = ['opus', 'sonnet', 'haiku']
+// The model and effort the person picked on the page for a thread that already runs: {thread id: {at, model?, effort?, sure?}}.
+// A thread can only change itself. "opus", "sonnet" and "haiku" are the newest of their kind. Nothing else is taken, and
+// Fable, which can bill usage credits, only with "sure": the page sets it once the person ticked the box for it.
+const FABLE = 'claude-fable-5-2'
+const MODELS = ['opus', 'sonnet', 'haiku', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5']
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const RUN_FOR_MS = 30 * 24 * 60 * 60_000 // a thread may sleep for days before it runs again
 let isSettingRun = false // looks can overlap, and one that comes in between would say that the change was refused
@@ -711,7 +713,7 @@ export async function setRun($: EngineInterface, runs: Rec, own = ownThread): Pr
 async function changeRun($: EngineInterface, runs: Rec, own: string): Promise<boolean> {
   const want = obj(runs[own])
   const at = str(want.at)
-  const model = MODELS.find(m => m === want.model)
+  const model = want.model === FABLE && want.sure === true ? FABLE : MODELS.find(m => m === want.model)
   const effort = EFFORTS.find(e => e === want.effort)
   if (!own || (!model && !effort) || !((await $.clock.now()) - Date.parse(at) <= RUN_FOR_MS)) return false
   const last = obj(await $.store.get('ran'))

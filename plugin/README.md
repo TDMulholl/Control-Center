@@ -329,21 +329,30 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Model and effort
 
-Each spark starts its thread at one of four levels:
+Each spark starts its thread at one of five levels:
 
 | Level | For | Model and effort |
 | --- | --- | --- |
-| Quick | Look something up | Haiku, medium |
-| Light | Small, clear jobs | Sonnet, medium |
+| Fable | The hardest work | Fable 5.2, high |
+| Deep | Hard or risky work | Newest Opus, high |
 | Standard | Most work | The project's usual |
-| Deep | Hard or risky work | Opus, high |
+| Light | Small, clear jobs | Newest Sonnet, medium |
+| Quick | Look it up | Newest Haiku, medium |
 
-- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. A dashed border means that the level is suggested.
-- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs. A risky one says "Deep suggested", but runs on Standard until you pick Deep. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
-- **Anything above Standard asks first.** Picking Deep opens a popup, and nothing changes until you confirm. So does raising a running thread's model or effort above Standard. If Standard is the project's usual, the page can't see what that is, so it asks about any raise above what the thread has now.
+- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
+- **Suggestions** come from the spark's words and use no tokens. They follow Claude's advice on [models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://code.claude.com/docs/en/model-config).
+  - Careful, the usual setting, suggests Light for small, clear jobs.
+  - Risky work, a hidden cause, or something that still fails after a try says "Deep suggested".
+  - Very large work that also hides its cause or beat an earlier try says "Fable suggested". That is rare.
+  - Both are hints: the spark runs on Standard until you pick the level.
+  - Thrifty also suggests Quick for short questions, and Light for all that is not a bug, a build or a design. Off leaves every spark at Standard.
+  - Light and Quick are suggested only where they are less than what the project usually runs on, and Deep only where it is more.
+- **Anything above Standard asks first.** A popup shows Standard beside your pick and, when the model differs, how much more it costs per token. Nothing changes until you confirm. The same goes for raising the model or effort of a running thread.
+- **Fable asks for more.** You have to tick a box each time before its button works, and "Use Deep instead" is beside it. It is never picked for you, it can't be the model of another level, and sparks that share a thread use it only if you picked it for all of them. On Max and Ultra it counts toward your weekly limit, up to half of it. On Pro it is paid with usage credits ([Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan)).
+- **Versions.** "Newest" moves on by itself when Claude brings out a new version. Opus 5.5, Opus 5 and Sonnet 5.5 can be picked by hand, for a level or a running thread, and the page says what is newer and whether it costs less. It never suggests an older version: none costs less than the newest, and Opus 5 costs more.
 - **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard.
-- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none.
-- **A thread that already runs** shows its model and effort on its card. Pick another there and the thread's own plugin changes it, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it.
+- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none. Fable is the exception above.
+- **A thread that already runs** shows its model and effort on its card. Press it for a list of both. The thread's own plugin makes the change, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it. On a phone it is in the card's menu, under "Change model or effort".
 
 What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 5.6 per token ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Claude does not publish how plan limits weigh each model, only that the model and the effort count ([usage limits](https://support.claude.com/en/articles/11647753-understanding-usage-limits)).
 
@@ -420,7 +429,7 @@ When you rename a thread on the page, the plugin in that thread gives it the new
 
 When you move a card into or out of Resolved, the plugin in that thread resolves or reopens it in Claude. This is the only status Claude lets a thread change. Other moves show only on the page. If the thread is no longer running, the page says that the move applies only there.
 
-When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
+When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, the older versions named above, and Fable if you ticked the box for it. It waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
 
 When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
