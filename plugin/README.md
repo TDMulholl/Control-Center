@@ -84,6 +84,8 @@ Where two cards are equal, the one with the latest activity comes first. Progres
 
 ### The top of the page
 
+**Threads** and **Sparks** are two tabs in the header, and they stay there while you scroll. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
+
 The status numbers, the usage limits and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
 - **The numbers** lead to their section. Their colours are the floor that the robots run along when a thread changes status.
@@ -464,7 +466,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
-  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there on the Sparks tab. The Sparks section on the main page has no frames.
+  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there while you look at the sparks that wait.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
 - **To open the thread**, press **Open thread** in the message that says the spark has its thread, or the thread's title under Started. The page doesn't open it by itself. This uses no tokens.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
@@ -480,14 +482,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - While **Group alike** is on, a group moves only among the groups, and a single spark only among the single sparks.
   - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
   - **Back to priority order**, in a spark's details, drops a project's own order.
-  - The Sparks section on the main page sorts by priority over all projects, and keeps your order among the sparks of one project.
   - Dragging works within a project. To move a spark to another one, open it with its three dots and pick the project.
 - **Drag a spark to the trash** to delete it. Hold a spark and a trash can comes up at the bottom of the window. Drop the spark in, and press **Undo** in the message within 10 seconds to bring it back. This uses no tokens.
   - Letting go anywhere else, or pressing Escape, deletes nothing. A swipe that starts on a card still scrolls.
   - A frame of alike sparks, held by its own dots, is deleted whole. The trash can says how many sparks that is.
-  - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box. Sparks in the section on the main page can't be dragged.
-- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Leaving the page saves a spark that is open.
-- **The Sparks section** on the main page stays closed until you open it.
+  - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box.
+- **The Sparks tab** in the header opens the Sparks page, and the Threads tab beside it leads back. The Sparks number, first in the row of numbers, does the same: pressed on the Sparks page it goes back to your threads. Leaving the page saves a spark that is open.
 
 ## Model and effort
 
