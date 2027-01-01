@@ -292,6 +292,22 @@ Its alert has the sound you picked for Ready for review. The section opens by it
 
 For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
 
+### Testing in the test copy
+
+**Start testing** on the card opens the test copy inside the page, with one check at a time beside it. It is there while the version has a test copy and a check that fits it.
+
+- **The copy opens on the page each check starts on**, if the list says which.
+- **Steps** can be ticked off. That is for you only and isn't saved.
+- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
+- **Hide the steps** with the arrow, and only the answers stay beside the copy.
+- **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
+- **My page** closes the copy, goes to the page of the check, and keeps the check in sight there.
+- **Start over** loads the copy again, as it was at the start.
+- **Close** or Escape goes back to the card. Your answers and a note you began are kept.
+- If the copy is of another version than the card, it says so.
+- On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
+- None of this uses tokens.
+
 ### Celebrations
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.

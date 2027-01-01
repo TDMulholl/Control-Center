@@ -74,6 +74,7 @@ _Checked for version 2.33._
 - Keeps lists and analyses apart from finished work: when you asked a thread to assess something, its answer is under [Analysis](plugin/README.md#analysis).
 - Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live: [how it works](plugin/README.md#waiting-for-release).
 - Gives you one checklist for each new version to test, before and after it goes live. What doesn't work becomes a spark: [how it works](plugin/README.md#waiting-on-testing).
+- Opens the test copy of a new version inside the page, with what to test beside it. [How it works](plugin/README.md#testing-in-the-test-copy).
 - Celebrates when you finish testing a version, and when it goes live. [Each part can be switched off](plugin/README.md#celebrations).
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header, beside a sign with the Claude plan you picked. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
