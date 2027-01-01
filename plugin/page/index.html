@@ -256,6 +256,9 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}
 #go{display:flex;gap:var(--g2);overflow-x:auto;scrollbar-width:none;padding:6px 0;flex:0 1 auto}#go::-webkit-scrollbar{display:none}
 #go .proj{display:flex;flex:none;align-items:center;background:var(--k3);border-radius:var(--r2);max-width:100%}
 #go a{min-height:var(--ctl);color:inherit;text-decoration:none;font-weight:600;font-size:var(--f2);line-height:20px;padding:6px 10px;display:flex;gap:var(--g1);align-items:center;border-radius:var(--r2);white-space:nowrap}#go a:hover{background:var(--hover)}
+/* How old a project's last report is, beside its name. */
+.age{display:inline-flex;align-items:center;gap:5px;margin-left:2px;color:var(--k6);font-size:var(--f1);white-space:nowrap}.age:is(.old,.bad){padding:0 6px;border-radius:var(--r1);background:#ffb400;color:#14110a;font-weight:800}.age.bad{background:#ff8077;color:#1f0503}.age svg{flex:none}
+@media(max-width:560px){#go a:has(.old,.bad) .nm{display:none}}
 .out{display:flex;opacity:.75;margin-left:4px}
 #side{flex:none;display:flex;margin-left:auto}#side>*{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--g2);height:auto;min-height:var(--ctl);padding:0 8px;background:none;border:0;border-radius:var(--r2);color:inherit;font-size:var(--f2);font-weight:600;text-decoration:none;white-space:nowrap}#side>[hidden]{display:none}#side>:hover{background:var(--hover)}#side #room :is(span,.w){display:none}#side #room i{margin:0}
 @media(max-width:700px){#bell span{display:none}#bell{min-width:var(--ctl)}}@media(max-width:560px){#side span{display:none}#side>*{padding:0 4px;min-width:40px}#rail>div{gap:var(--g1)}}
@@ -715,7 +718,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"restore","in":"yours","title":"Get your data back","why":"A backup fills in what is missing. Nothing you have now is removed.","do":["Under **Options**, in **Backup**, press **Choose a file** and pick the newest backup.","Read what will come back, then press **Restore**.","For a copy made by hand, press **Paste a backup** instead."],"tip":"No file on your computer? Press **Open backups**, then Download beside the one you want.","go":["preferences","#op-backup"],"act":"done","since":"2.34","words":"restore recover deleted lost undo backup import"}
 ]}</script>
 <script type="module">{
-// Data: db collection "projects", one doc per project: {name, checkedAt, plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt,createdAt}], raw, machines:{thread id:{is:"connected"|"disconnected", at, active:lastActivity then}} (0.15.1)}
+// Data: db collection "projects", one doc per project: {name, checkedAt, trouble:{at, why:"threads"|"save"|"other"}, the last of two or more failed reports in a row, null after a good one (2.35), plugin, threads:[{id,title,state,resolved,lastActivity,resolvedAt,createdAt}], raw, machines:{thread id:{is:"connected"|"disconnected", at, active:lastActivity then}} (0.15.1)}
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
@@ -745,7 +748,8 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "time/<local date>" = {v:1, projects:{project id:{a:[start,end,start,end...] active, y, c: the person's and Claude's time, all in seconds, g: guessed from older rows}}}: a finished day, saved here so that long ranges open fast
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // In this browser only: localStorage.ccUp = {id: thread id, one: name of its check}, the testing card that is picked up.
-// "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, ana:saved since Analysis does, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
+// "prefs/used" = {project id: time of the last press here on a link to it or to one of its threads} (2.35)
+// "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, ana:saved since Analysis does, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}], by:"own" when the buttons go by order and not by last use (2.35)}}
 // By how much a status needs the person: stuck until they act, then finished and waiting for a look, then nothing to do. The sections, the numbers, the drag bar and the Move to list all follow this order.
 const S=[["waiting","Waiting on you","wait","Waiting"],["failed","Failed or stopped","fail","Failed"],["review","Ready for review","review","Review"],["working","Working","work","Working"],["release","Waiting for release","build","Release"],["testing","Waiting on testing","test","Testing"],["analysis","Analysis","analysis","Analysis"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
 const base=t=>t.resolved?"resolved":({blocked:"waiting",failed:"failed",stopped:"failed",review_ready:"review",working:"working"})[t.state]||"idle";
@@ -1735,14 +1739,33 @@ const drawPicker=()=>{
   if(at)[...$("iconer").querySelectorAll("button")].find(b=>b.ariaLabel===at)?.focus()};
 const chooseIcon=x=>{if(!moreRead)return;iconFor=x;drawPicker();$("iconer").showModal()};
 
-// Project buttons: every reporting project, plus ones added by link, in the person's order.
-let bar={order:[],hidden:[],extra:[]};
+// Project buttons: every reporting project, plus ones added by link, in order of last use, or in the person's own (bar.by is "own").
+let bar={order:[],hidden:[],extra:[]},used={},usedRead=false;
+// When the person last used a project: their newest message in an open thread, the end of a resolved one, or a press here on a link to it. A time still to come is a wrong clock.
+const usedAt=id=>{const p=(projects||[]).find(x=>x.id===id),at=[used[id],...(p?.raw||[]).map(r=>r.ask?.at),...(p?.threads||[]).filter(t=>t.resolved).map(t=>t.lastActivity)].map(x=>typeof x==="string"?Date.parse(x):NaN);return Math.max(0,...at.filter(x=>x<Date.now()+6e4))};
+const byUse=list=>bar.by==="own"?list:list.map(x=>[usedAt(x.id),x]).sort((a,b)=>b[0]-a[0]||a[1].name.localeCompare(b[1].name)).map(([,x])=>x);
 const barList=()=>{const seen=projects||[],at=id=>{const n=bar.order.indexOf(id);return n<0?1e3:n};return[...seen.map(p=>({id:p.id,name:p.name,p})),...bar.extra.filter(x=>!seen.some(p=>p.id===x.id))].sort((a,b)=>at(a.id)-at(b.id))};
+// How old what the page shows of a project is. Null while it reports, or never has. Old is a problem only when a thread was working then: nothing changes in a quiet project.
+const WHY={threads:": Claude's list of threads could not be read",save:": it could not be saved"},CLOCK='<svg viewBox="0 0 7 7" width="10" height="10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM3 2h1v2H3zM4 3h1v1H4z"/></svg>',BANG='<svg viewBox="0 0 2 7" width="3" height="10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v4H0zM0 5h2v2H0z"/></svg>';
+const reportOf=p=>{if(!p?.checkedAt||isNaN(new Date(p.checkedAt)))return null;const when=ago(p.checkedAt),short=when.replace(" ago",""),bad=p.trouble,n=p.threads.filter(t=>!t.resolved&&t.state==="working"&&!limited(t)&&!paused(t)).length;
+  // A failure matters only once nothing newer got through: another thread of the project may still report.
+  if(fresh(p.checkedAt))return null;
+  if(new Date(bad?.at)>new Date(p.checkedAt))return{k:"bad",short:"Failed",text:`The last report failed ${ago(bad.at)}${Object.hasOwn(WHY,bad.why)?WHY[bad.why]:""}. What you see is from ${when}.`};
+  return n?{k:"old",short,text:`Last report ${when}, while ${n} thread${n>1?"s were":" was"} working.`,more:n>1?" Their statuses may be wrong.":" Its status may be wrong."}:{k:"quiet",short,text:`Last report ${when}. Nothing was running.`}};
+const ageMark=r=>el("span",{className:"age "+r.k,innerHTML:r.k==="old"?CLOCK:r.k==="bad"?BANG:""},r.short);
 const setBar=v=>{bar={...bar,...v};const saved=save();drawBar();return saved};
+// The buttons don't change places under the mouse or the keyboard. They do once it has left.
+let onBar=false;
 const drawBar=()=>{
-  const on=barList().filter(x=>!bar.hidden.includes(x.id)),sig=JSON.stringify(on.map(x=>[x.id,x.name,lookOf(x.id)]));
-  if($("go").dataset.sig===sig)return;$("go").dataset.sig=sig;
-  $("go").replaceChildren(...on.map(x=>el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener",title:`Open ${x.name} in Claude`},chip(x.id),x.name,el("span",{className:"out",ariaHidden:"true",innerHTML:'<svg viewBox="0 0 7 7" width="10" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v5H6V2H5V1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></svg>'})))))};
+  const go=$("go"),was=[...go.children].map(d=>d.dataset.id),held=onBar||!!go.querySelector(":focus-visible"),at=id=>(was.indexOf(id)+1)||1e3,list=byUse(barList().filter(x=>!bar.hidden.includes(x.id))),on=held?list.sort((a,b)=>at(a.id)-at(b.id)):list,ages=on.map(x=>reportOf(x.p)),sig=JSON.stringify(on.map((x,n)=>[x.id,x.name,lookOf(x.id),ages[n]]));
+  if(go.dataset.sig===sig)return;go.dataset.sig=sig;const focus=go.contains(document.activeElement)&&document.activeElement.parentNode.dataset.id,left=go.scrollLeft;
+  go.replaceChildren(...on.map((x,n,_,r=ages[n])=>el("div",{className:"proj"},el("a",{href:"https://claude.ai/code/project/"+encodeURIComponent(x.id),target:"_blank",rel:"noopener",ariaLabel:r?`${x.name}. ${r.text}`:x.name,title:r?`${r.text}${r.more||""} Press to open ${x.name} in Claude.`:`Open ${x.name} in Claude`},chip(x.id),el("span",{className:"nm",textContent:x.name}),r?ageMark(r):el("span",{className:"out",ariaHidden:"true",innerHTML:'<svg viewBox="0 0 7 7" width="10" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v5H6V2H5V1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></svg>'})))));
+  on.forEach((x,n)=>go.children[n].dataset.id=x.id);
+  if(focus)[...go.children].find(d=>d.dataset.id===focus)?.firstChild.focus({preventScroll:true});
+  go.scrollLeft=[...go.children].map(d=>d.dataset.id).join()===was.join()?left:0};
+$("go").addEventListener("pointerover",e=>{if(e.pointerType==="mouse")onBar=true});$("go").addEventListener("pointerleave",()=>{onBar=false;drawBar()});$("go").addEventListener("focusout",()=>setTimeout(drawBar));
+// A press on a link to a project or to one of its threads, anywhere on the page. Not saving it only makes the order less exact, so nothing is said.
+for(const k of["click","auxclick"])document.addEventListener(k,e=>{const id=e.button<2&&/^https:\/\/claude\.ai\/code\/project\/([^/?#]+)/.exec(e.target.closest?.("a[href]")?.href||"")?.[1];if(!id)return;used={...used,[decodeURIComponent(id)]:new Date().toISOString()};if(usedRead)db?.doc("prefs/used").set(used).catch(()=>{});setTimeout(drawBar)});
 // A thread that is new to a section opens it, where the options say so. Resolved and Snoozed are only opened by the person. What each section held is saved, so this also works for moves made while the page was shut.
 let seen=null,seenRead=false;
 // Without the answers a finished handoff looks like one that is still going, and a closed thread like one that is new.
@@ -1769,7 +1792,7 @@ const draw=()=>{syncOptions();
   crew=["waiting","failed","working","review","testing","analysis"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=$("counts").hidden=!newest;
   $("fu").textContent=newest?"updated "+ago(newest):"";
   const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
-  $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);$("plug").lastChild.textContent=late?`${late} project${late>1?"s":""} behind`:"All projects up to date";$("vers").firstChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:lists[n].text}))));
+  $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);$("plug").lastChild.textContent=late?`${late} project${late>1?"s":""} behind`:"All projects up to date";$("vers").firstChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:(r=>r?r.text+(r.more||""):p.checkedAt?`Last report ${ago(p.checkedAt)}.`:"No report yet.")(reportOf(p))+" "+lists[n].text}))));
   packed=every.filter(t=>group(t)==="resolved"||t.resolved&&isGone(t)).map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
@@ -4173,7 +4196,7 @@ const readOptions=v=>{const part=(x,f)=>Object.fromEntries(Object.entries(x&&typ
     alerts:x=>{x??={};const a=ALERTS;return{on:yes(x.on,a.on),sound:Object.fromEntries(Object.entries(a.sound).map(([k,or])=>[k,Object.hasOwn(SOUNDS,x.sound?.[k])?x.sound[k]:or])),vol:num(x.vol,5,100,a.vol),again:from(AGAINS,x.again,a.again),quiet:yes(x.quiet,a.quiet),from:isTime(x.from)?x.from:a.from,to:isTime(x.to)?x.to:a.to,count:yes(x.count,a.count),mute:projects(x.mute),party:yes(x.party,a.party),stay:from(STAYS,x.stay,a.stay)}},
     icons:x=>part(x,([id,l])=>isProject(id)&&Object.hasOwn(ICONS,l?.i)&&HUES[l.c]&&[id,{i:l.i,c:l.c}]),pace:x=>({five_hour:num(x?.five_hour,1,72,1),seven_day:num(x?.seven_day,1,168,24)}),
     off:x=>part(x,([k,l])=>(Object.hasOwn(POSES,k)||k==="trip")&&Array.isArray(l)&&[k,l.filter(n=>Number.isInteger(n)&&n>=0&&n<(POSES[k]?.length||99))]),compact:x=>x===true,still:x=>x===true,
-    bar:x=>({order:projects(x?.order),hidden:projects(x?.hidden),extra:(Array.isArray(x?.extra)?x.extra:[]).filter(e=>isProject(e?.id)&&typeof e.name==="string"&&e.name.trim()).map(e=>({id:e.id,name:e.name.trim().slice(0,100)}))}),
+    bar:x=>({order:projects(x?.order),hidden:projects(x?.hidden),extra:(Array.isArray(x?.extra)?x.extra:[]).filter(e=>isProject(e?.id)&&typeof e.name==="string"&&e.name.trim()).map(e=>({id:e.id,name:e.name.trim().slice(0,100)})),by:x?.by==="own"?"own":undefined}),
     keep:x=>from(KEEPS,x,6e3),runs:readRuns,layout:x=>sparkOptions.goodLayout(x),opts:readOpts};
   return Object.fromEntries(Object.entries(read).filter(([k])=>v&&Object.hasOwn(v,k)).map(([k,f])=>[k,f(v[k])]))};
 // Sets the parts it is given, each in its own document. True when all were saved. What could not be saved goes back by itself.
@@ -4245,8 +4268,8 @@ const alerts=()=>{const a=()=>more.alerts;return[line("Alerts","They work while 
   line("Quiet hours","Messages still show, without sound.",el("span",{className:"hours"},...[["from","start"],["to","end"]].flatMap(([k,n],i)=>[i&&" to ",field("time","Quiet hours "+n,()=>a()[k],v=>v&&setAlerts({[k]:v}))])),sw("Quiet hours",()=>a().quiet,quiet=>setAlerts({quiet}))),
   line("Count in the page title","How many threads need you.",sw("Count in the page title",()=>a().count,count=>setAlerts({count})))]};
 const projectList=()=>{const box=el("div",{}),form=el("form",{className:"addp"},...["Project name","Project link"].map(n=>el("input",{placeholder:n,ariaLabel:n,autocomplete:"off"})),el("button",{className:"quiet",textContent:"Add project"}),el("p",{className:"meta",role:"status",textContent:"Projects with the plugin add themselves. For another one, open it in Claude and copy its link."}));let sig="";
-  syncs.push(()=>{const all=barList(),mute=more.alerts.mute,now=JSON.stringify([all.map(x=>[x.id,x.name,!!x.p,lookOf(x.id)]),bar.hidden,mute]);if(now===sig)return;sig=now;const at=box.contains(document.activeElement)&&document.activeElement.ariaLabel;
-    const move=(x,n,d,arrow)=>{const b=btn(arrow,()=>{const o=all.map(y=>y.id);[o[n],o[n+d]]=[o[n+d],o[n]];saves(setBar({order:o}))},{ariaLabel:`Move ${x.name} ${d<0?"up":"down"}`});b.disabled=!all[n+d];return b},still=(l,id,on)=>on?l.filter(y=>y!==id):[...l,id];
+  syncs.push(()=>{const all=barList(),mute=more.alerts.mute,now=JSON.stringify([all.map(x=>[x.id,x.name,!!x.p,lookOf(x.id)]),bar.hidden,bar.by,mute]);if(now===sig)return;sig=now;const at=box.contains(document.activeElement)&&document.activeElement.ariaLabel;
+    const move=(x,n,d,arrow)=>{const b=btn(arrow,()=>{const o=all.map(y=>y.id);[o[n],o[n+d]]=[o[n+d],o[n]];saves(setBar({order:o}))},{ariaLabel:`Move ${x.name} ${d<0?"up":"down"}`});b.disabled=bar.by!=="own"||!all[n+d];return b},still=(l,id,on)=>on?l.filter(y=>y!==id):[...l,id];
     // Each switch belongs to its row, which is made anew, so it is set here and not by the list above.
     const slide=(text,name,on,set)=>{const b=el("button",{type:"button",className:"sw",ariaLabel:name,ariaChecked:String(on)});b.setAttribute("role","switch");b.addEventListener("click",()=>saves(set(!on)));return el("span",{className:"sl"},b,text)};
     box.replaceChildren(...all.map((x,n)=>el("div",{className:"prj"},el("div",{className:"who"},badge(x.id,x.name),btn("Icon",()=>chooseIcon(x),{className:"text",ariaLabel:`Change the icon of ${x.name}`})),el("div",{className:"ud"},move(x,n,-1,"↑"),move(x,n,1,"↓")),
@@ -4259,7 +4282,7 @@ const projectList=()=>{const box=el("div",{}),form=el("form",{className:"addp"},
     if(!id||!n)return void(say.textContent=id?"Type a name for the project.":"That link has no project in it. It should contain claude.ai/code/project/chan_…");
     if(everyProject().some(x=>x.id===id))return void(say.textContent="That project is already here.");
     const p=setBar({extra:[...bar.extra,{id,name:n}]});saves(p);p.then(ok=>{if(ok){name.value=link.value="";say.textContent=`Added ${n}.`}})});
-  return[box,form]};
+  return[line("Order of the buttons","Last used puts the project that you wrote in or opened from here first. My own goes by the arrows below.",choice("Order of the buttons","seg",[["used","Last used"],["own","My own"]],()=>bar.by==="own"?"own":"used",v=>setBar({by:v==="own"?"own":undefined}))),box,form]};
 const threads=()=>[line("Read long replies","If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data.",list("Read long replies",KEEPS,()=>kept,v=>setKeep(+v),undefined,{className:"long"})),line("Morning snooze ends at","For \"Until tomorrow\" and \"Until Monday\". A snooze that is already set keeps its time.",field("time","Morning snooze ends at",()=>opts.wake,wake=>wake&&setOpts({wake}),{},can)),
   ...Object.keys(OPTS.opens).map((k,i)=>{const n=S.find(s=>s[0]===k)[1];return line(`Open "${n}" when a thread arrives`,i?"":"A closed section opens by itself.",sw(`Open "${n}" when a thread arrives`,()=>opts.opens[k],on=>setOpts({opens:{...opts.opens,[k]:on}}),can))})];
 // The first plugin that reads "Make room by itself".
@@ -4285,8 +4308,8 @@ const sparkPart=()=>{const can=()=>!!sparkOptions.layout,sug=line("Suggest a lev
 const{mute:_,party,...USUAL_ALERTS}=ALERTS;
 // Your own order of the sparks is not an option, so it stays.
 const noLayout=()=>({order:[],wide:{},...sparkOptions.layout?.sparks?{sparks:sparkOptions.layout.sparks}:{}});
-const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{}}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[]},icons:{},alerts:{mute:[]}}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
-const EVERYTHING=()=>({theme:{mode:"auto",accent:""},alerts:ALERTS,icons:{},pace:{five_hour:1,seven_day:24},off:{},still:false,bar:{order:[],hidden:[]},keep:6e3,runs:readRuns(),layout:noLayout(),opts:OPTS});
+const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{}}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[],by:undefined},icons:{},alerts:{mute:[]}}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
+const EVERYTHING=()=>({theme:{mode:"auto",accent:""},alerts:ALERTS,icons:{},pace:{five_hour:1,seven_day:24},off:{},still:false,bar:{order:[],hidden:[],by:undefined},keep:6e3,runs:readRuns(),layout:noLayout(),opts:OPTS});
 const reset=async(o,text)=>{if(!sparkOptions.layout)delete o.layout;if(!optsRead)delete o.opts;const now=optionsNow(),was=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,["alerts","opts","bar"].includes(k)?part(now[k],...Object.keys(v)):now[k]])),p=applyOptions(o);saves(p);if(await p)sparkOptions.say(text,()=>saves(applyOptions(was)))};
 const many=(n,one,more)=>`${n} ${n===1?one:more}`;
 const backupPart=()=>{const kept=el("p",{className:"meta",role:"status"}),text=el("textarea",{rows:4,readOnly:true,hidden:true,ariaLabel:"Backup text"});
@@ -4430,7 +4453,7 @@ else{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(viewBusy){viewMissed=true;return}
     const v=s.exists&&s.data();
     if(v&&!early){if(Array.isArray(v.closed)){closed=new Set(v.closed);if(!v.snz)closed.add("snoozed");if(!v.calm){closed.add("idle");closed.add("resolved")}if(!v.ana)closed.add("analysis")}still=v.still===true}
-    if(v?.bar)bar={order:v.bar.order||[],hidden:v.bar.hidden||[],extra:v.bar.extra||[]};
+    if(v?.bar)bar={order:v.bar.order||[],hidden:v.bar.hidden||[],extra:v.bar.extra||[],...v.bar.by==="own"&&{by:"own"}};
     reviewed=loaded?{...v?.reviewed}:{...v?.reviewed,...reviewed};
     const late=early;loaded=true;early=false;viewSaved=structuredClone({still:late&&v?v.still===true:still,bar});late?save():apply();draw()},()=>{});
   db.doc("prefs/more").onSnapshot(readMore=s=>{
@@ -4438,6 +4461,9 @@ else{
     const v=s.exists&&s.data()||{};
     more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",liftFrom:+new Date(v.liftFrom)>0?v.liftFrom:"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},report:typeof v.report==="string"?v.report:"",tokens:v.tokens,off:{...v.off}};moreRead=true;moreSaved=structuredClone(more);dress();
     $("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
+  db.doc("prefs/used").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;const v=s.exists&&s.data()||{},all={...v};for(const k in used)if(!(Date.parse(v[k])>=Date.parse(used[k])))all[k]=used[k];
+    // Another window may have saved at the same moment, or a press came before this was read.
+    used=all;usedRead=true;if(JSON.stringify(all)!==JSON.stringify(v))db.doc("prefs/used").set(all).catch(()=>{});draw()},()=>{});
   db.doc("prefs/plan").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;planKey=s.exists?s.data().plan:"";planRead=true;room()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;syncOptions()},()=>{});
   db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};draw()},()=>{});
