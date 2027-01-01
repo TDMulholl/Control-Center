@@ -40,7 +40,7 @@ _Checked for version 2.31._
 | **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
 | **Animation library** | A robot animation or sound is added | Add it at the end of its list, because switched-off ones are saved by number, and name it in `SHELVES` | By eye | 1,500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
-| **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
+| **Word lists** | A status, category, group of alike sparks or "Already done?" is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
 ## Every month

@@ -338,6 +338,11 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
   - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there on the Sparks tab. The Sparks section on the main page has no frames.
+- **Already done?**, in the row with the search box ("Done?" in a narrower window), finds sparks that look like work with a thread, so that you can delete them. It looks in the projects you have in view and uses no tokens.
+  - **Looks done** holds sparks whose thread is resolved. **Has a thread** holds the rest: the thread is still open, failed, or was open for under 2 minutes. Each thread is a link, with its status and the words they share.
+  - Nothing is ticked at first, and nothing is deleted until you press **Delete**. **Undo** in the message brings the sparks back.
+  - **Not the same** keeps a spark and leaves that thread out from now on. **Check them again** takes that back.
+  - It compares a spark's title and text with the titles of the threads in its project, and of the sparks those came from. So it can miss work that is named in other words, and can show a spark that asks for a next step. A resolved thread doesn't prove that the work was done. Under a thread it says when the spark is newer than the thread's last use, or was saved in that thread.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
 - **To open the thread**, press **Open thread** in the message that says the spark has its thread, or the thread's title under Started. The page doesn't open it by itself. This uses no tokens.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
@@ -443,7 +448,7 @@ Everything goes to your own page's database.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
-- Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
+- Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, the words by which you said that it is not alike, and the threads you said are not the same.
 - Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
