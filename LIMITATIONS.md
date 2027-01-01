@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 158 in all: 0 critical, 3 high, 34 medium, 121 low.
+Checked for version 2.34. 159 in all: 0 critical, 3 high, 34 medium, 122 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1186,6 +1186,14 @@ After your last answer the page resolves the thread unless it asks you something
 - **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### Powering off a batch's threads needs the page open, and can miss work in the background
+
+The threads of a batch power off only while this page is open and a thread of their project is awake. Each is turned off only if Claude says it is idle right before. Claude may also say that while a command still runs in the background, and a thread that starts in the second after the check can be stopped. After the release, Claude lists such a thread as archived, not as resolved.
+
+- **What you can do:** Use Release agents for threads that stayed on, and Bring back for one you still need.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
 
 ### A tile has no buttons, and panels fold again when the page is reloaded
 
