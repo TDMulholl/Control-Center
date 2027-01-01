@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.35. 159 in all: 0 critical, 3 high, 34 medium, 122 low.
+Checked for version 2.35. 160 in all: 0 critical, 3 high, 34 medium, 123 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -499,6 +499,14 @@ The plugin finds the page by the name "Control Center". A renamed page is replac
 
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
+
+### Claude judges what counts as a new look
+
+A handed-off thread is told to stop for your pick before it builds a new look. That is an instruction, so it may still pass over a small change. Threads handed off before this version were told to choose the look themselves.
+
+- **What you can do:** Say in the note which looks you want to see first, or write it in the thread.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
 
 ### The usage guard goes by the last reading
 

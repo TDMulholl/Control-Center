@@ -54,7 +54,8 @@ const MAX_START_TEXT = 1_700
 const HANDOFF = 'Claude Handoff from Control Center:'
 export const HANDOFF_TEXT = `${HANDOFF} the owner of this project handed this thread to you on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them.
 - Start from where the thread stands. If it was waiting for them to start or go on, this is the go-ahead for that.
-- Don't stop to ask. Where a choice is open, or you would wait for a plan or a look to be approved, take the option you recommend and note it.
+- Don't stop to ask. Where a choice is open, or you would wait for a plan to be approved, take the option you recommend and note it.
+- One exception: for a new or changed look they haven't approved, show mock-ups, ask with a decision card and stop, before you build it. Once they pick, finish the rest without them.
 - This approves nothing that can't be undone or that reaches other people: merging, releasing, publishing, deleting, paying, or sending messages. Get those ready and leave the last step for the review.
 - Check your work as you normally would.
 - End with one reply that says it is ready for review: what you did, what you chose for them, and what is left for them to do.
