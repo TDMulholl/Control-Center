@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 143 in all: 0 critical, 4 high, 31 medium, 108 low.
+Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1035,22 +1035,6 @@ Once you click in the copy, it gets the keys.
 - **What you can do:** Press the buttons, or click beside the copy first.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
-
-### Your own finish keeps a small copy of your files
-
-A picture is saved at 480 pixels at most, and only the first frame of a moving one. A sound plays for 6 seconds at most, and a large file is cut to its first 5.5 seconds in simpler quality. Your browser has to be able to read the file.
-
-- **What you can do:** Cut the best part out of a song first.
-- **Who can fix it:** Made this way on purpose
-- **Area:** Statuses
-
-### Copy backup leaves out the picture and sound of your own finish
-
-The copied text holds your words but not the two files. The automatic backup holds them.
-
-- **What you can do:** Use a file of the automatic backup, or choose the files again.
-- **Who can fix it:** Made this way on purpose
-- **Area:** Data
 
 ### A Lift-off can be silent
 
