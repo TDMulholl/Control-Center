@@ -90,6 +90,8 @@ The status numbers, the usage limits and the search line are one block under the
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
 - **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
+- **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
+- **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
 
 ### Only the threads that are powered on
@@ -153,7 +155,7 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | Robots | Pause them all, and a link to the animation library |
 | Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
-| Projects | Each project's icon, place in the header and alerts, and projects without the plugin |
+| Projects | The order of the buttons (last used or your own), each project's icon, place in the header and alerts, and projects without the plugin |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
 | Limits | How far back the pace is measured, and whether the plugin makes room by itself |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
@@ -443,7 +445,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
   - Press the dots for a menu that does the same, and to reset the layout.
   - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
-  - Until you move one, the project you used last comes first. After that, new projects come last.
+  - Until you move one, the project you used last comes first, by the same rule as the project buttons. After that, new projects come last.
 - **Put sparks in your own order** by dragging the six dots on a card. A mouse can drag the whole card, and by touch you hold a card still for a moment first. The order is saved for all your devices and uses no tokens.
   - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
   - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
@@ -575,6 +577,8 @@ Everything goes to your own page's database.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
+- When each project last reported, and the time and kind of its last failed report, without the error itself.
+- When you last opened each project or one of its threads from the page.
 - Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).

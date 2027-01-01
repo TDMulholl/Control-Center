@@ -21,7 +21,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **Find your way** with the how-to guide, which points at the real buttons.
 - **Set it up** on one page of options, with automatic backups of your sparks, settings and history.
 
-**What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old, and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
+**What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
 **Being worked on.** These are built and wait for a coming release, so they are not in this version:
 

@@ -930,7 +930,7 @@ export async function report($: EngineInterface): Promise<string> {
   // When its tokens can't be saved, the last totals stay, so that the next report counts them.
   if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString(), trouble: null }
     if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
@@ -945,6 +945,32 @@ export async function report($: EngineInterface): Promise<string> {
   // More threads than one report reads, such as after a new setting. Each round settles at least one, so this ends.
   if (left && settled) $.clock.after(MORE_MS, () => { report($).catch(() => undefined) })
   return `reported ${threads.length} threads`
+}
+
+// Failed reports in a row, in this session.
+let misses = 0
+
+// Reports, and lets the page know when that keeps failing. One failure alone is often gone at the next try.
+// The page gets only the kind of failure: the error itself can hold anything.
+export async function tryReport($: EngineInterface): Promise<string> {
+  try {
+    const text = await report($)
+    misses = 0
+    return text
+  } catch (error) {
+    if (++misses > 1) await saveTrouble($, String(error)).catch(() => undefined)
+    throw error
+  }
+}
+
+async function saveTrouble($: EngineInterface, error: string): Promise<void> {
+  // The list of threads may be what failed, so the project comes from the session's own messages.
+  const rows = projectId ? [] : await $.session.messages()
+  const id = projectId || (Array.isArray(rows) ? rows : []).map(row => /<project id="(chan_\w{24})"/.exec(row.text)?.[1]).find(Boolean)
+  if (!id || (await readDoc($, `projects/${id}`)).head.exists !== true) return
+  const why = error.includes('list_threads: ') ? 'threads' : error.includes('db_write: ') ? 'save' : 'other'
+  const at = new Date(await $.clock.now()).toISOString()
+  await merge($, `projects/${id}`, async () => ({ trouble: { at, why } }))
 }
 
 // Another thread may write at the same moment: read the version and try again.
@@ -1230,14 +1256,14 @@ export async function refresh($: EngineInterface): Promise<void> {
   if (now > end) return
   // Work in another project can use up the limit, so what the other threads read counts too. A look near the end is enough.
   if (end - now <= 2 * REFRESH_MS) await learnFull($, now).catch(() => undefined)
-  await report($)
+  await tryReport($)
 }
 
 function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
   $.clock.now().then(now => { lastTurnAt = now }).catch(() => undefined)
   for (const ms of delays) {
     $.clock.after(ms, () => {
-      report($)
+      tryReport($)
         .then(text => $.store.set('last', text))
         .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
         .catch(() => undefined)

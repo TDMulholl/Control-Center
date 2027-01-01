@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.34. 142 in all: 0 critical, 3 high, 31 medium, 108 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -17,15 +17,6 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 - **What you can do:** Keep the page open.
 - **Who can fix it:** Control Center
 - **Area:** Alerts
-
-### Statuses of a quiet project can be old, and the page does not say so
-
-A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
-
-- **What you can do:** Open a thread in the quiet project.
-- **Possible fix:** Show each project's own last report when it is old.
-- **Who can fix it:** Control Center
-- **Area:** Statuses
 
 ### Project main chats are not on the page
 
@@ -47,6 +38,14 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 ## Medium
 
 Something is wrong or missing, but you can see it or work around it.
+
+### Statuses of a quiet project can be old
+
+A project reports only while one of its threads is awake. After 15 minutes its button says how old the last report is: amber when a thread was working then, grey when nothing was. The cards themselves don't say it, and a thread you resolve in Claude in a quiet project changes here only at its next report.
+
+- **What you can do:** Open a thread in that project.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
 
 ### Most buttons need an awake thread in the project
 
@@ -86,15 +85,6 @@ Finished work described in French or German went to Idle, not Ready for review. 
 
 - **Who can fix it:** Control Center
 - **Area:** Statuses
-
-### The page does not show when the plugin fails to report
-
-A failed report is noted only inside the thread. On the page the project just stops updating.
-
-- **What you can do:** If a project looks stuck, start a new thread there.
-- **Possible fix:** Save the last error with the project and show it.
-- **Who can fix it:** Control Center
-- **Area:** Plugin
 
 ### A change in Claude's own tools could stop the updates
 
@@ -1099,6 +1089,22 @@ After your last answer the page resolves the thread unless it asks you something
 - **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### Some failed reports can't be shown
+
+The page says that a report failed only when the plugin could save that, after two failures in a row and 15 minutes without a good report. When the page's storage can't be reached, or the thread runs a plugin from before this, the button shows only how old the last report is.
+
+- **What you can do:** If a project looks stuck, start a new thread there.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### The order of last use misses your messages in a main chat
+
+Project buttons go by your messages in threads and by what you open from this page. What you write in a project's main chat, or open elsewhere in Claude, doesn't count.
+
+- **What you can do:** Under Options, in Projects, pick My own to set the order by hand.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
 
 ## Without tokens, at a usage limit
 
