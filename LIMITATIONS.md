@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.32. 118 in all: 0 critical, 4 high, 31 medium, 83 low.
+Checked for version 2.32. 120 in all: 0 critical, 4 high, 31 medium, 85 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -914,6 +914,21 @@ The answers of one version are saved together. An answer is added to what is sav
 
 - **What you can do:** Answer on one device at a time.
 - **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Celebrations play only on the page that is open
+
+The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off plays when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
+
+- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A Lift-off can be silent
+
+Browsers allow sound only after you click or press a key on a page. If Lift-off plays as the page opens, it has no sound. The finish of a testing card is not affected, because your answer is a click.
+
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ## Without tokens, at a usage limit
