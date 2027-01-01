@@ -285,7 +285,7 @@ One card for each version, on the thread that built it, with a checklist of what
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
 - **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
 - **An answer is never an approval.** Nothing is released until you say so in the thread.
-- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
+- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. The card keeps the link to the test copy for steps that don't fit your own page. That copy can hold a newer version by then. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
 - **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.

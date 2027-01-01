@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 125 in all: 0 critical, 4 high, 32 medium, 89 low.
+Checked for version 2.33. 126 in all: 0 critical, 4 high, 32 medium, 90 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -939,6 +939,15 @@ The release check fails until someone says that the upkeep list was gone through
 - **What you can do:** Look at the dates in UPKEEP.md.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
+
+### The test copy linked on a live version can hold a newer version
+
+Versions usually share one test copy. When the next version is put there, the card of the one before still links it, and its steps may no longer fit.
+
+- **What you can do:** Test on your own page where the step allows it, or press Later.
+- **Possible fix:** A test copy for each version.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
 
 ### Only "Build a batch" asks for a checklist by itself
 
