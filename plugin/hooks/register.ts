@@ -206,12 +206,29 @@ function sparkCode(body: string): string {
   return code ? `Spark ${code[1]}` : ''
 }
 
+// Finished work that waits to go out with other work. A later answer in the thread leaves these words out, and the page sees
+// only the newest reply, so this is kept until new work starts, it went out, or the thread was resolved.
+// The words are the same as SHIP and shipLine in the page.
+const WAITS = /^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))/im
+const ownLine = (text: string): string => {
+  const first = text.split(/\n\s*\n/)[0] ?? ''
+  return first.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi, '$1\n') + text.slice(first.length)
+}
+const WENT_OUT = /(?:\b(?:is|are|was|were|been|I)|['’](?:s|ve))\s+(?:now |just |already )?(?:merged|released|live)\b(?! (?:page|data|copy|view))|^\W*(?:merged|released)\b/i
+const NOT_YET = /\b(?:not|nothing|none|never|no|if|when|once|until|before|after)\b|n['’]t\b/i
+const FOUND = /^[ \t>]*(?:#+ )?[*_]{0,3}analysis(?: ready)? to go through\b/im
+const isOver = (text: string): boolean =>
+  FOUND.test(text) || (text.split(/\n\s*\n/)[0] ?? '').split(/(?<=[.?!])\s+/).some(x => WENT_OUT.test(x) && !NOT_YET.test(x))
+const OPEN_STEP = /^\s*[✱○]/m
+
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
 // "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
 // Later replies and the cut would hide it, so it is kept once it was seen (began).
-export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
+// "waits" is the reply that said the finished work waits, here or in an earlier report (waited), but not from before "after".
+export function newest(messages: Rec[], began = '', keep = KEEP, waited: Rec = {}, after = ''): Rec {
   const out: Rec = began ? { spark: began } : {}
+  let isDone = false
   const closed: string[] = []
   for (const m of messages) {
     const body = str(m.body)
@@ -221,8 +238,10 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       continue
     }
     const card = body.startsWith('{') ? parseJson(body) : {}
-    if (card.kind === 'status') out.status ??= { at, text: clip(str(card.text), 3000) }
-    else if (card.tool === 'decide') closed.push(str(card.decision_id))
+    if (card.kind === 'status') {
+      out.status ??= { at, text: clip(str(card.text), 3000) }
+      if (OPEN_STEP.test(str(card.text))) isDone = true
+    } else if (card.tool === 'decide') closed.push(str(card.decision_id))
     else if (card.tool === 'ask_decision') {
       if (!closed.includes(str(m.id))) out.card ??= { at, decision: card.decision ?? null }
     } else if (card.kind === 'activity') {
@@ -235,12 +254,17 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       out.event ??= { at, text: '' }
     } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
       out.reply ??= { at, text: ends(body, keep) }
+      if (!isDone && !out.waits && at > after) {
+        if (WAITS.test(ownLine(body))) out.waits = { at, text: clip(body, 300) }
+        else if (isOver(body)) isDone = true
+      }
       const code = began ? '' : sparkCode(body)
       if (code) out.spark = code
       const file = FILE.exec(body)
       if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
     }
   }
+  if (!isDone && !out.waits && str(waited.at) > after) out.waits = waited
   return out
 }
 
@@ -886,6 +910,8 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
+  // When a thread that is open now was resolved: what waited then is done with.
+  const ended = new Map((Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)]))
   const { doing, machines, contexts } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines), obj(stored.contexts))
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
@@ -915,7 +941,8 @@ export async function report($: EngineInterface): Promise<string> {
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep) }
+      const after = ended.get(str(t.id)) || str(old?.after)
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...(after ? { after } : {}), ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep, obj(old?.waits), after) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''

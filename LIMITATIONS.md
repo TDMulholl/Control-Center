@@ -260,9 +260,9 @@ With busy days all year, that and the usage readings fill Claude's 100 MB for a 
 
 ### "Waiting for release" goes by a thread's words
 
-It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review.
+It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review. Once it was seen it is remembered, also when you drop the work: only new work, a release, or a reply that says it was merged or released ends it. New work without a checklist is not noticed.
 
-- **What you can do:** Put the wording in the project's instructions, or move the card by hand.
+- **What you can do:** Put the wording in the project's instructions. Resolve a thread whose work you dropped, or move its card by hand.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 

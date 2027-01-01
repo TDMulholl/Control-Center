@@ -635,7 +635,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"tokens-storage","severity":"medium","area":"What is shown","title":"Token use adds 50 to 70 KB a day to the page's storage","what":"With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner. Nothing is condensed yet.","around":"None yet.","cause":"ours","found":"2026-12-31","fix":"A clean-up page is a saved idea."},
 {"id":"tokens-new-machine","severity":"low","area":"What is shown","title":"Token use can miss part of an hour when a thread moves to a new machine","what":"If the new machine has a shorter record of the conversation, only the fuller of the two counts for the hour of the move.","around":"None needed: later hours are complete.","cause":"ours","found":"2026-12-31"},
 {"id":"groups-stay-first","severity":"low","area":"Sparks","title":"A single spark cannot be placed above a group of alike sparks","what":"Groups are listed first in their project. A group moves only among groups, a single spark only among singles.","around":"Turn Group alike off to order them freely.","cause":"choice","found":"2026-12-31"},
-{"id":"release-by-words","severity":"medium","area":"Statuses","title":"\"Waiting for release\" goes by a thread's words","what":"It needs \"Waiting for build\" or \"Waiting for release\" at the start of a line or of a sentence in the first paragraph, or an answer that says the work \"still waits for release\", in English. A thread that says it another way stays under Ready for review.","around":"Put the wording in the project's instructions, or move the card by hand.","cause":"ours","found":"2026-12-31"},
+{"id":"release-by-words","severity":"medium","area":"Statuses","title":"\"Waiting for release\" goes by a thread's words","what":"It needs \"Waiting for build\" or \"Waiting for release\" at the start of a line or of a sentence in the first paragraph, or an answer that says the work \"still waits for release\", in English. A thread that says it another way stays under Ready for review. Once it was seen it is remembered, also when you drop the work: only new work, a release, or a reply that says it was merged or released ends it. New work without a checklist is not noticed.","around":"Put the wording in the project's instructions. Resolve a thread whose work you dropped, or move its card by hand.","cause":"ours","found":"2026-12-31"},
 {"id":"release-asleep-page-only","severity":"medium","area":"Statuses","title":"A sleeping thread is resolved on this page only after a release","what":"In Claude a thread can only resolve itself, and waking it would use tokens.","around":"Resolve it in Claude yourself, or write in it.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-open-page","severity":"low","area":"Statuses","title":"Threads are resolved after a release only while the page is open","what":"If you open the page later, it resolves them then. Machines are released only within an hour of the release.","around":"Use Release agents for machines that are still on.","cause":"ours","found":"2026-12-31"},
 {"id":"trash-not-everywhere","severity":"low","area":"Sparks","title":"Some sparks can't be dragged to the trash","what":"The spark you just added, while it is open under its box, sparks in the section on the main page, and sparks that are starting can't be held. While you select several, none can.","around":"Use Delete in the spark's details, or in the bar for selected sparks.","cause":"choice","found":"2027-01-01"},
@@ -1067,6 +1067,7 @@ const read=(r,state)=>{
   if(r.ask){i.byHand=r.ask.text.startsWith(HAND);i.ask=i.byHand?"":plain(r.ask.text,200);i.ask600=i.byHand?"":plain(r.ask.text,600);i.since=r.ask.at}
   if(r.card?.decision){const d=r.card.decision;i.question=plain(d.question,200);i.askedAt=r.card.at;i.pick=d.recommended;i.why=plain(d.reason,200);i.options=(Array.isArray(d.options)?d.options:[]).slice(0,4).map(o=>plain(o?.label,60))}
   if(r.reply){const t=r.reply.text;i.text=t;i.last=plain(t,280);i.lastAt=r.reply.at;i.need=need(t);i.todo=asks(t);i.sum=summary(t,i.steps||[])}
+  if(r.waits?.at)i.waits=r.waits;
   if(r.event&&!(r.reply&&new Date(r.reply.at)>new Date(r.event.at)))i.event=plain(r.event.text,200);
   i.doing=plain(r.doing,160);if(state==="failed"||state==="stopped")i.reason=why(r.end,state);
   i.file=fileOf(r);if(i.file?.u&&i.sum)i.sum.links=i.sum.links.filter(l=>l.u!==i.file.u);
@@ -1144,6 +1145,7 @@ const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In lin
 const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
 // Whether a text asks something. A name that ends with a question mark, such as a button called **Done?**, is not a question: the sentence goes on after it.
 const questions=t=>sentences(String(t||"").replace(/(\*\*|`)([^*`\n]+)\?\1(?=,|[ \t]+[a-z])/g,"$2")).some(x=>x.endsWith("?"));
+const lastQuestion=t=>plain(sentences(t).findLast(x=>x.endsWith("?"))?.replace(/^\d+[.)]\s+/,""),220);
 // Finished work that waits to go out with others: the newest reply says so on a line of its own, and asks nothing.
 const SHIP=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))[*_]*[\s.:,;!]*/im;
 // A request without a question mark. Steps to test, such as "Open the page", are not one.
@@ -1151,7 +1153,11 @@ const NEEDS=/^(?:please|pick|choose|approve|confirm)\b|\b(?:tell me|you need to|
 // The same words after the first sentence of the opening get a line of their own. A later answer in such a thread can say that its work still waits.
 const shipLine=x=>{const[p]=x.split(/\n\s*\n/);return p.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi,"$1\n")+x.slice(p.length)};
 const STILL=/\b(?:branch|it|this|work|changes?|fix|feature|rest)\b[^.?!]{0,40}\bstill (?:waits?|waiting) for (?:(?:the|a) )?(?:next build|(?:next )?(?:batch|release))(?=[.,;:!)]|\s*$|\s+(?:and|with|so)\b)/i,MAYBE=/\b(?:if|when|until|once|whether)\b/i;
-const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!questions(i.text)};
+// The plugin keeps which reply said that the work waits, because a later answer leaves it out. That ends with new work, or when its batch went out.
+// A question alone doesn't take the thread away then, unless Claude says that it can't go on.
+let outAt=()=>0;// the newest reply of a thread that went out with a batch
+const stillWaits=t=>{const i=t.info;return!!i.waits&&!(outAt(t.id)>=Date.parse(i.waits.at))&&(base(t)!=="waiting"||!i.event&&!questions(i.text)&&!sentences(i.text).some(x=>(YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x)))};
+const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(stillWaits(t)||(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!questions(i.text))};
 // A spark tells what was asked better than its thread's title, which Claude writes. Set below: the words of the sparks a thread came from, and whether the sparks were read.
 let sparkSays=()=>[],sparksKnown=()=>false;
 // The word "analyze" anywhere in what was asked. As a noun it can be about something with that name, such as the status.
@@ -1474,7 +1480,7 @@ const card=(t,shown)=>{
     :k==="review"&&i.sum?[line("Ready:",i.sum.lead),line("Includes:",i.sum.parts.join(", ")),i.todo&&i.todo!==i.sum.lead&&line("Your part:",i.todo),
       links]
     :k==="analysis"&&i.raw?[line("Found:",foundLead(i)),line("To go through:",pointsSaid(i)),links]
-    :k==="release"&&i.raw?[line("Ready:",shipped(i)),batchOf(t)&&line("In a batch:",batchSays(batchOf(t))),links]
+    :k==="release"&&i.raw?[line("Ready:",shipped(i.waits||i)||i.sum?.lead),questions(i.text)?line("Asks:",lastQuestion(i.text)):i.waits&&newer(i.lastAt,i.waits.at)&&line("Last reply:",i.sum?.lead),batchOf(t)&&line("In a batch:",batchSays(batchOf(t))),links]
     :k==="testing"?[i.question?line("Asks:",i.question):!t.resolved&&kind(t)==="waiting"&&line("Needs:",i.need||i.last)]
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
     :k==="failed"?[line("Reason:",limited(t)?"Claude was at its limit for tasks at the same time, so this did not start. Open the thread and send your message again.":i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t),limited(t)&&line("You asked:",i.ask)]
@@ -3042,6 +3048,7 @@ const put=async(id,doc)=>{
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
+outAt=id=>Math.max(0,...(docs||[]).filter(s=>s.batch?.done&&s.batch.out?.includes(id)).map(s=>Date.parse(s.batch.threads.find(x=>x.id===id)?.at)||0));
 sparkSays=t=>{if(saidFor!==docs){saidFor=docs;saidBy.clear();for(const s of docs||[])if(s.state==="started"&&s.thread&&!s.batch)saidBy.set(s.thread,[...saidBy.get(s.thread)||[],String(s.text||s.title||"").trim()])}return saidBy.get(t.id)||[]};
 sparksKnown=()=>!!docs||refused;
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
@@ -3630,8 +3637,9 @@ const BATCH_MOST=20,readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMa
 // The numbers after "Released:" on a line of its own in the building thread's newest reply, or null.
 const wentOut=s=>{const t=s.state==="started"&&threadBy(s.thread),i=t&&t.info;if(!i?.lastAt||new Date(i.lastAt)<new Date(s.startedAt)||new Date(i.since)>new Date(i.lastAt))return null;
   const m=[...(i.text||"").matchAll(/^[\s>*_`-]*released:[\s*_`]*(#?\d{1,3}(?:(?:\s*,\s*and\s+|\s*[,&]\s*|\s+and\s+)#?\d{1,3})*)[\s.*_`]*$/gim)].pop();return m?[...new Set(m[1].match(/\d+/g).map(Number))]:null};
-// A thread is done with when nothing came after the reply that was batched. A new reply, message or question keeps it where it is.
-const untouched=(t,x)=>t.info?.lastAt===x.at&&!t.info.question&&!newer(t.info.since,x.at)&&["release","idle","review"].includes(group(t));
+// A thread is done with when nothing came after the reply that was batched, or only answers. New work, a message without a reply or a question keeps it where it is.
+const onlyAnswers=(t,x)=>!!t.info?.waits&&!newer(t.info.waits.at,x.at)&&ships(t)&&!questions(t.info.text);
+const untouched=(t,x)=>(t.info?.lastAt===x.at&&!newer(t.info.since,x.at)||onlyAnswers(t,x))&&!t.info.question&&["release","idle","review"].includes(group(t));
 const shipping=new Set();
 const closeBatch=(s,nums)=>{
   if(shipping.has(s.id))return;shipping.add(s.id);
