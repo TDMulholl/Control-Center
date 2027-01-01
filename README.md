@@ -33,7 +33,7 @@ Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
-- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project and the known limitations.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here

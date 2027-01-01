@@ -1,4 +1,5 @@
 import type { EngineInterface, Register } from 'claude-code'
+import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
@@ -111,6 +112,11 @@ let isReadingLate = false
 // A turn whose saved length is this close needs no reading of its own.
 const CLOSE_S = 5
 const seconds = (ms: number): number => Math.floor(ms / 1000)
+// Token use: at most one save a minute.
+const TOKENS_MS = 60_000
+let lastTokensAt = 0
+let isTokenSaveDue = false
+const keeper = new Keeper()
 let projectId = ''
 // This session's own thread, the only one it can rename.
 let ownThread = ''
@@ -658,7 +664,9 @@ async function mainChat($: EngineInterface, threads: Rec[], sessions: Map<string
   await $.store.set('chat', id)
   const bare = (model: unknown): string => str(model).replace(/\[.*\]$/, '')
   const machine = str(chat.connection_status) ? { on: chat.connection_status === 'connected', at: new Date(await $.clock.now()).toISOString() } : {}
-  return { size, endedAt: new Date(endedAt).toISOString(), isSameModel: bare(obj(chat.session_context).model) === bare(meta.last_served_model), ...machine }
+  const usage = obj(meta.usage)
+  const use = Object.keys(usage).length ? { use: { id: id.slice(-8), model: bare(meta.last_served_model) || bare(obj(chat.session_context).model), effort: str(obj(chat.session_context).effort_level), end: totals(usage), at: await $.clock.now() } } : {}
+  return { size, endedAt: new Date(endedAt).toISOString(), isSameModel: bare(obj(chat.session_context).model) === bare(meta.last_served_model), ...machine, ...use }
 }
 
 // The page keeps the names the person gave there: {thread id: {title, at}}. A thread can only rename itself,
@@ -878,6 +886,8 @@ export async function report($: EngineInterface): Promise<string> {
     }
   }
   limitUntil = Math.max(limitUntil, pausedUntil(raw, nowMs))
+  // When its tokens can't be saved, the last totals stay, so that the next report counts them.
+  if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
   await merge($, path, async exists => {
     const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
     if (chat !== undefined) data.chat = chat
@@ -965,6 +975,129 @@ export function isFromPerson(prompt: string): boolean {
   return [...prompt.matchAll(/<message\b([^>]*)>/g)].some(([, attrs = '']) => / trigger="true"/.test(attrs) && / from="human"/.test(attrs) && / trust="principal"/.test(attrs))
 }
 
+// Token use, for the page's Token use view. Each hour of a thread is one row in tokens/<UTC date>, under the key
+// <hour>_<end of the session's id>:
+//   { p: project, t: thread, n: requests, c: [[model, effort, skill, plugin, connector, agent, ...counts], ...], side }
+// "side" is what only the session's total knows, such as writing a title: input, cache write, cache read, output.
+// A main chat has t "", and its totals so far in "end".
+const totals = (usage: Rec): number[] => ['input_tokens', 'cache_write_tokens', 'cache_read_tokens', 'output_tokens'].map(k => Number(usage[k]) || 0)
+// A document holds 256 KB. Past this size the day goes on in <date>-2, <date>-3 and so on, and "more" says so.
+const TOKENS_ROOM = 120_000
+
+// Another thread may write at the same moment: read the versions and try again.
+async function putRows($: EngineInterface, date: string, make: (saved: Rec) => Rec): Promise<Rec> {
+  for (let attempt = 0; ; attempt++) {
+    const parts: { path: string; head: Rec; data: Rec }[] = []
+    do {
+      const path = `tokens/${date}${parts.length ? `-${parts.length + 1}` : ''}`
+      parts.push({ path, ...(await readDoc($, path)) })
+    } while (parts.at(-1)?.data.more === true)
+    const rows = make(Object.assign({}, ...parts.map(p => p.data)))
+    if (!Object.keys(rows).length) return rows
+    const changes = new Map<string, Rec>()
+    const change = (path: string, data: Rec): void => { changes.set(path, { ...changes.get(path), ...data }) }
+    const last = parts[parts.length - 1]!
+    const isFull = savedSize(last.data) > TOKENS_ROOM
+    for (const [key, row] of Object.entries(rows)) {
+      const home = parts.find(p => key in p.data)
+      if (!home && isFull) change(last.path, { more: true })
+      change(home ? home.path : isFull ? `tokens/${date}-${parts.length + 1}` : last.path, { [key]: row })
+    }
+    const ops = [...changes].map(([path, data]) => {
+      const head = parts.find(p => p.path === path)?.head
+      return { op: 'merge', path, data, ...(head?.exists === true && typeof head.version === 'number' ? { ifVersion: head.version } : {}) }
+    })
+    try {
+      await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops })
+      return rows
+    } catch (error) {
+      if (attempt >= 2) throw error
+    }
+  }
+}
+
+export async function keepTokens($: EngineInterface, from: Keeper, { project, thread }: { project: string; thread: string }): Promise<string> {
+  const path = str((await $.session.info()).transcriptPath)
+  if (!path) return 'no record'
+  await from.look({
+    names: async folder => (await $.fs.list(folder)).map(f => f.name),
+    size: async file => (await $.fs.stat(file)).size,
+    read: async (file, offset, length) => String(await $.fs.read(file, { offset, length })),
+  }, path)
+  const changed = from.changed()
+  if (!changed.length) return 'nothing new'
+  const self = obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr)
+  const session = str(self.id)
+  if (!session) return 'no session'
+  const keyOf = (hour: string): string => `${hour.slice(11)}_${session.slice(-8)}`
+  const newest = changed.map(([hour]) => hour).sort().at(-1) ?? ''
+  // Only the growth of "side" counts, from the first save on. A new machine may not have the whole record.
+  const told = from.tally.total()
+  const over = totals(obj(obj(self.external_metadata).usage)).map((n, i) => Math.max(0, n - (told[i] ?? 0)))
+  const old = obj(await $.store.get('side'))
+  const list = (v: unknown): number[] => over.map((_, i) => Number((Array.isArray(v) ? v : [])[i]) || 0)
+  const isKnown = old.session === session
+  const isSameHour = isKnown && old.hour === newest
+  const before = list(old.now)
+  const base = !isKnown ? over : isSameHour ? list(old.base) : list(old.base).map((n, i) => n + (before[i] ?? 0))
+  const side = over.map((n, i) => Math.max(isSameHour ? before[i] ?? 0 : 0, n - (base[i] ?? 0)))
+  const isSideSaved = !isKnown || newest >= str(old.hour)
+  let count = 0
+  for (const date of new Set(changed.map(([hour]) => hour.slice(0, 10)))) {
+    const day = changed.filter(([hour]) => hour.startsWith(date))
+    const rows = await putRows($, date, saved => Object.fromEntries(day.filter(([hour, row]) => better(saved[keyOf(hour)] as Rec | undefined, row))
+      .map(([hour, row]) => [keyOf(hour), { p: project, t: thread, ...row, ...(hour === newest && isSideSaved && side.some(Boolean) ? { side } : {}) }])))
+    for (const [hour, row] of day) from.done(hour, row)
+    if (newest.startsWith(date) && isSideSaved && (keyOf(newest) in rows || !isKnown)) await $.store.set('side', { session, hour: newest, base, now: side })
+    count += Object.keys(rows).length
+  }
+  return `saved ${count} hours`
+}
+
+// What a main chat used since its totals were last seen: by a thread today, or by the last report.
+export function chatRow(saved: Rec, use: Rec, last: Rec | undefined, project: string, hour: number): Rec {
+  const id = str(use.id), end = use.end as number[]
+  const seenBy = Object.entries(saved).filter(([key]) => key.slice(3).startsWith(`${id}_`)).map(([, row]) => obj(row)).sort((a, b) => Number(a.at) - Number(b.at)).at(-1)
+  const old = seenBy ?? (last?.id === id ? last : undefined)
+  if (!old || !Array.isArray(old.end) || Number(use.at) <= Number(old.at)) return {}
+  const grown = end.map((n, i) => n - Number((old.end as number[])[i]))
+  if (!grown.some(Boolean)) return {}
+  // Totals that fall mean that the chat counts from 0 again.
+  const added = grown.some(n => n < 0) ? grown.map(() => 0) : grown
+  const key = `${String(hour).padStart(2, '0')}_${id}_${str(use.model)}_${str(use.effort)}`
+  const entry = obj(saved[key]).c as unknown[][] | undefined
+  const counts = [...added, 0, 0, 0].map((n, i) => n + (Number(entry?.[0]?.[6 + i]) || 0))
+  return { [key]: { p: project, t: '', n: 0, c: [[str(use.model), str(use.effort), '', '', '', '', ...counts]], end, at: use.at } }
+}
+
+async function keepChat($: EngineInterface, use: Rec, last: Rec, project: string): Promise<void> {
+  const at = new Date(Number(use.at))
+  if (Array.isArray(last.end) && JSON.stringify(last.end) === JSON.stringify(use.end) && last.id === use.id) return
+  await putRows($, at.toISOString().slice(0, 10), saved => chatRow(saved, use, last, project, at.getUTCHours()))
+}
+
+// The last request of a turn often comes within a minute of the last save, so a save that is too soon waits.
+export async function saveTokens($: EngineInterface): Promise<string> {
+  if (!projectId || !ownThread) return 'not in a thread'
+  const now = await $.clock.now()
+  const wait = lastTokensAt + TOKENS_MS - now
+  if (wait > 0) {
+    if (isTokenSaveDue) return 'waiting'
+    isTokenSaveDue = true
+    $.clock.after(wait, () => { isTokenSaveDue = false; lastTokensAt = 0; keep($) })
+    return 'waiting'
+  }
+  lastTokensAt = now
+  return keepTokens($, keeper, { project: projectId, thread: ownThread })
+}
+
+function keep($: EngineInterface): void {
+  saveTokens($)
+    .then(text => $.store.set('tokens', text))
+    .catch(error => $.store.set('tokens', `failed: ${String(error).slice(0, 400)}`))
+    .catch(() => undefined)
+}
+
 // Sparks: things to work on later, kept on the page instead of in threads of their own. A message that starts with
 // "Spark:" or "Add the following sparks:" is saved here and never reaches Claude, so it uses no tokens.
 const SPARK = /^\s*(?:(?:please\s+)?add\s+(?:(?:the|these|this|a|an|my|new|following)\s+)*)?sparks?\s*:/i
@@ -1033,6 +1166,7 @@ async function saveSparks($: EngineInterface, { message, thread, project, items 
 }
 
 function read($: EngineInterface): Promise<unknown> {
+  keep($)
   return reading($)
     .then(text => $.store.set('usage', text))
     .catch(error => $.store.set('usage', `failed: ${String(error).slice(0, 400)}`))

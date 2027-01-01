@@ -332,6 +332,23 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 #limone{position:sticky;top:calc(var(--h,140px) + 16px);max-height:calc(100dvh - var(--h,140px) - 32px);overflow:auto;margin-top:26px;padding:var(--g4) 18px;border-top:8px solid var(--c);background:var(--hover)}#limone:empty{display:none}#limone h3{margin:6px 0 10px;font-size:22px;line-height:1.25;overflow-wrap:anywhere}#limone .top{display:flex;align-items:center;gap:var(--g2);margin:0;font-weight:700;font-size:var(--f2)}
 .limdet p{margin:0 0 10px;overflow-wrap:anywhere}.limdet dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--g1) var(--g4);font-size:var(--f2)}.limdet dt{color:var(--dim);font-size:var(--f2)}.limdet dd{overflow-wrap:anywhere}.limin{border-bottom:1px solid var(--line);padding:10px 4px 14px 10px}
 @media(max-width:700px){#limtwo{display:block}#limone,.limpick .limarea{display:none}#limtools input{flex:1 1 100%}#limtools label{flex:1 1 40%;gap:6px}#limtools select{padding-inline:8px}.limdet dl{grid-template-columns:minmax(0,1fr);gap:0}.limdet dd{margin-bottom:6px}}
+/* Token use */
+#tokens-view{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s0:light-dark(#a9b0ba,#59616d);--e1:light-dark(#a9c9f5,#24446e);--e2:light-dark(#7bafee,#2d5f9f);--e3:light-dark(#4c8de0,#3f80d2);--e4:light-dark(#2560b4,#74adf5);--e5:light-dark(#123f80,#b3d3fb)}
+#tokens-view h2{margin:0}#tokens-view h3{margin:0;padding:0 0 4px;font-size:var(--f4);font-weight:800;border-bottom:4px solid light-dark(var(--k7),var(--k4))}#tokens-view section{margin-top:26px}#tokens-view .meta{margin:8px 0 0}
+.tf{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.tf select,.by select{min-height:var(--ctl)}.tf select{flex:1 1 130px;max-width:220px;min-width:0}.seg{display:flex;border:1px solid var(--idle);border-radius:var(--r2);overflow:hidden}.seg button{border:0;border-radius:0;background:none;color:inherit;padding:0 12px;font-size:var(--f2)}.seg button+button{border-left:1px solid var(--idle)}.seg button[aria-pressed=true],.quick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button:focus-visible{outline-offset:-4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips:empty{display:none}.chips button{font-size:var(--f2);padding:0 10px;text-align:left}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px}.nums div{border-top:8px solid light-dark(var(--k7),var(--k8));padding:6px 8px 6px 0;font-size:var(--f2);line-height:1.25;overflow-wrap:anywhere}.nums b{display:block;font-size:var(--fn);line-height:1.1;font-weight:800}.nums small{color:var(--dim);font-size:var(--f1);display:block}.nums .mute{border-color:var(--line)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--f2);margin:8px 0}.leg span{display:flex;align-items:center;gap:6px}.leg i,.tktab .sw{flex:none;display:inline-block;width:12px;height:12px;background:var(--c)}
+.by{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0 4px;font-weight:600}.by label{display:flex;gap:8px;align-items:center;white-space:nowrap}.quick{display:flex;flex-wrap:wrap;gap:6px}.quick button{font-size:var(--f2);padding:0 12px}
+.tkcols{position:relative;height:150px;margin:14px 0 26px 48px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--idle)}.tkline{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:var(--f1);color:var(--dim)}.tkline span{position:absolute;right:calc(100% + 6px);top:-9px}
+.tkcol{position:relative;flex:1;min-width:0;height:100%;display:flex;flex-direction:column-reverse;z-index:1;align-items:center}.tkcol:hover{background:color-mix(in srgb,var(--ink) 8%,#0000)}.tkcol i{width:100%;max-width:34px;background:var(--c);flex:none;background-clip:content-box;padding-top:2px;box-sizing:border-box}.tkcol u{position:absolute;top:calc(100% + 4px);font-size:var(--f1);color:var(--dim);text-decoration:none;white-space:nowrap}
+.tktab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tktab th{font-size:var(--f2);color:var(--dim);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--idle)}.tktab th:first-child,.tktab td:first-child{text-align:left;padding-left:0}.tktab th.g{text-align:left}.tktab td{text-align:right;padding:0 8px;border-bottom:1px solid var(--line);height:46px;white-space:nowrap}.tktab td:first-child{white-space:normal;width:34%;overflow-wrap:anywhere}.tktab td.g{width:32%}.tktab td b{font-weight:800}.tktab .b{display:flex;gap:2px;height:12px}.tktab .b i{background:var(--c);height:100%;min-width:2px}
+.tktab .tkopen{background:none;border:0;color:inherit;text-align:left;padding:4px 0;display:flex;gap:10px;align-items:center;width:100%;min-height:44px;line-height:1.25}.tktab .tkopen::before{content:"";flex:none;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}.tktab .tkopen[aria-expanded=true]::before{transform:rotate(45deg)}.tktab .tkopen:hover{text-decoration:underline}.tktab tr.tksub td{background:var(--hover);height:var(--ctl);font-size:var(--f2)}.tktab tr.tksub td:first-child{padding-left:28px}.tktab .sw{margin-right:8px}.tktab .only{padding:0 8px;font-size:var(--f2)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g6);align-items:start}.heat{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:10px;font-size:var(--f2)}.heat>*{padding:8px 4px;text-align:center}.heat .r{text-align:left;font-weight:600;padding-left:0}.heat button{border:0;border-radius:0;min-height:56px;color:light-dark(#121418,#fff);background:var(--c);line-height:1.2}.heat button small{display:block;font-weight:400;font-size:var(--f1)}.heat .z{color:var(--dim);background:var(--hover);display:grid;place-items:center}
+.tktip{padding:12px 6px 12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px}.tktip b{font-size:var(--f5);font-weight:800;line-height:1.1}.tktip strong{display:block}.tktip p{margin:2px 0 0;color:var(--dim);font-size:var(--f2)}
+#tkhint{position:fixed;z-index:20;pointer-events:none;background:#232a36;color:#f1f3f6;font-size:var(--f2);padding:8px 10px;border-radius:var(--r1);max-width:min(300px,calc(100vw - 16px));box-shadow:0 6px 18px #0009;white-space:pre-line}#tkhint:empty{display:none}
+@media(max-width:900px){.two{display:block}}
+@media(max-width:620px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums div:first-child{grid-column:1/-1}.seg{width:100%}.seg button{flex:1;padding:0 4px}.tf select{flex:1 1 40%;max-width:none}.tktab .x{display:none}.tktab td.g{width:26%}.tktab td:first-child{width:auto}.tktab td,.tktab th{padding-left:4px;padding-right:4px}.tktab tr.tksub td:first-child{padding-left:16px}.tktab .only{white-space:normal;line-height:1.1;padding:4px}.heat>*{padding:6px 2px}}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Claude Control Center"><canvas id="sign" aria-hidden="true"></canvas></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><button id="edit" class="text" type="button">Edit</button><button id="look" type="button" aria-label="Theme" title="Theme" disabled><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v1H1zM9 2h1v1H9zM0 3h1v5H0zM10 3h1v5h-1zM1 8h1v1H1zM9 8h1v1H9zM2 9h1v1H2zM8 9h1v1H8zM3 10h5v1H3zM6 1h2v1H6zM6 2h3v1H6zM6 3h4v5H6zM6 8h3v1H6zM6 9h2v1H6z"/></svg><span>Theme</span></button></div>
 <form id="add" hidden><input id="an" placeholder="Project name" aria-label="Project name" autocomplete="off"><input id="al" placeholder="Project link" aria-label="Project link" autocomplete="off"><button type="submit" class="quiet">Add project</button><p id="am" role="status">Open the project in Claude and copy its link. Projects with the plugin add themselves.</p></form></div><button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg></button><div id="tray" hidden></div></header>
@@ -353,6 +370,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <dl id="tally"></dl><div id="lanes"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="time-view" data-report="Development time" data-at="time" hidden><div id="timehead"><h2 id="timename" tabindex="-1"></h2><button id="earlier" class="quiet" type="button">Earlier</button><button id="later" class="quiet" type="button">Later</button><div role="group" aria-label="Days to show"></div></div>
 <p id="timesay" class="meta" role="status"></p><div id="whens"></div><table aria-labelledby="timename"><thead><tr><th scope="col">Project</th><th scope="col">Active</th><th scope="col">You</th><th scope="col">Claude</th></tr></thead><tbody></tbody><tfoot></tfoot></table><p id="timenote" class="meta"></p></main>
+<main id="tokens-view" data-report="Token use" data-at="tokens" hidden><h2 tabindex="-1">Token use</h2><div id="tokbody"></div><div id="tkhint" aria-hidden="true"></div></main>
 <main id="limits-view" data-report="Known limitations" data-at="limitations" hidden><div id="limhead"><h2 id="limname" tabindex="-1">Known limitations</h2></div>
 <p class="meta">What Control Center can't do, or gets wrong, and what you can do about it.</p>
 <div id="limtools"><input id="limfind" type="search" placeholder="Search limitations" aria-label="Search limitations"><label><span>Sort</span><select id="limsort" aria-label="Sort"><option value="severity">Most severe</option><option value="newest">Newest</option><option value="area">Area</option></select></label><label><span>Show</span><select id="limarea" aria-label="Show"><option value="">All areas</option></select></label></div>
@@ -911,7 +929,7 @@ let reviewed={};
 const KEEPS=[[3e3,"Less (3,000 characters)"],[6e3,"Normal (6,000 characters)"],[12e3,"More (12,000 characters)"]];let kept=6e3;const KEEPSAY="If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data.";
 // Kept in prefs/more. Nothing here changes until it has been read.
 const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck:"sweep"},vol:50,again:0,quiet:false,from:"22:00",to:"07:00",count:true,mute:[],party:true,stay:10};
-let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},runs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
+let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},runs:{},usage:{},tokens:undefined,theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
 const LATEST="0.37.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
@@ -1426,7 +1444,7 @@ const draw=()=>{
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
-  columns();titleCount();keepLog(every);drawDay();drawTime();if(held)fillLabel();
+  columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
 };
 
@@ -1850,7 +1868,7 @@ const watchUsage=()=>{
   watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{lostDays.add(today);gather()});
   // A page that slept missed what was saved after it stopped listening, so the days since then are read again.
   for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);db.doc("usage/"+d).get().then(s=>{lostDays.delete(d);useDays.set(d,s.exists?s.data():{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
-setInterval(()=>{watchUsage();drawUsage()},6e4);
+setInterval(()=>{watchUsage();drawUsage();if(tkOpen){if(tkToday!==new Date().toISOString().slice(0,10))loadTokens(TIMES[TK.time][1]).catch(()=>{});drawTokens()}},6e4);
 
 // ---- Dragging a card to another status
 const TARGETS=S.filter(([k])=>k!=="snoozed");
@@ -2104,6 +2122,150 @@ const drawDay=()=>{
   $("log").replaceChildren(...list.length?list.map(e=>tint(el("li",{},el("time",{dateTime:e.at,textContent:clock(e.at)}),el("b",{textContent:KINDS[e.kind]?.[0]||e.kind}),el("p",{className:"what"},el("a",{className:"go",href:linkTo({id:e.id,p:{id:e.p}}),target:"_blank",rel:"noopener",textContent:e.title})," ",toProject(e.p,e.pn)),el("p",{className:"say2",textContent:e.text||""})),KINDS[e.kind]?.[1]||"idle")):[el("li",{},el("p",{className:"what",textContent:back?"Nothing was saved for this day.":"Nothing has happened yet today."}))]);
 };
 $("prev").addEventListener("click",()=>{back++;drawDay()});$("next").addEventListener("click",()=>{back=Math.max(0,back-1);drawDay()});
+// ---- Token use. "tokens/<UTC date>" = {"<UTC hour>_<session>":{p:project, t:thread or "" for its main chat, n, c:[[model,effort,skill,plugin,connector,agent, input,write,read,output, read again after a break,read in a very long conversation, requests, saved to cache for five minutes only (left out if 0)]], side:[input,write,read,output] that no request names}}
+// "more":true says that the day goes on in "tokens/<date>-2" and so on. Written by the plugin, read only once this page is opened.
+// Dollars for a million tokens: new input, saved to cache for an hour, read from cache, output. From https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-31.
+const PRICES={"fable-5-2":[8,16,.2,40],"mythos-5-2":[8,16,.2,40],"fable-5-1":[10,20,.25,50],"mythos-5-1":[10,20,.25,50],"fable-5":[10,20,1,50],"mythos-5":[10,20,1,50],"opus-5-6":[4,8,.2,20],"opus-5-5":[4,8,.2,20],"opus-5":[5,10,.5,25],"opus-4-8":[5,10,.5,25],"opus-4-7":[5,10,.5,25],"opus-4-6":[5,10,.5,25],"opus-4-5":[5,10,.5,25],"opus-4-1":[15,30,1.5,75],"opus-4":[15,30,1.5,75],
+  "sonnet-5-6":[2,4,.1,10],"sonnet-5-5":[2,4,.1,10],"sonnet-5":[2,4,.2,10],"sonnet-4-6":[3,6,.3,15],"sonnet-4-5":[3,6,.3,15],"sonnet-4":[3,6,.3,15],"haiku-5-5":[.1,.2,.01,.5],"haiku-4-5":[1,2,.1,5]},LONG_PRICES={"haiku-5-5":[.5,1,.05,2.5]};// for requests over 100,000 tokens
+const priceOf=(m,size)=>{const k=m.replace(/^claude-|\[.*|-\d{8}$/g,"");return size>1e5&&LONG_PRICES[k]||PRICES[k]};
+const AN_HOUR=36e5,A_DAY=864e5,TYPES=["New input","Saved to cache","Re-read from cache","Output"],OTHER="Other requests",UNKNOWN="?";
+const tkDays=new Map(),tkItems=new Map(),tkAsked=new Set();let tkVer=0,tkToday="",tkOff=[],tkOpen=false,tkReady=false;
+const utcDay=n=>new Date(Date.now()-n*A_DAY).toISOString().slice(0,10);
+const takeDay=(path,v)=>{const day=path.slice(0,10);tkDays.set(path,v||{});tkItems.delete(day);tkVer++;if(v?.more===true)return(day===tkToday?followDay:readDay)(day+"-"+((+path.slice(11)||1)+1))};
+const readDay=async path=>{if(tkAsked.has(path))return;tkAsked.add(path);try{const s=await db.doc("tokens/"+path).get();await takeDay(path,s.exists&&s.data())}catch{tkAsked.delete(path)}finally{tkSoon()}};
+// Today's documents change while the page is open.
+const followDay=path=>new Promise(ok=>{if(tkAsked.has(path))return ok();tkAsked.add(path);setTimeout(ok,4e3);tkOff.push(db.doc("tokens/"+path).onSnapshot(s=>{ok(takeDay(path,s.exists&&s.data()));tkSoon()},()=>ok()))});
+// The others are read once. The rate of a limit needs 14 days, and a comparison the days before.
+const loadTokens=async days=>{
+  if(!db)return;const today=utcDay(0),was=tkToday;
+  if(was!==today){tkOff.forEach(f=>f?.());tkOff=[];tkToday=today;for(const x of[...tkAsked])if(was&&x.startsWith(was))tkAsked.delete(x);await Promise.all([followDay(today),was&&readDay(was)])}
+  const list=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>utcDay(a+i));
+  await Promise.all(list(1,days+1).map(readDay));tkReady=true;drawTokens();
+  for(const d of list(8,15))if(!useDays.has(d)){useDays.set(d,{});db.doc("usage/"+d).get().then(s=>{if(s.exists){useDays.set(d,s.data());gather();tkVer++;tkSoon()}}).catch(()=>useDays.delete(d))}
+  await Promise.all(list(days+1,Math.max(days*2,14)+1).map(readDay))};
+const strOf=v=>typeof v==="string"?v:"",numOf=v=>typeof v==="number"&&v>0?v:0;
+// One item for each token type of each entry, so that every sum is a sum of items.
+const itemsOf=day=>{
+  let out=tkItems.get(day);if(out)return out;out=[];tkItems.set(day,out);
+  for(const[path,d]of tkDays)if(path.startsWith(day))for(const[key,r]of Object.entries(d)){
+    const at=Date.parse(`${day}T${key.slice(0,2)}:30:00Z`);if(!r||typeof r!=="object"||!at||typeof r.p!=="string"||!Array.isArray(r.c))continue;
+    const chat=!strOf(r.t),who=chat?"chat:"+r.p:r.t,add=(model,rest,k,cold=0,long=0,price,short=0)=>k.forEach((tok,i)=>{if(tok=numOf(tok))out.push({at,who,project:r.p,kind:chat?"Main chats":"Threads",...rest,model,type:TYPES[i],tok,usd:price?(tok*price[i]-(i===1?Math.min(short,tok)*(price[1]-1.25*price[0]):0))/1e6:0,isPriceless:!price,cold:i===1?cold:0,coldUsd:i===1&&price?cold*price[1]/1e6:0,long:i===2?long:0,longUsd:i===2&&price?long*price[2]/1e6:0})});
+    for(const x of r.c){if(!Array.isArray(x)||!strOf(x[0]))continue;const k=x.slice(6,10).map(numOf),price=priceOf(x[0],(k[0]+k[1]+k[2])/(numOf(x[12])||Infinity));
+      add(modelName(x[0]),{effort:strOf(x[1])||UNKNOWN,skill:chat?UNKNOWN:strOf(x[2]),plugin:chat?UNKNOWN:strOf(x[3]),tool:chat?UNKNOWN:strOf(x[4]),agent:strOf(x[5])},k,numOf(x[10]),numOf(x[11]),price,numOf(x[13]))}
+    // Small jobs such as writing a title. Priced as the model that does them.
+    if(Array.isArray(r.side))add(OTHER,{effort:UNKNOWN,skill:OTHER,plugin:OTHER,tool:OTHER,agent:OTHER},r.side.slice(0,4),0,0,PRICES["haiku-5-5"])}
+  return out};
+const tokenUse=(from,to)=>{const out=[];for(let t=Date.parse(new Date(from).toISOString().slice(0,10));t<to;t+=A_DAY)for(const x of itemsOf(new Date(t).toISOString().slice(0,10)))if(x.at>=from&&x.at<to)out.push(x);return out};
+// How a limit rose, from its readings: one window for each reset, and a new one when the limit started again before its time, as it does when the plan changes.
+// A thread that sleeps repeats its old reading, so a fall counts only when the later readings stay low.
+const windowsOf=kind=>{
+  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind),reset=Date.parse(l?.resetsAt);return reset&&typeof l.used==="number"?[{ms:x.ms,used:l.used,reset,sid:x.sid}]:[]}),out=[];
+  for(const r of list){let w=out.findLast(w=>Math.abs(w.reset-r.reset)<6e5);if(!w)out.push(w={reset:r.reset,from:r.ms,list:[],isNew:!!out.length,isEarly:!!out.length&&r.ms<out.at(-1).reset-6e5&&r.reset>out.at(-1).reset});w.list.push(r)}
+  return out.flatMap(w=>{const parts=[],later=[];let l=w.list,high=0,start=w,from=0;for(let i=l.length,n=0;i--;)later[i]=n=Math.max(n,l[i].used);
+    for(let i=0;i<l.length;i++){if(high-later[i]>=3&&l.length-i>=3&&(l[i].sid!==l.at(-1).sid||l.at(-1).ms-l[i].ms>=18e5||new Set(l.slice(i).map(r=>r.sid)).size>1)){parts.push({...start,list:l.slice(from,i)});start={...w,from:l[i].ms,isNew:true,isEarly:true};from=i;high=0}high=Math.max(high,l[i].used)}
+    return[...parts,{...start,list:l.slice(from)}]})};
+const LENGTH={five_hour:5*AN_HOUR,seven_day:7*A_DAY};let tkRates={};
+const levelAt=(w,ms)=>w.list.reduce((n,r)=>r.ms<=ms?Math.max(n,r.used):n,0);
+// Dollars for 1%, for each stretch between two changes of plan. Use that Control Center can't see makes a point look cheaper than it is, so the high end of the stretches is taken.
+const ratesOf=()=>{
+  const key=tkVer+"|"+readings.length+"|"+(readings.at(-1)?.ms||0)+"|"+Math.floor(Date.now()/AN_HOUR);if(tkRates.key===key)return tkRates;
+  const now=Date.now(),wins=Object.fromEntries(Object.keys(LENGTH).map(k=>[k,windowsOf(k)])),starts=[0,...Object.values(wins).flat().filter(w=>w.isEarly).map(w=>w.from).sort((a,b)=>a-b).filter((t,i,a)=>!i||t-a[i-1]>18e5)],out={key,wins,starts};
+  const paid=new Map();for(const x of tokenUse(now-15*A_DAY,now+AN_HOUR)){const h=Math.floor(x.at/AN_HOUR);paid.set(h,(paid.get(h)||0)+x.usd)}
+  for(const kind in wins)out[kind]=starts.map((from,i)=>{const to=starts[i+1]||Infinity,find=min=>{const got=[];
+      for(const w of wins[kind]){if(w.from<from||w.from>=to||!w.list.length)continue;
+        const begin=w.isEarly?w.from:w.isNew||kind==="five_hour"?Math.max(w.from-LENGTH[kind],w.reset-LENGTH[kind]):w.from,end=Math.min(w.reset,to,now);// An hour in which a window ended also holds use of the next one, so only the hour under way may be cut short.
+        let a=Math.ceil(begin/AN_HOUR),low=levelAt(w,a*AN_HOUR),sum=0;
+        for(let h=a;(h+1)*AN_HOUR<=end||end===now&&h*AN_HOUR<now;h++){sum+=paid.get(h)||0;const top=levelAt(w,Math.min((h+1)*AN_HOUR,end));if(top-low>=min){if(sum)got.push(sum/(top-low));low=top;sum=0}}}
+      return got.sort((a,b)=>a-b)},l=find(10),g=l.length||kind!=="five_hour"?l:find(5);return g.length?g[Math.ceil(g.length*.9)-1]:0});
+  return tkRates=out};
+// The rate that counted at a time. Older use without a rate of its own takes the next one that is known.
+const perPercent=(kind,at=Date.now())=>{const r=ratesOf(),i=Math.max(0,r.starts.findLastIndex(t=>t<=at));return r[kind][i]||(i<r.starts.length-1?r[kind].slice(i).find(Boolean)||0:0)};
+const roseIn=(kind,from,to)=>ratesOf().wins[kind].reduce((n,w)=>w.list.length?n+Math.max(0,levelAt(w,to)-(w.from<from||!w.isNew&&kind!=="five_hour"?Math.max(levelAt(w,from),w.from<from?0:w.list[0].used):0)):n,0);
+
+const BY={who:"Thread or main chat",project:"Project",model:"Model",effort:"Effort",skill:"Skill",plugin:"Plugin",tool:"Connector",agent:"Subagent",type:"Token type",kind:"Threads or main chats"};
+const TIMES={five:["5 hours",1,"5 hours"],day:["Today",1,"day"],week:["7 days",7,"7 days"],month:["30 days",30,"30 days"]},UNITS={limit:"% of limit",tok:"Tokens",usd:"Dollars"},SPLITS=["model","effort","project","type","skill","kind"],EFFORT=["low","medium","high","xhigh","max"];
+const QUICK=[["Threads by model","who","model"],["Models by effort","model","effort"],["Skills by thread","skill","who"],["Projects by type","project","type"],["Subagents by model","agent","model"],["Connectors by project","tool","project"]];
+const TK={time:"week",unit:"limit",split:"model",a:"who",b:"model",f:{},open:new Set()};let tkPicked=false,tkSum="",tkBars=[];
+const KEEP_TK=()=>({time:TK.time,unit:TK.unit,split:TK.split,a:TK.a,b:TK.b,f:{...TK.f}});
+// The choices saved last, unless one was made here already.
+const takeChoices=()=>{const v=more.tokens;if(tkPicked||!v||typeof v!=="object")return;for(const[k,o]of[["time",TIMES],["unit",UNITS],["a",BY],["b",BY]])if(typeof v[k]==="string"&&Object.hasOwn(o,v[k])&&v[k]!=="kind")TK[k]=v[k];if(SPLITS.includes(v.split))TK.split=v.split;if(TK.a===TK.b)TK.b=TK.a==="model"?"effort":"model";
+  TK.f={};if(v.f&&typeof v.f==="object"&&!Array.isArray(v.f))for(const[k,x]of Object.entries(v.f))if(Object.hasOwn(BY,k)&&typeof x==="string")TK.f[k]=x};
+const tkChoose=f=>{takeChoices();tkPicked=true;f();if(TK.a===TK.b)TK.b=TK.a==="model"?"effort":"model";more={...more,tokens:KEEP_TK()};saveMore();$("tkhint").textContent="";drawTokens(true);if(TK.time==="month"||tkReady)loadTokens(TIMES[TK.time][1]).catch(()=>{})};
+const NONE={skill:"No skill",plugin:"No plugin",tool:"No connector",agent:"Main work"};
+const tkName=(k,v)=>{
+  if(v===UNKNOWN)return k==="effort"?"Not known":"Main chats, not known";if(!v)return NONE[k]||"Not known";
+  const project=id=>(projects||[]).find(p=>p.id===id)?.name||"Project "+id.slice(-4);
+  if(k==="project")return project(v);if(k==="who")return v.startsWith("chat:")?"Main chat of "+project(v.slice(5)):(projects||[]).flatMap(p=>p.threads).find(t=>t.id===v)?.title||"Thread "+v.slice(-4);
+  if(k==="effort"){const e=EFFORTS[v]||v;return e[0].toUpperCase()+e.slice(1)}return v};
+// A colour belongs to a name for as long as the page is open. The first seven get one, the rest are grey.
+const tkColours={},colourOf=(k,v)=>{if(k==="effort"&&EFFORT.includes(v))return`var(--e${EFFORT.indexOf(v)+1})`;if(!v&&NONE[k]&&k!=="agent"||v===UNKNOWN||v===OTHER)return"var(--s0)";if(k==="type")return`var(--s${TYPES.indexOf(v)+1})`;const m=tkColours[k]??=new Map();if(!m.has(v))m.set(v,m.size);const i=m.get(v);return i<7?`var(--s${i+1})`:"var(--s0)"};
+// From when to when, in columns. Rows are kept by the hour.
+const spanOf=()=>{const now=Date.now(),mid=n=>{const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return+d};
+  if(TK.time==="five"){const w=windowsOf("five_hour").findLast(w=>w.reset>now),from=w?Math.max(w.reset-5*AN_HOUR,w.isEarly?w.from:0):now-5*AN_HOUR,a=Math.floor(from/AN_HOUR)*AN_HOUR;return{from,start:a,to:now,was:a-5*AN_HOUR,kind:"five_hour",edges:Array.from({length:Math.max(5,Math.ceil((now-a)/AN_HOUR))+1},(_,i)=>a+i*AN_HOUR)}}
+  if(TK.time==="day"){const a=mid(0);return{from:a,to:now,was:mid(-1),until:mid(-1)+now-a,kind:"seven_day",edges:Array.from({length:25},(_,i)=>a+i*AN_HOUR)}}
+  const n=TIMES[TK.time][1];return{from:mid(1-n),to:now,was:mid(1-n)-(now-mid(1-n)),kind:"seven_day",edges:Array.from({length:n+1},(_,i)=>mid(1-n+i))}};
+const tkGroup=(l,k,val)=>{const m=new Map();for(const x of l){let g=m.get(x[k]);if(!g)m.set(x[k],g={v:x[k],l:[],n:0});g.l.push(x);g.n+=val(x)}return[...m.values()].sort((a,b)=>b.n-a.n)};
+const inTurn=(g,k)=>{const o=k==="effort"?EFFORT:k==="type"?["Re-read from cache","Saved to cache","Output","New input"]:null;return o?[...g].sort((a,b)=>(o.indexOf(a.v)+9)%9-(o.indexOf(b.v)+9)%9):g};
+let tkTimer=0,tkSig="";const tkSoon=()=>{clearTimeout(tkTimer);tkTimer=setTimeout(()=>drawTokens(),60)};
+const drawTokens=isAsked=>{
+  if(!tkOpen||$("tokens-view").hidden)return;const box=$("tokbody"),was=document.activeElement,now=Date.now();takeChoices();
+  const sig=JSON.stringify([tkVer,KEEP_TK(),[...TK.open],tkReady,readings.length,Math.floor(now/6e5),(projects||[]).map(p=>[p.id,p.name,...p.threads.map(t=>t.title)])]);if(!isAsked&&sig===tkSig)return;
+  // An open list would close when it is drawn again.
+  if(!isAsked&&was?.tagName==="SELECT"&&box.contains(was)){was.addEventListener("blur",tkSoon,{once:true});return}tkSig=sig;
+  const keep=box.contains(was)?was.dataset.k:"",y=scrollY;
+  const span=spanOf(),start=span.start??span.from,every=tokenUse(start,now+AN_HOUR),fits=x=>Object.entries(TK.f).every(([k,v])=>x[k]===v),list=every.filter(x=>fits(x));
+  const priceless=[...new Set(list.filter(x=>x.isPriceless).map(x=>x.model))];
+  // The share needs a rate for the use of now. Until there is one, dollars stand in for it.
+  const known=perPercent(span.kind)>0,unit=TK.unit==="limit"&&!known?"usd":TK.unit,share=(usd,at)=>usd/(perPercent(span.kind,at)||Infinity);
+  const val=unit==="tok"?x=>x.tok:unit==="usd"?x=>x.usd:x=>share(x.usd,x.at),sum=l=>l.reduce((n,x)=>n+val(x),0),extra=(l,k)=>l.reduce((n,x)=>n+(unit==="tok"?x[k]:unit==="usd"?x[k+"Usd"]:share(x[k+"Usd"],x.at)),0);
+  const by=(l,k)=>tkGroup(l,k,val),fmt=n=>unit==="limit"?(n>=9.95?Math.round(n):n>=.05||!n?+n.toFixed(1):"<0.1")+"%":unit==="usd"?"$"+(n<9.995?n.toFixed(2):Math.round(n).toLocaleString("en-US")):n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n<9.95e6?1:0)+"M":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n));
+  const limitName=span.kind==="five_hour"?"5-hour":"weekly",ofWhat=unit==="limit"?`of the ${limitName} limit`:unit==="tok"?"tokens":"at list price",k=(e,key)=>{e.dataset.k=key;return e},paint=(e,c)=>{e.style.setProperty("--c",c);return e};
+  for(const d of Object.keys(BY))for(const g of tkGroup(every,d,x=>x.usd))colourOf(d,g.v);
+  const tip=(e,t)=>{const on=()=>{const h=$("tkhint"),b=e.getBoundingClientRect();h.textContent=t;h.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-h.offsetWidth-8,b.left+b.width/2-h.offsetWidth/2))+"px";h.style.top=Math.max(8,b.top-h.offsetHeight-8)+"px"},off=()=>{$("tkhint").textContent=""};e.onpointerenter=e.onfocus=on;e.onpointerleave=e.onblur=off;e.ariaLabel=t.replace(/\n/g,", ");return e};
+  const seg=(name,o,at,set)=>{const s=el("div",{className:"seg",ariaLabel:name});s.setAttribute("role","group");for(const[v,t]of o)s.append(k(el("button",{type:"button",textContent:t,ariaPressed:String(v===at),onclick:()=>tkChoose(()=>set(v))}),name+v));return s};
+  const pickFrom=(label,o,at,set)=>{const s=k(el("select",{ariaLabel:label}),label);for(const[v,t]of o)s.append(el("option",{value:v,textContent:t}));s.value=at;s.onchange=()=>tkChoose(()=>set(s.value));return s};
+  const bar=(g,d,max)=>{const b=el("span",{className:"b",ariaHidden:"true"});for(const x of g){if(!x.n)continue;const i=paint(el("i"),colourOf(d,x.v));i.style.width=x.n/max*100+"%";b.append(i)}return b};
+  const legend=(d,g)=>{const box=el("div",{className:"leg"}),grey=g.filter(x=>colourOf(d,x.v)==="var(--s0)");for(const x of inTurn(g,d))if(!grey.includes(x))box.append(el("span",{},paint(el("i"),colourOf(d,x.v)),tkName(d,x.v)));if(grey.length)box.append(el("span",{},paint(el("i"),"var(--s0)"),grey.length>1?"Others":tkName(d,grey[0].v)));return box};
+  const section=(title,...x)=>el("section",{},el("h3",{textContent:title}),...x);
+  const filter=(d,all)=>{const g=tkGroup(every,d,x=>x.tok),o=inTurn(g,d).map(x=>[x.v,tkName(d,x.v)]),at=TK.f[d];if(at!==undefined&&!o.some(([v])=>v===at))o.push([at,tkName(d,at)]);return pickFrom(BY[d],[["\0",all],...o],at??"\0",v=>{if(v==="\0")delete TK.f[d];else TK.f[d]=v})};
+  const controls=el("div",{className:"tf"},seg("Time",Object.entries(TIMES).map(([v,t])=>[v,t[0]]),TK.time,v=>{TK.time=v}),seg("Show as",Object.entries(UNITS),TK.unit,v=>{TK.unit=v}),filter("project","All projects"),filter("who","All threads"),filter("model","All models"),filter("effort","All efforts"),filter("skill","All skills"));
+  const chips=el("div",{className:"chips"},...Object.entries(TK.f).map(([d,v])=>k(el("button",{type:"button",className:"quiet",textContent:`${BY[d]}: ${tkName(d,v)} \u00d7`,ariaLabel:`Remove ${BY[d]}: ${tkName(d,v)}`,onclick:()=>tkChoose(()=>{delete TK.f[d]})}),"chip"+d)));
+  const total=sum(list),out=[controls,chips],hasAny=[...tkDays.values()].some(d=>Object.keys(d).length);
+  // What it says on the shelf of Reports.
+  tkSum=list.length?`${fmt(total)} ${ofWhat}, ${TK.time==="five"?"last 5 hours":TIMES[TK.time][0].toLowerCase()}`:"";
+  if(!tkReady&&!list.length)out.push(el("p",{className:"none",textContent:"Reading your token use\u2026"}));
+  else if(!hasAny)out.splice(0,2,el("p",{className:"none",textContent:"Token use is recorded from now on. It shows here after the next turn of a thread."}));
+  else if(!list.length)out.push(el("p",{className:"none",textContent:"Nothing recorded for this choice. Remove a filter or pick a longer time."}));
+  else{
+    const before=sum(tokenUse(span.was,span.until||start).filter(x=>fits(x))),d=before?Math.round((total/before-1)*100):0,top=by(list,"who")[0],isAll=!Object.keys(TK.f).length,hidden=unit==="limit"&&isAll?fmt(Math.max(0,roseIn(span.kind,span.from,now)-total)):unit==="limit"?"All only":"Not known";
+    const fact=(b,t,s,c="")=>el("div",{className:c},el("b",{textContent:b}),t,el("small",{textContent:s}));
+    out.push(el("div",{className:"nums"},fact(fmt(total),ofWhat,before?d?`${Math.abs(d)}% ${d<0?"less":"more"} than the ${TIMES[TK.time][2]} before`:`The same as the ${TIMES[TK.time][2]} before`:"Nothing recorded before"),fact(fmt(top.n),tkName("who",top.v),"Biggest user"),fact(fmt(sum(list.filter(x=>x.kind==="Main chats"))),"Main chats","Of all projects shown"),fact(fmt(extra(list,"cold")),"Re-read after a break","Could be avoided"),fact(hidden,"Not tracked",unit==="limit"?isAll?"Such as chats outside projects":"Remove the filters to see it":"Shows with % of limit","mute")));
+    if(TK.unit==="limit"&&!known)out.push(el("p",{className:"meta",textContent:`Share of the ${limitName} limit: Not known yet. It is worked out from your own readings once the limit has risen by ${span.kind==="five_hour"?5:10} points while threads ran. Until then this shows dollars at list price.`}));
+    if(priceless.length)out.push(el("p",{className:"meta",textContent:`${priceless.length} ${priceless.length===1?"model has":"models have"} no known price (${priceless.join(", ")}), so ${priceless.length===1?"its":"their"} tokens count, but not ${priceless.length===1?"its":"their"} dollars or share of the limit.`}));
+    // Over time
+    const cols=span.edges.slice(0,-1).map((a,i)=>({a,l:[],b:span.edges[i+1]}));for(const x of list){const c=cols.findLast(c=>x.at>=c.a);if(c)c.l.push(x)}
+    const max=Math.max(...cols.map(c=>sum(c.l)),1e-9),p=10**Math.floor(Math.log10(max/2)),step=[1,2,2.5,5,10].map(x=>x*p).find(x=>max/x<=4)||max,cap=Math.ceil(max/step-1e-9)*step,chart=el("div",{className:"tkcols"}),many=cols.length>8;
+    for(let g=step;g<=cap*1.001;g+=step){const e=el("div",{className:"tkline",ariaHidden:"true"},el("span",{textContent:fmt(g)}));e.style.bottom=g/cap*100+"%";chart.append(e)}
+    cols.forEach((c,i)=>{const at=new Date(c.a),t=c.b-c.a>2*AN_HOUR?at.toLocaleDateString([],many?{month:"short",day:"numeric"}:innerWidth<620?{weekday:"short"}:{weekday:"short",day:"numeric"}):at.toLocaleTimeString([],{hour:"numeric"}),g=inTurn(by(c.l,TK.split),TK.split),b=k(el("div",{className:"tkcol",tabIndex:0}),"col"+i);b.setAttribute("role","img");for(const x of g){if(!x.n)continue;const e=paint(el("i"),colourOf(TK.split,x.v));e.style.height=x.n/cap*100+"%";b.append(e)}if(!many||i%(cols.length>25?7:4)===0)b.append(el("u",{textContent:t}));chart.append(tip(b,`${t}: ${fmt(sum(c.l))}`+[...g].sort((a,b)=>b.n-a.n).slice(0,6).map(x=>`\n${tkName(TK.split,x.v)} ${fmt(x.n)}`).join("")))});
+    tkBars=cols.map(c=>sum(c.l)/max);
+    out.push(section("Over time",el("div",{className:"by"},el("label",{},"Split by",pickFrom("Split by",SPLITS.map(d=>[d,BY[d]]),TK.split,v=>{TK.split=v}))),legend(TK.split,by(list,TK.split)),chart));
+    // Break it down
+    const{a,b}=TK,rows=by(list,a),big=rows[0].n||1,dims=Object.keys(BY).filter(d=>d!=="kind").map(d=>[d,BY[d]]),hours=l=>new Set(l.map(x=>x.who+x.at)).size,body=el("tbody"),cell=(t,c="")=>el("td",{className:c,textContent:t});
+    const head=el("tr",{},...[[BY[a]],["Split by "+BY[b].toLowerCase(),"g"],[unit==="tok"?"Tokens":unit==="usd"?"Dollars":limitName[0].toUpperCase()+limitName.slice(1)+" limit"],["Share","x"],["Active hours","x"],["Per hour","x"]].map(([t,c=""])=>el("th",{scope:"col",className:c,textContent:t})));
+    for(const r of rows){const isOpen=TK.open.has(r.v),h=hours(r.l),parts=by(r.l,b);
+      body.append(el("tr",{},el("td",{},k(el("button",{type:"button",className:"tkopen",ariaExpanded:String(isOpen),textContent:tkName(a,r.v),onclick:()=>{isOpen?TK.open.delete(r.v):TK.open.add(r.v);drawTokens(true)}}),"row"+r.v)),el("td",{className:"g"},bar(inTurn(parts,b),b,big)),el("td",{},el("b",{textContent:fmt(r.n)})),cell(Math.round(r.n/(total||1)*100)+"%","x"),cell(String(h),"x"),cell(fmt(r.n/h),"x")));
+      if(isOpen)for(const s of parts){const h=hours(s.l);body.append(el("tr",{className:"tksub"},el("td",{},paint(el("i",{className:"sw"}),colourOf(b,s.v)),tkName(b,s.v)),el("td",{className:"g"},k(el("button",{type:"button",className:"quiet only",textContent:"Show only this",ariaLabel:`Show only ${tkName(a,r.v)}, ${tkName(b,s.v)}`,onclick:()=>tkChoose(()=>{TK.f[a]=r.v;TK.f[b]=s.v;TK.open.clear();const n=["skill","type","effort","model"].find(d=>d!==a&&d!==b);TK.a=n;TK.b=n==="type"?"effort":"type"})}),"only"+r.v+s.v)),cell(fmt(s.n)),cell(Math.round(s.n/(r.n||1)*100)+"%","x"),cell(String(h),"x"),cell(fmt(s.n/h),"x")))}}
+    const by2=(x,y)=>{TK.a=x;TK.b=y;TK.open.clear()},isGuess=[a,b].some(d=>d==="skill"||d==="plugin");
+    out.push(section("Break it down",el("div",{className:"by"},el("label",{},"By",pickFrom("Break down by",dims,a,v=>by2(v,v===b?a:b))),el("label",{},"then by",pickFrom("Then by",dims.filter(([d])=>d!==a),b,v=>by2(a,v)))),el("div",{className:"quick"},...QUICK.map(([t,x,y])=>k(el("button",{type:"button",className:"quiet",textContent:t,ariaPressed:String(a===x&&b===y),onclick:()=>tkChoose(()=>by2(x,y))}),"quick"+t))),legend(b,by(list,b)),el("table",{className:"tktab"},el("thead",{},head),body),isGuess&&el("p",{className:"meta",textContent:"Skills and plugins count all work done after a skill was loaded, until the next one."})));
+    // Model and effort
+    const real=list.filter(x=>x.model!==OTHER),models=by(real,"model").map(x=>x.v),efforts=inTurn(by(real,"effort"),"effort").map(x=>x.v),part=(m,e)=>real.filter(x=>x.model===m&&x.effort===e),most=Math.max(...models.flatMap(m=>efforts.map(e=>sum(part(m,e)))),1e-9),grid=el("div",{className:"heat"},el("span"),...efforts.map(e=>el("span",{textContent:tkName("effort",e)})));grid.style.setProperty("--n",efforts.length);
+    for(const m of models){grid.append(el("span",{className:"r",textContent:m}));for(const e of efforts){const l=part(m,e),n=sum(l),t=new Set(l.map(x=>x.who)).size;if(!t){grid.append(el("span",{className:"z",textContent:"None"}));continue}
+      const q=n/most,c=k(el("button",{type:"button",onclick:()=>tkChoose(()=>{TK.f.model=m;TK.f.effort=e;TK.open.clear()})},fmt(n),el("small",{textContent:fmt(n/t)+" each"})),"cell"+m+e);paint(c,`light-dark(color-mix(in oklab,#1c5cab ${12+q*58}%,#fff),color-mix(in oklab,#3f87e6 ${14+q*46}%,#0e1116))`);grid.append(tip(c,`${m}, ${tkName("effort",e)} effort\n${fmt(n)} in ${t} ${t===1?"thread or chat":"threads or chats"}\nPress to show only this`))}}
+    const worst=d=>{const g=tkGroup(list,"who",x=>x[d])[0];return g?.n?tkName("who",g.v):""},say=(n,t,s)=>el("div",{className:"tktip"},el("b",{textContent:n}),el("div",{},el("strong",{textContent:t}),el("p",{textContent:s}))),mostIn=(d,t)=>worst(d)?`Most in: ${worst(d)}. ${t}`:"None in this time.";
+    out.push(el("div",{className:"two"},section("Model and effort",grid,el("p",{className:"meta",textContent:"\"Each\" is the average for one thread or main chat."})),section("Could be avoided",say(fmt(extra(list,"cold")),"Read again after a break",`After an hour's break, Claude reads the whole conversation again at full price. ${mostIn("cold","Reply within the hour, or start a new thread.")}`),say(fmt(extra(list,"long")),"Very long conversations",`Every request re-reads the conversation. This counts those over 200,000 tokens. ${mostIn("long","Start a new thread for the next part.")}`),say(hidden,"Not tracked","Use that Control Center can't see, such as chats outside projects."))))}
+  box.replaceChildren(...out);if(keep)[...box.querySelectorAll("[data-k]")].find(e=>e.dataset.k===keep)?.focus({preventScroll:true});if(scrollY!==y)scrollTo(0,y);shelf()};
+REPORTS.tokens={open:on=>{tkOpen=on;$("tkhint").textContent="";if(on){tkSig="";drawTokens();takeChoices();loadTokens(TIMES[TK.time][1]).catch(()=>{})}},fact:()=>tkSum,
+  draw:R=>{const n=Math.min(30,tkBars.length),w=88/(n||1);R(4,38,88,1,SCREEN.line);tkBars.slice(-n).forEach((v,i)=>{const h=v&&Math.max(1,v*30);R(4+i*w,38-h,Math.max(1,w-1),h,SCREEN.work)})}};
 // ---- Sparks: things to work on later, one document each in "sparks/<id>", from this page, a thread or a project's chat (0.16). They have a page of their own at #sparks.
 // Start copies a spark's text for its project's chat, which makes the thread. This code in the text lets the page know that thread again.
 // Each Start has its own code, so a spark that was put back does not find its old thread.
@@ -2996,7 +3158,7 @@ else{
   db.doc("prefs/more").onSnapshot(readMore=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved){missed=true;return}
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",report:typeof v.report==="string"?v.report:"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",report:typeof v.report==="string"?v.report:"",usage:{...v.usage},tokens:v.tokens,theme:{mode:"auto",accent:"",...v.theme},off:{...v.off}};moreRead=true;dress();$("look").disabled=false;
     $("bell").disabled=$("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;const e=$("keep");if(e&&document.activeElement!==e)e.value=kept},()=>{});
   db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};draw()},()=>{});
@@ -3005,7 +3167,7 @@ else{
   db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
   db.doc("sync/handed").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;handed=s.exists&&s.data()||{};handLost=false;draw()},()=>{handLost=true;draw()});
   for(const[path,take]of[["limit",v=>{limit=v}],["queue",v=>{inQueue=v}],["released",v=>{released=v;releasedRead=true}]])db.doc("sync/"+path).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;take(s.exists&&s.data()||{});draw()},()=>{});
-  watchUsage();
+  watchUsage();if(tkOpen)loadTokens(TIMES[TK.time][1]).catch(()=>{});
   const VER=$("ver").textContent.replace("Version ","");db.doc("sync/page").get().then(s=>{if(s.metadata?.fromCache||s.exists&&s.data().version===VER)return;return db.doc("sync/page").set({version:VER})}).catch(()=>{});
   const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;if(seen?.build){seen={...seen,working:[...seen.working||[],...seen.build]};delete seen.build}if(seen?.handoff){seen={...seen,working:[...seen.working||[],...seen.handoff]};delete seen.handoff}/* a status in 2.12 to 2.17 */seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
   readSeen();
