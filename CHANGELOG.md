@@ -21,6 +21,7 @@ Testing
 - **Start testing** on a testing card opens the test copy inside the page, with one check at a time beside it.
 - **Pick up** keeps the checks over the header while you move between pages.
 - The card keeps its link to the test copy once the version is live.
+- The card also names its thread, and Search finds it by that name or by the version.
 - Each answer adds to a picture on the card, the last one sets off one of five finishes, and a rocket leaves when a version goes live. Options > Celebrations has a switch for each part.
 
 Sparks
