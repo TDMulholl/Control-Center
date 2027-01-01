@@ -266,7 +266,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Press the dots for a menu that does the same, and to reset the layout.
   - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
   - Until you move one, the project you used last comes first. After that, new projects come last.
-- **Put sparks in your own order** by dragging the six dots on a card, or its robot with a mouse. The order is saved for all your devices and uses no tokens.
+- **Put sparks in your own order** by dragging the six dots on a card. A mouse can drag the whole card, and by touch you hold a card still for a moment first. The order is saved for all your devices and uses no tokens.
   - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
   - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
   - Drag a frame of alike sparks by its own dots to move it whole. A spark you drag out of its frame leaves the group, and Undo brings it back into the group.
@@ -274,6 +274,10 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Back to priority order**, in a spark's details, drops a project's own order.
   - The Sparks section on the main page sorts by priority over all projects, and keeps your order among the sparks of one project.
   - Dragging works within a project. To move a spark to another one, use **Edit**.
+- **Drag a spark to the trash** to delete it. Hold a spark and a trash can comes up at the bottom of the window. Drop the spark in, and press **Undo** in the message within 10 seconds to bring it back. This uses no tokens.
+  - Letting go anywhere else, or pressing Escape, deletes nothing. A swipe that starts on a card still scrolls.
+  - A frame of alike sparks, held by its own dots, is deleted whole. The trash can says how many sparks that is.
+  - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box. Sparks in the section on the main page can't be dragged.
 - **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
