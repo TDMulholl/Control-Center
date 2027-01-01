@@ -98,15 +98,27 @@ Put the threads of any status in your own order. It is saved for all your device
 
 **Threads** and **Sparks** are two tabs in the header, and they stay there while you scroll. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
 
-The status numbers, the usage limits and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
+The status numbers, the usage limits, Next and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
 - **The numbers** lead to their section. Their colours are the floor that the robots run along when a thread changes status.
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
+- **[Next](#next)** names the thread that needs you most. Unlike the numbers and the limits, it scrolls away with the page.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
 - **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
 - **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
 - **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
+
+### Next
+
+The line under the usage limits names one thread and what it wants from you. On a phone, which has no line of limits, it is under the numbers. It uses no tokens.
+
+- **Next**, or a press anywhere on the line, opens that thread in Claude. The line then holds the one after it. For a version to test it goes to the checklist on the page instead.
+- **Skip** passes over a thread. One that you opened or skipped comes round again after the others, or as soon as something new happens in it. The page forgets this when you open it again.
+- The order is that of "While you wait", under [When a usage limit is reached](#when-a-usage-limit-is-reached): urgent first, then the quickest for you. Sparks, snoozed threads and threads that wait for release are left out. Search, the project filter and "Powered on only" don't change it.
+- Its button has the colour of the thread's status. While a usage limit is reached, "While you wait" takes its place.
+
+Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
 ### Only the threads that are powered on
 

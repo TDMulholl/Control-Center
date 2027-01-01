@@ -834,11 +834,11 @@ The low header for an unfolded phone goes by a touch screen held sideways that i
 - **Who can fix it:** Control Center
 - **Area:** Phone
 
-### "While you wait" can put a hard question before an easy one
+### "While you wait" and Next can put a hard question before an easy one
 
-What is quick is judged from the kind of question and the length of the reply. Its message that Claude is back comes only while the page is open.
+What is quick is judged from the kind of question and the length of the reply. Next forgets what you skipped when the page is opened again. The message that Claude is back comes only while the page is open.
 
-- **What you can do:** Press "Next one", or "Show all" to pick another.
+- **What you can do:** Press Skip, or in "While you wait" press "Next one" or "Show all" to pick another.
 - **Possible fix:** None planned: a better guess would use tokens.
 - **Who can fix it:** Control Center
 - **Area:** Usage limits
