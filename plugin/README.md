@@ -239,7 +239,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
-- **The spark you add last** opens under its box on the Sparks page, in a speech bubble of its robot. It saves as you type, and closes with **Done**, Escape, Start, Hand off, Delete, the next spark you add, or when you leave the Sparks page. The cursor stays in the box, so you can add several in a row. Sparks from a thread or a main chat don't open by themselves.
+- **The spark you add last** opens under its box on the Sparks page, in a speech bubble of its robot. In a wide window it lies over the sparks below it, so nothing moves; on a phone it pushes them down. It saves as you type, and closes with **Done**, Escape, Start, Hand off, Delete, the next spark you add, or when you leave the Sparks page. The cursor stays in the box, so you can add several in a row. Sparks from a thread or a main chat don't open by themselves.
 - **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble or under Edit and it stays yours; press your own pick again for none. The guess:
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that

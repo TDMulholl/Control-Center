@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.29. 89 in all: 0 critical, 4 high, 24 medium, 61 low.
+Checked for version 2.29. 90 in all: 0 critical, 4 high, 24 medium, 62 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -461,6 +461,14 @@ A page with room for one column shows every project at its whole width, and its 
 
 - **What you can do:** Set widths on a computer.
 - **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### An open new spark covers the sparks under it
+
+In a window wider than a phone, the speech bubble of the spark you just added lies over the first sparks of its project, and over the project below if the list is short. Moving with the Tab key can reach a spark that is covered.
+
+- **What you can do:** Press Done, or Escape in the bubble or its add box.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
 ### The getaway truck ignores a device's "less motion" setting
