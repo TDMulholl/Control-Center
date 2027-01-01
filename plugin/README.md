@@ -90,7 +90,7 @@ The status numbers, the usage limits and the search line are one block under the
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
 - **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
-- **Reports and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
+- **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
 
 ### Only the threads that are powered on
 
@@ -114,7 +114,7 @@ The numbers and the line of limits stay under the header while you scroll. Click
 
 The Sparks page has the same line of limits, and its controls stay in view under it: search, filters, **Select several** and the project buttons, which are then one row that scrolls sideways. When you search or filter from further down, the page goes to the first result. The controls scroll away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
 
-On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
+On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
@@ -132,6 +132,16 @@ On a phone, the search line has the search box and four buttons without words. I
 "Known limitations", in Reports and in the footer, lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
 
 "Originality Report", in Reports, shows whose idea each change in Control Center was, yours or Claude's, by version, with the reason and your own correction where you disagree. It also shows how many of Claude's suggestions you turned down. A thread that works on Control Center saves the entries to your page's private data. Without any, as after a normal install, the report isn't listed. Opening it and correcting it use no tokens.
+
+### The guide
+
+"Guide", left of Options, explains how to use the page: 32 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
+
+- **Show me** goes to the real button, puts a ring around it and keeps the steps beside it. You can use the page meanwhile. Escape, or "Back to guide", returns to the topic you were reading.
+- It never opens a closed section for you. It points at the section, then at the button once you open it. If nothing on your page has the button at the moment, it says so.
+- **New** marks topics that came with the version you have.
+
+Opening it uses no tokens and saves nothing. It can only point at what is on your page now, it describes the version in the page's footer, and it is in English only. Its button names are checked before each release, but an explanation can still be wrong.
 
 ### Options
 

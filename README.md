@@ -26,6 +26,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 - Sparks: a button that finds the ones that look done or already have a thread, and offers to delete them.
 - Main page: its buttons in one strip that always fits on one line.
+- A how-to guide beside Options that explains each part in a few steps and points at the real button.
 
 _Checked for version 2.33._
 
@@ -64,6 +65,7 @@ _Checked for version 2.33._
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
+- Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
 - Has an animation library, opened from the footer: view every robot animation and alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
 - On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
@@ -129,7 +131,7 @@ claude plugin validate plugin
 claude plugin test plugin
 ```
 
-GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, a summary in this README that was not looked through for the new version, and private details in a file. GitHub also installs the plugin from the repository's files.
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, a summary in this README that was not looked through for the new version, a button, status or report that the how-to guide has wrong or leaves out, and private details in a file. GitHub also installs the plugin from the repository's files.
 
 To raise the version everywhere, with the page's version first and the plugin's second:
 
@@ -141,8 +143,8 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 
 Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
-- **At each release** (9 jobs, about 38,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the upkeep list itself, and a look at the live page.
-- **When something changes** (8 jobs, about 32,000 tokens): what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
+- **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
+- **When something changes** (9 jobs, about 33,000 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
 - **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
