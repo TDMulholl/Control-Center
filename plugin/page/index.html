@@ -82,7 +82,7 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));font-weight:600}n
 .mini{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mini>span{position:relative;display:flex;align-items:center;gap:var(--g2);padding:0 14px;white-space:nowrap}.mini>span:first-child,.gauge:first-child{padding-left:32px}.mini>span+span,.gauge+.gauge{border-left:2px solid var(--k2)}.mini>span>*{flex:none}.mini b{font-size:var(--f3);font-weight:800}.mini .bar{flex:1;height:10px;margin:0}.mini strong{font-weight:700}.mini .n{display:none}
 .mini .nearly:not(.runsdry) b,.runsdry strong{color:#ff8a8a}.mini .runsdry .to{background:repeating-linear-gradient(90deg,var(--fail) 0 4px,#0000 4px 8px);opacity:1}
 /* Narrow: the bar is the lower edge of its limit, and the answer is short. */
-@container limits (max-width:820px){.mini .bar{position:absolute;inset:auto 0 0;height:4px}.mini strong{margin-left:auto}}@container limits (max-width:700px){.mini>span{gap:6px;padding:0 8px}.mini .l{display:none}.mini .n{display:inline}#room{padding:0 10px}}@container limits (max-width:620px){#room>span{display:none}}
+@container limits (max-width:820px){.mini .bar{position:absolute;inset:auto 0 0;height:4px}.mini strong{margin-left:auto}}@container limits (max-width:700px){.mini>span{gap:6px;padding:0 8px}.mini .l{display:none}.mini .n{display:inline}#room{padding:0 10px}}@container limits (max-width:620px){#room>span{display:none}#totokens{contain:inline-size;padding:8px 0;text-align:center}}
 /* Only the threads that are powered on, and the line that says what this hides. */
 #onlysay{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);margin:0 0 var(--g4);padding:6px 6px 6px 12px;border-left:8px solid #a6e22e;background:var(--hover);font-size:var(--f2)}#onlysay[hidden]{display:none}#onlysay span{flex:1 1 220px}
 /* Waiting for release: what is being built, and the button that builds the rest. */
@@ -2672,9 +2672,9 @@ const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().f
 const titled=words=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim();return{title:line.length>100?line.slice(0,99)+"…":line,text}};
 const add=(project,words,shows=true)=>{const now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);unpin();if(shows&&!picking)pinned=id;
   return put(id,{...titled(words),kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
-// From the main page, in a box of its own. Closing it keeps what was typed. It offers the project that the threads are filtered by, or that the last one went to.
+// From the main page, in a box of its own. Closing it keeps what was typed and its project. Else it offers the project that the threads are filtered by, or that the last one went to.
 {const d=$("jotter"),t=$("jott"),p=$("jotp");shutOutside(d);$("jotc").addEventListener("click",()=>d.close());
-$("jot").addEventListener("click",()=>{const list=ids(),last=sparks().filter(s=>s.from.where==="page").sort((a,b)=>b.order-a.order)[0]?.project;p.replaceChildren(...list.map(id=>el("option",{value:id,textContent:nameFor(id)})));p.value=[$("p").value,last,list[0]].find(id=>list.includes(id))||"";d.showModal();t.focus()});
+$("jot").addEventListener("click",()=>{const was=p.value,list=ids(),last=sparks().filter(s=>s.from.where==="page").sort((a,b)=>b.order-a.order)[0]?.project;p.replaceChildren(...list.map(id=>el("option",{value:id,textContent:nameFor(id)})));p.value=[t.value.trim()?was:"",$("p").value,last,list[0]].find(id=>list.includes(id))||"";d.showModal();t.focus()});
 t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("jots").click()}});
 d.firstElementChild.addEventListener("submit",async e=>{e.preventDefault();const text=t.value,to=p.value;if(!text.trim()||!to)return t.focus();t.value="";d.close();$("jot").focus({preventScroll:true});
   const before=new Set(sparks().map(s=>s.id)),saving=add(to,text,false),made=sparks().find(s=>!before.has(s.id));if(await saving&&made)say(`Added "${made.title}" to ${nameFor(to)}.`,()=>put(made.id,null))})}
