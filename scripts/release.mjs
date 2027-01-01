@@ -152,26 +152,6 @@ function installMistakes(read) {
   })
 }
 
-const UPKEEP = 'UPKEEP.md'
-/** Upkeep that nobody went through for this version of the page, or that the README sums up wrongly. */
-function upkeepMistakes(root) {
-  if (!existsSync(join(root, UPKEEP))) return [`${UPKEEP}: is missing`]
-  const read = reader(root)
-  const text = read(UPKEEP)
-  const page = PLACES.find(p => p.kind === 'page' && p.file === PAGE).pattern.exec(read(PAGE))?.[2]
-  const problems = []
-  const checked = /^_Checked for version ([\d.]+)\._$/m.exec(text)?.[1]
-  if (!checked) problems.push(`${UPKEEP}: should say "_Checked for version ${page}._"`)
-  else if (checked !== page) problems.push(`${UPKEEP}: checked for ${checked}, expected ${page}. Go through its jobs, then change it`)
-
-  const groups = text.split(/^## /m).slice(1).map(part => [part.split('\n')[0], part.match(/^\| \*\*/gm)?.length ?? 0]).filter(([, jobs]) => jobs)
-  if (!groups.length) problems.push(`${UPKEEP}: lists no jobs`)
-  const summary = /^## Upkeep\n([^]*?)(?=^## |$(?![^]))/m.exec(read('README.md'))?.[1]
-  if (!summary) return [...problems, 'README.md: has no "## Upkeep" section']
-  const wanted = groups.map(([title, jobs]) => `**${title}** (${jobs})`).filter(words => !summary.includes(words))
-  return [...problems, ...wanted.map(words => `README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)]
-}
-
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
   const problems = []
@@ -210,6 +190,26 @@ function mistakes(read) {
   problems.push(...installMistakes(read))
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
   return problems
+}
+
+const UPKEEP = 'UPKEEP.md'
+/** Upkeep that nobody went through for this version of the page, or that the README sums up wrongly. */
+function upkeepMistakes(root) {
+  if (!existsSync(join(root, UPKEEP))) return [`${UPKEEP}: is missing`]
+  const read = reader(root)
+  const text = read(UPKEEP)
+  const page = PLACES.find(p => p.kind === 'page' && p.file === PAGE).pattern.exec(read(PAGE))?.[2]
+  const problems = []
+  const checked = /^_Checked for version ([\d.]+)\._$/m.exec(text)?.[1]
+  if (!checked) problems.push(`${UPKEEP}: should say "_Checked for version ${page}._"`)
+  else if (checked !== page) problems.push(`${UPKEEP}: checked for ${checked}, expected ${page}. Go through its jobs, then change it`)
+
+  const groups = text.split(/^## /m).slice(1).map(part => [part.split('\n')[0], part.match(/^\| \*\*/gm)?.length ?? 0]).filter(([, jobs]) => jobs)
+  if (!groups.length) problems.push(`${UPKEEP}: lists no jobs`)
+  const summary = /^## Upkeep\n([^]*?)(?=^## |$(?![^]))/m.exec(read('README.md'))?.[1]
+  if (!summary) return [...problems, 'README.md: has no "## Upkeep" section']
+  const wanted = groups.map(([title, jobs]) => `**${title}** (${jobs})`).filter(words => !summary.includes(words))
+  return [...problems, ...wanted.map(words => `README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)]
 }
 
 function isNewer(a, b) {
