@@ -3,7 +3,7 @@ import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.38.0'
+const VERSION = '0.40.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -198,6 +198,13 @@ function usageStop(card: Rec): Rec {
 export const pausedUntil = (rows: Rec[], now: number): number =>
   Math.max(0, ...rows.map(r => obj(r.error)).filter(e => e.goesOn === true).map(e => Date.parse(str(e.resetsAt))).filter(at => at > now))
 
+// The code that ends a message. Claude often leaves out the word "Spark", so a code that stands alone after a sentence
+// counts too, if it has a digit or "Code:" before it: the code is kept for good, so a word such as "merged" must not pass.
+function sparkCode(body: string): string {
+  const code = /\bSpark ([0-9a-z]{6})\W*$/.exec(body) ?? /(?:\b[Cc]ode:\W*|(?:^|[.!?)\n])\W*(?=[a-z]*\d))([0-9a-z]{6})\W*$/.exec(body.slice(-60))
+  return code ? `Spark ${code[1]}` : ''
+}
+
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
 // "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
@@ -227,8 +234,8 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       out.event ??= { at, text: '' }
     } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
       out.reply ??= { at, text: ends(body, keep) }
-      const code = began ? null : /\bSpark [0-9a-z]{6}(?=\W*$)/.exec(body)
-      if (code) out.spark = code[0]
+      const code = began ? '' : sparkCode(body)
+      if (code) out.spark = code
       const file = FILE.exec(body)
       if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
     }
@@ -828,7 +835,7 @@ async function listThreads($: EngineInterface): Promise<{ threads: Rec[]; sessio
     for (const row of Array.isArray(data.sessions) ? data.sessions.map(obj) : []) {
       sessions.set(str(row.thread_id), str(row.session_id).replace(/^cse_/, 'session_'))
       if (row.status === 'archived') archived.add(str(row.thread_id))
-      threads.push({ id: str(row.thread_id), title: str(row.title) || 'Untitled', state: str(row.state), resolved: row.resolved === true, lastActivity: str(row.last_activity_at), resolvedAt: str(row.resolved_at) })
+      threads.push({ id: str(row.thread_id), title: str(row.title) || 'Untitled', state: str(row.state), resolved: row.resolved === true, lastActivity: str(row.last_activity_at), resolvedAt: str(row.resolved_at), createdAt: str(row.created_at) })
     }
     cursor = str(data.next_cursor)
     if (!cursor) break
