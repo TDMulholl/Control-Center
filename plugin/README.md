@@ -175,7 +175,14 @@ A question often comes at the end of a reply. Of a reply over 6,000 characters t
 - A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, because a project's data can't be larger than 256 KB.
 - Threads on a plugin older than 0.33.0 keep only the first 3,000 characters.
 
-Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts. A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
+Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts.
+
+Every message in the corner has an X that closes it at once. The X never cancels or discards anything:
+
+- A handoff goes on after its 8 seconds, and a closed thread stays closed. To a question, such as "Hand off anyway", it means no.
+- A message about something that could not be saved comes back after 5 minutes, until you press Try again or Discard.
+
+A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
 
 ### What a card shows
 
