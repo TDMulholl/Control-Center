@@ -105,6 +105,8 @@ On a phone, the menu at the top right holds search, sync, alerts, Reports and th
 
 "Known limitations", in Reports and in the footer, lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
 
+"Originality Report", in Reports, shows whose idea each change in Control Center was, yours or Claude's, by version, with the reason and your own correction where you disagree. It also shows how many of Claude's suggestions you turned down. A thread that works on Control Center saves the entries to your page's private data. Without any, as after a normal install, the report isn't listed. Opening it and correcting it use no tokens.
+
 ### Long replies
 
 A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Alerts, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.

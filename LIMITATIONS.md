@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.29. 91 in all: 0 critical, 4 high, 24 medium, 63 low.
+Checked for version 2.29. 92 in all: 0 critical, 4 high, 24 medium, 64 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -699,6 +699,14 @@ Time in a project's main chat, in chats outside projects and in background comma
 It is worked out from when you write in threads. Reading or testing for more than 10 minutes before the next message counts as 2 minutes. Days before threads ran a plugin that times turns are estimated from usage readings, without your own time.
 
 - **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### The Originality Report can miss changes
+
+A thread has to save whose idea each change was, and it judges that by the words in the conversation. So a version can lack entries, or credit the wrong one.
+
+- **What you can do:** Open a change in the report and pick whose idea it was. For a missing one, tell a thread in the Control Center project.
+- **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ## Without tokens, at a usage limit
