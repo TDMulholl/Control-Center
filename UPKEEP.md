@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.32._
+_Checked for version 2.33._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -50,7 +50,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | Job | How | Caught | Last done | Tokens |
 | --- | --- | --- | --- | --- |
 | **Model prices** | Compare `PRICES` and `LONG_PRICES` in the page, and the prices in the plugin README, with [Claude's prices](https://platform.claude.com/docs/en/about-claude/pricing). A model without a price shows tokens but no dollars | By eye | 2027-01-01 | 23,000, measured |
-| **Models and efforts** | Compare the choices for sparks and threads, in the page and in `register.ts`, with what Claude offers | By eye | Not recorded | 5,000 |
+| **Models and efforts** | Compare the choices for sparks and threads, in the page (`FABLE`, `MODELS`, `NEWEST`) and in `register.ts` (`FABLE`, `MODELS`), with what Claude offers. A new Fable or an older version has to be added by hand | By eye | 2027-01-01 | 5,000 |
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |

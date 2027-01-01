@@ -44,6 +44,19 @@ test('takes only known models and efforts, and nothing for another thread or fro
   await setRun($, { [OWN]: { at, model: 'haiku' } }, '')
   expect(set()).toEqual([])
 })
+test('takes an older version by its id, and Fable only when its owner ticked the box for it', async () => {
+  const older = world()
+  await setRun(older.$, { [OWN]: { at, model: 'claude-opus-5-5' } }, OWN)
+  expect(older.set()).toEqual([['switch_model', { model: 'claude-opus-5-5' }]])
+  for (const sure of [undefined, false, 'yes', 1]) {
+    const { $, set } = world()
+    await setRun($, { [OWN]: { at, model: 'claude-fable-5-2', sure } }, OWN)
+    expect(set()).toEqual([])
+  }
+  const sure = world()
+  await setRun(sure.$, { [OWN]: { at, model: 'claude-fable-5-2', sure: true } }, OWN)
+  expect(sure.set()).toEqual([['switch_model', { model: 'claude-fable-5-2' }]])
+})
 test('says what Claude refused, still does the rest, and does not try again', async () => {
   const { $, set, answer } = world({ refuses: 'set_effort_level' })
   expect(await setRun($, { [OWN]: { at, model: 'sonnet', effort: 'low' } }, OWN)).toBe(true)

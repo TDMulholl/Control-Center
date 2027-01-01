@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.32 (plugin 0.40.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.33 (plugin 0.41.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -24,10 +24,10 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **Being worked on.** These are built and wait for a coming release, so they are not in this version:
 
-- Sparks and threads: Fable as a level of its own that always asks first, and suggestions that know what a project usually runs on.
+- Sparks: a button that finds the ones that look done or already have a thread, and offers to delete them.
 - Main page: its buttons in one strip that always fits on one line.
 
-_Checked for version 2.32._
+_Checked for version 2.33._
 
 ## What it does to your token use
 
@@ -39,8 +39,9 @@ _Checked for version 2.32._
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
 | Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
 | Start a spark after the main chat was quiet for over an hour | The same, but the first read is at a higher price: around 30% of a thread |
-| Have Claude write the test checklist of a new version | Roughly 3,000 to 5,000 tokens, once for each version. Testing with it adds nothing |
+| Have Claude write the test checklist of a new version | About 1,000 tokens for six changes, once for each version. Testing with it adds nothing |
 | Give a small job the Light level | Saves: that thread's tokens cost half |
+| Give a hard job the Deep or Fable level | Raises it. The page asks first, and says how much more the model costs per token |
 
 **The ordinary day** is 5 threads of 5 million tokens each, nearly all of them cheap re-reads, on Opus 5.6. Two start from sparks, with a main chat of 100,000 tokens. If both start after a quiet hour, the day costs about 13% more. If one of the 5 threads runs on Sonnet 5.6 instead, it costs about 10% less.
 
@@ -48,13 +49,13 @@ _Checked for version 2.32._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.32._
+_Checked for version 2.33._
 
 ## What it does
 
 - Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Waiting on testing, Analysis, Idle and Resolved, in that order, mostly by how much they need you, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
-- Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard or Deep), suggested from its words for no tokens and yours to change. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
+- Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard, Deep or Fable), suggested from its words for no tokens and yours to change. Anything above Standard asks first, and Fable runs only once you tick a box for it. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
 - In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself, unless you turn that off. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)

@@ -2,6 +2,29 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.33
+
+Threads
+
+- A spark with the word "analyze" puts its thread under Analysis once Claude answers, unless Claude needs you or made something. Before, only the thread's title and your last message counted.
+- The Analysis section opens by itself when a thread arrives there. This is on for everyone after the update. If you had switched it off, switch it off once more under Options > Threads.
+- "Waiting for build" and "Waiting for release" are also seen inside the first paragraph of a reply, and when a later answer says that the work still waits for release.
+- A thread that Claude calls blocked goes to Ready for review when its reply opens with "ready for review" and asks nothing.
+- Press the model on a thread's card for a list of efforts and models, also older versions of Opus and Sonnet. It says which is newer and whether it costs less.
+
+Sparks
+
+- Fable is a fifth level, for the hardest work. You tick a box each time before it runs, and it is never picked for you, only suggested.
+- The level list looks like the priority list, and shows the model and effort of each level. The popup before a higher level compares it with Standard, with the price per token.
+- Suggestions go by what most threads of the project run on, and by clearer signs of hard work, such as something that still fails after a try.
+- "Usual" is now "Project setting": the model and effort you set for new threads in Claude. Options says what most threads run on now.
+- A new spark shows its level under its priority, no longer behind "...". Project is last there.
+- "On hold" is a priority below Low, for sparks to keep but not do now. They come last, and "While you wait" leaves them out.
+
+These changes use no tokens.
+
+Plugin 0.41.0 ships this page. It is needed to put a running thread on Fable or an older version.
+
 ## 2.32
 
 Threads
