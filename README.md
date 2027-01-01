@@ -8,7 +8,7 @@ Current version: 2.30 (plugin 0.38.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 
 ## What it does
 
-- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Idle and Resolved, in that order, mostly by how much they need you, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
+- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Analysis, Idle and Resolved, in that order, mostly by how much they need you, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
 - Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard or Deep), suggested from its words for no tokens and yours to change. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
 - In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
@@ -26,6 +26,7 @@ Current version: 2.30 (plugin 0.38.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
 - Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
+- Keeps lists and analyses apart from finished work: when you asked a thread to assess something, its answer is under [Analysis](plugin/README.md#analysis).
 - Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live: [how it works](plugin/README.md#waiting-for-release).
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
