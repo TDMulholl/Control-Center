@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.40.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.41.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -249,7 +249,7 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 For answers that lead to more work, such as a list of suggestions or a data analysis, so they don't hide between features you have to test. A thread is here when its newest reply answers you and one of these is true:
 
 - A line of the reply starts with "Analysis to go through", "Findings to go through", "List to go through" or "Ready to go through". You can tell your threads to write it, for example in the project's instructions.
-- What you asked has the word "analyze" or "analyse" in it, anywhere in the spark the thread came from, in your last message or in the title, or asks for "an analysis". Any answer counts then, also a short one.
+- What you asked has the word "analyze" or "analyse" in it, anywhere in the spark the thread came from, in your last message or in the title, or asks for "an analysis". Any answer counts then, also a short one. A spark that begins with what to make, such as "Add a chart to analyze usage", doesn't count.
 - The spark, the title or your last message starts with a word that asks for an assessment, such as assess, investigate, research, explore, compare, audit, evaluate, review, suggest, recommend, brainstorm or find, or a spark starts with "look into" or "find out". The reply then has at least three points, a table or a link to a document, or it is a short answer later on in a thread with such a title.
 
 It stays out of Analysis, and is under Waiting on you, Ready for review or Waiting for release instead, when:
@@ -277,7 +277,7 @@ For projects where changes are released together. Tell your threads, for example
 
 One card for each version, on the thread that built it, with a checklist of what changed. Testing on it uses no tokens.
 
-- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread roughly 3,000 to 5,000 tokens. If a batch goes live without a list, the page lists the names of its changes.
+- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes.
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
   - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
@@ -332,7 +332,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that
   - also covers sparks you saved before 2.15 without a type
-- **Priority** is Critical, High, Normal, Low or On hold. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
+- **Priority** is Critical, High, Normal, Low or On hold. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical or On hold. On hold is for sparks you want to keep but not do now: they come last, and "While you wait" leaves them out. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
   - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it. This uses no tokens.
   - With many ticked, that list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
@@ -410,9 +410,9 @@ Each spark starts its thread at one of five levels:
 - **Anything above Standard asks first.** A popup shows Standard beside your pick and, when the model differs, how much more it costs per token. Nothing changes until you confirm. The same goes for raising the model or effort of a running thread.
 - **Fable asks for more.** You have to tick a box each time before its button works, and "Use Deep instead" is beside it. It is never picked for you, it can't be the model of another level, and sparks that share a thread use it only if you picked it for all of them. On Max and Ultra it counts toward your weekly limit, up to half of it. On Pro it is paid with usage credits ([Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan)).
 - **Versions.** "Newest" moves on by itself when Claude brings out a new version. Opus 5.5, Opus 5 and Sonnet 5.5 can be picked by hand, for a level or a running thread, and the page says what is newer and whether it costs less. It never suggests an older version: none costs less than the newest, and Opus 5 costs more.
-- **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard.
+- **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard. A level that uses the project setting counts as above Standard when that is more than what Standard sets, or when the page can't tell.
 - **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none. Fable is the exception above.
-- **A thread that already runs** shows its model and effort on its card. Press it for a list of both. The thread's own plugin makes the change, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it. On a phone it is in the card's menu, under "Change model or effort".
+- **A thread that already runs** shows its model and effort on its card. Press it for a list of both. The thread's own plugin makes the change, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it. On a phone it is in the card's menu, under "Change model or effort". While a thread is awake with a plugin older than 0.41, its list leaves out Fable and older versions, and says so.
 
 What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 5.6 per token ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Claude does not publish how plan limits weigh each model, only that the model and the effort count ([usage limits](https://support.claude.com/en/articles/11647753-understanding-usage-limits)).
 
@@ -420,11 +420,11 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.40.0, for one thread:
+As of plugin 0.41.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread roughly 3,000 to 5,000. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
@@ -433,7 +433,7 @@ As of plugin 0.40.0, for one thread:
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
-| Page update | About 620 KB, once per new page version |
+| Page update | About 640 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
