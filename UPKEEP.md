@@ -45,6 +45,7 @@ _Checked for version 2.34._
 | **Where a check starts** | A page is added, or gets another address | Name it in `onPage`, so that Start testing can say on which page a check starts. Reports are named by themselves | By eye | 500 |
 | **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
 | **Guide** | A feature that the guide explains is added, renamed or works differently | Change its topic in `guide.json` in the same branch as the feature, then run `node scripts/release.mjs list` | Check, but not for an explanation that is wrong | 1,000 |
+| **Not set up** | A new setting holds something back until it is answered | Add an entry to `SETUP` in the page, and a line to "Not set up" in the plugin README | By eye | 1,000 |
 | **Hold finished work** | The words that the plugin gives to threads change | Change `HOLD_TEXT` in `register.ts` and `HOLD_SAYS` in the page together, because the page shows them | By eye | 1,000 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
@@ -96,7 +97,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | When | Tokens |
 | --- | --- |
 | At each release | 44,700 |
-| When something changes | 35,500 |
+| When something changes | 36,500 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.

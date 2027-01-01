@@ -108,7 +108,7 @@ The header shows the robot of every active thread, as many as fit, with the wait
 
 Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. When your Claude plan changes and the limits start over, only readings since then count. For the first day the weekly forecast then says "Learning your pace", unless the limit would run out soon. Wide pages also have a line of limits under the status numbers. It says whether each limit lasts until its reset or when it runs out, in red if it runs out first. Click it for the forecast: the times, the pace, a link to Token use, and "Change", which sets how far back the pace is measured. In a narrow window the answer is shorter, such as "Out in 53 min". Phones show the screens only, in a strip under the title.
 
-A sign beside them names your Claude plan: Free, Pro, Max, Ultra, Team or Enterprise. The page can't read it from Claude, so press the sign to pick it, and again if you change plans. It uses no tokens.
+A sign beside them names your Claude plan: Free, Pro, Max, Ultra, Team or Enterprise. The page can't read it from Claude, so press the sign to pick it, and again if you change plans. It is under Options > Limits too. It uses no tokens.
 
 The numbers and the line of limits stay under the header while you scroll. Click the line there to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 315 to 335 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
@@ -143,6 +143,20 @@ On a phone, the search line has the search box and four buttons without words. I
 
 Opening it uses no tokens and saves nothing. It can only point at what is on your page now, it describes the version in the page's footer, and it is in English only. Its button names are checked before each release, but an explanation can still be wrong.
 
+### Not set up
+
+Some parts don't work fully until you answer something. The first time you use the page, a popup asks for all of it at once:
+
+| Setting | Without it | Change it later |
+| --- | --- | --- |
+| Hold finished work, for each project | Threads may release their work one by one, which takes more tokens | Options > Projects |
+| Backups on your computer | Backups are only in your Claude account | Options > Backup |
+| Your Claude plan | The sign in the header shows a question mark | Options > Limits |
+
+Press Done to save your answers, or Not now. It doesn't open again, except once for a setting that is new. What is left shows as an amber number on the Options button, and on top of the options, where you can answer it. "Leave off" is an answer too. A backup that worked and then stopped is marked "Needs fixing". It uses no tokens.
+
+The page shows only what it can read. It can't tell whether the plugin updates by itself, or that a project has no plugin. The backup app can't be installed from a phone.
+
 ### Options
 
 "Options", at the end of the row of projects, opens one long page. The buttons above it jump to a section, and stay in sight while you scroll. A change is saved at once, for all your devices.
@@ -155,9 +169,9 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | Each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
-| Limits | How far back the pace is measured, and whether the plugin makes room by itself |
+| Limits | How far back the pace is measured, whether the plugin makes room by itself, and your Claude plan |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
-| Backup | Whether the plugin backs up by itself, the saved backups, a copy by hand, restoring one, and resetting everything |
+| Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, a copy by hand, restoring one, and resetting everything |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
 - **The usage alert** comes once for each limit until it resets, on each device, and only while the page is open.
@@ -287,7 +301,7 @@ It is worked out from English wording, so it can be wrong. Move the card by hand
 
 ## Waiting for release
 
-For projects where changes are released together. Switch on "Hold finished work" for a project, and its new threads finish and test their work, then stop under Waiting for release. The page asks about it once, the first time you use it. After that it is under Options > Projects, where a project you have not answered for is marked "Not set up".
+For projects where changes are released together. Switch on "Hold finished work" for a project, and its new threads finish and test their work, then stop under Waiting for release. The page asks about it once, the first time you use it ([Not set up](#not-set-up)). After that it is under Options > Projects.
 
 - **How it works:** the plugin adds the rule to Claude's instructions when a thread starts, so nothing has to go in the project's settings. "What threads are told" in the popup shows the exact words. It adds about 170 tokens that Claude reads along in each such thread, and nothing where it is off.
 - **It applies to new threads only.** A thread that is already open keeps the instructions it started with, also after you switch it off.
@@ -580,7 +594,7 @@ Everything goes to your own page's database.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
-- Your options, where finished work is to wait, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
+- Your options, where finished work is to wait, the Claude plan you picked, and which settings the page asked you about. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.

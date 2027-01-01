@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 143 in all: 0 critical, 4 high, 32 medium, 107 low.
+Checked for version 2.34. 145 in all: 0 critical, 4 high, 32 medium, 109 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1115,6 +1115,22 @@ A thread keeps the instructions it started with. One that was open before you sw
 - **What you can do:** Tell the open thread in a message, or say "build this now".
 - **Who can fix it:** Claude or the browser
 - **Area:** Plugin
+
+### "Not set up" can't name everything that is missing
+
+It covers only what the page can read. It doesn't know whether the plugin updates by itself, or that a project has no plugin. A project without the plugin is not on the page at all.
+
+- **What you can do:** Turn on Sync automatically for the plugin in Claude, and install it in every project you want to see.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Backups on your computer can't be set up from a phone
+
+The backup app installs only from the Claude desktop app. Until then the page keeps counting it as not set up.
+
+- **What you can do:** Press Leave off, or do it once on a computer.
+- **Who can fix it:** Claude or the browser
+- **Area:** Data
 
 ## Without tokens, at a usage limit
 
