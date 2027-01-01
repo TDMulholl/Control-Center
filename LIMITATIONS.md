@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 152 in all: 0 critical, 3 high, 33 medium, 116 low.
+Checked for version 2.34. 154 in all: 0 critical, 3 high, 33 medium, 118 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -936,6 +936,14 @@ Groups are listed first in their project. A group moves only among groups, a sin
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
+### Any newer reply takes a Reviewed mark off
+
+On a Waiting for release card the mark belongs to the reply you looked over. The page can't tell a new version of the work from a short answer, so both take the mark off.
+
+- **What you can do:** Press Mark reviewed again.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
 ### Threads are resolved after a release only while the page is open
 
 If you open the page later, it resolves them then. Machines are released only within an hour of the release.
@@ -1145,6 +1153,14 @@ After your last answer the page resolves the thread unless it asks you something
 - **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### A tile has no buttons, and panels fold again when the page is reloaded
+
+Threads in a batch, and threads you marked reviewed, show as tiles without Move to, Close and Undo review. "Show as cards" brings those back for one panel, and is not remembered after a reload or on another device.
+
+- **What you can do:** Press "Show as cards" on the panel, or hold a tile's robot to move the thread.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ### "Hold finished work" reaches new threads only
 

@@ -76,7 +76,7 @@ _Checked for version 2.34._
 - Resolves or reopens a thread in Claude when you move its card.
 - Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
 - Keeps lists and analyses apart from finished work: when you asked a thread to assess something, its answer is under [Analysis](plugin/README.md#analysis).
-- Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live: [how it works](plugin/README.md#waiting-for-release).
+- Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live. You can mark the ones you have looked over: [how it works](plugin/README.md#waiting-for-release).
 - Gives you one checklist for each new version to test, before and after it goes live. What doesn't work becomes a spark. Pick the checklist up, and it stays in the header while you move between pages: [how it works](plugin/README.md#waiting-on-testing).
 - Opens the test copy of a new version inside the page, with what to test beside it. [How it works](plugin/README.md#testing-in-the-test-copy).
 - Celebrates when you finish testing a version, and when it goes live. [Each part can be switched off](plugin/README.md#celebrations).
