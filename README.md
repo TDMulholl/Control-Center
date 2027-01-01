@@ -18,7 +18,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **Release together:** finished work that waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
 - **Look back** in the reports: the day, the time spent on each project, where your tokens went, and whose idea each change was.
-- **Set it up** on one page of options, with a backup of your settings and sparks.
+- **Set it up** on one page of options, with automatic backups of your sparks, settings and history.
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old, and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
@@ -80,7 +80,7 @@ _Checked for version 2.33._
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
 - Has every setting on one Options page, in sections: look, robots, alerts, projects, threads, limits, sparks and backup. [What you can set](plugin/README.md#options)
-- Copies your options and sparks as a backup, and restores from one without removing anything.
+- Backs up your sparks, options and history by itself to a second private page, and to files on a Windows computer if you install that page as an app. Restoring one removes nothing. [How it works](plugin/README.md#backups)
 - Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
 - Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
@@ -89,6 +89,7 @@ _Checked for version 2.33._
 
 - `plugin/`: Control Center Dashboard (`control-center-sync`), a Claude Code plugin. Each project's threads report their own status to the page's database.
 - `plugin/page/index.html`: the page, a single file that runs as a Claude artifact with a database. The plugin creates it on first use.
+- `plugin/page/backup.html`: the backup page, made the same way. Installed as an app it writes backups to files.
 
 The page's text sizes, corners, gaps and control heights are named once at the top of its styles. Use those names in new styles instead of numbers.
 
@@ -142,11 +143,11 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
 - **At each release** (9 jobs, about 38,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the upkeep list itself, and a look at the live page.
-- **When something changes** (8 jobs, about 32,000 tokens): what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
+- **When something changes** (9 jobs, about 32,500 tokens): what goes along with a new option, report, status, animation or kind of saved data, with a change of the backup page, and with a move of the repository.
 - **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
 
 ## Privacy
 
-Thread titles and messages are stored only in your own artifact's database. None are in this repository.
+Thread titles and messages are stored only in the databases of your own two private artifacts, Control Center and its backup, and in backup files on your computer if you turn those on. None are in this repository.
