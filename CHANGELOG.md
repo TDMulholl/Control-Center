@@ -2,6 +2,36 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.30
+
+Threads
+
+- "Waiting for release" is a status of its own for finished work that is held for a later release. Its number shows only while a thread has it.
+- "Build a batch" hands the threads you tick to one new thread, which combines, tests and reviews them once and stops before merging. After the release the page resolves those threads and releases their machines, except any with something new.
+
+Options
+
+- Every setting is on one Options page: look, robots, alerts, projects, threads, limits, sparks and backup. It replaces the Alerts, Theme, model and project windows.
+- New options: a message when a limit passes a percentage you choose (on, at 80%), less motion when your device asks for it, when a morning snooze ends, which sections open by themselves, and whether full threads make room by themselves.
+- Each section can be reset, with Undo. Your options and sparks can be copied as a backup and restored, and a restore never removes a spark.
+
+Reports
+
+- "Reports" replaces "Today's activity". Each report has a small screen with a picture of its data.
+- Token use shows what threads and main chats used, by project, thread, model, effort, skill and connector, and as a share of your limits. It starts when your threads run this plugin.
+- Development time is a report of its own, no longer part of the day's activity.
+- The Originality Report shows whose idea each change was, once entries are saved for it.
+
+Sparks
+
+- The usage limits and the spark controls stay in view while you scroll.
+- The message with a new spark lies over the list in wider windows, so no spark moves.
+- With Group alike on, groups come before single sparks in every sort.
+
+None of this uses tokens, except the thread that builds a batch.
+
+Plugin 0.38.0 ships this page.
+
 ## 2.29
 
 Threads

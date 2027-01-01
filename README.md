@@ -4,15 +4,15 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.30 (plugin 0.38.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
-- Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
+- Groups threads into Waiting on you, Failed or stopped, Ready for review, Waiting for release, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
 - Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
 - Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard or Deep), suggested from its words for no tokens and yours to change. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
 - In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
-- Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
+- Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself, unless you turn that off. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. Search, view and tools are in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
@@ -26,12 +26,16 @@ Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
 - Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
+- Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live: [how it works](plugin/README.md#waiting-for-release).
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
-- Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
-- Tracks the time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. It is under Today's activity, for a day, 7 days or 30 days. [What counts](plugin/README.md#time-per-project)
-- Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
+- Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
+- Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
+- Has every setting on one Options page, in sections: look, robots, alerts, projects, threads, limits, sparks and backup. [What you can set](plugin/README.md#options)
+- Copies your options and sparks as a backup, and restores from one without removing anything.
+- Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here

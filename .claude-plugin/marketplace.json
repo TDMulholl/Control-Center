@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.37: Time per project, sparks in your own order, a \"While you wait\" panel at a usage limit, and a better phone and tablet layout.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.38: A Waiting for release status with batches, an Options page with backup, and Reports with token use and whose idea each change was.",
       "displayName": "Control Center Dashboard"
     }
   ]

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.29. 89 in all: 0 critical, 4 high, 24 medium, 61 low.
+Checked for version 2.30. 106 in all: 0 critical, 4 high, 29 medium, 73 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -104,21 +104,12 @@ The plugin reads threads through Claude's project tools. Those answers have no p
 - **Who can fix it:** Claude or the browser
 - **Area:** Plugin
 
-### A setting, move or snooze that could not be saved gives no message
+### A move or snooze that could not be saved gives no message
 
-The change shows, then is gone after a reload. Sparks do say so and offer Try again.
+The change shows, then is gone after a reload. Options and sparks do say so.
 
 - **What you can do:** Reload the page to check that an important change held.
 - **Possible fix:** Use the message that sparks have.
-- **Who can fix it:** Control Center
-- **Area:** Data
-
-### There is no backup of sparks and settings
-
-They are kept only in the page's own database, with no export. The database is erased when the page is deleted, and the plugin does not create the page again while Claude lists it as deleted.
-
-- **What you can do:** Don't delete the page.
-- **Possible fix:** An export button.
 - **Who can fix it:** Control Center
 - **Area:** Data
 
@@ -235,15 +226,64 @@ The plugin uses Claude's own tools for it and says if they refuse, but it was te
 - **Who can fix it:** Control Center
 - **Area:** Cards
 
+### A backup is made only when you copy one
+
+The page makes none by itself. Sparks added after your last copy are lost if the page is deleted.
+
+- **What you can do:** Copy a backup under Options now and then, and keep it in a private file.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### A thread on an older plugin still makes room by itself
+
+"Make room by itself" under Options works only in threads that run a plugin that knows it. Others can still archive the thread resolved longest ago.
+
+- **What you can do:** Update the plugin. An archived thread can be brought back.
+- **Who can fix it:** Control Center
+- **Area:** Plugin
+
+### Token use can't show skills of main chats
+
+For a project's main chat Claude gives only running totals. Its skills, plugins and connectors are not known, and its tokens count for the hour in which a thread next looked.
+
+- **What you can do:** Look at threads for skills.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Token use adds 50 to 70 KB a day to the page's storage
+
+With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner. Nothing is condensed yet.
+
+- **What you can do:** None yet.
+- **Possible fix:** A clean-up page is a saved idea.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### "Waiting for release" goes by a thread's words
+
+It needs a line that starts with "Waiting for build" or "Waiting for release", in English. A thread that says it another way stays under Ready for review.
+
+- **What you can do:** Put the wording in the project's instructions, or move the card by hand.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A sleeping thread is resolved on this page only after a release
+
+In Claude a thread can only resolve itself, and waking it would use tokens.
+
+- **What you can do:** Resolve it in Claude yourself, or write in it.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
 ## Low
 
 Small, rare or cosmetic.
 
 ### A question in the middle of a very long reply can be missed
 
-The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Alerts. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.
+The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.
 
-- **What you can do:** Under Alerts, set "Read long replies" to More.
+- **What you can do:** Under Options, in Threads, set "Read long replies" to More.
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -388,7 +428,7 @@ The button says that it is syncing, and the header says so if the request fails.
 
 The page cannot read them, so its project order and icons are its own.
 
-- **What you can do:** Use Edit in the header.
+- **What you can do:** Set them under Options, in Projects.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
@@ -463,11 +503,19 @@ A page with room for one column shows every project at its whole width, and its 
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
-### The getaway truck ignores a device's "less motion" setting
+### An open new spark covers the sparks under it
+
+In a window wider than a phone, the speech bubble of the spark you just added lies over the first sparks of its project, and over the project below if the list is short. Moving with the Tab key can reach a spark that is covered.
+
+- **What you can do:** Press Done, or Escape in the bubble or its add box.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### The getaway truck ignores a device's "less motion" setting at first
 
 Handing off a spark plays the truck even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
-- **What you can do:** "Pause robots" stops it, also halfway.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -479,13 +527,12 @@ How full a context is comes from the last report, for the 30 threads with the la
 - **Who can fix it:** Control Center
 - **Area:** Threads
 
-### The light on a card ignores a device's "less motion" setting
+### The light on a card ignores a device's "less motion" setting at first
 
 The light that runs along the outline moves even when the device asks for less motion, like the robots.
 
-- **What you can do:** "Pause robots" stops it.
-- **Possible fix:** Follow the setting for all animations at once.
-- **Who can fix it:** Control Center
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
 ### A short card beside a tall one has blank space
@@ -503,6 +550,14 @@ With the header, the status numbers and usage limits keep about 330 to 370 pixel
 - **What you can do:** Use a taller window.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Layout
+
+### The pinned spark controls take room, and scroll away in a low window
+
+On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 390 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page. On a phone that also happens while sparks are selected, because their bar at the bottom is tall.
+
+- **What you can do:** Use a taller window, or scroll up to the controls.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
 
 ### Automatic retries and making room are not yet seen in real use
 
@@ -684,6 +739,85 @@ It is worked out from when you write in threads. Reading or testing for more tha
 
 - **Who can fix it:** Control Center
 - **Area:** What is shown
+
+### The Originality Report can miss changes
+
+A thread has to save whose idea each change was, and it judges that by the words in the conversation. So a version can lack entries, or credit the wrong one.
+
+- **What you can do:** Open a change in the report and pick whose idea it was. For a missing one, tell a thread in the Control Center project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### A backup leaves out snoozes, moved cards, robot names, handoffs and closed threads
+
+It holds your options and sparks. After a restore, threads show where Claude puts them.
+
+- **What you can do:** Snooze or move them again.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Data
+
+### A usage alert comes once on each device
+
+Each browser remembers for itself which limits it told you about. It comes only while the page is open, and is as new as the last reading.
+
+- **Who can fix it:** Control Center
+- **Area:** Alerts
+
+### The share of a limit in Token use is an estimate
+
+Claude does not publish how a limit counts tokens. The page compares list prices with how your limits rose, so the share can be off, most of all just after a change of plan.
+
+- **What you can do:** Use Tokens or Dollars for exact comparisons.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Token use gives a skill all work that follows it
+
+Claude's record names a skill for every request after it was loaded, until the next one, also when the work had moved on.
+
+- **What you can do:** Compare the same skill between threads, not with "No skill".
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Token use starts with the plugin that brings it
+
+Earlier use can't be added, and threads on an older plugin are missing.
+
+- **What you can do:** Press Update in Claude, then start new threads.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### A new model has no price in Token use
+
+Prices are part of the page. A model released later counts in tokens, not in dollars or share, until a release adds it.
+
+- **What you can do:** Use Tokens until then.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Token use can miss part of an hour when a thread moves to a new machine
+
+If the new machine has a shorter record of the conversation, only the fuller of the two counts for the hour of the move.
+
+- **What you can do:** None needed: later hours are complete.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### A single spark cannot be placed above a group of alike sparks
+
+Groups are listed first in their project. A group moves only among groups, a single spark only among singles.
+
+- **What you can do:** Turn Group alike off to order them freely.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Threads are resolved after a release only while the page is open
+
+If you open the page later, it resolves them then. Machines are released only within an hour of the release.
+
+- **What you can do:** Use Release agents for machines that are still on.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
 
 ## Without tokens, at a usage limit
 
