@@ -49,7 +49,7 @@ A project reports only while one of its threads is awake. After 15 minutes its b
 
 ### Most buttons need an awake thread in the project
 
-Start, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
+Start, the sync dish, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
 
 - **What you can do:** Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.
 - **Who can fix it:** Claude or the browser
@@ -649,7 +649,7 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
 
-- **What you can do:** Press Show all threads.
+- **What you can do:** Press the dish beside the title to sync, or press Show all threads.
 - **Who can fix it:** Claude or the browser
 - **Area:** Cards
 
@@ -1234,7 +1234,7 @@ The plugin passes the request on without tokens, but only Claude in the main cha
 
 ### Hours into a limit the buttons may stop reaching Claude
 
-The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
+The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, the sync dish, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
 
 - **Severity:** low
 - **What you can do:** Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.
