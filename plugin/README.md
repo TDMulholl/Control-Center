@@ -290,6 +290,17 @@ One card for each version, on the thread that built it, with a checklist of what
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
 
+### Pick up the card
+
+**Pick up** on a testing card puts its checks over the header, one at a time, so you can test while you move between pages.
+
+- **It opens in the header's robot room** and stays there on every page until you press **Put back**. The header itself doesn't change, and your project buttons stay free.
+- **You see through it** until you point at it or type in it.
+- **Move it** by dragging the robot, or with the arrow keys when the robot has the focus. Drop it on the header again, or press the button for that, and it goes back. It always opens in the header.
+- **Answers are the same** as on the card, with the next check after each one. The arrows go through the checks without an answer. In a narrow window they go line by line.
+- **A popup doesn't block it**, and pressing it doesn't close an open list, so you can test those too.
+- **After a reload** it comes back at the same check, in the same browser only. It uses no tokens.
+
 For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
 
 ### Testing in the test copy

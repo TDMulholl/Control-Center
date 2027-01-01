@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 129 in all: 0 critical, 4 high, 32 medium, 93 low.
+Checked for version 2.33. 131 in all: 0 critical, 4 high, 32 medium, 95 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -963,6 +963,22 @@ The answers of one version are saved together. An answer is added to what is sav
 
 - **What you can do:** Answer on one device at a time.
 - **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A picked-up testing card hides part of the header
+
+While it is in the header, the usage screens and the robots are behind it. On a phone, so is part of the title.
+
+- **What you can do:** Drag it somewhere else by its robot, or press Put back.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### A picked-up testing card stays over this page only
+
+It can't stay over a Claude thread, a test copy in another tab or another app. Picking it up isn't saved for your other devices either, though your answers are.
+
+- **What you can do:** Keep this page open beside what you test.
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ### Celebrations play only on the page that is open
