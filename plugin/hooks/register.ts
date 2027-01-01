@@ -228,8 +228,10 @@ const ownLine = (text: string): string => {
 const WENT_OUT = /(?:\b(?:is|are|was|were|been|I)|['’](?:s|ve))\s+(?:now |just |already )?(?:merged|released|live)\b(?! (?:page|data|copy|view))|^\W*(?:merged|released)\b/i
 const NOT_YET = /\b(?:not|nothing|none|never|no|if|when|once|until|before|after)\b|n['’]t\b/i
 const FOUND = /^[ \t>]*(?:#+ )?[*_]{0,3}analysis(?: ready)? to go through\b/im
+// Bringing its own branch up to date is no release.
+const CAUGHT_UP = /\bmerged\b(?: (?:in|with))?(?: the)?(?: (?:latest|newest|current|released|new))?(?: changes (?:from|of|on))? [`*'"]*(?:origin\/)?(?:main|master)\b|\bmerged\b[^.;]*\binto (?:the|this|its|my|that)(?: own| feature| work)? branch\b/i
 const isOver = (text: string): boolean =>
-  FOUND.test(text) || (text.split(/\n\s*\n/)[0] ?? '').split(/(?<=[.?!])\s+/).some(x => WENT_OUT.test(x) && !NOT_YET.test(x))
+  FOUND.test(text) || (text.split(/\n\s*\n/)[0] ?? '').split(/(?<=[.?!])\s+/).some(x => WENT_OUT.test(x.replace(CAUGHT_UP, '')) && !NOT_YET.test(x))
 const OPEN_STEP = /^\s*[✱○]/m
 
 // The newest message of each kind, as written (messages come newest first). The page works out
@@ -933,8 +935,8 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
-  // When a thread that is open now was resolved: what waited then is done with.
-  const ended = new Map((Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)]))
+  // When a thread that is open now was resolved: what waited then is done with. Kept until the thread was read.
+  const ended = new Map([...(Array.isArray(stored.ended) ? stored.ended.map(obj) : []).map(t => [str(t.id), str(t.at)] as const), ...(Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)] as const)])
   const { doing, machines, contexts } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines), obj(stored.contexts))
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
@@ -970,6 +972,7 @@ export async function report($: EngineInterface): Promise<string> {
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
       raw.push(row)
+      ended.delete(str(t.id))
       if (isSettled) settled++
     } catch {
       // The status alone is still worth reporting.
@@ -977,10 +980,11 @@ export async function report($: EngineInterface): Promise<string> {
     }
   }
   limitUntil = Math.max(limitUntil, pausedUntil(raw, nowMs))
+  const unread = threads.filter(t => t.resolved !== true && ended.get(str(t.id))).map(t => ({ id: t.id, at: ended.get(str(t.id)) }))
   // When its tokens can't be saved, the last totals stay, so that the next report counts them.
   if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString(), trouble: null }
+    const data: Rec = { threads, raw: fit(raw), ended: unread, keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString(), trouble: null }
     if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
@@ -1357,7 +1361,9 @@ export const register: Register = on => {
     if (!hold) return made
     // The tools can come after the session has started, so a look that failed is made once more.
     hold = hold.catch(() => findHold($)).catch(() => false)
-    return withHold(made, await Promise.race([hold, $.clock.sleep(HOLD_WAIT_MS).then(() => false)]))
+    // What comes too late for the first turn doesn't count later either.
+    hold = Promise.race([hold, $.clock.sleep(HOLD_WAIT_MS).then(() => false)])
+    return withHold(made, await hold)
   })
   on('prompt.submit', async ($, e, next) => {
     if (isFromPerson(e.text)) wrote.add(seconds(await $.clock.now()))

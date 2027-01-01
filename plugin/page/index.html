@@ -1521,7 +1521,7 @@ const shipped=i=>{const t=plain(shipLine(i.text).replace(SHIP,"").replace(/^[\s*
 let batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{};const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
 // A thread in a batch is a tile, and so is one marked reviewed, unless the person shows that panel as cards. That holds while the page is open.
 const spread=new Set(),inPack=(t,k)=>k==="release"&&batchOf(t)?batchOf(t).id:!more.compact&&TILED.includes(k)&&keptIn(t,k)?"seen:"+k:"",folded=(t,k)=>!more.compact&&!!inPack(t,k)&&!spread.has(inPack(t,k));
-// It has replied since the batch was built, so it stays open when the batch is released.
+// It has replied since the batch was built. It stays open when the batch is released, unless it only answered (onlyAnswers).
 const afterBatch=t=>{const x=batchOf(t)?.batch.threads.find(x=>x.id===t.id);return!!x&&!!t.info?.lastAt&&t.info.lastAt!==x.at};
 const mine=new Set();// moves the person just made: no alert, no party
 // A morning snooze ends at the time picked in the options.
@@ -1570,8 +1570,8 @@ const putThread=(t,ref,after)=>{
 const titleIn=k=>S.find(s=>s[0]===k)[1];
 const tellPlaced=(k,text,was)=>tellHand(`${titleIn(k)} ${text}.`,()=>{const{[k]:_,...rest}=placed;savePlaced(was?{...rest,[k]:was}:rest)}).style.setProperty("--c",`var(--${S.find(s=>s[0]===k)[2]})`);
 // The same without dragging, one place at a time among the cards that are shown.
-const stepThread=(t,by)=>{const li=document.querySelector(`li.t[data-id="${t.id}"]`),l=[...li?.parentElement.children||[]],n=l.indexOf(li),to=l[n+by],say=$("placed");if(!to){say.textContent=`"${t.title}" is already ${by<0?"first":"last"}.`;return}
-  const had=document.activeElement;putThread(t,to.dataset.id,by>0);if(had!==document.activeElement&&had.isConnected)had.focus({preventScroll:true});li.scrollIntoView({block:"nearest"});say.textContent=`"${t.title}" is now ${n+by+1} of ${l.length}.`};
+const stepThread=(t,by)=>{if(!placedRead){return sparkOptions.say("Your order has not loaded yet. Try again in a moment.")}const li=document.querySelector(`li.t[data-id="${t.id}"]`),l=[...li?.parentElement.children||[]],n=l.indexOf(li),to=l[n+by],told=$("placed");if(!to){told.textContent=`"${t.title}" is already ${by<0?"first":"last"}.`;return}
+  const had=document.activeElement;putThread(t,to.dataset.id,by>0);if(had!==document.activeElement&&had.isConnected)had.focus({preventScroll:true});li.scrollIntoView({block:"nearest"});told.textContent=`"${t.title}" is now ${n+by+1} of ${l.length}.`};
 // The line at the end of a section that is in an own order.
 const sayPlaced=()=>{for(const[k]of S){const box=secs[k].s.lastElementChild,had=box.querySelector(":scope>.byhand");if(!placed[k]||sizes[k]<2){had?.remove();continue}if(had&&had===box.lastElementChild)continue;
   const b=el("button",{type:"button",className:"text",textContent:"Back to automatic order",ariaLabel:"Back to automatic order: "+titleIn(k)});b.addEventListener("click",()=>{const{[k]:was,...rest}=placed;savePlaced(rest);tellPlaced(k,"is back in the automatic order",was)});box.append(had||el("p",{className:"byhand"},"In your own order.",b))}};
@@ -1693,7 +1693,7 @@ const card=(t,shown)=>{
   const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)(points.matches&&!more.compact?head.lastChild:buttons).append(own);
   if(seen)slim?head.firstChild.append(seenTag()):head.lastChild.querySelector(":scope>.own")?head.lastChild.querySelector(":scope>.own").before(seenTag(t,flip)):head.lastChild.append(seenTag(t,flip));
   if(k==="idle"&&isNew(t,idleFrom))head.lastChild.append(el("span",{className:"tag",textContent:"New reply"}));
-  const fresh=shown==="release"&&afterBatch(t)&&el("span",{className:"tag",textContent:"New reply",title:"It came after the batch was built, so this thread stays open when the batch is released."});if(fresh)head.lastChild.append(fresh);
+  const fresh=shown==="release"&&afterBatch(t)&&el("span",{className:"tag",textContent:"New reply",title:"It came after the batch was built, so read it before you release the batch."});if(fresh)head.lastChild.append(fresh);
   for(const tag of[nameTag(t),runTag(t)])if(tag)head.lastChild.append(tag);
   if(moved)head.lastChild.append(moveTag(t));
   if(["review","analysis","waiting","failed","release"].includes(k)&&!moved&&!hand&&backFrom(t))head.lastChild.append(el("span",{className:"tag",textContent:"Handed off",title:"You handed this to Claude."}));
@@ -3454,7 +3454,7 @@ const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.tit
 // With "group", all of them share one thread, so they go together or not at all.
 const send=async(id,list,group,hand,many=list.length>1&&!group)=>{const jobs=list.map(s=>loading.get(s.id)?.job).filter(Boolean);
   // A picture that is still being saved goes along, so the text can name it.
-  if(jobs.length){say("Saving the screenshot first.");await Promise.all(jobs);list=list.map(s=>({...s,shots:inPin(s.id)?.shots})).filter(s=>inPin(s.id)?.state==="waiting");if(!list.length)return}
+  if(jobs.length){say("Saving the screenshot first.");await Promise.all(jobs);list=list.map(s=>inPin(s.id)).filter(s=>s?.state==="waiting"&&s.project===id);if(!list.length)return}
   const at=new Date().toISOString();shown="";if(!hand)startedHere=many?"":at;
   const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,after:_a,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...afterNow(),...hand?{hand}:{},...group?{group}:twinsOf(s)});if(!hand)grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
   if(group&&ok.includes(false)){await Promise.all(list.map((s,n)=>ok[n]&&put(s.id,s)));for(const s of list){saving.delete(s.id);lost.set(s.id,{doc:{...s,state:"starting",by:"plugin",group,...hand?{hand}:{}},was:s})}warn();draw();return}
@@ -4020,7 +4020,7 @@ const openBatch=()=>{
 const batchText=(ts,project)=>`Combine the finished work of these threads into one release and get it ready, but stop before merging: merging, releasing and going live wait for my yes.
 ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
 
-- The last reply of each thread names its branch and what to test. Read it, but don't write in those threads: that makes them read their whole conversation again.
+- In each thread, the newest reply that says "Waiting for build" or "Waiting for release" names its branch and what to test. Read it and what came after it, but don't write in those threads: that makes them read their whole conversation again.
 - This thread is the build of the batch, so a rule to hold builds does not apply to it.
 - Combine the branches on one new branch. Raise the version and write the changelog once, and test and review the whole once, as this project does it.
 - If one change breaks the rest, leave it out and say so.
@@ -4579,7 +4579,7 @@ const readOptions=v=>{const part=(x,f)=>Object.fromEntries(Object.entries(x&&typ
 const applyOptions=async o=>{o=structuredClone(o);const jobs=[],has=(...k)=>k.some(k=>k in o),mix=k=>({...more[k],...o[k]});
   if(has("theme","alerts","icons","pace","off","compact"))jobs.push(setMore({theme:mix("theme"),alerts:mix("alerts"),pace:mix("pace"),icons:o.icons||more.icons,off:o.off||more.off,compact:o.compact??more.compact}));
   if(has("still","bar")){still=o.still??still;bar={...bar,...o.bar};jobs.push(save())}
-  if(has("keep")&&o.keep!==kept)jobs.push(setKeep(o.keep));if(has("runs"))jobs.push(setRuns(o.runs));if(has("layout"))jobs.push(sparkOptions.layout?sparkOptions.save(o.layout):Promise.resolve(false));if(has("opts"))jobs.push(setOpts(o.opts));if(has("hold"))jobs.push(setHold(o.hold.projects));
+  if(has("keep")&&o.keep!==kept)jobs.push(setKeep(o.keep));if(has("runs"))jobs.push(setRuns(o.runs));if(has("layout"))jobs.push(sparkOptions.layout?sparkOptions.save(o.layout):Promise.resolve(false));if(has("opts"))jobs.push(setOpts(o.opts));if(has("hold"))jobs.push(hold.set(o.hold));
   dress();room();packing();lookMore();draw();drawUsage();restage();return(await Promise.all(jobs)).every(Boolean)};
 const backup=()=>JSON.stringify({what:"Control Center backup",v:1,at:new Date().toISOString(),options:optionsNow(),sparks:sparkOptions.all||[]});
 const part=(o,...k)=>Object.fromEntries(k.map(k=>[k,o[k]]));
@@ -4602,7 +4602,7 @@ const goneFrom=b=>{const have=new Set(sparkOptions.all.map(s=>s.id));return b.sp
 // How many options a backup would change.
 const optionChanges=o=>{const flat=(v,at="",out=new Map())=>{if(v&&typeof v==="object"&&!Array.isArray(v))for(const[k,x]of Object.entries(v))flat(x,at+"/"+k,out);else out.set(at,JSON.stringify(v));return out},now=optionsNow(),a=flat(Object.fromEntries(Object.keys(o).filter(k=>k in now).map(k=>[k,now[k]]))),b=flat(o);return[...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).length};
 // Brings back what is not here, and sets the options and the names of robots, because a new page gives every robot a name. It never changes a spark that is here, and never deletes one, so it can be repeated.
-const restoreBackup=async b=>{const list=goneFrom(b),put=([k,x])=>db.doc(k).set(x).then(()=>1,()=>0),sum=l=>l.reduce((a,n)=>a+n,0);let ok=await applyOptions(b.options);
+const restoreBackup=async b=>{const list=goneFrom(b),put=([k,x])=>db.doc(k).set(x).then(()=>1,()=>0),sum=l=>l.reduce((a,n)=>a+n,0);const o=b.options;if(o.hold)o.hold.projects={...hold.v.projects,...o.hold.projects};let ok=await applyOptions(o);
   if(Object.keys(b.own||{}).length)ok=await setMore(Object.fromEntries(Object.entries(b.own).map(([k,x])=>[k,k==="names"?{...more[k],...x}:{...x,...more[k]}])))!==false&&ok;
   const back=sum(await inTens(list,([id,s])=>put(["sparks/"+id,s])));let gone=null,also=0;try{gone=await moreGone(b);also=sum(await inTens(gone,put))}catch{}
   return{back,of:list.length,ok,also,isAll:!!gone&&also===gone.length}};
@@ -4700,9 +4700,9 @@ const{mute:_,party,...USUAL_ALERTS}=ALERTS;
 // Your own order of the sparks is not an option, so it stays.
 const noLayout=()=>({order:[],wide:{},...sparkOptions.layout?.sparks?{sparks:sparkOptions.layout.sparks}:{}});
 const gameFeatures=()=>[line("Game features","When this is off, no game feature shows or plays. Celebrations have their own switches.",sw("Game features",()=>opts.games,async games=>{const ok=await setOpts({games});draw();return ok},can)),line("What it covers",GAMES.map(([,name])=>name).join(", ")||"None yet. They will show here.")];
-const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{},opts:part(OPTS,"aura")}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),games:()=>({opts:part(OPTS,"games")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[],by:undefined},icons:{},alerts:{mute:[]}}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
-const EVERYTHING=()=>({theme:{mode:"auto",accent:""},alerts:ALERTS,icons:{},pace:{five_hour:1,seven_day:24},off:{},still:false,bar:{order:[],hidden:[],by:undefined},keep:6e3,runs:readRuns(),layout:noLayout(),opts:OPTS});
-const reset=async(o,text)=>{if(!sparkOptions.layout)delete o.layout;if(!optsRead)delete o.opts;const now=optionsNow(),was=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,["alerts","opts","bar"].includes(k)?part(now[k],...Object.keys(v)):now[k]])),p=applyOptions(o);saves(p);if(await p)sparkOptions.say(text,()=>saves(applyOptions(was)))};
+const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{},opts:part(OPTS,"aura")}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),games:()=>({opts:part(OPTS,"games")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[],by:undefined},icons:{},alerts:{mute:[]},hold:readHold()}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
+const EVERYTHING=()=>({hold:readHold(),theme:{mode:"auto",accent:""},alerts:ALERTS,icons:{},pace:{five_hour:1,seven_day:24},off:{},still:false,bar:{order:[],hidden:[],by:undefined},keep:6e3,runs:readRuns(),layout:noLayout(),opts:OPTS});
+const reset=async(o,text)=>{if(!sparkOptions.layout)delete o.layout;if(!optsRead)delete o.opts;if(!hold.isRead)delete o.hold;const now=optionsNow(),was=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,["alerts","opts","bar"].includes(k)?part(now[k],...Object.keys(v)):now[k]])),p=applyOptions(o);saves(p);if(await p)sparkOptions.say(text,()=>saves(applyOptions(was)))};
 const many=(n,one,more)=>`${n} ${n===1?one:more}`;
 const backupPart=()=>{const kept=el("p",{className:"meta",role:"status"}),text=el("textarea",{rows:4,readOnly:true,hidden:true,ariaLabel:"Backup text"});
   const copy=btn("Copy backup",async()=>{if(!sparkOptions.all)return void(kept.textContent="Your sparks are still loading. Try again in a moment.");const t=backup();try{await navigator.clipboard.writeText(t);text.hidden=true;kept.textContent="Copied. Paste it in a file and keep that."}catch{text.hidden=false;text.value=t;text.focus();text.select();kept.textContent="The browser didn't allow copying. Copy the text yourself."}});
