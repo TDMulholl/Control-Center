@@ -28,6 +28,7 @@ _Checked for version 2.30._
 | **Resource use** | Requests, storage and page size in both READMEs. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
 | **Known limitations** | Add new ones to `limitations.json`, move fixed ones to `fixed`, then run `node scripts/release.mjs list` | Check, but only that someone looked | 12,000 |
 | **The live page** | After the merge, read the version in your page's footer. A page changes only when a thread starts with the new plugin | By eye | 2,000 |
+| **This file** | Follow the steps at the top: add and take out jobs, correct the tokens and dates, and correct the summary in the README | Check, but only the version and the totals | 2,000 |
 
 ## When something changes
 
@@ -59,11 +60,11 @@ These depend on Claude or on other tools, so they can go out of date without a c
 
 | When | Tokens |
 | --- | --- |
-| At each release | 36,700 |
+| At each release | 38,700 |
 | When something changes | 32,000 |
 | Every month | 87,000 |
 
-- **At each release:** reading this file adds about 2,000. Most of it is reading the plugin README and the limitations.
+- **At each release:** most of it is reading the plugin README and the limitations.
 - **When something changes:** the total is for every job once. A release usually needs a few of them, or none.
 - **Every month:** 56,000 of it is the token measurement, which is needed only when models, prices or caching changed.
 - **How they are counted:** numbers are estimates unless they say "measured". They come from the size of the files a job reads, at about 4 characters a token, plus a guess for what it writes. What Claude reads again from its cache in each step is not in them: it is cheap per token, but adds up in a long conversation.
