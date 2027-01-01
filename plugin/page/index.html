@@ -1338,7 +1338,8 @@ const findCuts=()=>{
   // Close loses its word where that keeps the buttons beside the time.
   // Move grows while it is reached by keyboard, so that row stays as it is until the focus leaves.
   const own=[...document.querySelectorAll(".meta>.own")].filter(o=>o.offsetHeight&&!o.querySelector(".mv:focus")),isLow=o=>o.offsetTop>=o.previousElementSibling.offsetTop+o.previousElementSibling.offsetHeight,set=(l,c,on)=>{for(const o of l)o.classList.toggle(c,on)};
-  set(own,"tight",false);const wide=own.filter(isLow);set(wide,"tight",true);const low=wide.filter(isLow);set(low,"tight",false);for(const o of own)o.classList.toggle("low",low.includes(o));
+  // A line of their own is as wide as the card, so it has to go first, or they would stay on it for good.
+  set(own,"low",false);set(own,"tight",false);const wide=own.filter(isLow);set(wide,"tight",true);const low=wide.filter(isLow);set(low,"tight",false);for(const o of own)o.classList.toggle("low",low.includes(o));
   // On a line of their own, Close keeps its word unless leaving it out saves a line.
   const tall=low.map(o=>o.offsetHeight);set(low,"tight",true);const same=low.filter((o,n)=>o.offsetHeight>=tall[n]);set(same,"tight",false);
   const cut=[...document.querySelectorAll(".showall")].filter(b=>b.parentNode.offsetHeight).map(b=>[b,b.parentNode.classList.contains("all")||[...b.parentNode.children].some(p=>p.scrollHeight>p.clientHeight+2&&p.localName==="p")]);for(const[b,is]of cut)b.hidden=!is};
