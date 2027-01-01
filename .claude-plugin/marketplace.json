@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, called Control Center, in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.41: Fable as a level that always asks first, suggestions that know what a project runs on, an On hold priority, and threads that find the Analysis status by your spark's own words.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.42: a shorter top of the page, a how-to guide, automatic backups, testing beside the steps, sparks you edit in place, and a notepad for a pen.",
       "displayName": "Control Center Dashboard"
     }
   ]

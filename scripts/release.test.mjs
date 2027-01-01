@@ -195,6 +195,71 @@ for (const file of ['plugin/page/index.html', 'LIMITATIONS.md']) {
     assert.doesNotMatch(read(root, 'plugin/page/index.html'), /Said <\/script>/)
   })
 }
+const GUIDE = 'guide.json'
+/** Changes the guide, and its copy in the page too unless told not to. */
+function teach(root, make, copies = true) {
+  const data = JSON.parse(read(root, GUIDE))
+  make(data)
+  writeFileSync(join(root, GUIDE), JSON.stringify(data))
+  if (copies) list(root)
+}
+/** Changes the page outside the texts it holds, as a change of its code would. */
+function rebuild(root, from, to) {
+  const page = 'plugin/page/index.html'
+  const old = read(root, page)
+  const text = old.split(/(<script type="application\/json"[^]*?<\/script>)/).map((part, i) => (i % 2 ? part : part.replaceAll(from, to))).join('')
+  assert.notEqual(text, old, 'the test changed nothing in the page')
+  writeFileSync(join(root, page), text)
+}
+for (const [what, from, to, words] of [
+  ['a button that has another name', 'Build a batch', 'Make a batch', /batch: nothing on the page is called "Build a batch"/],
+  ['a control that is gone', 'id="jot"', 'id="jotter"', /save: "Show me" points at #jot, which is gone/],
+  ['a new report without a topic', '<main id="library-view"', '<main data-report="Streaks" data-at="streaks" hidden></main><main id="library-view"', /no topic names the report "Streaks"/],
+  ['a new status without a topic', 'const S=[[', 'const S=[["paused","Paused by you","wait","Paused"],[', /no topic names the status "Paused by you"/],
+  ['a new section of the options without a topic', 'const SECTIONS=[[', 'const SECTIONS=[["fireworks","Fireworks",look],[', /no topic names the section of the options "Fireworks"/],
+  ['a page whose statuses can no longer be read', 'const S=[[', 'const STATUSES=[[', /can't find the statuses in the page/],
+]) {
+  test(`finds ${what} in the guide`, () => {
+    const root = copy()
+    rebuild(root, from, to)
+    finds(root, GUIDE, words)
+  })
+}
+test('finds a guide that was not compared with this version', () => {
+  const root = copy()
+  teach(root, d => { d.checked = '1.0' })
+  finds(root, GUIDE, /checked for 1\.0, expected .*Compare it with what is new in CHANGELOG\.md/)
+})
+for (const [what, make, words] of [
+  ['a topic without steps', d => { d.topics[0].do = [] }, /: needs 1 to 3 steps$/],
+  ['a topic with four steps', d => { d.topics[0].do = ['a', 'b', 'c', 'd'] }, /: needs 1 to 3 steps$/],
+  ['a topic without a title', d => { delete d.topics[0].title }, /: no title$/],
+  ['a topic without the version it came with', d => { d.topics[0].since = 'now' }, /: since should be a version/],
+  ['an unknown chapter', d => { d.topics[0].in = 'moon' }, /: unknown chapter moon$/],
+  ['an id used twice', d => { d.topics[1].id = d.topics[0].id }, /: the id is used twice$/],
+  ['a button name that is not closed', d => { d.topics[0].tip = 'Press **Start' }, /: a name needs \*\* before and after it$/],
+  ['a topic that leads nowhere', d => { delete d.topics[0].go }, /: "Show me" needs a page and a control$/],
+]) {
+  test(`finds ${what}`, () => {
+    const root = copy()
+    teach(root, make, false)
+    finds(root, GUIDE, words)
+  })
+}
+test('finds a guide in the page that differs, and list brings it over', () => {
+  const root = copy()
+  teach(root, d => { d.topics[0].title = 'Said </script> $& $& <b>' }, false)
+  finds(root, 'plugin/page/index.html', /the guide differs from guide\.json\. Run: node scripts\/release\.mjs list/)
+  list(root)
+  assert.deepEqual(check(root), [])
+  assert.doesNotMatch(read(root, 'plugin/page/index.html'), /Said <\/script>/)
+})
+test('finds a missing guide', () => {
+  const root = copy()
+  rmSync(join(root, GUIDE))
+  finds(root, GUIDE, /is missing/)
+})
+
 test('the list command updates the copies', () => {
   const root = copy()
   change(root, d => { d.items.pop() }, false)
@@ -257,6 +322,7 @@ test('bump updates every place and passes the check', () => {
   finds(root, LIST, new RegExp(`expected ${NEXT.page}\\.`))
   finds(root, 'README.md', new RegExp(`"In short" was checked for .*, expected ${NEXT.page}\\.`))
   change(root, d => { d.checked = NEXT.page })
+  teach(root, d => { d.checked = NEXT.page })
   looked(root, NEXT.page)
   assert.deepEqual(check(root), [])
   for (const { file, pattern, kind, count } of PLACES) {
@@ -355,6 +421,7 @@ test('a patch without news keeps the description and leaves the changelog line t
   bump(root, '98.1.2', patch)
   assert.equal(JSON.parse(read(root, MANIFEST)).description, manifest.description)
   change(root, d => { d.checked = '98.1.2' })
+  teach(root, d => { d.checked = '98.1.2' })
   looked(root, '98.1.2')
   assert.deepEqual(check(root), ['CHANGELOG.md: the newest section has no "- " line saying what changed'])
 })
@@ -395,4 +462,39 @@ test('the bump command refuses news without quotes and changes nothing', () => {
   assert.equal(run.status, 1)
   assert.match(run.stderr, /quotes/)
   assert.deepEqual(snapshot(root), before)
+})
+
+/** Changes the page, and gives what the check says about its animation library. */
+function library(from, to) {
+  const root = copy()
+  edit(root, PAGE, from, to)
+  return check(root).filter(p => p.startsWith(`${PAGE}: animation library`)).join('\n')
+}
+const PAGE = 'plugin/page/index.html'
+test('finds a robot animation without a name in the library', () => {
+  assert.match(library(/^  idle:\[$/m, '  idle:[\n    ({bot})=>bot({}),'), /"Idle" names 3 animations, but the page has 4/)
+})
+test('finds a name without a robot animation', () => {
+  assert.match(library('"Counting sheep"]', '"Counting sheep","Snoring"]'), /"Snoozed" names 4 animations, but the page has 3/)
+})
+test('finds a group of robot animations that has no shelf', () => {
+  assert.match(library(/^  idle:\[$/m, '  paused:[({bot})=>bot({})],\n  idle:['), /has no shelf for the robot animations in "paused"/)
+})
+test('finds robot animations that are added further down the page', () => {
+  assert.match(library(/^POSES\.release=POSES\.build;$/m, '$&\nPOSES.later=[({bot})=>{const a=1;\n  bot({x:a})}];'), /has no shelf for the robot animations in "later"/)
+})
+test('finds a shelf for robot animations that are gone', () => {
+  assert.match(library('"snoozed",["In bed"', '"napping",["In bed"'), /"Snoozed" shows "napping", which the page does not have/)
+})
+test('finds a trip between statuses without a name', () => {
+  assert.match(library(/^const HOW=\{$/m, 'const HOW={\n  run:{pose:"walk",ms:1},'), /"Trips between statuses" names 6 animations, but the page has 7/)
+})
+test('finds an alert sound that the library calls something else', () => {
+  assert.match(library('chime:"Chime"', 'chime:"Bell"'), /"Alert sounds" should name "Robot chatter", "Bell", "Alarm", "Power up", "Coin", in this order/)
+})
+test('finds a category of sparks without its robot', () => {
+  assert.match(library('const KIND={', 'const KIND={chore:"Chore",'), /"Waiting sparks" names 5 animations, but the page has 6/)
+})
+test('finds an animation library that it cannot read', () => {
+  assert.match(library('const SHELVES=[', 'const SHELFS=['), /could not read SHELVES/)
 })

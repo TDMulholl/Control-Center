@@ -1,11 +1,12 @@
 // Checks a release for mistakes, and raises the version everywhere. It uses only what comes with Node.
 //   node scripts/release.mjs check
-//   node scripts/release.mjs list, after a change to limitations.json
+//   node scripts/release.mjs list, after a change to limitations.json or guide.json
 //   node scripts/release.mjs bump <page version> <plugin version> ["what is new"]
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createContext, runInContext, Script } from 'node:vm'
 
 const MANIFEST = 'plugin/.claude-plugin/plugin.json'
 const MARKET = '.claude-plugin/marketplace.json'
@@ -75,8 +76,10 @@ const LEVELS = {
 const GROUPS = { 'no-tokens': ['Without tokens, at a usage limit', 'What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.'] }
 const CAUSES = { ours: 'Control Center', Claude: 'Claude or the browser', choice: 'Made this way on purpose' }
 const INLINE = /(<script type="application\/json" id="limlist">)[^]*?(?=<\/script>)/
+const GUIDE = 'guide.json'
+const GUIDE_INLINE = /(<script type="application\/json" id="guidelist">)[^]*?(?=<\/script>)/
 const SUMMARIES = ['In short', 'What it does to your token use']
-const isLate = problem => problem.startsWith(`${LIST}: checked for`) || /^README\.md: "[^"]+" was checked for /.test(problem)
+const isLate = problem => [LIST, GUIDE].some(file => problem.startsWith(`${file}: checked for`)) || /^README\.md: "[^"]+" was checked for /.test(problem)
 
 /** The list as the page holds it: one item on each line, and nothing in it can end the script element. */
 function inline({ checked, items, fixed }) {
@@ -128,7 +131,57 @@ function listMistakes(data) {
   return problems
 }
 
-/** Writes the list of limitations into the page, and into a file to read on GitHub. */
+/** The guide as the page holds it: one topic on each line, and nothing in it can end the script element. */
+function inlineGuide({ checked, chapters, topics }) {
+  return `{"checked":${JSON.stringify(checked)},"chapters":${JSON.stringify(chapters)},"topics":[\n${topics.map(t => JSON.stringify(t)).join(',\n')}\n]}`.replaceAll('<', '\\u003c')
+}
+
+/** Everything wrong with the guide, also where the page no longer has what a topic talks about. */
+function guideMistakes(guide, page) {
+  const problems = []
+  const say = (id, what) => problems.push(`${GUIDE}: ${id}: ${what}`)
+  // Without the texts the page holds, or the guide would find its own words.
+  const code = page.replace(/<script type="application\/json"[^]*?<\/script>/g, '').replace(/<style>[^]*?<\/style>/g, '')
+  const names = (found, what) => {
+    if (!found?.length) problems.push(`${GUIDE}: can't find the ${what} in the page, so nothing checks that each has a topic. Correct guideMistakes in scripts/release.mjs`)
+    return found ?? []
+  }
+  const pairs = text => text && [...text.matchAll(/\["(\w+)","([^"]+)"/g)].map(([, id, name]) => ({ id, name }))
+  const statuses = names(pairs(/const S=(\[\[.*?\]\])/.exec(code)?.[1]), 'statuses')
+  const sections = names(pairs(/const SECTIONS=(\[\[.*?\]\])/.exec(code)?.[1]), 'sections of the options')
+  const reports = names([...code.matchAll(/ data-report="([^"$]+)"/g)].map(m => ({ name: m[1] })), 'reports')
+
+  const words = t => [t.title, t.why, ...(t.do ?? []), t.tip, t.cost, ...(t.list ?? []).flat()].filter(Boolean)
+  const seen = new Set()
+  for (const t of guide.topics) {
+    for (const field of ['id', 'title', 'why', 'words']) if (typeof t[field] !== 'string' || !t[field].trim()) say(t.id, `no ${field}`)
+    if (seen.has(t.id)) say(t.id, 'the id is used twice')
+    seen.add(t.id)
+    if (!guide.chapters.some(([id]) => id === t.in)) say(t.id, `unknown chapter ${t.in}`)
+    if (!/^\d+\.\d+(\.\d+)?$/.test(t.since ?? '')) say(t.id, 'since should be a version, such as 2.31')
+    if (!(t.do?.length >= 1 && t.do.length <= 3)) say(t.id, 'needs 1 to 3 steps')
+    for (const text of words(t)) {
+      if (text.split('**').length % 2 === 0) say(t.id, 'a name needs ** before and after it')
+      for (const [, name] of text.matchAll(/\*\*(.+?)\*\*/g)) if (!code.includes(name)) say(t.id, `nothing on the page is called "${name}"`)
+    }
+    const [where, goals] = t.go ?? []
+    if (!where || !goals) {
+      say(t.id, '"Show me" needs a page and a control')
+      continue
+    }
+    for (const [, kind, name] of goals.matchAll(/([#.])([\w-]+)/g)) {
+      const there = kind === '.' ? new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(code)
+        : code.includes(`id="${name}"`) || code.includes(`id:"${name}"`) || statuses.some(s => s.id === name) || sections.some(s => `op-${s.id}` === name)
+      if (!there) say(t.id, `"Show me" points at ${kind}${name}, which is gone`)
+    }
+  }
+  const told = guide.topics.flatMap(words).join(' ').replaceAll('**', '').toLowerCase()
+  for (const [what, all] of [['status', statuses], ['report', reports], ['section of the options', sections]])
+    for (const { name } of all) if (!told.includes(name.toLowerCase())) problems.push(`${GUIDE}: no topic names the ${what} "${name}"`)
+  return problems
+}
+
+/** Writes the list of limitations into the page, and into a file to read on GitHub. Writes the guide into the page too. */
 export function list(root) {
   const read = reader(root)
   const data = JSON.parse(read(LIST))
@@ -136,7 +189,9 @@ export function list(root) {
   if (problems.length) throw new Error(problems.join('\n'))
   const page = read(PAGE)
   if (!INLINE.test(page)) throw new Error(`${PAGE}: has no place for the limitations`)
-  writeFileSync(join(root, PAGE), page.replace(INLINE, (_, tag) => tag + inline(data)))
+  if (!GUIDE_INLINE.test(page)) throw new Error(`${PAGE}: has no place for the guide`)
+  const guide = JSON.parse(read(GUIDE))
+  writeFileSync(join(root, PAGE), page.replace(INLINE, (_, tag) => tag + inline(data)).replace(GUIDE_INLINE, (_, tag) => tag + inlineGuide(guide)))
   writeFileSync(join(root, READABLE), readable(data))
 }
 
@@ -200,8 +255,24 @@ function mistakes(read) {
   const differ = file => problems.push(`${file}: the limitations differ from ${LIST}. Run: node scripts/release.mjs list`)
   if (INLINE.exec(read(PAGE))?.[0].replace(/^[^>]*>/, '') !== inline(limits)) differ(PAGE)
   if (!wrong.length && read(READABLE) !== readable(limits)) differ(READABLE)
-  problems.push(...installMistakes(read), ...summaryMistakes(read, page))
+  problems.push(...installMistakes(read), ...summaryMistakes(read, page), ...guideProblems(read))
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
+  return problems
+}
+
+/** The guide compared with the page. The file goes missing in a merge more easily than it goes wrong. */
+function guideProblems(read) {
+  let guide
+  try {
+    guide = JSON.parse(read(GUIDE))
+  } catch (error) {
+    return [error.code === 'ENOENT' ? `${GUIDE}: is missing` : `${GUIDE}: ${error.message}`]
+  }
+  const html = read(PAGE)
+  const page = PLACES.find(p => p.kind === 'page' && p.file === PAGE).pattern.exec(html)?.[2]
+  const problems = guideMistakes(guide, html)
+  if (guide.checked !== page) problems.push(`${GUIDE}: checked for ${guide.checked}, expected ${page}. Compare it with what is new in ${CHANGELOG}, then change it`)
+  if (GUIDE_INLINE.exec(html)?.[0].replace(/^[^>]*>/, '') !== inlineGuide(guide)) problems.push(`${PAGE}: the guide differs from ${GUIDE}. Run: node scripts/release.mjs list`)
   return problems
 }
 
@@ -236,6 +307,44 @@ function upkeepMistakes(root) {
     if (summary && !summary.includes(words)) problems.push(`README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)
   }
   return problems
+}
+
+/** The statement in the page that starts at `from`. It ends at the first end of a line where it is complete. */
+function statement(page, from) {
+  for (let end = page.indexOf(';\n', from); end > 0; end = page.indexOf(';\n', end + 1)) {
+    const code = page.slice(from, end)
+    try { return new Script(code) && code } catch { /* It goes on after this line. */ }
+  }
+  throw new Error('has no end')
+}
+
+/** Robot animations and sounds that the page's library leaves out, names wrongly or no longer has. */
+function animationMistakes(page) {
+  const context = createContext({})
+  const say = what => `${PAGE}: animation library: ${what}`
+  const parts = {}
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'SHELVES']) {
+    try {
+      const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
+      parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
+      // Some are added further down the page.
+      if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
+    } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
+  }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2 }
+  for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
+  const problems = []
+  for (const [, title, , , pose, names] of SHELVES) {
+    if (!Object.hasOwn(counts, pose)) problems.push(say(`"${title}" shows "${pose}", which the page does not have`))
+    else if (names.length !== counts[pose]) problems.push(say(`"${title}" names ${names.length} animations, but the page has ${counts[pose]}`))
+  }
+  const shown = new Set([...SHELVES.map(shelf => shelf[4]), ...Object.values(HOW).map(how => how.pose)])
+  for (const pose of Object.keys(counts)) if (!shown.has(pose)) problems.push(say(`has no shelf for the robot animations in "${pose}"`))
+  const sounds = Object.keys(TUNES).map(tune => SOUNDS[tune])
+  const shelf = SHELVES.find(s => s[4] === 'sound')
+  if (shelf?.[5].length === sounds.length && shelf[5].some((name, i) => name !== sounds[i])) problems.push(say(`"${shelf[1]}" should name ${sounds.map(name => `"${name}"`).join(', ')}, in this order`))
+  return problems.length ? [...problems, say(`see "Keeping the animation library up to date" in ${UPKEEP}`)] : []
 }
 
 function isNewer(a, b) {
@@ -279,7 +388,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {
@@ -287,7 +396,7 @@ function main([command, ...args]) {
   if (command === 'bump') {
     if (args.length > 3) throw new Error('Put what is new in quotes')
     bump(root, ...args)
-    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, look through the two summaries at the top of README.md, then run the check.`)
+    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]}, do the same with ${GUIDE}, run list, look through the two summaries at the top of README.md, then run the check.`)
     return
   }
   if (command === 'list') return list(root)

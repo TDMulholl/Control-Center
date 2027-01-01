@@ -77,7 +77,7 @@ test('writes one document for the project, retrying a conflict', async ($, on) =
   expect(op.data.raw[0].card.decision.question).toBe('Open?')
   expect(op.data.raw[0].end.api_error_status).toBe(429)
   expect(op.data.raw[0].end.result).toBe('Slow down')
-  expect(op.data.plugin).toBe('0.41.0')
+  expect(op.data.plugin).toBe('0.42.0')
   // A measurement saves the limits and this session's tokens, once a minute at most.
   const measure = () => $.session.measure({ context: {}, rateLimits: [], changed: ['cost'] } as any)
   await measure()
@@ -141,7 +141,9 @@ async function run($: any, on: any, answer: (tool: string, args: any) => { texts
   on('session.messages', () => ({ value: [] }) as any)
   on('mcp.call', (_: any, e: any) => {
     calls.push({ tool: e.tool, args: e.args })
-    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_1"}}' : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}'] }
+    // The automatic backup is off here. It has tests of its own.
+    const isOptions = e.tool === 'db_get' && e.args.path === 'prefs/options'
+    const { texts, isError = false } = answer(e.tool, e.args) ?? { texts: [e.tool === 'list_artifacts' ? '{"artifacts":[{"slug":"page-1","title":"Control Center","rel":"mine"}]}' : e.tool === 'get_session' ? '{"ccr":{"id":"session_1"}}' : e.tool === 'list_threads' ? LIST : e.tool === 'db_get' ? '{"exists":true,"version":4}' : '{}', ...isOptions ? ['{"backup":false}'] : []] }
     return { value: { content: texts.map(text => ({ type: 'text', text })), isError } } as any
   })
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
@@ -469,7 +471,7 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(calls.filter(c => c.tool === 'read_artifact').map(c => c.args.offset)).toEqual(noted ? [] : [undefined, 715])
     if (updates) expect(made[0]).toEqual({ slug: 'page-1', base_version: 'v7', content: PAGE('1.5'), label: '1.5' })
     const rows = calls.filter(c => c.tool === 'db_write' && c.args.ops[0].path.startsWith('projects/')).map(c => c.args.ops[0].data)
-    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.41.0')
+    expect(rows[0].reporters[`cmsg_${K}abc`].v).toBe('0.42.0')
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }

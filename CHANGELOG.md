@@ -2,6 +2,48 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.34
+
+Main page
+
+- The numbers, the usage limits and the search line are one block under the header, and each is always one line. The cards start higher.
+- **Add spark** in the search line saves an idea without leaving the page. Collapse all and Sync now are gone, and so is the phone's menu: its buttons are in the search line and the row of projects.
+- The usage forecast starts closed. Press the line of limits to open it.
+- After a change of plan, the usage limits go by readings since then, so the weekly limit is no longer red because of the old plan. For the first day it says "Learning your pace", unless the limit would run out soon.
+- The buttons on a card no longer stay in sight after the window gets wider. They show by the room there is now.
+
+Guide
+
+- **Guide**, beside Options, explains each part in a few steps. "Show me" rings the real button.
+
+Testing
+
+- **Start testing** on a testing card opens the test copy inside the page, with one check at a time beside it.
+- **Pick up** keeps the checks over the header while you move between pages.
+- The card keeps its link to the test copy once the version is live.
+- The card also names its thread, and Search finds it by that name or by the version.
+- Each answer adds to a picture on the card, the last one sets off one of five finishes, and a rocket leaves when a version goes live. Options > Celebrations has a switch for each part.
+
+Sparks
+
+- Press a spark's words to edit it in its place. It saves while you type, also when you leave the page, with Undo after. The separate edit form is gone.
+- The sparks you tick are in one tray with their names. "Combine into 1" and "Hand off as 1" are both there. With sparks from several projects they make one thread for each project.
+
+Pen
+
+- With a pen: a notepad where each line becomes a spark, and a circle around cards to hand off, snooze or move them together. By touch, the numbers sit right under the header, and an unfolded phone held sideways has a lower header.
+
+Backup
+
+- The plugin backs up your sparks, options and history by itself, at most every 15 minutes, to a second private page called "Control Center Backup". Install that page as an app on Windows, and it also writes each backup to a file. Turn it off under Options > Backup.
+- **Choose a file** there puts a backup back. Nothing you have is removed.
+
+Animation library
+
+- It also shows the robots of sparks, the getaway truck's driver and crew, and the power pad.
+
+These changes use no tokens. Plugin 0.42.0 ships this page and makes the backups.
+
 ## 2.33
 
 Threads

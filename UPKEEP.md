@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.33._
+_Checked for version 2.34._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -27,6 +27,7 @@ _Checked for version 2.33._
 | **Plugin README** | The same, and its tables of options, sorting rules, what is saved and what is changed | By eye | 15,000 |
 | **Resource use** | Requests, storage and page size in both READMEs. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
 | **Known limitations** | Add new ones to `limitations.json`, move fixed ones to `fixed`, then run `node scripts/release.mjs list` | Check, but only that someone looked | 12,000 |
+| **Guide** | Compare `guide.json` with the new changelog section: add and correct topics, give new ones the version in `since`, raise `checked`, then run `node scripts/release.mjs list` | Check for button names, "Show me", and a topic for each status, report and section of the options. Not for an explanation that is wrong | 6,000 |
 | **The live page** | After the merge, read the version in your page's footer. A page changes only when a thread starts with the new plugin | By eye | 2,000 |
 | **This file** | Follow the steps at the top: add and take out jobs, correct the tokens and dates, and correct the summary in the README | Check, but only the version and the totals | 2,000 |
 
@@ -35,12 +36,15 @@ _Checked for version 2.33._
 | Job | When | How | Caught | Tokens |
 | --- | --- | --- | --- | --- |
 | **Install steps** | The plugin's name, repository or install command changes | Change them in both READMEs | Check | 1,500 |
-| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, and add it to "What it saves" in the plugin README | By eye | 3,000 |
+| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, add it to "What it saves" in the plugin README, and add a new collection to `WHOLE` or `DAILY` in `plugin/hooks/backup.ts` and to `MORE_KEPT` in the page, or it has no backup | By eye | 3,000 |
 | **Backup and reset** | An option is added | Put it on the Options page, in its section's reset, in the backup and in the plugin README's list of options | By eye | 4,000 |
 | **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
-| **Animation library** | A robot animation or sound is added | Add it at the end of its list, because switched-off ones are saved by number, and name it in `SHELVES` | By eye | 1,500 |
+| **Animation library** | A robot animation or sound is added, changed or taken out, or a status or spark category is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
+| **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
+| **Where a check starts** | A page is added, or gets another address | Name it in `onPage`, so that Start testing can say on which page a check starts. Reports are named by themselves | By eye | 500 |
 | **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
+| **Guide** | A feature that the guide explains is added, renamed or works differently | Change its topic in `guide.json` in the same branch as the feature, then run `node scripts/release.mjs list` | Check, but not for an explanation that is wrong | 1,000 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
 ## Every month
@@ -56,12 +60,42 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
 | **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
 
+## Keeping the animation library up to date
+
+The library shows every animation a robot has and every alert sound, so that you can look at them and switch off the ones you do not like. It opens from the footer. It does not fill itself: each animation is named by hand in `SHELVES`, in `plugin/page/index.html`. Do this in the same branch as the animation.
+
+**To add one:**
+
+1. Draw it in the list it belongs to. Put it **at the end**, because the ones you switched off are saved by their number.
+
+   | What | List | Line in `SHELVES` |
+   | --- | --- | --- |
+   | A status, a trick or a celebration of one robot | `POSES` | The one with the same pose |
+   | A trip between statuses | `HOW` | `trip` |
+   | An alert sound | `TUNES`, and its name in `SOUNDS` | `sound`, with the same name |
+   | A baby robot for a spark category | `KIND` and `TOY`, drawn in `kid` | `baby` |
+   | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
+
+2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
+3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
+4. Anything that is not in `POSES`, `HOW` or `TUNES` also needs a way to be drawn in `show`, and its size in `size`.
+
+**To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
+
+**To check it:**
+
+1. Run `node scripts/release.mjs check`. It fails if an animation has no name, a name has no animation, or a sound has another name in Options.
+2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
+3. Correct what the README and the plugin README say about the library, if a part was added.
+
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, the room and the packing line. They are not one robot, and are seen where they happen. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+
 ## Token use
 
 | When | Tokens |
 | --- | --- |
-| At each release | 38,700 |
-| When something changes | 32,000 |
+| At each release | 44,700 |
+| When something changes | 34,500 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.

@@ -1,9 +1,10 @@
 import type { EngineInterface, Register } from 'claude-code'
+import { Saver } from './backup'
 import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.41.0'
+const VERSION = '0.42.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -323,15 +324,43 @@ async function comparePage($: EngineInterface): Promise<void> {
     const slug = await findPage($)
     const noted = str((await readDoc($, 'sync/page')).data.version)
     if (!noted || isOlder(noted, shipped)) {
-      const { text, version } = await readPage($, slug)
-      const live = PAGE_VERSION.exec(text)?.[1]
-      if (live && isOlder(live, shipped)) {
-        const page = parseJson((await call($, 'claude-artifacts', 'get_artifact', { slug })).join('\n'))
-        // The version makes this fail when another session has just updated the page.
-        if (page.read === 'owner' && page.version === version) await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label: shipped })
-      }
+      await replacePage($, slug, content, text => {
+        const live = PAGE_VERSION.exec(text)?.[1]
+        return !!live && isOlder(live, shipped)
+      }, shipped)
     }
   }
+}
+
+async function replacePage($: EngineInterface, slug: string, content: string, isWanted: (live: string) => boolean, label: string): Promise<boolean> {
+  const { text, version } = await readPage($, slug)
+  if (!isWanted(text)) return false
+  const page = parseJson((await call($, 'claude-artifacts', 'get_artifact', { slug })).join('\n'))
+  // The version makes this fail when another session has just updated the page.
+  if (page.read !== 'owner' || page.version !== version) return false
+  await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label })
+  return true
+}
+
+// The automatic backup, after a report. What became of it goes to sync/backup, for the page to show.
+let saver: Saver | undefined
+export async function backUp($: EngineInterface): Promise<void> {
+  if (!projectId) return
+  const now = async (): Promise<string> => new Date(await $.clock.now()).toISOString()
+  saver ??= new Saver({
+    call: (tool, args) => call($, 'claude-artifacts', tool, args),
+    page: () => findPage($),
+    file: async () => String(await $.fs.read(`${$.plugin.root}/page/backup.html`)),
+    replace: (slug, content) => replacePage($, slug, content, () => true, 'backup'),
+    now: () => $.clock.now(),
+    wait: ms => new Promise<void>(resolve => { $.clock.after(ms, () => resolve()) }),
+  })
+  // Claude's own words are kept out of what the page shows, and in the plugin's store instead.
+  const said = await saver.run().catch(async error => {
+    await $.store.set('backup', `failed: ${String(error).slice(0, 400)}`).catch(() => undefined)
+    return { error: 'failed' }
+  })
+  if (said) await merge($, 'sync/backup', async () => ({ ...said, triedAt: await now() }))
 }
 
 // A long page comes in parts. Claude refuses to replace a page whose newest version was not read to its end.
@@ -1215,6 +1244,8 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
         .then(() => { if (projectId) read($) })
         .then(() => checkRequest($))
         .catch(() => undefined)
+        .then(() => backUp($))
+        .catch(() => undefined)
     })
   }
 }
@@ -1227,7 +1258,7 @@ export const register: Register = on => {
     // Only where the project tools exist: elsewhere there is nothing to report.
     if (await $.fs.exists('/mnt/project-files')) {
       $.clock.every(POLL_MS, () => { checkRequest($).catch(() => undefined) })
-      $.clock.every(REFRESH_MS, () => { refresh($).catch(() => undefined) })
+      $.clock.every(REFRESH_MS, () => { refresh($).then(() => backUp($)).catch(() => undefined) })
     }
     return result
   })
