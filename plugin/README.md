@@ -264,7 +264,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Each new thread says what the work is, then waits for you. The main chat may ask you before it starts them.
   - A message to the main chat holds 1,700 characters, so the page cuts long sparks in it. The new thread reads the rest from your page when you tell it to begin.
   - The text holds a code for each spark, such as "Spark 1a2b3c", by which the page finds its thread. Without the code it looks for a thread with the same title.
-- **Alike sparks** of one project sit together in a dashed frame, with the words they share: "3 alike: map". **Combine into 1** and **Hand off as 1** then take one press for the whole group. The frame stands where its first spark would be. No tokens are used.
+- **Alike sparks** of one project sit together in a dashed frame, with the words they share: "3 alike: map". **Combine into 1** and **Hand off as 1** then take one press for the whole group. Groups are listed first in their project, above the single sparks. No tokens are used.
   - Two to six sparks make a group when their titles share a telling word. Words that fit any spark, such as "add", "page" or "button", don't count, nor does a word in nearly all sparks of the project. "Maps" counts as "map", and a few words for one thing count as one, such as "guide" and "readme".
   - A spark with that word only in its text joins once two titles share it.
   - It goes by words, not meaning, and knows English best. So it can miss sparks that say the same in other words, and can put two together that only share a word.
@@ -284,6 +284,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
   - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
   - Drag a frame of alike sparks by its own dots to move it whole. A spark you drag out of its frame leaves the group, and Undo brings it back into the group.
+  - While **Group alike** is on, a group moves only among the groups, and a single spark only among the single sparks.
   - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
   - **Back to priority order**, in a spark's details, drops a project's own order.
   - The Sparks section on the main page sorts by priority over all projects, and keeps your order among the sparks of one project.
