@@ -362,16 +362,19 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - also covers sparks you saved before 2.15 without a type
 - **Priority** is Critical, High, Normal, Low or On hold. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical or On hold. On hold is for sparks you want to keep but not do now: they come last, and "While you wait" leaves them out. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
-  - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it. This uses no tokens.
-  - With many ticked, that list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
+  - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it, or **Clear** to unselect all. This uses no tokens.
+  - A title that doesn't fit glides to its end, then starts again. "Pause robots" stops that.
+  - Above them is what changes the sparks: priority, level, project and Delete. Under them are the two ways to go on: you work on it, or Claude finishes it.
+  - With many ticked, the list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
-  - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects, and "Hand off as 1" puts sparks of one project in one thread.
+  - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects. "Hand off as 1" combines them in one thread, by the same rules as Combine below.
   - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
   - A truck then steals the sparks' robots and drives off with them. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
   - Their pedestals then stay empty until the thread is there, and then the card leaves the list. A robot comes back only if you cancel, press "Not started", or the spark could not be sent.
   - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
   - It uses the tokens of a start plus those of the work, which nobody can tell in advance.
-- **Combine into 1** starts one thread that holds all the sparks you tick. It shows when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
+- **Combine into 1** starts one thread that holds all the sparks you tick. It shows, as does **Hand off as 1**, when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
+  - With sparks of several projects they say "Combine into 2" and "Hand off as 2": one thread for each project, because a thread belongs to one project. A spark that is alone in its project gets its own thread. This takes up to 6 sparks for each project.
   - Claude names the thread. It posts the gist of each spark, then waits for you.
   - Under Started it is one entry with the titles of its sparks. **Put back** returns all of them, and so does **Not started** before the thread appears.
   - Its robot is that of the spark with the highest priority.
