@@ -48,7 +48,7 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Waiting for release, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+The statuses are in this order, mostly by how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 

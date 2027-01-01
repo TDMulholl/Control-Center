@@ -551,7 +551,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
 // By how much a status needs the person: stuck until they act, then finished and waiting for a look, then nothing to do. The sections, the numbers, the drag bar and the Move to list all follow this order.
-const S=[["waiting","Waiting on you","wait","Waiting"],["failed","Failed or stopped","fail","Failed"],["review","Ready for review","review","Review"],["release","Waiting for release","build","Release"],["working","Working","work","Working"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
+const S=[["waiting","Waiting on you","wait","Waiting"],["failed","Failed or stopped","fail","Failed"],["review","Ready for review","review","Review"],["working","Working","work","Working"],["release","Waiting for release","build","Release"],["idle","Idle","idle","Idle"],["snoozed","Snoozed","idle","Snoozed"],["resolved","Resolved","done","Resolved"]];
 const base=t=>t.resolved?"resolved":({blocked:"waiting",failed:"failed",stopped:"failed",review_ready:"review",working:"working"})[t.state]||"idle";
 const $=i=>document.getElementById(i),el=(n,p={},...k)=>{const e=Object.assign(document.createElement(n),p);e.append(...k.filter(Boolean));return e};
 const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/6e4));return isNaN(m)?"unknown":m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" d ago"};
@@ -969,7 +969,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},runs:{},usage:{},tokens:undefined,theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // The options that came with the Options page. What is saved can be from another version, or edited in a backup, so each value is checked.
 const SORTS=[["own","My order"],["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],isTime=x=>typeof x==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x),yes=(x,or)=>typeof x==="boolean"?x:or;
-const OPTS={calm:false,use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,release:false,working:true,idle:false},sort:"own",room:true};
+const OPTS={calm:false,use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,release:false,idle:false},sort:"own",room:true};
 const readOpts=v=>{v??={};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(v.opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room)}};
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
