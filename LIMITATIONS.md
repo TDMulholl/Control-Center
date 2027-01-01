@@ -498,7 +498,7 @@ The page guesses from English words in the title only, so some sparks stay witho
 
 Earlier versions saved "Other" for every spark that was typed in, so the page can't tell a choice from none.
 
-- **What you can do:** Press the wrong category under Edit to take it off.
+- **What you can do:** Press the wrong category in the opened spark to take it off.
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
