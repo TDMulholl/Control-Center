@@ -71,6 +71,7 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));font-weight:600}n
 .tst summary{display:flex;align-items:center;gap:var(--g2);min-height:48px;font-size:var(--f3);overflow-wrap:anywhere}.tst summary:hover{background:var(--hover)}.tst summary::before{margin:0 2px 0 4px}.tb{padding:0 0 var(--g2) 20px}.tb ol{list-style:decimal;padding-left:22px}.tb li{padding:1px 0;overflow-wrap:anywhere}.tk{display:none;flex-wrap:wrap;gap:var(--g2);padding:0 0 12px 20px}.tst details[open]+.tk,.tst .tk.note{display:flex}.tst .mark{margin:0}.tk .yes{border-color:var(--done)}.tk .no{border-color:var(--fail)}.tk textarea{flex:1 1 100%;min-height:72px;font:inherit;font-size:var(--f3);color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r1);padding:8px;resize:vertical}
 .tst>.text{margin-left:-8px}.tst .thr{color:var(--dim)}.stage{display:flex;justify-content:center;margin:0 0 var(--g2);padding:var(--g2) 0 6px;overflow:hidden}.stagec{display:block;max-width:100%;height:auto;image-rendering:pixelated}.tb>div{margin-bottom:var(--g2)}.name a.go+.badge{margin-left:6px}.tdone summary{font-size:var(--f2);color:var(--dim)}.tdone li{display:flex;align-items:center;gap:var(--g2);padding:2px 0 2px 20px}.tdone li>span{flex:1;min-width:0;overflow-wrap:anywhere}.row li.t:has(.tst){flex-wrap:wrap}.row .tst{flex:1 0 100%;margin:0 0 var(--g3)}
 @container (min-width:540px){.tst .tk:not(.note){display:flex;flex-wrap:nowrap;position:absolute;top:6px;right:0;padding:0}.tst details:has(+.tk:not(.note))>summary{padding-right:254px}}
+li.panel:has(>.tst){flex-wrap:wrap}.panel>.tst{flex:1 1 100%;min-width:0;margin:0}.panel>.tst summary{padding-block:var(--g2)}.panel>.tst .tb{padding-left:32px}.panel>.tst .tk{padding-left:0}.panel>.tst .tk:not(.note){flex-wrap:nowrap}.panel>.tst .tk .mark{flex:1 1 0;white-space:nowrap}
 @media(pointer:coarse){.tst .mark{min-height:44px}.tst a{min-height:44px}.tst .tk:not(.note){top:2px}}
 .ttop{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);margin-bottom:var(--g2)}.ttop p{margin:0;flex:1 1 180px}.pair{display:flex;gap:var(--g2);margin-left:auto}.pair .mark{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto}button.lift{border-color:var(--test)}@media(max-width:560px){.pair{flex:1 1 100%}}
 /* The picked-up testing card, a strip over the header in the header's own colours. It lets the page through until it is used. Forms: "low" has the answers in one line and the small buttons as icons, "tape" shows one line of a check, "rows" puts that in two rows. */
@@ -1709,7 +1710,8 @@ const card=(t,shown)=>{
   if(buttons.childNodes.length)foot.append(buttons);
   if(slim)slimCard(t,head,foot,one,sets);
   const two=mid.childNodes.length?" two":"";if(two)mid.append(moreText(t,mid));
-  return item(pet(t),el("div",{className:"card"+two},head,mid,foot,list))};
+  // On a phone the checklist goes under the robot, over the whole card.
+  return slim&&list?item(pet(t),el("div",{className:"card"+two},head,mid,foot),list):item(pet(t),el("div",{className:"card"+two},head,mid,foot,list))};
 const ring=()=>{const s=document.createElementNS(NS,"svg"),r=document.createElementNS(NS,"rect");s.setAttribute("class","ring");s.setAttribute("aria-hidden","true");r.setAttribute("pathLength",100);r.setAttribute("stroke-dashoffset",runAt());s.append(r);return s};
 const runAt=()=>-(Date.now()/83%100).toFixed(1);// once round in about 8 seconds
 setInterval(()=>{if(!document.hidden&&!resting())for(const r of document.querySelectorAll(".sec[open] .ring rect"))r.setAttribute("stroke-dashoffset",runAt())},100);
@@ -1999,6 +2001,8 @@ const draw=()=>{syncOptions();askSetup();
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
   drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
+  // The card in use stays where it is on the screen. Without this the browser holds on to another card while this one is made anew, and the page jumps.
+  const used=cards.get(document.activeElement?.closest?.("li.t")?.dataset.id),usedAt=used?.node.getBoundingClientRect(),inSight=usedAt?.height&&usedAt.bottom>under()&&usedAt.top<innerHeight,usedId=inSight&&used.node.dataset.id;
   for(const[k]of S){
     const {s}=secs[k],every=ranked(all.filter(t=>group(t)===k),k);s.querySelector("summary span").textContent=every.length;
     const tiled=TILED.includes(k),marked=tiled?every.filter(t=>inPack(t,k)==="seen:"+k):[];if(tiled)drawSeen(k,marked.length);
@@ -2015,7 +2019,8 @@ const draw=()=>{syncOptions();askSetup();
     if(!nodes.length&&tiled&&(every.length||box!==loose[k])){box.replaceChildren();continue}
     if(!nodes.length){if(!box.querySelector(".none"))box.replaceChildren(el("p",{className:"none",textContent:"None"}));continue}
     let ul=box.querySelector("ul");if(!ul){ul=el("ul");box.replaceChildren(ul)}
-    if(nodes.length!==ul.children.length||nodes.some((n,i)=>ul.children[i]!==n))ul.replaceChildren(...nodes);
+    // Only the cards that changed are swapped, so a note that is typed on another card keeps the focus.
+    nodes.forEach((n,i)=>{const c=ul.children[i];if(c!==n)c&&!nodes.includes(c)?c.replaceWith(n):ul.insertBefore(n,c||null)});while(ul.children.length>nodes.length)ul.lastChild.remove();
     if(tiled)ul.className=folded(list[0],k)?"row lean":"";
   }}
   // Only threads that the search and the filter leave in view travel.
@@ -2023,6 +2028,7 @@ const draw=()=>{syncOptions();askSetup();
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();sayPlaced();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   markCaught();followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
+  if(inSight){const c=cards.get(usedId),r=c.k===used.k&&live.has(usedId)&&c.node.getBoundingClientRect(),by=r&&r.height?r.top-usedAt.top:0;if(Math.abs(by)>1)scrollBy({top:by,behavior:"instant"})}
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
   drawUp();drawBench();
 };
