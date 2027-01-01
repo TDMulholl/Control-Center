@@ -399,6 +399,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - It keeps its place until it closes, even if the new words or priority would move it. Only another project moves it at once.
   - By touch the keyboard stays away until you tap the words again.
   - While you select several, or while a spark waits to be handed off, a press on the words shows its details instead, with **Edit** in them.
+- **Screenshots** show a bug instead of describing it. Paste one with Ctrl+V in an open spark, in a project's add box or in **Add spark** on the main page. You can also drop a file there, or press **Screenshot** to pick one. A spark holds up to 5.
+  - A small picture shows on the open spark. Press it to see it large or to remove it, with Undo. A card with screenshots has a picture sign with their number.
+  - The thread that grows from the spark opens them itself: with Start when you tell it to begin, with Hand off before it begins. Start waits for a picture that is still being saved.
+  - The page makes each one small enough for a thread to open, at most 2,000 pixels on its longest side and 1 MB. That also leaves out where a photo was taken.
+  - In a thread or a main chat, send the picture with your "Spark:" message. Claude then saves it with the spark, which takes one reply.
+  - They are private, in Claude's storage for your page, and not in the [backups](#backups).
 - **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble and it stays yours; press your own pick again for none. The guess:
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that
@@ -558,13 +564,14 @@ To use fewer tokens:
 - **Start sparks while the project's box says "Cheap to start until"** a time. That is within an hour of the main chat's last turn. The box also shows how large the main chat is.
 - **Start several at once.** Sparks of one project go in one message, so the main chat reads itself fewer times. Each thread still costs its own first message.
 - **Combine sparks that belong together.** They share one thread, so there is one first message instead of one for each spark: in the measurement above, about 53,000 fewer new tokens for each thread you avoid. That thread then reads all its sparks each time it answers, so keep unrelated work apart.
+- **Cut a screenshot to the part that matters.** Adding one is free and the words that name it in the message take about 70 tokens, but the thread pays for each picture it opens: 2,691 tokens for a full 1920 x 1080 screen, and at most 4,784 for the largest ([how images count](https://platform.claude.com/docs/en/build-with-claude/vision)).
 - **Add sparks on the page or in a thread**, not in the main chat.
 - **Choose a smaller model for the main chat.** In Project settings > General, set Coordinator to Sonnet 5.6. The tokens stay about the same, at half the price of Opus 5.6. Haiku 5.5 costs less still, but suits simple tasks. Neither has been tested as a main chat with this plugin. Threads keep their own model. Switch after a quiet hour, because the first message on a new model reads the whole chat at full rate.
 - **Keep long discussions in threads.** The main chat gets larger with everything said in it, and every later answer reads it again. In testing it also woke for each message in a thread and for each reply.
 
 ## What it saves
 
-Everything goes to your own page's database.
+Everything goes to your own page's database, and the screenshots of sparks to Claude's storage for that page.
 
 - For each open thread: title, state, when it was made, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
 - The newest link to a file you can install or try, such as an APK.
@@ -573,7 +580,7 @@ Everything goes to your own page's database.
 - Your last request to start sparks in each project, with the text that was sent.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
-- Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
+- Your sparks: title, text, screenshots, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
 - Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
@@ -583,7 +590,7 @@ Everything goes to your own page's database.
 
 ## What it changes
 
-It makes two private pages in your artifacts: Control Center, and Control Center Backup for [backups](#backups). It brings both up to date, and takes old backups out of the second one.
+It makes two private pages in your artifacts: Control Center, and Control Center Backup for [backups](#backups). It brings both up to date, and takes old backups out of the second one. It also gives the first one the permission to keep files, which the screenshots of sparks need. Only you can add or open them. A page that you share doesn't get it.
 
 When you rename a thread on the page, the plugin in that thread gives it the new name in Claude. Claude refuses this for a thread you named yourself in Claude. The page then shows that the new name applies only there.
 

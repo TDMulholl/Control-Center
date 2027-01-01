@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.34. 145 in all: 0 critical, 4 high, 32 medium, 109 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -176,6 +176,15 @@ The words can reach the thread as a message from another thread, and one that wa
 - **What you can do:** Answer the approval in the thread.
 - **Who can fix it:** Claude or the browser
 - **Area:** Claude Handoff
+
+### Screenshots are not in a backup
+
+They are in Claude's storage for your page, and go with it when the page is deleted. A backup holds the sparks, and which pictures each had, but not the pictures. In a new page they show as "Gone".
+
+- **What you can do:** Keep the files of screenshots that you can't make again.
+- **Possible fix:** Copy them to the backup page too.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
 
 ### The room left under the task limit is an estimate
 
@@ -413,6 +422,29 @@ They follow fixed rules for each status.
 
 A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main chat gets at most 1,700 characters in a message, so long texts are cut and the thread reads the rest later. A message with a file goes to Claude, not to Sparks.
 
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A removed screenshot can stay in storage
+
+The file is deleted once Undo is gone. If you close the page before that, or a spark is deleted elsewhere, it stays in your page's private storage, which holds 1 GB and 5,000 files.
+
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### Screenshots are made smaller, and a very long one can't be read
+
+A picture is saved with at most 2,000 pixels on its longest side and 1 MB, so that a thread can open it. Small text in a shot of a whole long page gets too small to read. A moving picture keeps its first frame.
+
+- **What you can do:** Cut out the part that matters. A spark holds 5 pictures.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A new thread depends on the main chat to hear of its screenshots
+
+The main chat can't pass pictures on, so it passes on where they are. If it leaves that out, the thread doesn't open them.
+
+- **What you can do:** Tell the thread to open the screenshots of its spark on your Control Center page.
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
