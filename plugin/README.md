@@ -80,6 +80,16 @@ In every section the urgent threads come first, whether their cloud machine is o
 
 Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A build over 2 hours can be below other threads when its machine is off. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
 
+### Only the threads that are powered on
+
+"Powered on only", beside Select several, shows just the threads whose agent is powered on: the ones with a [lit pad](#whether-a-machine-is-on). It uses no tokens. Press it again, or "Show all threads", to bring the rest back.
+
+- A line above the cards says how many threads show, and how many hidden ones wait on you, failed or are ready for review. It also says when a main chat is on, because main chats have no card.
+- The numbers and the robots at the top follow it, as they do with a search. It works together with the search and the project filter. Alerts and the number in the browser tab still cover every thread.
+- All sections are open meanwhile, also Idle, Snoozed and Resolved. Afterwards they are open or closed as they were.
+- A card whose agent powers off leaves, but not while you point at it, have its actions open or have it selected.
+- It stays on when the page reloads, and is off when you open the page anew.
+
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when you have scrolled down. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
 The header shows the robot of every active thread, as many as fit, with the waiting and failed ones first. Point at one, or tap it, for a label with its name, thread and status. Clicking the label goes to its card. Flags go up when no thread in any project is waiting or failed.
@@ -90,7 +100,7 @@ The numbers and the Usage limits section stay under the header while you scroll.
 
 The Sparks page has the same Usage limits section, and its controls stay in view under it: search, filters, **Select several** and the project buttons, which are then one row that scrolls sideways. When you search or filter from further down, the page goes to the first result. The controls scroll away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
 
-On a phone, the menu at the top right holds search, sync, Reports and the view buttons. Options has its own button, at the end of the row of projects. The menu opens inside the page and covers nothing. "Select several" is above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
+On a phone, the menu at the top right holds search, sync, Reports and the view buttons. Options has its own button, at the end of the row of projects. The menu opens inside the page and covers nothing. "Select several" and "Powered on only" are above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 

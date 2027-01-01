@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.30. 106 in all: 0 critical, 4 high, 29 medium, 73 low.
+Checked for version 2.30. 107 in all: 0 critical, 4 high, 29 medium, 74 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -582,6 +582,14 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 - **What you can do:** Scroll past the cards with a lit pad. The page also alerts you about such a build.
 - **Possible fix:** Count a build over 2 hours as urgent too.
 - **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### "Powered on only" can miss a thread that is still on
+
+It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
+
+- **What you can do:** Press Sync now, or Show all threads.
+- **Who can fix it:** Claude or the browser
 - **Area:** Cards
 
 ### Alike sparks are found by words, not meaning
