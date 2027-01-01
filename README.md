@@ -78,7 +78,7 @@ _Checked for version 2.33._
 - Gives you one checklist for each new version to test, before and after it goes live. What doesn't work becomes a spark: [how it works](plugin/README.md#waiting-on-testing).
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header, beside a sign with the Claude plan you picked. On wide pages, a line under the status numbers says whether each limit lasts until its reset or when it runs out, and stays in sight while you scroll.
-- Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
+- Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. The small dish beside the sign asks every awake thread for its latest status. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
 - Has every setting on one Options page, in sections: look, robots, alerts, projects, threads, limits, sparks and backup. [What you can set](plugin/README.md#options)

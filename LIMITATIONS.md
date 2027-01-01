@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 126 in all: 0 critical, 4 high, 33 medium, 89 low.
+Checked for version 2.33. 125 in all: 0 critical, 4 high, 33 medium, 88 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -22,7 +22,7 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 
 A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
 
-- **What you can do:** Press Sync now, or open a thread in the quiet project.
+- **What you can do:** Press the dish beside the title to sync, or open a thread in the quiet project.
 - **Possible fix:** Show each project's own last report when it is old.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -50,7 +50,7 @@ Something is wrong or missing, but you can see it or work around it.
 
 ### Most buttons need an awake thread in the project
 
-Start, Sync now, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
+Start, the sync dish, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
 
 - **What you can do:** Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.
 - **Who can fix it:** Claude or the browser
@@ -448,14 +448,6 @@ Its first message carries the code that links it to its sparks. If the task limi
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
-### Sync now does not show how many projects answered
-
-The button says that it is syncing, and the header says so if the request fails. The number of projects that answered is only read out by screen readers.
-
-- **Possible fix:** Show the answer on the button.
-- **Who can fix it:** Made this way on purpose
-- **Area:** Updates
-
 ### Pinned projects and the app's icons are not known
 
 The page cannot read them, so its project order and icons are its own.
@@ -620,7 +612,7 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
 
-- **What you can do:** Press Sync now, or Show all threads.
+- **What you can do:** Press the dish beside the title to sync, or Show all threads.
 - **Who can fix it:** Claude or the browser
 - **Area:** Cards
 
@@ -1004,7 +996,7 @@ The plugin passes the request on without tokens, but only Claude in the main cha
 
 ### Hours into a limit the buttons may stop reaching Claude
 
-The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Sync now, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
+The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, the sync dish, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
 
 - **Severity:** low
 - **What you can do:** Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.
