@@ -27,7 +27,6 @@ main{max-width:1760px;margin:auto;padding:34px 16px 48px}
 @property --page{syntax:"<color>";inherits:true;initial-value:#fff}@property --word{syntax:"<color>";inherits:true;initial-value:#121418}:root{--page:var(--bg);--word:var(--ink)}
 #pages{flex:none;align-self:stretch;display:flex;gap:var(--g1);padding-top:6px;margin-right:var(--g2)}
 #pages a{display:flex;align-items:center;justify-content:center;gap:var(--g2);min-height:44px;padding:0 var(--g4);border-radius:var(--r2) var(--r2) 0 0;background:var(--k3);color:var(--on);font-size:var(--f3);font-weight:600;text-decoration:none;white-space:nowrap}#pages a:hover{background:var(--k4)}#pages a[aria-current]{background:var(--page);color:var(--word);font-weight:800}
-#pages b{order:1;min-width:24px;padding:0 6px;border-radius:var(--r1);background:#ff7cc4;color:#2a0c1e;font-size:var(--f2);font-weight:800;line-height:22px;text-align:center}#pages :is(b:empty,.zero b){display:none}
 @media(max-width:1000px){#side span{display:none}#side>*{min-width:40px}}
 @media(max-width:560px){#rail>div{flex-wrap:wrap;row-gap:0}#rail #go{flex:1 1 0}#pages{order:1;flex:1 0 100%;margin:0;padding-top:2px}#pages a{flex:1}}
 dt{font-size:var(--f1)}dd{margin:0}
@@ -288,6 +287,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}
 @media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Sparks. The thread tools leave its page; one bar holds what the page shows on the left and how on the right. */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#onlysay,#nil,#meanwhile){display:none!important}.onsparks #limits:not(.atop){border-bottom:4px solid var(--k2);border-radius:0 0 var(--r2) var(--r2);overflow:hidden}
+nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));font-weight:600}
 #sparks-view [hidden]{display:none!important}#sparks-view{padding-top:10px}
 .bar1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g5);border-bottom:4px solid var(--c);padding-bottom:var(--g2)}
 .tabs{display:flex;gap:var(--g5)}.tab{background:none;color:var(--dim);border:0;border-radius:var(--r1);padding:0;font-size:var(--f4);display:flex;align-items:center;gap:var(--g2);min-height:44px}.tab em{font-style:normal;font-weight:800}.tab[aria-pressed=true]{color:var(--ink);font-weight:800}.tab:hover{color:var(--ink)}
@@ -482,7 +482,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 @media(max-width:700px){#gtwo{display:block}#gone{display:none}#coach{width:calc(100vw - 16px)}#coach .why{display:none}.gmean b{font-size:var(--f2)}}
 #gname:focus{outline:none}@media(min-width:1300px){.gshelf{grid-template-columns:repeat(9,minmax(0,1fr))}}
 </style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Claude Control Center"><canvas id="sign" aria-hidden="true"></canvas></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene"><canvas id="crew" aria-hidden="true"></canvas><button id="plan" type="button" aria-haspopup="dialog" disabled></button></div></div>
-<div id="rail"><div><div id="pages" role="navigation" aria-label="Pages"><a href="#threads">Threads</a><a href="#sparks" title="Sparks: what you saved for later"><b></b>Sparks</a></div><div id="go" role="navigation" aria-label="Projects"></div><div id="side"><button id="bell" type="button" hidden><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button><a id="today" href="#reports" title="Reports"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v8h8v1H0zM2 4h1v3H2zM4 2h1v5H4zM6 3h1v4H6zM8 0h1v7H8z"/></svg><span>Reports</span></a><a id="gbtn" href="#guide" aria-label="Guide" title="Guide: how to use this page"><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h4v1H1v7H0zM4 2h1v7H4zM7 1h4v8h-1V2H7zM6 2h1v7H6zM1 8h3v1H1zM7 8h3v1H7zM5 9h1v1H5zM2 4h1v1H2zM2 6h1v1H2zM8 4h1v1H8zM8 6h1v1H8z"/></svg><span>Guide</span></a><a id="look" href="#preferences" aria-label="Options" title="Options"><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h11v1H0zM0 5h11v1H0zM0 9h11v1H0zM6 0h3v3H6zM2 4h3v3H2zM7 8h3v3H7z"/></svg><span>Options</span></a></div></div>
+<div id="rail"><div><div id="pages" role="navigation" aria-label="Pages"><a href="#threads">Threads</a><a href="#sparks" title="Sparks: what you saved for later">Sparks</a></div><div id="go" role="navigation" aria-label="Projects"></div><div id="side"><button id="bell" type="button" hidden><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button><a id="today" href="#reports" title="Reports"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v8h8v1H0zM2 4h1v3H2zM4 2h1v5H4zM6 3h1v4H6zM8 0h1v7H8z"/></svg><span>Reports</span></a><a id="gbtn" href="#guide" aria-label="Guide" title="Guide: how to use this page"><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h4v1H1v7H0zM4 2h1v7H4zM7 1h4v8h-1V2H7zM6 2h1v7H6zM1 8h3v1H1zM7 8h3v1H7zM5 9h1v1H5zM2 4h1v1H2zM2 6h1v1H2zM8 4h1v1H8zM8 6h1v1H8z"/></svg><span>Guide</span></a><a id="look" href="#preferences" aria-label="Options" title="Options"><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h11v1H0zM0 5h11v1H0zM0 9h11v1H0zM6 0h3v3H6zM2 4h3v3H2zM7 8h3v3H7z"/></svg><span>Options</span></a></div></div>
 </div></header>
 <main id="threads-view">
 <div class="edge"></div><nav id="counts" aria-label="Sections" hidden></nav>
@@ -1860,8 +1860,7 @@ const tell=(k,rolls)=>{
   if(!rolls||old===undefined){b.textContent=n;return}
   const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
   glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
-const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect();if(k==="spark")return{x:a.left-n.left,y:0,w:a.width,at:Math.max(28,a.left-n.left+a.width/2)};// Sparks is a tab in the header: its robots come up under it
-  const b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
+const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect(),b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
 // ---- Statuses that come and go
 // These have a place in the row only while a thread in any project has them, or while a robot is on its way to or from them. A search or a project filter does not move the row.
 const RARE=["failed","release","testing","analysis"],some={},busyWith={};
@@ -2542,7 +2541,7 @@ const holdable=b=>{
   b.addEventListener("touchend",e=>{if(wasHeld&&e.cancelable)e.preventDefault();wasHeld=false;if(drag?.touch&&!e.targetTouches.length)letGo()});
   b.addEventListener("touchcancel",()=>{if(drag?.touch)endDrag()});
   b.addEventListener("contextmenu",e=>{if(drag&&(drag.touch||drag.ghost))e.preventDefault()})};
-const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div,#give"),s=e?.closest(".sec"),a=e?.closest("#counts a");return d||(s&&s.id!=="snoozed"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
+const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#drops div,#give"),s=e?.closest(".sec"),a=e?.closest("#counts a:not([href='#sparks'])");return d||(s&&s.id!=="snoozed"?s:null)||a||null},goal=e=>e&&(e.dataset.to||e.id||e.hash?.slice(1));
 $("board").addEventListener("dragstart",e=>e.preventDefault());
 $("board").addEventListener("pointerdown",e=>{
   const robot=!!e.target.closest(".pet"),touch=e.pointerType==="touch";
@@ -3623,8 +3622,9 @@ const page=()=>{
   // A box that changed places took the focus out of its text.
   if(typing&&typing!==document.activeElement&&grid.contains(typing)){typing.focus({preventScroll:true});if(typing.tagName==="TEXTAREA")typing.setSelectionRange(...mark)}menu?.follow()};
 
-// ---- The Sparks tab in the header, with their number
-secs.spark={a:document.querySelector('#pages a[href="#sparks"]')};
+// ---- The number, first in the top row. It opens the Sparks page, and leads back from there
+const a0=el("a",{},el("b"),"Sparks"),lead=on=>{a0.href=on?"#threads":"#sparks";a0.title=on?"Back to threads":"Open the Sparks page"};
+a0.style.setProperty("--c","var(--spark)");$("counts").prepend(a0);secs.spark={a:a0};lead(false);a0.addEventListener("click",e=>{if(e.detail>1)e.preventDefault()});// the second click of a double-click would undo the first
 drawSparks=()=>{drawAll();levels?.follow()};
 // ---- Batches ("Waiting for release")
 batches=()=>sparks().filter(s=>s.batch&&s.state!=="waiting"&&!s.batch.done);
@@ -3931,7 +3931,7 @@ const drawAll=()=>{$("jot").disabled=!docs;
 sparkWork={list:()=>waiting().filter(s=>s.state==="waiting"&&!leaving.has(s.id)).map(s=>({s,name:nameFor(s.project),level:RANKS.indexOf(priorityOf(s)[0]),isBare:!fullText(s)})),
   urgentThreads:()=>new Set(started().filter(s=>s.priority==="critical").map(s=>s.thread)),lined:()=>sparks().filter(linedUp).length,art:s=>pic(s,0).querySelector("canvas"),start:s=>startOf(s,()=>sparks().find(x=>x.id===s.id)||s),
   edit:id=>{location.hash="#sparks";view();clear();openSpark(id,{write:true})}};
-showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);if(on){order=null;tab="wait";draw();name.focus({preventScroll:true})}else{unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
+showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);lead(on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
 
 // ---- While you wait: while a usage limit is reached, what only the person can do, one at a time
 // The order: what is urgent first, then what is quickest for the person. Ranks are compared number by number, and the first number says which of these it is:

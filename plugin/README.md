@@ -48,7 +48,7 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in this order, mostly by how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Waiting on testing, Analysis, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks are not a status: they have a page of their own, under the [Sparks tab](#sparks).
+The statuses are in this order, mostly by how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Waiting on testing, Analysis, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
@@ -84,7 +84,7 @@ Where two cards are equal, the one with the latest activity comes first. Progres
 
 ### The top of the page
 
-**Threads** and **Sparks** are two tabs in the header, and they stay there while you scroll. The number on Sparks is how many wait. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
+**Threads** and **Sparks** are two tabs in the header, and they stay there while you scroll. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
 
 The status numbers, the usage limits and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
@@ -458,7 +458,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Letting go anywhere else, or pressing Escape, deletes nothing. A swipe that starts on a card still scrolls.
   - A frame of alike sparks, held by its own dots, is deleted whole. The trash can says how many sparks that is.
   - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box.
-- **The Sparks tab** in the header opens the Sparks page, and the Threads tab beside it leads back. Leaving the page saves a spark that is open.
+- **The Sparks tab** in the header opens the Sparks page, and the Threads tab beside it leads back. The Sparks number, first in the row of numbers, does the same: pressed on the Sparks page it goes back to your threads. Leaving the page saves a spark that is open.
 
 ## Model and effort
 
