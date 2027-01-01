@@ -2,6 +2,48 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.35
+
+Header
+
+- Two tabs, **Threads** and **Sparks**, switch between the pages. The Sparks section is gone from the list of threads. Its number stays at the top.
+- A small satellite dish beside the title asks every awake thread for its latest status, then says how many projects answered.
+
+Threads
+
+- **Auras**: a robot at work has flames (Opus), waves (Sonnet), a breeze (Haiku) or a star (Fable) around it, stronger with more effort. Switch them off under Options > Robots.
+- Put the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch. "Back to automatic order" undoes it.
+- A model and its effort are written one way everywhere, such as "Opus 5.6: High".
+- Project buttons show how old the last report is once it is over 15 minutes old, and "Failed" when reports don't get through. The project you used last comes first. Options > Projects has your own order back.
+
+Waiting for release
+
+- **Mark reviewed** folds a card to a small tile below the others, until the thread replies again. Threads in a batch are tiles too, under their batch. Analysis has the same button.
+- Finished work stays here when you ask something in its thread, until new work starts or it is released.
+- **Hold finished work**, a switch for each project: its new threads finish and test, then wait for one release together. It is off until you switch it on.
+
+Sparks
+
+- Paste, drop or pick up to 5 screenshots on a spark, and its thread opens them. They are deleted an hour after the thread is resolved.
+- **Already done?** finds sparks that look like work with a thread, and offers to delete them.
+
+Messages and popups
+
+- Every message has an X. It only closes the message, and never cancels anything.
+- The buttons of a popup stay in sight while you scroll in it.
+
+Options
+
+- A popup on first use, and a number on the Options button, show which settings still need an answer.
+- Pressing Options again closes them.
+- **Game features** has one switch for all of them. There are none yet.
+
+Reports
+
+- Development time: the closing text makes sense again, the Claude column fits on a phone, a day that failed to load is tried again, and each project is listed once.
+
+These changes use no tokens by themselves. A thread pays for each screenshot it opens, and "Hold finished work" adds about 170 tokens to each new thread of its project. Plugin 0.43.0 ships this page, gives it room for screenshots, remembers what waits for release, and says when its reports fail.
+
 ## 2.34
 
 Main page

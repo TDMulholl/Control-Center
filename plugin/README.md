@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.42.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.43.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -575,7 +575,7 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
-As of plugin 0.42.0, for one thread:
+As of plugin 0.43.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -589,7 +589,7 @@ As of plugin 0.42.0, for one thread:
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
-| Page update | About 810 KB, once per new page version |
+| Page update | About 900 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -638,7 +638,7 @@ Everything goes to your own page's database, and the screenshots of sparks to Cl
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
 - When each project last reported, and the time and kind of its last failed report, without the error itself.
 - When you last opened each project or one of its threads from the page.
-- Your options, where finished work is to wait, the Claude plan you picked, and which settings the page asked you about. Which usage alerts were already given is kept in the browser only.
+- Your options, your own order of threads, which cards you marked reviewed, where finished work is to wait, the Claude plan you picked, and which settings the page asked you about. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.

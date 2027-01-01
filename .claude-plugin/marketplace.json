@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.42: a shorter top of the page, a how-to guide, automatic backups, testing beside the steps, sparks you edit in place, and a notepad for a pen.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.43: screenshots on sparks, auras around robots, tiles for reviewed threads, your own order of threads, finished work that waits for one release, and the age of each project's report.",
       "displayName": "Control Center Dashboard"
     }
   ]
