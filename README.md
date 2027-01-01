@@ -92,13 +92,13 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 
 ## Upkeep
 
-Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it and whether a check catches it when forgotten. In short:
+Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
-- **At each release** (8): version numbers, changelog, description, both READMEs with their resource use, known limitations, and a look at the live page.
-- **When something changes** (8): what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
-- **Every month** (6): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
+- **At each release** (8 jobs, about 36,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, and a look at the live page.
+- **When something changes** (8 jobs, about 32,000 tokens): what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
+- **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
-The release check fails until the list was gone through for the new version, and when these numbers differ from it.
+The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
 
 ## Privacy
 

@@ -204,12 +204,25 @@ function upkeepMistakes(root) {
   if (!checked) problems.push(`${UPKEEP}: should say "_Checked for version ${page}._"`)
   else if (checked !== page) problems.push(`${UPKEEP}: checked for ${checked}, expected ${page}. Go through its jobs, then change it`)
 
-  const groups = text.split(/^## /m).slice(1).map(part => [part.split('\n')[0], part.match(/^\| \*\*/gm)?.length ?? 0]).filter(([, jobs]) => jobs)
+  const groups = text.split(/^## /m).slice(1).map(part => ({ title: part.split('\n')[0], rows: part.match(/^\| \*\*.*$/gm) })).filter(({ rows }) => rows)
   if (!groups.length) problems.push(`${UPKEEP}: lists no jobs`)
   const summary = /^## Upkeep\n([^]*?)(?=^## |$(?![^]))/m.exec(read('README.md'))?.[1]
-  if (!summary) return [...problems, 'README.md: has no "## Upkeep" section']
-  const wanted = groups.map(([title, jobs]) => `**${title}** (${jobs})`).filter(words => !summary.includes(words))
-  return [...problems, ...wanted.map(words => `README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)]
+  if (!summary) problems.push('README.md: has no "## Upkeep" section')
+  for (const { title, rows } of groups) {
+    let sum = 0
+    for (const row of rows) {
+      // The last cell, such as "4,000" or "25,000, measured".
+      const tokens = /\| (\d[\d,]*)(?:, measured)? \|$/.exec(row)?.[1]
+      if (tokens) sum += Number(tokens.replaceAll(',', ''))
+      else problems.push(`${UPKEEP}: ${row.split('**')[1]}: has no number of tokens`)
+    }
+    const total = sum.toLocaleString('en-US')
+    const line = `| ${title} | ${total} |`
+    if (!text.includes(`\n${line}\n`)) problems.push(`${UPKEEP}: the token summary should say "${line}"`)
+    const words = `**${title}** (${rows.length} jobs, about ${total} tokens)`
+    if (summary && !summary.includes(words)) problems.push(`README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)
+  }
+  return problems
 }
 
 function isNewer(a, b) {

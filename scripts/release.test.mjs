@@ -282,13 +282,26 @@ test('finds a README without the upkeep summary', () => {
   edit(root, 'README.md', '## Upkeep\n', '## Something else\n')
   finds(root, 'README.md', /has no "## Upkeep" section/)
 })
-test('finds an upkeep summary in the README that misses a new job', () => {
-  const root = copy()
+/** The first group of jobs: its title, its rows, how many there are and the tokens they take. */
+function firstGroup(root) {
   const [, title, jobs] = /^## (.+)\n[^]*?((?:^\| \*\*.*\n)+)/m.exec(read(root, UPKEEP))
-  const count = jobs.trim().split('\n').length
-  edit(root, UPKEEP, jobs, () => `${jobs}| **Another job** | x | x |\n`)
-  finds(root, 'README.md', new RegExp(`the upkeep summary should say "\\*\\*${title}\\*\\* \\(${count + 1}\\)"`))
-  assert.equal(check(root).length, 1)
+  const rows = jobs.trim().split('\n')
+  return { title, jobs, count: rows.length, tokens: rows.reduce((sum, row) => sum + Number(/\| ([\d,]+)[^|]*\|$/.exec(row)[1].replaceAll(',', '')), 0) }
+}
+test('finds upkeep totals and a README summary that miss a new job', () => {
+  const root = copy()
+  const { title, jobs, count, tokens } = firstGroup(root)
+  edit(root, UPKEEP, jobs, () => `${jobs}| **Another job** | x | x | 1,000 |\n`)
+  const total = (tokens + 1000).toLocaleString('en-US')
+  finds(root, UPKEEP, new RegExp(`the token summary should say "\\| ${title} \\| ${total} \\|"`))
+  finds(root, 'README.md', new RegExp(`the upkeep summary should say "\\*\\*${title}\\*\\* \\(${count + 1} jobs, about ${total} tokens\\)"`))
+  assert.equal(check(root).length, 2)
+})
+test('finds an upkeep job without its token use', () => {
+  const root = copy()
+  const { jobs } = firstGroup(root)
+  edit(root, UPKEEP, jobs, () => `${jobs}| **Another job** | x | x | some |\n`)
+  finds(root, UPKEEP, /Another job: has no number of tokens/)
 })
 test('finds install steps left behind when the repository moves', () => {
   const root = copy()
