@@ -938,10 +938,12 @@ const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In lin
 const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
 // Finished work that waits to go out with others: the newest reply says so on a line of its own, and asks nothing.
 const SHIP=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))[*_]*[\s.:,;!]*/im;
+// A request without a question mark. Steps to test, such as "Open the page", are not one.
+const NEEDS=/^(?:please|pick|choose|approve|confirm)\b|\b(?:tell me|you need to|needs? you to|needs you|(?:need|want|wait(?:s|ing)? (?:on|for)) your (?!review)\w+|waiting (?:on|for) you)\b/i;
 const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&SHIP.test(i.text)&&!sentences(i.text).some(x=>x.endsWith("?"))};
 const kind=t=>{
   const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
-  if(["review","idle","waiting"].includes(b)&&!limited(t)&&ships(t))return"release";
+  if(["review","idle","waiting"].includes(b)&&!limited(t)&&ships(t)&&!(b==="waiting"&&sentences(i.text).some(x=>NEEDS.test(x)&&!OFFER.test(x))))return"release";
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
@@ -970,7 +972,7 @@ const readOpts=v=>{v??={};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.o
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
 const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved)};
-const takeOpts=s=>{if(s.metadata?.fromCache&&!s.exists||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw();tellUsage()};
+const takeOpts=s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw();tellUsage()};
 // True when it was saved. Until the saved ones were read nothing is written, so that they are not lost.
 const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push(change);mixOpts();syncOptions();
   return savingOpts=savingOpts.then(async()=>{const v=readOpts({...optsSaved,...change});try{await db.doc("prefs/options").set(v);optsSaved=v;return true}catch{notSaved();return false}finally{optsAhead.splice(optsAhead.indexOf(change),1);mixOpts();syncOptions()}})};
@@ -2162,7 +2164,7 @@ const AN_HOUR=36e5,A_DAY=864e5,TYPES=["New input","Saved to cache","Re-read from
 const tkDays=new Map(),tkItems=new Map(),tkAsked=new Set();let tkVer=0,tkToday="",tkOff=[],tkOpen=false,tkReady=false;
 const utcDay=n=>new Date(Date.now()-n*A_DAY).toISOString().slice(0,10);
 const takeDay=(path,v)=>{const day=path.slice(0,10);tkDays.set(path,v||{});tkItems.delete(day);tkVer++;if(v?.more===true)return(day===tkToday?followDay:readDay)(day+"-"+((+path.slice(11)||1)+1))};
-const readDay=async path=>{if(tkAsked.has(path))return;tkAsked.add(path);try{const s=await db.doc("tokens/"+path).get();await takeDay(path,s.exists&&s.data())}catch{tkAsked.delete(path)}finally{tkSoon()}};
+const readDay=async path=>{if(tkAsked.has(path))return;tkAsked.add(path);try{const s=await db.doc("tokens/"+path).get();if(s.metadata?.fromCache)throw Error("offline");await takeDay(path,s.exists&&s.data())}catch{tkAsked.delete(path)}finally{tkSoon()}};
 // Today's documents change while the page is open.
 const followDay=path=>new Promise(ok=>{if(tkAsked.has(path))return ok();tkAsked.add(path);setTimeout(ok,4e3);tkOff.push(db.doc("tokens/"+path).onSnapshot(s=>{ok(takeDay(path,s.exists&&s.data()));tkSoon()},()=>ok()))});
 // The others are read once. The rate of a limit needs 14 days, and a comparison the days before.
@@ -2937,22 +2939,24 @@ drawSparks=()=>{drawAll();levels?.follow()};
 // ---- Batches ("Waiting for release")
 batches=()=>sparks().filter(s=>s.batch&&s.state!=="waiting"&&!s.batch.done);
 batchSays=s=>{const t=s.state==="started"&&threadBy(s.thread);return t?`${({waiting:"waits for you",review:"ready for your review",working:"being built",failed:"stopped",snoozed:"snoozed"})[group(t)]||"built, not released yet"} in "${t.title}".`:isStuck(s)?"not sent to Claude yet.":"its thread is being started."};
-const BATCH_MOST=20,readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMap(p=>p.threads).filter(t=>group(t)==="release"&&!batchOf(t));
+const BATCH_MOST=20,readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMap(p=>p.threads).filter(t=>group(t)==="release"&&!batchOf(t)&&!batches().some(s=>s.thread===t.id));
 // The numbers after "Released:" on a line of its own in the building thread's newest reply, or null.
 const wentOut=s=>{const t=s.state==="started"&&threadBy(s.thread),i=t&&t.info;if(!i?.lastAt||new Date(i.lastAt)<new Date(s.startedAt)||new Date(i.since)>new Date(i.lastAt))return null;
-  const m=[...(i.text||"").matchAll(/^[\s>*_`-]*released:[\s*_`]*((?:#?\d+(?:\s*(?:,|and|&)\s*)*)+)[\s.*_`]*$/gim)].pop();return m?[...new Set(m[1].match(/\d+/g).map(Number))]:null};
+  const m=[...(i.text||"").matchAll(/^[\s>*_`-]*released:[\s*_`]*(#?\d{1,3}(?:(?:\s*,\s*and\s+|\s*[,&]\s*|\s+and\s+)#?\d{1,3})*)[\s.*_`]*$/gim)].pop();return m?[...new Set(m[1].match(/\d+/g).map(Number))]:null};
 // A thread is done with when nothing came after the reply that was batched. A new reply, message or question keeps it where it is.
 const untouched=(t,x)=>t.info?.lastAt===x.at&&!t.info.question&&!newer(t.info.since,x.at)&&["release","idle","review"].includes(group(t));
 const shipping=new Set();
 const closeBatch=(s,nums)=>{
   if(shipping.has(s.id))return;shipping.add(s.id);
   const all=s.batch.threads,out=all.filter((_,n)=>!nums||nums.includes(n+1)),ts=out.flatMap(x=>{const t=threadBy(x.id);return t&&!t.resolved&&untouched(t,x)?[t]:[]}),at=new Date().toISOString(),moves={};
-  for(const t of projects.flatMap(p=>p.threads))if(holds(t))moves[t.id]=more.moves[t.id];
-  const snooze={...more.snooze},handoffs={...more.handoffs};for(const t of ts){moves[t.id]={to:"resolved",key:snoozeKey(t),at,open:false};delete snooze[t.id];delete handoffs[t.id];mine.add(t.id)}
-  more={...more,moves,snooze,handoffs};if(ts.length)saveMore();
-  put(s.id,{...s,batch:{...s.batch,done:at,went:ts.map(t=>t.id)}}).then(()=>shipping.delete(s.id));if(ts.length)askSync().catch(()=>{});
-  const kept=out.length-ts.length,left=all.length-out.length;
-  tellHand(`The batch is released. ${ts.length===1?"1 thread is":ts.length+" threads are"} resolved.`+(kept?` ${kept} ${kept===1?"has":"have"} something new, so ${kept===1?"it stays":"they stay"} open.`:"")+(left?` ${left} ${left===1?"was":"were"} left out and still ${left===1?"waits":"wait"}.`:""));draw()};
+  // The batch is saved first. If that fails nothing has moved, and it is tried again a minute later.
+  put(s.id,{...s,batch:{...s.batch,done:at,went:ts.map(t=>t.id)}}).then(ok=>{
+    if(!ok){lost.delete(s.id);warn();return void setTimeout(()=>shipping.delete(s.id),6e4)}shipping.delete(s.id);
+    for(const t of projects.flatMap(p=>p.threads))if(holds(t))moves[t.id]=more.moves[t.id];
+    const snooze={...more.snooze},handoffs={...more.handoffs};for(const t of ts){moves[t.id]={to:"resolved",key:snoozeKey(t),at,open:false};delete snooze[t.id];delete handoffs[t.id];mine.add(t.id)}
+    more={...more,moves,snooze,handoffs};if(ts.length){saveMore();askSync().catch(()=>{})}
+    const kept=out.length-ts.length,left=all.length-out.length;
+    tellHand(`The batch is released. ${ts.length===1?"1 thread is":ts.length+" threads are"} resolved.`+(kept?` ${kept} ${kept===1?"has":"have"} something new, so ${kept===1?"it stays":"they stay"} open.`:"")+(left?` ${left} ${left===1?"was":"were"} left out and still ${left===1?"waits":"wait"}.`:""));draw()})};
 // Runs with every redraw: closes a batch that went live. Then the machines of its threads are released, once Claude has resolved them too or 2 minutes have passed.
 tendBatches=list=>{
   if(!moreRead||!goneRead||!releasedRead||!docs)return;
@@ -2968,11 +2972,11 @@ drawBatches=()=>{
     ...open.map(s=>{const t=s.state==="started"&&threadBy(s.thread),n=s.batch.threads.length;return el("div",{},el("p",{},el("b",{textContent:`Batch of ${n}: `}),batchSays(s)),t?el("a",{className:"get",href:linkTo(t),target:"_blank",rel:"noopener",textContent:"Open thread"}):isStuck(s)?el("a",{className:"get",href:"#sparks",textContent:"See Sparks"}):null,
       t&&group(t)!=="working"?act("It's live","quiet mark",()=>{const now=sparks().find(x=>x.id===s.id);if(now)askHeavy("Is this batch live?",`Its ${n===1?"thread is":n+" threads are"} then resolved and released, except any with something new.`,"Yes, it's live",()=>closeBatch(now))}):null)}))};
 const openBatch=()=>{
-  const ps=projects.filter(p=>readyFor(p.id).length);if(!ps.length)return;let id=ps.some(p=>p.id===$("p").value)?$("p").value:ps.reduce((a,p)=>readyFor(p.id).length>readyFor(a.id).length?p:a).id;const off=new Set();
-  const list=()=>readyFor(id).sort((a,b)=>new Date(since(a))-new Date(since(b))).slice(0,BATCH_MOST),say=()=>{const n=list().filter(t=>!off.has(t.id)).length;$("bag").textContent=n?`Build ${n} ${n===1?"thread":"threads"}`:"Build";$("bag").disabled=!n};
-  const fill=()=>{$("bal").replaceChildren(...list().map(t=>{const c=el("input",{type:"checkbox",checked:!off.has(t.id)});c.addEventListener("change",()=>{c.checked?off.delete(t.id):off.add(t.id);say()});return el("li",{},el("label",{},c,t.title))}));say()};
+  const ps=projects.filter(p=>readyFor(p.id).length);if(!ps.length)return;let id=ps.some(p=>p.id===$("p").value)?$("p").value:ps.reduce((a,p)=>readyFor(p.id).length>readyFor(a.id).length?p:a).id;const off=new Set();let rows=[];
+  const list=()=>readyFor(id).sort((a,b)=>new Date(since(a))-new Date(since(b))).slice(0,BATCH_MOST),say=()=>{const n=rows.filter(t=>!off.has(t.id)).length;$("bag").textContent=n?`Build ${n} ${n===1?"thread":"threads"}`:"Build";$("bag").disabled=!n};
+  const fill=()=>{rows=list();$("bal").replaceChildren(...rows.map(t=>{const c=el("input",{type:"checkbox",checked:!off.has(t.id)});c.addEventListener("change",()=>{c.checked?off.delete(t.id):off.add(t.id);say()});return el("li",{},el("label",{},c,t.title))}));say()};
   const s=el("select",{ariaLabel:"Project"},...ps.map(p=>el("option",{value:p.id,textContent:p.name})));s.value=id;s.addEventListener("change",()=>{id=s.value;fill()});$("bap").replaceChildren(...ps.length>1?[s]:[]);
-  $("bag").onclick=()=>{const ts=list().filter(t=>!off.has(t.id));$("batch").close();if(ts.length)makeBatch(id,ts)};fill();$("batch").showModal()};
+  $("bag").onclick=()=>{const ready=new Set(readyFor(id).map(t=>t.id)),ts=rows.filter(t=>!off.has(t.id)&&ready.has(t.id));$("batch").close();if(ts.length)makeBatch(id,ts)};fill();$("batch").showModal()};
 const batchText=ts=>`Combine the finished work of these threads into one release and get it ready, but stop before merging: merging, releasing and going live wait for my yes.
 ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
 
