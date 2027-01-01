@@ -568,7 +568,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
 // "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, sort: of the sparks, room: the plugin may archive a resolved thread when Claude is full, fun:{on, sound, build, live, ends:{fireworks, curtain, giant, boss, domino}}: which celebrations play}. By itself, for the same reason. The plugin reads "room"
 // "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, thread: the one that made it}]}: what to test of a release. Threads save it, and the page never writes it
-// "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made}}, over: when the page resolved its thread, played:{end: the finish of its card}}: the person's answers. Only the page saves them
+// "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made}}, over: when the page resolved its thread, played:{end: the finish of its card, n: how many were answered when it played}}: the person's answers. Only the page saves them
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}} (0.8)
 // "sync/request" also has handoffs:{thread id:{at, project, note}}: threads handed to Claude that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, triedAt, sentAt}} (0.20)
@@ -1768,6 +1768,149 @@ const setAlerts=v=>{more={...more,alerts:{...more.alerts,...v}};const saved=save
 const setKeep=n=>{const was=kept;kept=n;return db.doc("prefs/reading").set({keep:n}).then(()=>{askSync().catch(()=>{});return true},()=>{kept=was;notSaved();return false})};
 $("bell").addEventListener("click",()=>{if(!more.alerts.on)openOptions("alerts")});
 
+// ---- Celebrations: the build-up on a testing card, its finish, and Lift-off. Which one plays, and when, is decided where the answers are (below)
+// What is played is a show: {id: the card, version, items:[{name, id: whose robot, is:"works"|"problem"|"later", or "" when not answered}], done: the answered ones, in the order of the answers}.
+const ENDS=Object.keys(OPTS.fun.ends);
+const gala=(()=>{
+// Each answer is the next note of a scale, so the last one is the one the ear waits for.
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760,2093,2349],STEEL="#4a5464",GOLD="#ffcf5a",RED="#ff5a52",CONFETTI=[RED,GOLD,"#5bd68a","#6aa8ff","#c48bff"],BARE=["#262e3a","#1f2630","#2e3846"];
+const skin=id=>SKINS[hash(soul(id))%SKINS.length],pet=(pose,v,id)=>sheet(pose,v%POSES[pose].length,id);
+const loud=()=>funOn("sound")&&more.alerts.on&&!hush(),power=()=>(more.alerts.vol/100)**2*.5;
+// A finish plays through "bus", so that it can be cut short.
+let bus=null;const into=()=>bus||audio.destination;
+// A sound that could not start at once is left out.
+const when=fn=>{if(!loud())return;wakeAudio();if(!audio)return;lastSound=Date.now();if(audio.state==="running")return fn();const t=Date.now();audio.resume().then(()=>Date.now()-t<400&&fn(),()=>{})};
+const tone=(type,at,len,a,b=a,k=1)=>{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+.01+at;o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+len);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(power()*k*(type==="square"?.3:1),s+.01);g.gain.exponentialRampToValueAtTime(1e-4,s+len);o.connect(g).connect(into());o.start(s);o.stop(s+len+.05)};
+// The note of answer n of "all": a flourish for a problem, as good as one that works, and a low one for later.
+const noteOf=(n,all)=>SCALE[Math.min(SCALE.length-1,all>SCALE.length?Math.floor(n*SCALE.length/all):n)];
+const ding=(n,all,is)=>when(()=>{const f=noteOf(n,all);if(is==="problem"){tone("square",0,.06,f*.75,f*1.5);tone("square",.07,.1,f*1.5);tone("sine",.16,.4,f,f,.8)}else if(is==="later")tone("triangle",0,.25,SCALE[0]/2);else{tone("square",0,.07,f);tone("sine",.03,.45,f);tone("sine",.03,.3,f*2,f*2,.3)}});
+// Pens: R(x,y,w,h,colour). A bug in a jar is a problem that was caught.
+const jar=(R,x,y,f)=>{R(x,y,9,1,"#c9d3df");R(x-1,y+1,11,12,"#bfe4ff33");R(x-1,y+1,1,12,"#bfe4ff");R(x+9,y+1,1,12,"#bfe4ff");R(x,y+13,9,1,"#bfe4ff");R(x+1,y-2,7,2,"#ffb400");const q=f%4<2?0:1;R(x+2+q,y+6,4,4,RED);R(x+3+q,y+5,2,1,"#8c2420");for(const d of[1,6])for(const e of[7,9])R(x+d+q,y+e,1,1,"#8c2420")};
+const shell=(R,x,y,k,is)=>{R(x+2,y,4,2,"#fff");R(x+1,y+2,6,3,k[2]);R(x,y+5,8,9,k[0]);R(x,y+5,2,9,k[2]);R(x+6,y+5,2,9,k[1]);R(x,y+9,8,2,is==="problem"?RED:is==="later"?"#8d95a1":"#f4f8fb")};
+// A giant built from the changes: each part has the colours of the robot that made one of them. 0 is between its feet.
+const PARTS=[[-16,-8,13,8],[3,-8,13,8],[-13,-18,8,10],[5,-18,8,10],[-13,-24,26,6],[-17,-41,17,17],[0,-41,17,17],[-27,-41,9,22],[18,-41,9,22],[-13,-56,26,14],[-10,-53,20,9],[-2,-64,4,8]];
+const partOf=(R,p,sk,o={})=>{const[x,y,w,h]=PARTS[p],[b,d,l]=sk||BARE,K="#16202c";
+  if(p===7||p===8){const up=o.up||0,fy=Math.round(mix(y+9,y-15,up)),gy=Math.round(mix(y+22,y-22,up));R(x,y,w,10,b);R(x,y,w,2,l);R(x+1,fy,w-2,15,d);R(x-1,gy,w+2,8,sk?"#c9d3df":b);R(x-1,gy+6,w+2,2,sk?"#8797a8":d);return}
+  if(p===10){R(x,y,w,h,sk?K:b);if(sk&&o.eyes){const e=o.eyes>1?"#fff":"#7ff0ff";for(const q of[x+3,x+12])if(o.glad){R(q,y+4,1,2,e);R(q+1,y+3,3,1,e);R(q+4,y+4,1,2,e)}else R(q,y+2,5,5,e)}return}
+  if(p===11){R(-1,y+3,2,5,sk?STEEL:b);R(x,y,w,4,sk?(o.eyes?"#ffef9a":"#8d95a1"):b);return}
+  R(x,y,w,h,b);R(x,y,w,2,l);R(x,y+h-2,w,2,d);if([1,3,6].includes(p))R(x+w-2,y,2,h,d)};
+// Text in the 5x7 letters, as the corners of its squares. A letter that there is none for becomes a dash.
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase(),bits=(text,s)=>{const l=[];let x=0;for(const ch of plain(text)){const m=TINY[ch]??TINY["-"];for(let i=0;i<m.length;i++)if(m[i]==="1")l.push([(x+i%5)*s,(i/5|0)*s]);x+=ch===" "?3:ch==="."?4:6}return{l,w:Math.max(0,x-1)*s,h:7*s}};
+const chest=(R,v,lit)=>{let b=bits(v,1);if(!v||b.w>28)b=bits("OK",1);R(-b.w/2-3,-38,b.w+6,12,"#16202c");for(const[x,y]of b.l)R(-b.w/2+x,-35.5+y,1,1,lit?GOLD:STEEL)};
+// Draws in the units of a figure of size z that stands at (ox,oy).
+const at=(ox,oy,z,put)=>(x,y,w,h,k)=>put(ox+x*z,oy+y*z,w*z,h*z,k);
+// The boss: everything that could be wrong with a version, in one bug.
+const boss=(R,f,o={})=>{const c=k=>o.hit?blend(k,"#ffffff",.3):k,DEEP="#5c1a1d",j=f%4<2?0:1;for(const s of[-1,1])for(let i=0;i<3;i++){const y=-12+i*4-(i===j?1:0);R(s<0?-27:19,y,8,2,c(DEEP));R(s<0?-28+i:26-i,y+2,2,8-i*2+(y<-10?2:0),c(DEEP))}
+  for(let i=0;i<20;i++){const h=Math.round(21*Math.sqrt(1-((19.5-i)/20)**2));R(-h,-28+i,h*2,1,c(i<3?"#ff8f84":"#e0453c"));R(h-4,-28+i,4,1,c("#a32a2a"))}R(-20,-8,40,4,c("#a32a2a"));R(-1,-27,2,14,c("#7a1a1f"));for(const[x,y,w]of[[-14,-22,6],[8,-22,6],[-17,-13,4],[13,-13,4],[-7,-26,3],[5,-26,3]])R(x,y,w,w-1,c(DEEP));
+  R(-11,-16,22,13,c("#2a1216"));for(const s of[-1,1]){const x=s<0?-8:3;if(o.out)R(x,-12,5,1,"#8d95a1");else{R(x,-13,5,5,c("#ffe35a"));R(s<0?-5:3,-11,2,3,"#16202c");R(x,-14,5,1,c("#2a1216"));R(s<0?-5:3,-13,2,1,c("#2a1216"))}}for(let i=0;i<4;i++)R(-6+i*3,-6,2,2,"#fff");
+  for(const s of[-1,1]){R(s*9-1,-32,2,6,c(DEEP));R(s*12-1,-35+j,2,4,c(DEEP))}R(-6,-33,12,4,c(GOLD));R(-6,-36,2,3,c(GOLD));R(-1,-37,2,4,c("#ffe69a"));R(4,-36,2,3,c(GOLD))};
+const health=(R,left,w,y)=>{R(-w/2-1,y-1,w+2,7,"#f4f8fb");R(-w/2,y,w,5,"#16202c");if(left>0)R(-w/2,y,w*left,5,left>.5?"#5bd68a":left>.2?GOLD:RED)};
+// The stage on the card, one place for every change. It fills with each answer, whatever the answer is.
+const TALL={giant:70,boss:54,curtain:52},filled=new Map(),age=(s,i)=>performance.now()-(filled.get(s.id+"|"+i?.name)??-1e9),hop=(s,i)=>{const a=age(s,i)/420;return a<1&&!resting()?Math.sin(Math.PI*a)*9*(1-a*.3):0};
+const STAGES={
+  fireworks:({R,s,N,w,floor})=>{const gap=Math.min(22,(w-8)/N),wide=Math.min(12,gap-1),x0=(w-gap*N)/2+gap/2;for(let k=0;k<N;k++){const i=s.done[k],q=x0+k*gap;R(q-wide/2,floor-10,wide,10,STEEL);R(q-wide/2,floor-10,wide,2,"#6b7685");if(i){shell(R,q-4,floor-20-hop(s,i),skin(i.id),i.is);R(q-wide/2,floor-8,wide,8,STEEL);if(i.is==="problem")R(q-2,floor-6,Math.min(4,wide),3,RED)}else R(q-wide/2+2,floor-10,wide-4,2,"#16202c")}},
+  curtain:({R,bot,s,N,w,floor,n})=>{const gap=Math.min(36,(w-36)/Math.max(1,N-1)),wide=Math.min(22,gap-1),x0=(w-gap*(N-1))/2;for(let k=0;k<N;k++){const i=s.done[k],q=x0+k*gap;R(q-wide/2,floor-2,wide,2,i?i.is==="later"?"#8d95a1":"#a6e22e":STEEL);if(!i&&gap>12){R(q-5,floor-16,10,8,BARE[0]);R(q-4,floor-8,8,6,BARE[0])}}
+    s.done.forEach((i,k)=>{const q=x0+k*gap,p=hop(s,i);bot(p>1?"party":i.is==="later"?"idle":"review",0,i.id,q,floor-2-p,n+k);if(i.is==="problem")jar(R,Math.min(w-11,q+8),floor-16-p,n)})},
+  giant:({R,bot,s,N,w,floor,n})=>{const d=s.done.length,last=s.done.at(-1),G=at(w/2|0,floor,1,R),new_=age(s,last)<500&&!resting();R(w/2-34,floor-60,2,60,STEEL);R(w/2+32,floor-60,2,60,STEEL);R(w/2-34,floor-62,68,2,"#6b7685");
+    for(let p=0;p<12;p++){const i=s.done[Math.floor(p*N/12)],fresh=new_&&i&&i===last;partOf(fresh?(x,y,a,b,k)=>G(x,y-hop(s,i)/2,a,b,k):G,p,i?skin(i.id):null)}if(d*12>=7*N)chest(G,s.version,false);
+    s.done.forEach((i,k)=>{const q=w/2+(k%2?1:-1)*(50+(k>>1)*24);if(q<14||q>w-14)return;bot(i.is==="later"?"idle":"toil",i.is==="later"?0:k,i.id,q,floor-hop(s,i),n+k);if(i.is==="problem")jar(R,q+5,floor-14-hop(s,i),n)})},
+  boss:({R,bot,s,N,w,floor,n})=>{const bx=w-36,last=s.done.at(-1),a=resting()?1e9:age(s,last),hit=a>260&&a<420,left=N-s.done.length+(a<260?1:0),gap=Math.min(28,(w-86)/Math.max(1,N-1));R(bx-30,floor-1,60,1,"#8c2420");boss(at(bx+(hit?3:0),floor,1,R),n,{hit});health(at(bx,floor,1,R),left/N,54,-46);
+    s.done.forEach((i,k)=>{const q=16+k*gap;bot(i===last&&a<420?"hop":i.is==="later"?"idle":"testing",0,i.id,q,floor-(i===last?hop(s,i):0),n+k);if(i.is==="problem")jar(R,q+4,floor-14,n)});
+    if(a<280){const u=a/280,k=skin(last.id);for(let q=0;q<4;q++)R(mix(16+(s.done.length-1)*gap+14,bx-22,u)-q*5,floor-16,4,last.is==="problem"?6:3,q?k[q%3]:"#fff")}},
+  domino:({R,bot,s,N,w,floor,n})=>{const per=Math.max(1,Math.min(3,Math.floor((w-16)/N/4))),all=N*per,gap=Math.min(9,(w-16)/all),wide=Math.min(5,Math.max(2,gap-1)),x0=(w-gap*(all-1))/2;for(let k=0;k<all;k++){const i=s.done[Math.floor(k/per)],q=x0+k*gap;if(!i){R(q-2,floor-2,wide,2,BARE[0]);continue}
+      const u=resting()?1:Math.max(0,Math.min(1,(age(s,i)-k%per*90)/260)),h=Math.round(20*out(u)),c=skin(i.id),later=i.is==="later";R(q-2,floor-h,wide,h,later?"#8d95a1":c[0]);R(q-2,floor-h,1,h,later?"#c9d3df":c[2]);if(h>16){R(q-2,floor-11,wide,1,c[1]);R(q-2+wide/2-.5,floor-16,1,2,"#fff");R(q-2+wide/2-.5,floor-6,1,2,i.is==="problem"?RED:"#fff");if(i.is==="problem")R(q-2,floor-1,wide,1,RED)}}
+    const last=s.done.at(-1);if(last)bot("hop",0,last.id,Math.max(16,x0-14),floor,n)}};
+const paint=c=>{const s=c.show,w=c.width,h=c.height,floor=h-3,n=beat(),g=c.getContext("2d"),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(a)),Math.round(b))};c.n=n;g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;R(0,floor,w,1,STEEL);
+  STAGES[c.kind]({R,s,w,floor,n,N:s.items.length,bot:(pose,v,id,x,y,f)=>g.drawImage(pet(pose,v,id),f%8*32,0,32,32,Math.round(x-16),Math.round(y-32),32,32)})};
+const stage=(kind,show)=>{const width=Math.min(300,Math.max(120,Math.floor((Math.min(innerWidth,1240)-(innerWidth<561?60:150))/2))),c=el("canvas",{className:"stagec",width,height:TALL[kind]||40,ariaHidden:"true"});c.style.width=width*2+"px";c.kind=kind;c.show=show;paint(c);return el("div",{className:"stage"},c)};
+// Drawn often only while the newest answer lands.
+setInterval(()=>{if(!document.hidden)for(const c of document.querySelectorAll(".sec[open] .stagec")){const last=c.show.done.at(-1);if(last&&age(c.show,last)<800||c.n!==beat())paint(c)}},60);
+const fill=(id,names)=>{for(const n of names)filled.set(id+"|"+n,performance.now())};
+// ---- The finishes, on one canvas over the page that takes no clicks. Any click or key ends one, and so does leaving or resizing the page.
+let turn=0,busy=0,stop=()=>{};
+const play=async(name,show,from)=>{const mine=++turn;stop();busy++;try{return await perform(mine,name,show,from)}finally{busy--}};
+const perform=async(mine,name,show,from)=>{
+  while($("fx")){await new Promise(r=>setTimeout(r,120));if(mine!==turn)return false}// the getaway truck uses the same canvas
+  if(resting()||document.hidden||!show.items.length)return false;
+  const W=innerWidth,H=innerHeight,c=el("canvas",{id:"fx",width:W,height:H,ariaHidden:"true"}),g=c.getContext("2d"),ends=new AbortController(),on=(e,fn,of=window)=>of.addEventListener(e,fn,{signal:ends.signal,capture:true});let over=false;
+  const own=audio&&loud()?audio.createGain():null;if(own)own.connect(audio.destination);bus=own;
+  const end=()=>{if(over)return;over=true;c.remove();ends.abort();if(own){own.gain.setTargetAtTime(0,audio.currentTime,.015);if(bus===own)bus=null}};stop=end;
+  const born=performance.now(),touched=e=>{if(!e.repeat&&performance.now()-born>400)end()};on("pointerdown",touched);on("keydown",touched);on("hashchange",end);on("pagehide",end);on("visibilitychange",()=>document.hidden&&end(),document);
+  // The bar of a phone's browser comes and goes, which is no resize.
+  on("resize",()=>(innerWidth!==W||Math.abs(innerHeight-H)>140)&&end());
+  g.imageSmoothingEnabled=false;document.body.append(c);
+  const px=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},frame=(ms=110)=>Math.floor(performance.now()/ms)%8;
+  // Runs fn(t from 0 to 1, ms, seconds since the last frame) for so long. Nothing once it is over.
+  const run=(ms,fn)=>over?0:new Promise(done=>{const t0=performance.now();let p=t0;const f=()=>{if(resting())end();if(over)return done();const now=performance.now(),t=Math.min(1,(now-t0)/ms),dt=Math.min(.05,(now-p)/1e3);p=now;g.clearRect(0,0,W,H);fn(t,Math.min(ms,now-t0),dt);t<1?requestAnimationFrame(f):done()};f()}),sound=fn=>{if(!over)when(()=>{if(!over)fn()})};
+  const inView=from&&from.width&&from.bottom>0&&from.top<H,r=inView?from:{left:W/2-100,top:H/2,width:200,height:80,bottom:H/2+80};
+  const bot=(id,pose,x,y,z=2,f=frame())=>{const s=pet(pose,0,id);g.drawImage(s,(s.slow?f>>1:f)%8*32,0,32,32,Math.round(x-16*z),Math.round(y-32*z),32*z,32*z)},dim=a=>{g.globalAlpha=1;g.fillStyle=`rgba(10,7,24,${a})`;g.fillRect(0,0,W,H)};
+  // Sparks that fly apart and shrink away. They never blink.
+  const parts=[],burst=(x,y,k,n,v=230)=>{for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.2,s=v*(.45+Math.random()*.65);parts.push({x,y,a:Math.cos(a)*s,b:Math.sin(a)*s,k:k[i%k.length],life:1.1+Math.random()*.5,at:0,s:i%3?6:8})}},left=(u,from=.7)=>u<from?1:Math.max(0,(1-u)/(1-from));
+  const sparks=dt=>{for(const p of parts){p.at+=dt;p.a*=1-1.5*dt;p.b=p.b*(1-1.5*dt)+170*dt;p.x+=p.a*dt;p.y+=p.b*dt}for(let i=parts.length;i--;)if(parts[i].at>parts[i].life)parts.splice(i,1);for(const p of parts){const s=p.s*left(p.at/p.life);if(s>=1)px(p.x-s/2,p.y-s/2,s,s,p.k)}};
+  // The name of the version, as large as it fits, and what happened to it. A version without one has only that.
+  const items=show.done.length?show.done:show.items,N=items.length,word=name==="liftoff"?"IS LIVE":"TESTED",long=bits(show.version,1).w,big=Math.max(2,Math.min(22,Math.max(8,Math.floor(W/40)),Math.floor(H/36),Math.floor((W-24)/(long||35)))),small=Math.max(3,Math.min(big-1,Math.max(2,Math.min(4,Math.floor(W/170)))*2)),main=bits(show.version||word.replace("IS ",""),big),sub=bits(show.version?word:"",small),tall=main.h+(sub.w?big+sub.h:0);
+  const under=(y,u)=>{for(const[a,b]of sub.l)if(a<sub.w*u)px(W/2-sub.w/2+a,y+b,small-1,small-1,"#fff")},title=(cy,u)=>{const y=cy-main.h/2,x=W/2-main.w/2;for(const[a,b]of main.l){px(x+a+3,y+b+3,big-1,big-1,"#0006");px(x+a,y+b,big-1,big-1,GOLD)}under(y+main.h+big,Math.max(0,Math.min(1,u)))};
+  // The crew stands above the message at the bottom, in as many rows as it needs.
+  const low=Math.min(H-94,...[...document.querySelectorAll("#toasts .toast")].map(t=>t.getBoundingClientRect().top-12).filter(y=>y>H*.4)),crowd=(z,base)=>{const per=Math.max(1,Math.min(N,Math.floor((W-40)/(28*z)))),rows=Math.ceil(N/per),gap=Math.min(36*z,(W-50)/per);return items.map((i,k)=>{const q=k/per|0,n=Math.min(per,N-q*per);return[W/2+((k%per)-(n-1)/2)*gap,base-(rows-1-q)*24*z]})};
+  const cheer=(i,k,x,y,z,settled=true)=>{bot(i.id,i.is==="later"?"idle":settled?"party":"hop",x,y,z,(frame(95)+k)%8);if(i.is==="problem"&&settled)jar(at(x+8*z,y-24*z,z,px),0,0,frame())};
+  const chord=(at=0)=>sound(()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>{tone("sine",at+i*.05,1.5,f,f,.7);tone("square",at+i*.05,.25,f,f,.6)});tone("triangle",at,1.4,130.8);tone("sine",at+.28,1.4,1318.5,1318.5,.5)});
+  try{await SHOWS[name]({g,W,H,px,frame,run,sound,r,bot,dim,parts,burst,left,sparks,show,items,N,big,main,title,under,tall,low,crowd,cheer,chord})}finally{end();if(mine===turn)stop=()=>{}}
+  return true};
+const noise=(at,len,hz,k=1,to=hz)=>{const n=audio.sampleRate*len|0,b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime+.01+at;f.type="lowpass";f.frequency.setValueAtTime(hz,t);f.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.value=power()*1.8*k;s.buffer=b;s.connect(f).connect(g).connect(into());s.start(t)};
+const between=(a,v,b)=>Math.min(b,Math.max(a,v)),part=(ms,from,len)=>between(0,(ms-from)/len,1);
+const SHOWS={
+  // One rocket for each change, in the colours of its robot, then the version in sparks.
+  fireworks:async({W,H,px,frame,run,sound,r,dim,burst,sparks,items,N,big,main,under,chord})=>{const each=Math.min(240,1500/N),up=620,shots=items.map((i,k)=>({i,k,at:k*each,x0:r.left+r.width*(k+.5)/N,x1:W*(.12+.76*((k*.618+.1)%1)),y1:H*(.14+.26*((k*.37+.2)%1))}));
+    await run(N*each+up+500,(t,ms,dt)=>{dim(.62*Math.min(1,ms/250));for(const s of shots){const u=(ms-s.at)/up,k=skin(s.i.id);if(u<0)continue;if(!s.go){s.go=true;sound(()=>{tone("sine",0,.5,420,1500,.18);noise(up/1e3,.5,900,.55,120);tone("sine",up/1e3,.35,SCALE[s.k%8],SCALE[s.k%8],.35)})}
+        if(u<1){const e=out(u),x=mix(s.x0,s.x1,e),y=mix(r.bottom-14,s.y1,e);px(x-3,y-8,6,14,k[0]);for(let q=1;q<7;q++)px(x-2+(q%2?2:-2)-(s.x1-s.x0)*.012*q,y+8+q*9,4,4,q<3?"#fff0b0":"#ff8a5c")}else if(!s.hit){s.hit=true;burst(s.x1,s.y1,s.i.is==="problem"?[RED,GOLD,k[0]]:s.i.is==="later"?["#8d95a1","#c9d3df"]:k,Math.round(between(24,1100/N,96)),Math.min(310,W*.5))}}sparks(dt)});
+    chord(.5);sound(()=>{tone("sine",0,.5,300,1800,.25);noise(.5,1,1400,1,90)});const cy=H*.36,drift=main.l.map(()=>[Math.random()*6.283,.6+Math.random()]);let hit=false;
+    await run(3100,(t,ms,dt)=>{dim(ms>2600?.62*(3100-ms)/500:.62);if(ms<500){const y=mix(r.bottom,cy,out(ms/500));px(W/2-4,y-10,8,20,GOLD);for(let q=1;q<9;q++)px(W/2-3+(q%2?3:-3),y+10+q*10,5,5,"#ff8a5c")}
+      else{if(!hit){hit=true;burst(W/2,cy,CONFETTI,90,420)}const e=out(part(ms,500,420)),z=part(ms,2300,800),s=(big-1)*(1-z);if(s>=1)main.l.forEach(([a,b],i)=>px(W/2+(a-main.w/2)*e+Math.cos(drift[i][0])*z*60,cy+(b-main.h/2)*e+z*z*260*drift[i][1],s,s,(i+frame(140))%7===0?"#fff":GOLD));if(ms>900&&ms<2600)under(cy+main.h/2+big,(ms-900)/350)}sparks(dt)})},
+  // Every robot whose change was tested comes on, takes its bow and cheers.
+  curtain:async({g,W,H,px,run,sound,bot,dim,parts,sparks,items,N,main,title,tall,low,cheer,chord})=>{const base=H*.74,rowsAt=z=>Math.ceil(N/Math.max(1,Math.floor((W-60)/(30*z)))),roomy=z=>base-(rowsAt(z)-1)*26*z-38*z>tall+56,z=[3,2,1.5].find(z=>(z<3||W>=560&&H>=560)&&roomy(z))||1,rows=rowsAt(z),per=Math.ceil(N/rows),gap=Math.min(40*z,(W-70)/per),pos=items.map((_,k)=>{const row=k/per|0,n=Math.min(per,N-row*per);return[W/2+((k%per)-(n-1)/2)*gap,base-(rows-1-row)*26*z]});
+    const floor=()=>{dim(1);px(0,base,W,8,"#8a5a8f");px(0,base+8,W,H-base,"#3a1f3f");for(let q=0;q<W;q+=46)px(q,base+8,2,H-base,"#2c1631")},light=a=>{g.globalAlpha=a;g.fillStyle="#dfe9ff";for(const s of[.2,.8]){g.beginPath();g.moveTo(W*s-8,46);g.lineTo(W*s+8,46);g.lineTo(W*.84,base);g.lineTo(W*.16,base);g.fill()}g.globalAlpha=1};
+    const drape=u=>{const w=W/2*(1-u)+26;for(const s of[0,1]){const x0=s?W-w:0;for(let q=0;q<w;q+=18)px(x0+q,0,Math.min(18,w-q),base+8,(q/18|0)%2?"#8a1f3c":"#6a142c");px(s?W-w:w-4,0,4,base+8,GOLD)}for(let q=0;q<W;q+=40){px(q,0,40,34,"#a3274a");px(q+4,34,32,8,"#a3274a");px(q+8,42,24,4,GOLD)}};
+    sound(()=>{for(let i=0;i<14;i++)noise(i*.05,.07,2600,.28)});await run(700,t=>{g.globalAlpha=Math.min(1,t*3);const a=g.globalAlpha;dim(a);g.globalAlpha=a;if(a<1)return drape(0);floor();drape(0)});
+    const lag=Math.min(190,1300/N),here=new Set();await run(1150+N*lag,(t,ms)=>{floor();light(.1);items.forEach((i,k)=>{const[x,y]=pos[k],u=part(ms,250+k*lag,650);if(!u)return;if(u===1&&!here.has(k)){here.add(k);const f=noteOf(k,N);sound(()=>tone("square",0,.09,f,f,.7))}bot(i.id,u<1?"hop":"review",mix(k%2?W+50:-50,x,out(u)),y-(u<1?Math.abs(Math.sin(u*12))*7*z:0),z)});drape(out(Math.min(1,ms/700)))});
+    chord();sound(()=>{for(let i=0;i<26;i++)noise(.25+i*.055+Math.random()*.03,.05,3800,.22)});for(const s of[0,1])for(let i=0;i<70;i++)parts.push({x:s?W-20:20,y:base-20,a:(s?-1:1)*(120+Math.random()*W*.9),b:-250-Math.random()*620,k:CONFETTI[i%5],life:2.4,at:Math.random()*.2,s:6});
+    const top=pos[0][1]-38*z,cy=Math.max(main.h/2+52,Math.min(H*.26,top-tall+main.h/2-6));g.font="600 14px "+getComputedStyle(document.body).fontFamily;g.textAlign="center";
+    await run(3300,(t,ms,dt)=>{floor();light(.16);title(Math.min(cy,-main.h+ms*.9),(ms-400)/350);items.forEach((i,k)=>{const[x,y]=pos[k],w=(ms/150-k*.9)%(N+5);cheer(i,k,x,y-(w>0&&w<2?Math.sin(w/2*Math.PI)*10*z:0),z);if(rows===1&&gap>70&&y+36<low){g.fillStyle="#fff";g.fillText(nameOf(i.id),x,y+28,gap-6)}});sparks(dt);drape(1-part(ms,2800,500))});
+    await run(350,t=>{g.globalAlpha=1-t;drape(0);g.globalAlpha=1})},
+  // The parts fly out of the card, lock together, and it wakes up.
+  giant:async({g,W,H,px,frame,run,sound,r,dim,items,N,show,big,main,title,tall,low,crowd,left,cheer,chord})=>{const base=low-14,z=Math.max(2,Math.min(13,Math.floor(Math.min(W*.8/62,(base-tall-34)/65)))),cx=W/2,own=p=>skin(items[Math.floor(p*N/12)].id),z2=W<560||H<560?1:2,crew=crowd(z2,low),landed=new Set(),body=(G,o)=>{for(let p=0;p<12;p++)partOf(G,p,own(p),o);chest(G,show.version,o.eyes)},ground=()=>{px(0,base,W,4,"#8d99a8");px(0,base+4,W,H,"#16202c")};
+    const dust=[],dusty=(x,n)=>{for(let i=0;i<n;i++)dust.push({x,y:base,a:(i%2?1:-1)*(60+Math.random()*W*.6),b:-20-Math.random()*90,at:0,s:8+Math.random()*12})},dusts=dt=>{for(const s of dust){s.at+=dt;s.a*=1-2*dt;s.x+=s.a*dt;s.y+=s.b*dt;const q=s.s*left(s.at/.9,.5);if(q>=1)px(s.x-q/2,s.y-q/2,q,q,s.at<.3?"#eef2f7":"#8d99a8")}};
+    const gap=95;await run(12*gap+520,(t,ms)=>{dim(.72*Math.min(1,ms/250));ground();for(let p=0;p<12;p++){if(ms<p*gap)continue;const u=part(ms,p*gap,430),e=ease(u);if(u===1&&!landed.has(p)){landed.add(p);sound(()=>{noise(0,.09,1500,.9,300);tone("square",0,.08,SCALE[p]/2,SCALE[p]/2,.8);tone("sine",0,.25,90,50,.9)})}
+        partOf(at(mix(r.left+r.width/2,cx,e),mix(r.bottom-6,base,e)-Math.sin(Math.PI*e)*H*.16*(p%2?1:.5),mix(2,z,e),px),p,own(p))}});
+    sound(()=>{tone("sawtooth",0,.45,110,440,.35);tone("sine",.3,.5,880,1760,.5)});await run(620,(t,ms)=>{dim(.72);ground();body(at(cx,base,z,px),{eyes:ms<160?0:ms<300?2:1})});
+    let down=false;sound(()=>tone("triangle",.1,.35,200,700,.6));await run(900,(t,ms,dt)=>{const u=part(t,.22,.5),air=Math.sin(Math.PI*u)*H*.13,sq=t<.22?Math.sin(t/.22*Math.PI)*.04:0;if(u===1&&!down){down=true;dusty(cx-10*z,16);dusty(cx+10*z,16);sound(()=>{noise(0,.7,500,1.8,60);tone("sine",0,.5,120,38,1.4)})}
+      dim(.72);const a=down?14*(1-(t-.72)/.28):0;g.save();g.translate(Math.round((Math.random()-.5)*a),Math.round((Math.random()-.5)*a));ground();body((x,y,w,h,k)=>px(cx+x*z,base-air+y*z*(1-sq),w*z,h*z*(1-sq)+.5,k),{eyes:1,up:u});g.restore();dusts(dt)});
+    chord();const sky=Math.max(main.h/2+14,Math.min(H*.2,base-65*z-tall+main.h/2-14));await run(2900,(t,ms,dt)=>{dim(.72);ground();body(at(cx,base-Math.abs(Math.sin(ms/190))*z*1.2,z,px),{eyes:1,glad:true,up:.82+.18*Math.sin(ms/95)});items.forEach((i,k)=>{const u=out(part(ms,k*Math.min(60,1200/N),420));cheer(i,k,mix(k%2?W+50:-50,crew[k][0],u),crew[k][1],z2,u===1)});dusts(dt);title(Math.min(sky,-main.h+ms*.9),(ms-350)/350)});
+    sound(()=>tone("triangle",0,.4,600,140,.5));await run(450,t=>{dim(.72*(1-t));body(at(cx,base+t*t*70*z,z,px),{eyes:1,glad:true,up:1})})},
+  // The whole crew against the last of the boss's health.
+  boss:async({g,W,H,px,frame,run,sound,r,bot,dim,burst,sparks,items,N,main,title,low,crowd,cheer,chord})=>{const base=low,z=Math.max(2,Math.min(9,Math.floor(Math.min(W/72,H/90)))),z2=W<560||H<560?1.5:2,crew=crowd(z2,base),bx=W/2,by=Math.min(between(H*.52,base-170,H*.62),crew[0][1]-34*z2),ground=()=>{px(0,base,W,4,"#8c2420");px(0,base+4,W,H,"#1a0f14")};
+    sound(()=>{tone("sawtooth",.25,.9,70,160,.9);noise(.25,.9,260,1.4,700)});await run(1050,(t,ms)=>{const e=out(part(ms,0,520)),a=ms>420?8*(1-(ms-420)/630):0;dim(.76*Math.min(1,ms/250));ground();const G=at(mix(r.left+r.width-72,bx,e)+(Math.random()-.5)*a,mix(r.bottom-6,by,e)+(Math.random()-.5)*a,mix(2,z,e),px);boss(G,frame(70));if(e===1)health(G,Math.max(1/N,part(ms,560,380)),54,-46);items.forEach((i,k)=>bot(i.id,"hop",mix(k%2?W+50:-50,crew[k][0],out(part(ms,300+k*Math.min(50,300/N),450))),crew[k][1],z2))});
+    // It turns pale when it is hit, at most twice a second.
+    const gap=Math.min(190,1400/N),hits=new Set(),fired=new Set();let struck=-1e9,pale=-1e9,life=1;await run(N*gap+420,(t,ms,dt)=>{dim(.76);ground();const G=at(bx+(ms-struck<110?(frame(40)%2?6:-6):0),by,z,px);boss(G,frame(60),{hit:ms-pale<70});health(G,life,54,-46);
+      items.forEach((i,k)=>{const u=(ms-k*gap)/300,[x,y]=crew[k],bad=i.is==="problem",kk=skin(i.id);bot(i.id,u>0&&u<1?"party":"hop",x,y-(u>0&&u<1?Math.sin(u*Math.PI)*16:0),z2,(frame()+k)%8);if(u>0&&!fired.has(k)){fired.add(k);const f=noteOf(k,N);sound(()=>tone("square",0,.16,f*2,f,.55))}
+        if(u>0&&u<1)for(let q=8;q--;){const v=Math.max(0,u-q*.045),s=(bad?20:13)-q;px(mix(x,bx,v)-s/2,mix(y-40,by-14*z,v)-s/2,s,s,q?kk[q%3]:"#fff")}
+        if(u>=1&&!hits.has(k)){hits.add(k);struck=ms;if(ms-pale>500)pale=ms;life=Math.max(.04,1-hits.size/N);burst(bx+(Math.random()-.5)*20*z,by-14*z,kk,16,260);sound(()=>noise(0,.12,bad?2400:1200,bad?1.1:.7,200))}});sparks(dt)});
+    sound(()=>tone("square",0,.55,180,900,.6));await run(600,t=>{dim(.76);ground();boss(at(bx+(Math.random()-.5)*16*t,by+(Math.random()-.5)*10*t,z*(1+t*.25),px),frame(40),{out:true});items.forEach((i,k)=>bot(i.id,"review",...crew[k],z2))});
+    burst(bx,by-14*z,["#e0453c","#ff8f84","#5c1a1d","#a32a2a"],130,520);const coins=Array.from({length:Math.min(60,14+N*5)},()=>({x:bx,y:by-14*z,a:(Math.random()-.5)*W*.95,b:-200-Math.random()*520,f:Math.random()*8|0}));sound(()=>{noise(0,1.1,2200,2.2,60);tone("sine",0,.7,160,36,1.5);for(let i=0;i<12;i++){tone("square",.5+i*.085,.05,1319,1319,.35);tone("square",.54+i*.085,.09,1760,1760,.35)}});chord(.35);
+    await run(3000,(t,ms,dt)=>{dim(.76*(1-part(ms,2700,300)));ground();if(ms<520){const q=out(ms/520)*Math.max(W,H)*.55;g.strokeStyle=GOLD;g.lineWidth=Math.max(1,18*(1-ms/520));g.strokeRect(bx-q,by-14*z-q,q*2,q*2)}
+      for(const c of coins){c.b+=900*dt;c.x+=c.a*dt;c.y+=c.b*dt;if(c.y>base-8&&c.b>0){c.y=base-8;c.b*=-.45;c.a*=.7}if(c.x<8&&c.a<0||c.x>W-8&&c.a>0)c.a*=-1;const w=[12,8,4,8][(frame(80)+c.f)%4];px(c.x-w/2,c.y-7,w,14,GOLD);px(c.x-w/2,c.y-7,Math.min(3,w),14,"#fff0b0")}
+      items.forEach((i,k)=>cheer(i,k,...crew[k],z2));sparks(dt);title(Math.min(H*.3,-main.h+ms*.9),(ms-350)/350);
+      if(ms>700){const q=(ms-700)/2300*(W+80)-40,y=base+20,j=frame(70)%2;px(q-7,y-8,14,7,"#e0453c");px(q+5,y-7,5,5,"#2a1216");for(const a of[-5,0,5])px(q+a,y-1,2,2+j,"#5c1a1d");px(q-4,y-24,2,16,"#c9d3df");px(q-16,y-24+j,12,8,"#fff")}})},
+  // A page full of dominoes: the wave starts at the card and uncovers the version.
+  domino:async({g,W,H,px,frame,run,sound,r,bot,dim,items,N,show,low,crowd,cheer,chord})=>{const one=bits(show.version,1),fits=one.w>0&&one.w<=80,top=fits?one:bits("TESTED",1),word=fits?bits("TESTED",1):null,cols=Math.max(39,top.w+4,Math.min(56,Math.floor(W/17)),Math.ceil(W/H*34)),c=W/cols,rows=Math.ceil(H/c),z=W<560||H<560?1:2,crew=crowd(z,low-6),free=Math.floor((crew[0][1]-32*z)/c)-1,s2=between(1,Math.min(Math.floor((cols-4)/top.w),Math.floor((free-10)/7)),3),face=new Map(),cy=Math.max(1,Math.floor((free-7*s2-10)/2))+4*s2;
+    for(const[a,b]of top.l)for(let i=0;i<s2;i++)for(let j=0;j<s2;j++)face.set((Math.floor((cols-top.w*s2)/2)+a*s2+i)+","+(cy-4*s2+b*s2+j),GOLD);if(word)for(const[a,b]of word.l)face.set((Math.floor((cols-word.w)/2)+a)+","+(cy+3*s2+3+b),"#fff");
+    const sx=Math.round((r.left+r.width/2)/c),sy=Math.min(rows-2,Math.round((r.top+r.height/2)/c)),far=Math.hypot(Math.max(sx,cols-sx),Math.max(sy,rows-sy)),tiles=[];for(let y=0;y<rows;y++)for(let q=0;q<cols;q++){const own=face.get(q+","+y),edge=q<1||q>cols-2||y<1||y>rows-2;tiles.push([q,y,Math.hypot(q-sx,y-sy)/far*.78+(Math.atan2(y-sy,q-sx)/6.283+1)%1*.22,own||(edge?skin(items[(q+y)%N].id)[0]:(q+y)%2?"#33204f":"#2a1a44"),!!own])}
+    const tile=(q,y,u,k)=>{const w=u<1?mix(Math.max(2,c*.16),c-1,u):c-1,h=u<1?(c-1)*(.72+.28*u):c-1;g.fillStyle=u<1?u<.5?"#8070a3":"#a08cc8":k;g.fillRect(q*c+(c-1-w)*(1-u)/2,y*c+(c-1-h),w,h)},pusher=items.at(-1).id,big=W<560?2:3,at=x=>[between(40,(sx-1)*c+x,W-40),Math.min(low,(sy+2)*c)];
+    sound(()=>noise(0,.45,3000,.35,900));await run(520,t=>{dim(.9*t);for(const[q,y]of tiles)if(q/cols<t*1.15)tile(q,y,0)});await run(480,(t,ms)=>{dim(.9);for(const[q,y]of tiles)tile(q,y,0);bot(pusher,ms<300?"hop":"party",...at(ms*.03-10),big)});
+    const D=2100;sound(()=>{for(let i=0;i<46;i++){const a=D/1e3*(i/46),f=SCALE[Math.floor(i/46*11)]*(i%2?1:1.5);noise(a,.03,5200,.5);tone("triangle",a,.05,f,f,.35)}});await run(D+200,(t,ms)=>{dim(.9);for(const[q,y,o,k]of tiles)tile(q,y,part(ms,o*D,170),k);if(ms<500)bot(pusher,"party",...at(4),big)});
+    chord();await run(1900,(t,ms)=>{dim(.9);const s=ms/900*(cols+rows);for(const[q,y,,k,own]of tiles){const d=s-(q+y);tile(q,y,1,own&&d>0&&d<5?"#fff":!own&&d>0&&d<3?"#5a3c86":k)}items.forEach((i,k)=>{const u=out(part(ms,200+k*Math.min(50,900/N),350));if(u)cheer(i,k,crew[k][0],mix(H+70,crew[k][1],u),z,u===1)})});
+    sound(()=>noise(0,.5,2600,.4,500));await run(620,t=>{dim(.9*(1-t));for(const[q,y,o,k]of tiles){const u=part(t*1.5,o,.5);if(u<1){g.fillStyle=k;g.fillRect(q*c,y*c+u*u*40,(c-1)*(1-u),(c-1)*(1-u))}}})}};
+return{ding,stage,fill,play,bits,stop:()=>{turn++;stop()},isBusy:()=>busy>0}})();
 // ---- What is using the room under Claude's limit
 // "ask", "none" (nobody answered), or what the plugin answered: "done", "busy" or "failed".
 const letPhase=id=>{const x=letting.get(id),a=released[id];if(!x)return"";if(a?.at===x.at&&a.state!=="claimed")return a.state;return Date.now()-new Date(x.at)<LET_WAIT?"ask":"none"};
@@ -3159,66 +3302,6 @@ ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
   My Control Center page reads that line and resolves their threads, so don't write it before.`;
 const makeBatch=(project,ts)=>{const now=Date.now(),s={id:"page-"+now.toString(36)+Math.random().toString(36).slice(2,8),title:`Build a batch of ${ts.length===1?"1 change":ts.length+" changes"}`,text:batchText(ts,project),kind:"feature",kindBy:"hand",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting",batch:{list:true,threads:ts.map(t=>({id:t.id,title:t.title,at:t.info?.lastAt||""}))}};
   tellHand(`Asked ${nameFor(project)} to build ${ts.length===1?"1 thread":ts.length+" threads"} as one batch.`);send(project,[s],undefined,{note:""});draw()};
-// ---- Celebrations: the build-up on a testing card, its finish, and Lift-off. Which one plays, and when, is decided where the answers are (below)
-// What is played is a show: {id: the card, version, items:[{name, id: whose robot, is:"works"|"problem"|"later", or "" when not answered}], done: the answered ones, in the order of the answers}.
-const ENDS=Object.keys(OPTS.fun.ends);
-const gala=(()=>{
-// Each answer is the next note of a scale, so the last one is the one the ear waits for.
-const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760,2093,2349],STEEL="#4a5464",GOLD="#ffcf5a",RED="#ff5a52",CONFETTI=[RED,GOLD,"#5bd68a","#6aa8ff","#c48bff"],BARE=["#262e3a","#1f2630","#2e3846"];
-const skin=id=>SKINS[hash(soul(id))%SKINS.length],pet=(pose,v,id)=>sheet(pose,v%POSES[pose].length,id);
-const loud=()=>funOn("sound")&&more.alerts.on&&!hush(),power=()=>(more.alerts.vol/100)**2*.5;
-// A finish plays through "bus", so that it can be cut short.
-let bus=null;const into=()=>bus||audio.destination;
-// A sound that could not start at once is left out.
-const when=fn=>{if(!loud())return;wakeAudio();if(!audio)return;lastSound=Date.now();if(audio.state==="running")return fn();const t=Date.now();audio.resume().then(()=>Date.now()-t<400&&fn(),()=>{})};
-const tone=(type,at,len,a,b=a,k=1)=>{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+.01+at;o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+len);
-  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(power()*k*(type==="square"?.3:1),s+.01);g.gain.exponentialRampToValueAtTime(1e-4,s+len);o.connect(g).connect(into());o.start(s);o.stop(s+len+.05)};
-// The note of answer n of "all": a flourish for a problem, as good as one that works, and a low one for later.
-const noteOf=(n,all)=>SCALE[Math.min(SCALE.length-1,all>SCALE.length?Math.floor(n*SCALE.length/all):n)];
-const ding=(n,all,is)=>when(()=>{const f=noteOf(n,all);if(is==="problem"){tone("square",0,.06,f*.75,f*1.5);tone("square",.07,.1,f*1.5);tone("sine",.16,.4,f,f,.8)}else if(is==="later")tone("triangle",0,.25,SCALE[0]/2);else{tone("square",0,.07,f);tone("sine",.03,.45,f);tone("sine",.03,.3,f*2,f*2,.3)}});
-// Pens: R(x,y,w,h,colour). A bug in a jar is a problem that was caught.
-const jar=(R,x,y,f)=>{R(x,y,9,1,"#c9d3df");R(x-1,y+1,11,12,"#bfe4ff33");R(x-1,y+1,1,12,"#bfe4ff");R(x+9,y+1,1,12,"#bfe4ff");R(x,y+13,9,1,"#bfe4ff");R(x+1,y-2,7,2,"#ffb400");const q=f%4<2?0:1;R(x+2+q,y+6,4,4,RED);R(x+3+q,y+5,2,1,"#8c2420");for(const d of[1,6])for(const e of[7,9])R(x+d+q,y+e,1,1,"#8c2420")};
-const shell=(R,x,y,k,is)=>{R(x+2,y,4,2,"#fff");R(x+1,y+2,6,3,k[2]);R(x,y+5,8,9,k[0]);R(x,y+5,2,9,k[2]);R(x+6,y+5,2,9,k[1]);R(x,y+9,8,2,is==="problem"?RED:is==="later"?"#8d95a1":"#f4f8fb")};
-// A giant built from the changes: each part has the colours of the robot that made one of them. 0 is between its feet.
-const PARTS=[[-16,-8,13,8],[3,-8,13,8],[-13,-18,8,10],[5,-18,8,10],[-13,-24,26,6],[-17,-41,17,17],[0,-41,17,17],[-27,-41,9,22],[18,-41,9,22],[-13,-56,26,14],[-10,-53,20,9],[-2,-64,4,8]];
-const partOf=(R,p,sk,o={})=>{const[x,y,w,h]=PARTS[p],[b,d,l]=sk||BARE,K="#16202c";
-  if(p===7||p===8){const up=o.up||0,fy=Math.round(mix(y+9,y-15,up)),gy=Math.round(mix(y+22,y-22,up));R(x,y,w,10,b);R(x,y,w,2,l);R(x+1,fy,w-2,15,d);R(x-1,gy,w+2,8,sk?"#c9d3df":b);R(x-1,gy+6,w+2,2,sk?"#8797a8":d);return}
-  if(p===10){R(x,y,w,h,sk?K:b);if(sk&&o.eyes){const e=o.eyes>1?"#fff":"#7ff0ff";for(const q of[x+3,x+12])if(o.glad){R(q,y+4,1,2,e);R(q+1,y+3,3,1,e);R(q+4,y+4,1,2,e)}else R(q,y+2,5,5,e)}return}
-  if(p===11){R(-1,y+3,2,5,sk?STEEL:b);R(x,y,w,4,sk?(o.eyes?"#ffef9a":"#8d95a1"):b);return}
-  R(x,y,w,h,b);R(x,y,w,2,l);R(x,y+h-2,w,2,d);if([1,3,6].includes(p))R(x+w-2,y,2,h,d)};
-// Text in the 5x7 letters, as the corners of its squares. A letter that there is none for becomes a dash.
-const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase(),bits=(text,s)=>{const l=[];let x=0;for(const ch of plain(text)){const m=TINY[ch]??TINY["-"];for(let i=0;i<m.length;i++)if(m[i]==="1")l.push([(x+i%5)*s,(i/5|0)*s]);x+=ch===" "?3:ch==="."?4:6}return{l,w:Math.max(0,x-1)*s,h:7*s}};
-const chest=(R,v,lit)=>{let b=bits(v,1);if(!v||b.w>28)b=bits("OK",1);R(-b.w/2-3,-38,b.w+6,12,"#16202c");for(const[x,y]of b.l)R(-b.w/2+x,-35.5+y,1,1,lit?GOLD:STEEL)};
-// Draws in the units of a figure of size z that stands at (ox,oy).
-const at=(ox,oy,z,put)=>(x,y,w,h,k)=>put(ox+x*z,oy+y*z,w*z,h*z,k);
-// The boss: everything that could be wrong with a version, in one bug.
-const boss=(R,f,o={})=>{const c=k=>o.hit?blend(k,"#ffffff",.3):k,DEEP="#5c1a1d",j=f%4<2?0:1;for(const s of[-1,1])for(let i=0;i<3;i++){const y=-12+i*4-(i===j?1:0);R(s<0?-27:19,y,8,2,c(DEEP));R(s<0?-28+i:26-i,y+2,2,8-i*2+(y<-10?2:0),c(DEEP))}
-  for(let i=0;i<20;i++){const h=Math.round(21*Math.sqrt(1-((19.5-i)/20)**2));R(-h,-28+i,h*2,1,c(i<3?"#ff8f84":"#e0453c"));R(h-4,-28+i,4,1,c("#a32a2a"))}R(-20,-8,40,4,c("#a32a2a"));R(-1,-27,2,14,c("#7a1a1f"));for(const[x,y,w]of[[-14,-22,6],[8,-22,6],[-17,-13,4],[13,-13,4],[-7,-26,3],[5,-26,3]])R(x,y,w,w-1,c(DEEP));
-  R(-11,-16,22,13,c("#2a1216"));for(const s of[-1,1]){const x=s<0?-8:3;if(o.out)R(x,-12,5,1,"#8d95a1");else{R(x,-13,5,5,c("#ffe35a"));R(s<0?-5:3,-11,2,3,"#16202c");R(x,-14,5,1,c("#2a1216"));R(s<0?-5:3,-13,2,1,c("#2a1216"))}}for(let i=0;i<4;i++)R(-6+i*3,-6,2,2,"#fff");
-  for(const s of[-1,1]){R(s*9-1,-32,2,6,c(DEEP));R(s*12-1,-35+j,2,4,c(DEEP))}R(-6,-33,12,4,c(GOLD));R(-6,-36,2,3,c(GOLD));R(-1,-37,2,4,c("#ffe69a"));R(4,-36,2,3,c(GOLD))};
-const health=(R,left,w,y)=>{R(-w/2-1,y-1,w+2,7,"#f4f8fb");R(-w/2,y,w,5,"#16202c");if(left>0)R(-w/2,y,w*left,5,left>.5?"#5bd68a":left>.2?GOLD:RED)};
-// The stage on the card, one place for every change. It fills with each answer, whatever the answer is.
-const TALL={giant:70,boss:54,curtain:52},filled=new Map(),age=(s,i)=>performance.now()-(filled.get(s.id+"|"+i?.name)??-1e9),hop=(s,i)=>{const a=age(s,i)/420;return a<1&&!resting()?Math.sin(Math.PI*a)*9*(1-a*.3):0};
-const STAGES={
-  fireworks:({R,s,N,w,floor})=>{const gap=Math.min(22,(w-8)/N),wide=Math.min(12,gap-1),x0=(w-gap*N)/2+gap/2;for(let k=0;k<N;k++){const i=s.done[k],q=x0+k*gap;R(q-wide/2,floor-10,wide,10,STEEL);R(q-wide/2,floor-10,wide,2,"#6b7685");if(i){shell(R,q-4,floor-20-hop(s,i),skin(i.id),i.is);R(q-wide/2,floor-8,wide,8,STEEL);if(i.is==="problem")R(q-2,floor-6,Math.min(4,wide),3,RED)}else R(q-wide/2+2,floor-10,wide-4,2,"#16202c")}},
-  curtain:({R,bot,s,N,w,floor,n})=>{const gap=Math.min(36,(w-36)/Math.max(1,N-1)),wide=Math.min(22,gap-1),x0=(w-gap*(N-1))/2;for(let k=0;k<N;k++){const i=s.done[k],q=x0+k*gap;R(q-wide/2,floor-2,wide,2,i?i.is==="later"?"#8d95a1":"#a6e22e":STEEL);if(!i&&gap>12){R(q-5,floor-16,10,8,BARE[0]);R(q-4,floor-8,8,6,BARE[0])}}
-    s.done.forEach((i,k)=>{const q=x0+k*gap,p=hop(s,i);bot(p>1?"party":i.is==="later"?"idle":"review",0,i.id,q,floor-2-p,n+k);if(i.is==="problem")jar(R,Math.min(w-11,q+8),floor-16-p,n)})},
-  giant:({R,bot,s,N,w,floor,n})=>{const d=s.done.length,last=s.done.at(-1),G=at(w/2|0,floor,1,R),new_=age(s,last)<500&&!resting();R(w/2-34,floor-60,2,60,STEEL);R(w/2+32,floor-60,2,60,STEEL);R(w/2-34,floor-62,68,2,"#6b7685");
-    for(let p=0;p<12;p++){const i=s.done[Math.floor(p*N/12)],fresh=new_&&i&&i===last;partOf(fresh?(x,y,a,b,k)=>G(x,y-hop(s,i)/2,a,b,k):G,p,i?skin(i.id):null)}if(d*12>=7*N)chest(G,s.version,false);
-    s.done.forEach((i,k)=>{const q=w/2+(k%2?1:-1)*(50+(k>>1)*24);if(q<14||q>w-14)return;bot(i.is==="later"?"idle":"toil",i.is==="later"?0:k,i.id,q,floor-hop(s,i),n+k);if(i.is==="problem")jar(R,q+5,floor-14-hop(s,i),n)})},
-  boss:({R,bot,s,N,w,floor,n})=>{const bx=w-36,last=s.done.at(-1),a=resting()?1e9:age(s,last),hit=a>260&&a<420,left=N-s.done.length+(a<260?1:0),gap=Math.min(28,(w-86)/Math.max(1,N-1));R(bx-30,floor-1,60,1,"#8c2420");boss(at(bx+(hit?3:0),floor,1,R),n,{hit});health(at(bx,floor,1,R),left/N,54,-46);
-    s.done.forEach((i,k)=>{const q=16+k*gap;bot(i===last&&a<420?"hop":i.is==="later"?"idle":"testing",0,i.id,q,floor-(i===last?hop(s,i):0),n+k);if(i.is==="problem")jar(R,q+4,floor-14,n)});
-    if(a<280){const u=a/280,k=skin(last.id);for(let q=0;q<4;q++)R(mix(16+(s.done.length-1)*gap+14,bx-22,u)-q*5,floor-16,4,last.is==="problem"?6:3,q?k[q%3]:"#fff")}},
-  domino:({R,bot,s,N,w,floor,n})=>{const per=Math.max(1,Math.min(3,Math.floor((w-16)/N/4))),all=N*per,gap=Math.min(9,(w-16)/all),wide=Math.min(5,Math.max(2,gap-1)),x0=(w-gap*(all-1))/2;for(let k=0;k<all;k++){const i=s.done[Math.floor(k/per)],q=x0+k*gap;if(!i){R(q-2,floor-2,wide,2,BARE[0]);continue}
-      const u=resting()?1:Math.max(0,Math.min(1,(age(s,i)-k%per*90)/260)),h=Math.round(20*out(u)),c=skin(i.id),later=i.is==="later";R(q-2,floor-h,wide,h,later?"#8d95a1":c[0]);R(q-2,floor-h,1,h,later?"#c9d3df":c[2]);if(h>16){R(q-2,floor-11,wide,1,c[1]);R(q-2+wide/2-.5,floor-16,1,2,"#fff");R(q-2+wide/2-.5,floor-6,1,2,i.is==="problem"?RED:"#fff");if(i.is==="problem")R(q-2,floor-1,wide,1,RED)}}
-    const last=s.done.at(-1);if(last)bot("hop",0,last.id,Math.max(16,x0-14),floor,n)}};
-const paint=c=>{const s=c.show,w=c.width,h=c.height,floor=h-3,n=beat(),g=c.getContext("2d"),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(a)),Math.round(b))};c.n=n;g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;R(0,floor,w,1,STEEL);
-  STAGES[c.kind]({R,s,w,floor,n,N:s.items.length,bot:(pose,v,id,x,y,f)=>g.drawImage(pet(pose,v,id),f%8*32,0,32,32,Math.round(x-16),Math.round(y-32),32,32)})};
-const stage=(kind,show)=>{const width=Math.min(300,Math.max(120,Math.floor((Math.min(innerWidth,1240)-(innerWidth<561?60:150))/2))),c=el("canvas",{className:"stagec",width,height:TALL[kind]||40,ariaHidden:"true"});c.style.width=width*2+"px";c.kind=kind;c.show=show;paint(c);return el("div",{className:"stage"},c)};
-// Drawn often only while the newest answer lands.
-setInterval(()=>{if(!document.hidden)for(const c of document.querySelectorAll(".sec[open] .stagec")){const last=c.show.done.at(-1);if(last&&age(c.show,last)<800||c.n!==beat())paint(c)}},60);
-const fill=(id,names)=>{for(const n of names)filled.set(id+"|"+n,performance.now())};
-return{ding,stage,fill}})();
 // ---- Testing a release ("Waiting on testing"): the checklist that its building thread saved, on that thread's own card
 {const lists=new Map(),answers=new Map(),overs=new Set(),pending=new Map(),played=new Map(),chosenEnd=new Map(),saves=new Map(),notes=new Map(),unfolded=new Set();let heardTests=0;
 // The sparks say which batches are live.
@@ -3258,25 +3341,28 @@ tendOver=()=>{if(!moreRead||!goneRead||!testsKnown())return;
   for(const id of listsNow.keys())if(over(id))setTimeout(()=>{const t=over(id);if(t){overNow(id);setMove(t,"resolved")}})};
 // "change" is {name: answer, or null to take it back}.
 const saveSaid=async(t,change,play)=>{const id=t.id,said={...saidIn(id),...change},was=group(t);for(const k in change)if(!change[k])delete said[k];
-  pending.set(id,said);if(group(t)!==was)mine.add(id);draw();const job=(saves.get(id)||Promise.resolve()).then(()=>keep(id,change,{},play));saves.set(id,job.catch(()=>{}));
-  try{answers.set(id,await job);return true}catch{notSaved();return false}finally{if(pending.get(id)===said){pending.delete(id);draw()}}};
+  const before=played.get(id);if(play)played.set(id,{...before,...play,at:new Date().toISOString()});pending.set(id,said);if(group(t)!==was)mine.add(id);draw();const job=(saves.get(id)||Promise.resolve()).then(()=>keep(id,change,{},play));saves.set(id,job.catch(()=>{}));
+  try{answers.set(id,await job);return true}catch{if(before)played.set(id,before);else played.delete(id);notSaved();return false}finally{if(pending.get(id)===said){pending.delete(id);draw()}}};
 const steps=x=>[x.where&&"Where: "+x.where,x.do.length&&"Do:\n"+x.do.map((s,n)=>`${n+1}. ${s}`).join("\n"),x.see&&"Should happen: "+x.see].filter(Boolean).join("\n");
 const madeBy=(t,x)=>`Found in version ${nameIt(x)}, ${x.live?"on the live page":"in the test copy"}.`;
 const newSpark=(t,v)=>{const now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);return[id,{project:t.p.id,at:new Date(now).toISOString(),order:now,state:"waiting",...v,title:clip(v.title,100),text:v.text.trim().slice(0,4000)}]};
 const plural=(n,one,many=one+"s")=>`${n} ${n===1?one:many}`;
 const summary=(id,x)=>{const n=k=>x.items.filter(i=>answer(id,i)?.is===k).length;return[n("works")&&`${n("works")} ${n("works")===1?"works":"work"}`,n("problem")&&plural(n("problem"),"problem"),n("later")&&n("later")+" for later"].filter(Boolean).join(", ")};
 // Takes answers back, with the spark they made unless it was started or still belongs to another answer.
-const unsay=async(t,names)=>{const ids=names.map(n=>saidIn(t.id)[n]?.spark).filter(Boolean);if(threadBy(t.id)&&movedTo(threadBy(t.id))==="resolved")setMove(threadBy(t.id),"");
+const unsay=async(t,names)=>{gala.stop();const ids=names.map(n=>saidIn(t.id)[n]?.spark).filter(Boolean);if(threadBy(t.id)&&movedTo(threadBy(t.id))==="resolved")setMove(threadBy(t.id),"");
   if(!await saveSaid(t,Object.fromEntries(names.map(n=>[n,null]))))return;for(const id of new Set(ids))if(sparks().some(s=>s.id===id&&s.state==="waiting")&&!Object.values(saidIn(t.id)).some(a=>a.spark===id))put(id,null)};
 // "made" is the sparks that hold these answers: {spark, names}.
 // "quiet" is for the rest at once, which is no reason to celebrate.
 const respond=async(t,items,is,note="",made=[],quiet=false)=>{leave();const names=items.map(i=>i.name),at=new Date().toISOString(),one=items[0].name;for(const n of names)notes.delete(t.id+"|"+n);
   const wasOpen=unfolded.delete(t.id+"|"+one),before=testOf(t),after=before.open.slice(before.open.findIndex(i=>i.name===one)+1).find(i=>!names.includes(i.name))||before.open.find(i=>!names.includes(i.name));if(wasOpen&&after)unfolded.add(t.id+"|"+after.name);
-  const end=endOf(t.id);if(!quiet){gala.fill(t.id,names);gala.ding(before.done.length,before.all,is)}
-  const job=saveSaid(t,Object.fromEntries(names.map(n=>[n,{is,at,...note?{note}:{},...made.length?{spark:made.find(m=>m.names.includes(n)).spark[0]}:{}}])),end&&{end});if(after)focusTest(t.id,after.name,"works")||focusTest(t.id,after.name,"open");
+  // The finish plays once for the last answer, and again only when there is more to test than there was then, as after going live. "played.n" is how much that was.
+  const end=endOf(t.id),ends=!quiet&&end&&!resting()&&!document.hidden&&before.open.every(i=>names.includes(i.name))&&before.all>(+played.get(t.id)?.n||0),spot=document.querySelector(`li.t[data-id="${CSS.escape(t.id)}"] .stagec`)?.getBoundingClientRect();
+  if(!quiet){gala.fill(t.id,names);if(!ends)gala.ding(before.done.length,before.all,is)}
+  const job=saveSaid(t,Object.fromEntries(names.map(n=>[n,{is,at,...note?{note}:{},...made.length?{spark:made.find(m=>m.names.includes(n)).spark[0]}:{}}])),end&&{end,...ends?{n:before.all}:{}});if(after)focusTest(t.id,after.name,"works")||focusTest(t.id,after.name,"open");
   if(!await job){if(note&&!notes.has(t.id+"|"+one)){notes.set(t.id+"|"+one,note);redrawn(t)}return}for(const m of made)put(...m.spark);
   const now=threadBy(t.id),x=now&&testOf(now);if(now&&isOver(now)){overNow(t.id);setMove(now,"resolved")}
-  const text=x&&!x.open.length?`${nameIt(x)} tested: ${summary(t.id,x)}.`:is==="works"?`"${one}" works.`:`Saved as a spark: "${made[0].spark[1].title}".`;say(text,()=>unsay(t,names)).style.setProperty("--c","var(--test)")};
+  const text=x&&!x.open.length?`${nameIt(x)} tested: ${summary(t.id,x).replace(/(\d problems?)/,"$1 caught")}.`:is==="works"?`"${one}" works.`:`Saved as a spark: "${made[0].spark[1].title}".`;say(text,()=>unsay(t,names)).style.setProperty("--c","var(--test)");
+  if(ends&&names.every(n=>answer(t.id,{name:n})))gala.play(end,showOf(t,x||before),spot)};
 const later=(t,x,i)=>respond(t,[i],"later","",[{names:[i.name],spark:newSpark(t,{title:"Test: "+i.name,text:`Test this of version ${nameIt(x)}.\n${steps(i)}`,kind:"other",priority:"low",from:{where:i.thread?"thread":"page",...i.thread?{thread:i.thread}:{}}})}]);
 // A spark holds 4,000 characters, so a long rest goes into several.
 const restLater=(t,x)=>{const parts=[];for(const i of x.open){const text=i.name+"\n"+steps(i),p=parts.at(-1);if(p&&p.text.length+text.length+2<=4000){p.text+="\n\n"+text;p.names.push(i.name)}else parts.push({text,names:[i.name]})}
