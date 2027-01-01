@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 127 in all: 0 critical, 4 high, 32 medium, 91 low.
+Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -22,7 +22,7 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 
 A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
 
-- **What you can do:** Press Sync now, or open a thread in the quiet project.
+- **What you can do:** Open a thread in the quiet project.
 - **Possible fix:** Show each project's own last report when it is old.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
@@ -50,7 +50,7 @@ Something is wrong or missing, but you can see it or work around it.
 
 ### Most buttons need an awake thread in the project
 
-Start, Sync now, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
+Start, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
 
 - **What you can do:** Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.
 - **Who can fix it:** Claude or the browser
@@ -233,14 +233,6 @@ Claude lets only an installed app write files, and nothing starts it with Window
 - **Who can fix it:** Claude or the browser
 - **Area:** Data
 
-### A backup is made only when you copy one
-
-The page makes none by itself. Sparks added after your last copy are lost if the page is deleted.
-
-- **What you can do:** Copy a backup under Options now and then, and keep it in a private file.
-- **Who can fix it:** Control Center
-- **Area:** Data
-
 ### A thread on an older plugin still makes room by itself
 
 "Make room by itself" under Options works only in threads that run a plugin that knows it. Others can still archive the thread resolved longest ago.
@@ -397,7 +389,7 @@ One report covers up to 1,000 threads, reads the messages of 12, and asks about 
 
 ### Usage is read only while a thread is active
 
-Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on.
+Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on. For a day after a plan change, the weekly limit warns only when it would run out soon. A plan change that lowers a limit by less than 3 points and starts no new 5 hours isn't noticed.
 
 - **What you can do:** Point at a limit on a wide page to see when it was read.
 - **Who can fix it:** Claude or the browser
@@ -438,14 +430,6 @@ Its first message carries the code that links it to its sparks. If the task limi
 
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
-
-### Sync now does not show how many projects answered
-
-The button says that it is syncing, and the header says so if the request fails. The number of projects that answered is only read out by screen readers.
-
-- **Possible fix:** Show the answer on the button.
-- **Who can fix it:** Made this way on purpose
-- **Area:** Updates
 
 ### Pinned projects and the app's icons are not known
 
@@ -550,6 +534,14 @@ How full a context is comes from the last report, for the 30 threads with the la
 - **Who can fix it:** Control Center
 - **Area:** Threads
 
+### The animation library leaves out whole scenes
+
+It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.
+
+- **What you can do:** See them where they happen, such as by handing off a spark.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
 ### The light on a card ignores a device's "less motion" setting at first
 
 The light that runs along the outline moves even when the device asks for less motion, like the robots.
@@ -568,7 +560,7 @@ Cards in a row are as tall as the tallest. Opening Show more or a checklist on o
 
 ### The pinned rows leave less room for cards
 
-With the header, the status numbers and usage limits keep about 330 to 370 pixels at the top of a computer window and about 270 on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.
+With the header, the status numbers and usage limits keep about 315 to 335 pixels at the top of a computer window, and somewhat less on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.
 
 - **What you can do:** Use a taller window.
 - **Who can fix it:** Made this way on purpose
@@ -611,7 +603,7 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
 
-- **What you can do:** Press Sync now, or Show all threads.
+- **What you can do:** Press Show all threads.
 - **Who can fix it:** Claude or the browser
 - **Area:** Cards
 
@@ -971,6 +963,15 @@ The release check fails until someone says that the upkeep list was gone through
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
 
+### The test copy linked on a live version can hold a newer version
+
+Versions usually share one test copy. When the next version is put there, the card of the one before still links it, and its steps may no longer fit.
+
+- **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
+- **Possible fix:** A test copy for each version.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
 ### Only "Build a batch" asks for a checklist by itself
 
 A version that was released another way gets no card, unless its thread was told to save a list.
@@ -984,6 +985,118 @@ A version that was released another way gets no card, unless its thread was told
 The answers of one version are saved together. An answer is added to what is saved at that moment, so one can be lost only when two devices answer within about a second.
 
 - **What you can do:** Answer on one device at a time.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A picked-up testing card hides part of the header
+
+While it is in the header, the usage screens and the robots are behind it. On a phone, so is part of the title.
+
+- **What you can do:** Drag it somewhere else by its robot, or press Put back.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### A picked-up testing card stays over this page only
+
+It can't stay over a Claude thread, a test copy in another tab or another app. Picking it up isn't saved for your other devices either, though your answers are.
+
+- **What you can do:** Keep this page open beside what you test.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### Celebrations play only on the page that is open
+
+The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off plays when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
+
+- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### In some apps the test copy doesn't open beside its checks
+
+Claude shows one page inside another in some apps only. On an iPhone or iPad and in Safari, Start testing shows a link to the test copy instead. The checks and answers work all the same. It was tried in the Windows app only.
+
+- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The test copy is not quite the real page
+
+It has made-up data. Inside Start testing it can't paste from the clipboard or use the microphone or camera. Phone size is only the width of a phone, without its touch sizes, keyboard or browser. While the steps show, the copy is narrower than your page.
+
+- **What you can do:** Hide the steps for more room. Press My page to test with your own data, and use a real phone for what depends on one.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### W, P, L and Escape do nothing while you are in the test copy
+
+Once you click in the copy, it gets the keys.
+
+- **What you can do:** Press the buttons, or click beside the copy first.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A Lift-off can be silent
+
+Browsers allow sound only after you click or press a key on a page. If Lift-off plays as the page opens, it has no sound. The finish of a testing card is not affected, because your answer is a click.
+
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### In a narrow window the line of limits shows only how many agents are on
+
+That line is always one line, so below about 1,300 pixels it leaves out how many more agents fit or wait. An amber square shows that there is no room. On a phone only the number shows, in the row of projects.
+
+- **What you can do:** Point at the counter, or press it for the list.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Usage limits
+
+### The how-to guide can be wrong about what something does
+
+Each release checks that the buttons, statuses and reports in the guide exist. Nothing checks that an explanation is still right after a feature changes.
+
+- **What you can do:** Press "Show me" and try it on the page. The READMEs say more.
+- **Who can fix it:** Control Center
+- **Area:** Guide
+
+### "Show me" in the guide can only point at what is on your page now
+
+Without a thread in Waiting on testing, for example, there is no checklist to point at. It then says so. In a closed section it points at the section until you open it.
+
+- **What you can do:** Read the steps in the guide, and try again when there is something to show.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Guide
+
+### The notepad relies on the device to turn handwriting into text
+
+The page has no handwriting reading of its own. Where the device or browser doesn't turn handwriting into text in text fields, the notepad only takes typing.
+
+- **What you can do:** Type on the lines, or turn on handwriting in the device's pen or keyboard settings.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### A circle catches only the cards in sight, and a pen can't drag thread cards
+
+The line can't go further than the screen, and the page doesn't scroll while you draw. Because a pen's drag draws, it no longer moves a card.
+
+- **What you can do:** Use Select several for cards that are far apart, and a finger on the robot, or a mouse, to drag.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### The notepad's Write button shows only after a pen has been near the page
+
+A page can't tell that a device has a pen before it is used, so the button comes once the pen is close to the screen or touches it. After a reload it has to happen again. A pen without hover has to touch the page first.
+
+- **What you can do:** Bring the pen near the page.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A fully tested version can stay open instead of going to Resolved
+
+After your last answer the page resolves the thread unless it asks you something. It goes by the words of the last reply, so an explanation such as "this happens when you use the button" can be taken for a request. The thread then goes to Ready for review.
+
+- **What you can do:** Move the card to Resolved.
+- **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -1011,7 +1124,7 @@ The plugin passes the request on without tokens, but only Claude in the main cha
 
 ### Hours into a limit the buttons may stop reaching Claude
 
-The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Sync now, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
+The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
 
 - **Severity:** low
 - **What you can do:** Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.
