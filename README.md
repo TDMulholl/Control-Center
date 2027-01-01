@@ -27,6 +27,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 - Celebrations: a finish of your own for a tested version, with your words, picture and sound.
 - Phones and tablets: a button that shows the page on the full screen.
+- On an Android phone or tablet, a Full screen button that hides the bars of the browser and the phone.
 
 _Checked for version 2.35._
 

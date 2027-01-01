@@ -108,6 +108,7 @@ The status numbers, the usage limits, Next and the search line are one block und
 - **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
 - **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
+- **Full screen** is beside them on a phone or tablet. It hides the bars of the browser and the phone; press it again, or go back, to leave. It works in a browser that allows it, such as Chrome on Android, and elsewhere there is no button. Opening another app or tab, or a new version of the page, can end it, so press it again when you are back.
 
 ### Next
 
@@ -165,7 +166,7 @@ On a phone, the search line has the search box and four buttons without words. I
 
 ### The guide
 
-"Guide", left of Options, explains how to use the page: 34 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
+"Guide", left of Options, explains how to use the page: 49 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
 
 - **Show me** goes to the real button, puts a ring around it and keeps the steps beside it. You can use the page meanwhile. Escape, or "Back to guide", returns to the topic you were reading.
 - It never opens a closed section for you. It points at the section, then at the button once you open it. If nothing on your page has the button at the moment, it says so.
