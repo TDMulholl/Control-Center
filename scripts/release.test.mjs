@@ -219,6 +219,33 @@ test('the check command exits 1 on a problem and 0 without', () => {
 })
 
 const [major, minor] = manifest.version.split('.').map(Number)
+/** Says that both summaries in the README were looked through for a version. */
+function looked(root, version) {
+  const text = read(root, 'README.md')
+  const parts = text.match(/^_Checked for version .+\._$/gm)
+  assert.equal(parts?.length, 2)
+  writeFileSync(join(root, 'README.md'), text.replaceAll(parts[0], `_Checked for version ${version}._`))
+}
+for (const title of ['In short', 'What it does to your token use']) {
+  const section = new RegExp(`(## ${title}\\n[^]*?)_Checked for version .+\\._`)
+  test(`finds "${title}" in the README that was not looked at for this version`, () => {
+    const root = copy()
+    edit(root, 'README.md', section, '$1_Checked for version 1.0._')
+    finds(root, 'README.md', new RegExp(`"${title}" was checked for 1\\.0, expected .*CHANGELOG\\.md`))
+    assert.equal(check(root).length, 1)
+  })
+  test(`finds "${title}" in the README without the version it was checked for`, () => {
+    const root = copy()
+    edit(root, 'README.md', section, '$1')
+    finds(root, 'README.md', new RegExp(`"${title}" should end with`))
+  })
+  test(`finds a README without "${title}"`, () => {
+    const root = copy()
+    edit(root, 'README.md', `## ${title}\n`, '## Something else\n')
+    finds(root, 'README.md', new RegExp(`has no "## ${title}" section`))
+  })
+}
+
 const NEXT = { page: '98.1', plugin: `${major}.${minor + 1}.0` }
 const snapshot = root => FILES.map(file => readFileSync(join(root, file), 'latin1'))
 
@@ -226,7 +253,9 @@ test('bump updates every place and passes the check', () => {
   const root = copy()
   bump(root, NEXT.page, NEXT.plugin, 'each robot costs $& less.')
   finds(root, LIST, new RegExp(`expected ${NEXT.page}\\.`))
+  finds(root, 'README.md', new RegExp(`"In short" was checked for .*, expected ${NEXT.page}\\.`))
   change(root, d => { d.checked = NEXT.page })
+  looked(root, NEXT.page)
   assert.deepEqual(check(root), [])
   for (const { file, pattern, kind, count } of PLACES) {
     const found = [...read(root, file).matchAll(new RegExp(pattern.source, 'gm'))].map(m => m[2])
@@ -274,6 +303,7 @@ test('a patch without news keeps the description and leaves the changelog line t
   bump(root, '98.1.2', patch)
   assert.equal(JSON.parse(read(root, MANIFEST)).description, manifest.description)
   change(root, d => { d.checked = '98.1.2' })
+  looked(root, '98.1.2')
   assert.deepEqual(check(root), ['CHANGELOG.md: the newest section has no "- " line saying what changed'])
 })
 for (const [why, words, ...args] of [

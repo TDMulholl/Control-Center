@@ -6,6 +6,51 @@ One page that shows every Claude thread across all of your projects, grouped by 
 
 Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
+## In short
+
+Control Center is a private web page inside Claude, plus the plugin that feeds it. It is for people who run many Claude threads at once and want one place to see what needs them, go there and carry on. It is made to stay open beside Claude on a computer, and also works on a phone.
+
+**What you can do with it now:**
+
+- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test.
+- **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
+- **Keep ideas** as sparks, and turn one or several into threads with one press.
+- **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
+- **Look back** at the day and at the time spent on each project.
+
+**What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old, and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
+
+**Being worked on.** These are built and wait for a coming release, so they are not in this version:
+
+- Reports: one page for all reports, with new ones for token use and for whose idea each change was.
+- One page for all options, with a backup of your settings and sparks.
+- A status for threads whose work waits for a release, with a button to start that release.
+- Threads: a switch that shows only those whose machine is on.
+- Sparks: drag one to the trash, groups listed first, a new spark that opens over the list, and controls that stay in view.
+- The list of running machines: a title that stays in view, and closing by a press outside it.
+
+_Checked for version 2.29._
+
+## What it does to your token use
+
+**Expect about 1 to 2% more on an ordinary day, and none if you only look.** Used well, it can come out lower. This is an estimate from the prices and one measurement, not a study of many users.
+
+| What you do | What it adds |
+| --- | --- |
+| Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
+| Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
+| Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
+| Start a spark after the main chat was quiet for over an hour | The same, but the first read is at a higher price: around 30% of a thread |
+| Give a small job the Light level | Saves: that thread's tokens cost half |
+
+**The ordinary day** is 5 threads of 5 million tokens each, nearly all of them cheap re-reads, on Opus 5.6. Two start from sparks, with a main chat of 100,000 tokens. If both start after a quiet hour, the day costs about 13% more. If one of the 5 threads runs on Sonnet 5.6 instead, it costs about 10% less.
+
+**Without the page** you would pay most of this too, because asking the main chat yourself to start a thread also makes it read itself. What can really raise your use is that the page makes it easy to run more threads at once. That is Claude's work, not the page's.
+
+The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
+
+_Checked for version 2.29._
+
 ## What it does
 
 - Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
@@ -68,7 +113,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 600 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
+No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 700 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
@@ -78,7 +123,7 @@ claude plugin validate plugin
 claude plugin test plugin
 ```
 
-GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, and private details in a file. GitHub also installs the plugin from the repository's files.
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, a summary in this README that was not looked through for the new version, and private details in a file. GitHub also installs the plugin from the repository's files.
 
 To raise the version everywhere, with the page's version first and the plugin's second:
 
