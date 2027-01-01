@@ -26,6 +26,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 - Sparks: a button that finds the ones that look done or already have a thread, and offers to delete them.
 - Main page: its buttons in one strip that always fits on one line.
+- A how-to guide beside Options that explains each part in a few steps and points at the real button.
 
 _Checked for version 2.33._
 
@@ -59,11 +60,12 @@ _Checked for version 2.33._
 - In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself, unless you turn that off. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
-- Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. Search, view and tools are in one row under them. On a phone those tools are in a menu at the top right. When a thread changes status, its robot carries it there along the top of the numbers.
+- Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
+- Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
 - Has an animation library, opened from the footer: view every robot animation and alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: every section closes to one row, and you drop the robot on the one you want.
 - On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
@@ -75,7 +77,7 @@ _Checked for version 2.33._
 - Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live: [how it works](plugin/README.md#waiting-for-release).
 - Gives you one checklist for each new version to test, before and after it goes live. What doesn't work becomes a spark: [how it works](plugin/README.md#waiting-on-testing).
 - Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
-- Shows the 5-hour and weekly usage limits on two screens in the header, beside a sign with the Claude plan you picked. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
+- Shows the 5-hour and weekly usage limits on two screens in the header, beside a sign with the Claude plan you picked. On wide pages, a line under the status numbers says whether each limit lasts until its reset or when it runs out, and stays in sight while you scroll.
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
@@ -130,7 +132,7 @@ claude plugin validate plugin
 claude plugin test plugin
 ```
 
-GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, a summary in this README that was not looked through for the new version, and private details in a file. GitHub also installs the plugin from the repository's files.
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, a summary in this README that was not looked through for the new version, a button, status or report that the how-to guide has wrong or leaves out, and private details in a file. GitHub also installs the plugin from the repository's files.
 
 To raise the version everywhere, with the page's version first and the plugin's second:
 
@@ -142,8 +144,8 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 
 Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
-- **At each release** (9 jobs, about 38,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the upkeep list itself, and a look at the live page.
-- **When something changes** (9 jobs, about 32,500 tokens): what goes along with a new option, report, status, animation or kind of saved data, with a change of the backup page, and with a move of the repository.
+- **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
+- **When something changes** (10 jobs, about 33,500 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation or kind of saved data, with a change of the backup page, and with a move of the repository.
 - **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.

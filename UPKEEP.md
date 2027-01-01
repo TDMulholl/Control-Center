@@ -27,6 +27,7 @@ _Checked for version 2.33._
 | **Plugin README** | The same, and its tables of options, sorting rules, what is saved and what is changed | By eye | 15,000 |
 | **Resource use** | Requests, storage and page size in both READMEs. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
 | **Known limitations** | Add new ones to `limitations.json`, move fixed ones to `fixed`, then run `node scripts/release.mjs list` | Check, but only that someone looked | 12,000 |
+| **Guide** | Compare `guide.json` with the new changelog section: add and correct topics, give new ones the version in `since`, raise `checked`, then run `node scripts/release.mjs list` | Check for button names, "Show me", and a topic for each status, report and section of the options. Not for an explanation that is wrong | 6,000 |
 | **The live page** | After the merge, read the version in your page's footer. A page changes only when a thread starts with the new plugin | By eye | 2,000 |
 | **This file** | Follow the steps at the top: add and take out jobs, correct the tokens and dates, and correct the summary in the README | Check, but only the version and the totals | 2,000 |
 
@@ -42,6 +43,7 @@ _Checked for version 2.33._
 | **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
 | **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
+| **Guide** | A feature that the guide explains is added, renamed or works differently | Change its topic in `guide.json` in the same branch as the feature, then run `node scripts/release.mjs list` | Check, but not for an explanation that is wrong | 1,000 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
 ## Every month
@@ -61,8 +63,8 @@ These depend on Claude or on other tools, so they can go out of date without a c
 
 | When | Tokens |
 | --- | --- |
-| At each release | 38,700 |
-| When something changes | 32,500 |
+| At each release | 44,700 |
+| When something changes | 33,500 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.

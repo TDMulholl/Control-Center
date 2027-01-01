@@ -838,9 +838,9 @@ Sparks you add while all threads sleep are backed up when the next one wakes. Up
 
 ### The backup app asks for access to your files again after an update
 
-Claude drops the permission with each new version of a page. Until you press Allow, no files are written.
+Claude drops the permission with each new version of a page. Until you press Allow and start, no files are written.
 
-- **What you can do:** Open the app after an update and press Allow. The backup page has its own version, so this is rare.
+- **What you can do:** Open the app after an update and press Allow and start. The backup page has its own version, so this is rare.
 - **Who can fix it:** Claude or the browser
 - **Area:** Data
 
