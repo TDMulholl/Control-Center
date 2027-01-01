@@ -266,6 +266,19 @@ for (const [name, says] of AT_WORK) test(`keeps a thread on that ${name}`, async
   await workQueue($)
   expect(room.named('archive_session')).toEqual([])
 })
+for (const [name, says] of AT_WORK.slice(0, 2)) test(`lets the person turn off a thread that ${name}`, async () => {
+  const w = await world([own, { x: 'a', on: true, says }], released)
+  await sendReleases($, w.iso(0), wants(w, 'a', { hand: true }))
+  expect(w.named('archive_session').length).toBe(1)
+  expect(w.doc('sync/released')[id('a')].state).toBe('done')
+})
+test('asks first when the person turns off a thread at work', async () => {
+  for (const says of [{ session_status: 'SESSION_STATUS_RUNNING' }, AT_WORK[2][1], AT_WORK[3][1]]) {
+    const w = await world([own, { x: 'a', on: true, says }], released)
+    await sendReleases($, w.iso(0), wants(w, 'a', { hand: true }))
+    expect(w.named('archive_session')).toEqual([])
+  }
+})
 test('keeps a thread on when Claude does not say what it is doing', async () => {
   const w = await world([own, { x: 'a', on: true }], released)
   w.failing.now = 'get_session'

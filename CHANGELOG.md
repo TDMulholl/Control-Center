@@ -28,6 +28,7 @@ Phones and tablets
 
 Fixed
 
+- Handing off six sparks as one, with a long note, could fail to send because its message was too long.
 - An analysis without any text could stop the page from drawing its cards.
 - "While you wait" no longer offers an analysis that you marked reviewed.
 

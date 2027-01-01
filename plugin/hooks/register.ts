@@ -536,7 +536,7 @@ async function handOver($: EngineInterface, id: string, text: string): Promise<v
   else await Promise.race([$.prompt.submit({ text }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
 }
 
-// Threads the person released on the page, or brought back: {thread id: {at, project, to: "off" | "on", sure?}}. Releasing is
+// Threads the person released on the page, or brought back: {thread id: {at, project, to: "off" | "on", sure?, hand?}}. Releasing is
 // archiving, which turns the machine off. The session comes from Claude's own list, never from the page.
 export async function sendReleases($: EngineInterface, savedAt: string, wants: Rec): Promise<void> {
   const age = (await $.clock.now()) - Date.parse(savedAt)
@@ -553,7 +553,7 @@ export async function sendReleases($: EngineInterface, savedAt: string, wants: R
     const answer = (state: string): Promise<void> => merge($, 'sync/released', async () => ({ [id]: { at, state, to, by: ownThread } })).catch(() => undefined)
     // Nothing runs here once its own machine is off, so that answer goes first.
     if (isOwn) await answer('done')
-    const state = await (to === 'on' ? bringBack($, id, session) : putOff($, id, session, want.sure === true)).catch(() => 'failed')
+    const state = await (to === 'on' ? bringBack($, id, session) : putOff($, id, session, want.sure === true, want.hand === true)).catch(() => 'failed')
     if (!isOwn || state !== 'done') await answer(state)
   }
 }
@@ -564,12 +564,13 @@ async function bringBack($: EngineInterface, id: string, session: string): Promi
   return 'done'
 }
 
-async function putOff($: EngineInterface, id: string, session: string, isSure: boolean): Promise<string> {
+async function putOff($: EngineInterface, id: string, session: string, isSure = false, isByHand = false): Promise<string> {
   const now = obj(parseJson((await call($, 'claude-code-remote', 'get_session', { session_id: session })).join('\n')).ccr)
   const isArchived = now.session_status === 'SESSION_STATUS_ARCHIVED'
-  // Only a clear "idle" will do. A thread at work, or one that Claude says nothing clear about, stays on.
-  const isIdle = now.session_status === 'SESSION_STATUS_IDLE' && now.status_bucket !== 'SESSION_STATUS_BUCKET_WORKING' && now.foreground_active !== true
-  if (!isArchived && !isIdle && !isSure) return 'busy'
+  const isWorking = now.session_status === 'SESSION_STATUS_RUNNING' || now.status_bucket === 'SESSION_STATUS_BUCKET_WORKING' || now.foreground_active === true
+  // By itself, only a clear "idle" will do: one that Claude says nothing clear about stays on. What the person pressed stops only at work.
+  const mayStop = !isWorking && (isByHand || now.session_status === 'SESSION_STATUS_IDLE')
+  if (!isArchived && !mayStop && !isSure) return 'busy'
   if (!isArchived) await call($, 'claude-code-remote', 'archive_session', { session_id: session })
   seen.archived.add(id)
   const off = { is: 'disconnected', at: new Date(await $.clock.now()).toISOString(), active: obj(seen.threads.find(t => t.id === id)).lastActivity ?? '' }
@@ -725,7 +726,7 @@ const mayMakeRoom = ($: EngineInterface): Promise<boolean> => readDoc($, 'prefs/
 async function makeRoom($: EngineInterface, rested: Rec[], at: string): Promise<boolean> {
   for (const t of rested) {
     const id = str(t.id)
-    if ((await putOff($, id, seen.sessions.get(id) ?? '', false).catch(() => 'failed')) !== 'done') continue
+    if ((await putOff($, id, seen.sessions.get(id) ?? '').catch(() => 'failed')) !== 'done') continue
     await merge($, 'sync/released', async () => ({ [id]: { at, state: 'done', to: 'off', by: 'line' } })).catch(() => undefined)
     return true
   }
