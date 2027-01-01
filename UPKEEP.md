@@ -40,6 +40,7 @@ _Checked for version 2.34._
 | **Backup and reset** | An option is added | Put it on the Options page, in its section's reset, in the backup and in the plugin README's list of options | By eye | 4,000 |
 | **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
 | **Animation library** | A robot animation or sound is added, changed or taken out, or a status, spark category, effort or family of models is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
+| **Game features** | A game feature is added | Name it in `GAMES` in the page, and draw, play and save it only inside `game()`, so that the Game features switch turns it off. Then correct what the guide and the plugin README say about the switch | Check, but not for one that nobody named as a game feature | 1,000 |
 | **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
 | **Where a check starts** | A page is added, or gets another address | Name it in `onPage`, so that Start testing can say on which page a check starts. Reports are named by themselves | By eye | 500 |
@@ -100,7 +101,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | When | Tokens |
 | --- | --- |
 | At each release | 44,700 |
-| When something changes | 36,500 |
+| When something changes | 37,500 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.

@@ -43,7 +43,7 @@ Something is wrong or missing, but you can see it or work around it.
 
 A project reports only while one of its threads is awake. After 15 minutes its button says how old the last report is: amber when a thread was working then, grey when nothing was. The cards themselves don't say it, and a thread you resolve in Claude in a quiet project changes here only at its next report.
 
-- **What you can do:** Open a thread in that project.
+- **What you can do:** Press the dish beside the title to sync, or open a thread in that project.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
