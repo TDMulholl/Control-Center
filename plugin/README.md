@@ -48,12 +48,13 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Waiting for release, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
+- **Waiting for release**: the last reply has a line that starts with "Waiting for build" or "Waiting for release", and asks you nothing. The number at the top shows only while a thread has this status.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Idle and Resolved stay closed** until you open them, even when a thread moves there.
@@ -69,6 +70,7 @@ In every section the urgent threads come first, whether their cloud machine is o
 | Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
 | Failed or stopped | Stopped by the task limit, longest wait first. Then steps left, the most progress first. Then no checklist. Every step done last |
 | Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
+| Waiting for release | Threads that are in no batch yet, then the longest wait |
 | Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first, then threads that wait for room. Not started last |
 | Idle | New replies, then something outstanding, then the rest. Not started last |
 | Snoozed | The first to wake |
@@ -188,6 +190,16 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
 - Each report asks about the 30 threads with the latest activity that are not archived. Threads past those count as not reported.
 - With no recent report, a thread shows as off, and pointing at its robot says so. It shows as on if Claude is working there now. A project reports machines once one of its threads runs plugin 0.15.1 or newer. Until then a quiet thread whose machine is still on also shows as off.
+
+## Waiting for release
+
+For projects where changes are released together. Tell your threads, for example in the project's instructions: "Finish and test the work, then stop and reply "Waiting for build" with the branch name and what to test." Those threads then gather under Waiting for release.
+
+- **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
+- **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
+- **A thread stays where it is** if it was left out, or if it has a new reply, message or question since you built the batch.
+- **A thread that is asleep** is resolved on this page only, because in Claude a thread can only resolve itself.
+- The page does this while it is open, or when you open it next. Machines are released only within an hour of the release.
 
 ## Handing off to Claude
 
