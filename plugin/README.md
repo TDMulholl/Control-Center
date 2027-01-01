@@ -393,7 +393,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 "Add the following sparks:" with a numbered or bulleted list under it saves each item. A message goes to Claude as usual when it holds a file, or when the plugin can't tell what to save.
 
 - **The spark you add last** opens under its box on the Sparks page, in a speech bubble of its robot. In a wide window it lies over the sparks below it, so nothing moves; on a phone it pushes them down. It saves as you type, and closes with **Done**, Escape, Start, Hand off, Delete, the next spark you add, or when you leave the Sparks page. The cursor stays in the box, so you can add several in a row. Sparks from a thread or a main chat don't open by themselves.
-- **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble or under Edit and it stays yours; press your own pick again for none. The guess:
+- **To change a spark**, press its words. It opens in its place in the same bubble, with the cursor at the end of the words, and saves as you type. The three dots and the six dots open it with every setting showing. This uses no tokens.
+  - It closes with **Done**, Escape, Start, Hand off, Delete, when you open or add another spark, or when you leave the Sparks page. A message then offers **Undo** for about 10 seconds, which takes back everything you changed while it was open.
+  - It keeps its place until it closes, even if the new words or priority would move it. Only another project moves it at once.
+  - By touch the keyboard stays away until you tap the words again.
+  - While you select several, or while a spark waits to be handed off, a press on the words shows its details instead, with **Edit** in them.
+- **Category** is Feature, Design, Research or Bug, or Other when nothing fits. The page guesses it from words in the title, for no tokens, and shows the word it went by. A dashed edge marks a guess. Pick another in the bubble and it stays yours; press your own pick again for none. The guess:
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that
   - also covers sparks you saved before 2.15 without a type
@@ -446,12 +451,12 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
   - **Back to priority order**, in a spark's details, drops a project's own order.
   - The Sparks section on the main page sorts by priority over all projects, and keeps your order among the sparks of one project.
-  - Dragging works within a project. To move a spark to another one, use **Edit**.
+  - Dragging works within a project. To move a spark to another one, open it with its three dots and pick the project.
 - **Drag a spark to the trash** to delete it. Hold a spark and a trash can comes up at the bottom of the window. Drop the spark in, and press **Undo** in the message within 10 seconds to bring it back. This uses no tokens.
   - Letting go anywhere else, or pressing Escape, deletes nothing. A swipe that starts on a card still scrolls.
   - A frame of alike sparks, held by its own dots, is deleted whole. The trash can says how many sparks that is.
   - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box. Sparks in the section on the main page can't be dragged.
-- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
+- **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Leaving the page saves a spark that is open.
 - **The Sparks section** on the main page stays closed until you open it.
 
 ## Model and effort
@@ -466,7 +471,7 @@ Each spark starts its thread at one of five levels:
 | Light | Small, clear jobs | Newest Sonnet, medium |
 | Quick | Look it up | Newest Haiku, medium |
 
-- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
+- **Pick one** in an open spark, in the bubble of a new one, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
 - **Project setting** is the model and effort you set for new threads in Claude, under Project settings > General > Threads ([Claude's guide](https://code.claude.com/docs/en/claude-projects)). Any level can use it. The page can't read that setting, so Options says what most threads of each project run on.
 - **Suggestions** come from the spark's words and use no tokens. They follow Claude's advice on [models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://code.claude.com/docs/en/model-config).
   - Careful, the usual setting, suggests Light for small, clear jobs.
