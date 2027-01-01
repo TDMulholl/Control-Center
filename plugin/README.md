@@ -76,6 +76,16 @@ In every section the urgent threads come first, whether their cloud machine is o
 
 Where two cards are equal, the one with the latest activity comes first. Progress is the share of steps done, and a checklist finished for an earlier request does not count. "Not started" means that Claude's only word so far is that nothing has started. A build over 2 hours can be below other threads when its machine is off. The page goes by what the pad shows, so a machine that is on without a recent report counts as off. A card also moves when its machine turns on or off, or when the last report that it is on is over 15 minutes old. Cards keep their places while you point at their list, or while a card's actions are open.
 
+### Only the threads that are powered on
+
+"Powered on only", beside Select several, shows just the threads whose agent is powered on: the ones with a [lit pad](#whether-a-machine-is-on). It uses no tokens. Press it again, or "Show all threads", to bring the rest back.
+
+- A line above the cards says how many threads show, and how many hidden ones wait on you, failed or are ready for review. It also says when a main chat is on, because main chats have no card.
+- The numbers and the robots at the top follow it, as they do with a search. It works together with the search and the project filter. Alerts and the number in the browser tab still cover every thread.
+- All sections are open meanwhile, also Idle, Snoozed and Resolved. Afterwards they are open or closed as they were.
+- A card whose agent powers off leaves, but not while you point at it, have its actions open or have it selected.
+- It stays on when the page reloads, and is off when you open the page anew.
+
 When a thread changes status, its robot carries it along the top of the numbers with a light under it, and the numbers change as it leaves and lands. At most three robots travel at a time. They stay home while robots are paused, or when you have scrolled down. Moves made while the page is out of sight are played when you come back to it, the last three at most.
 
 The header shows the robot of every active thread, as many as fit, with the waiting and failed ones first. Point at one, or tap it, for a label with its name, thread and status. Clicking the label goes to its card. Flags go up when no thread in any project is waiting or failed.
@@ -84,7 +94,7 @@ Two screens in the header show how much of the 5-hour and weekly limits is used.
 
 The numbers and the Usage limits section stay under the header while you scroll. There the panel is one row. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
-On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. "Select several" is above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
+On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. "Select several" and "Powered on only" are above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 

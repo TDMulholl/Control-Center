@@ -60,6 +60,8 @@ nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 .roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
 /* One row under the numbers. On a phone these controls sit in the header's menu, and the search opens here. */
 #one{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2)}#f,#v{display:contents}#q{flex:2 1 160px}#p{flex:1 1 140px}#find,#menu,#tray[hidden]{display:none}
+/* Only the threads that are powered on, and the line that says what this hides. */
+#only[aria-pressed=true]{background:var(--ink);color:var(--bg)}#onlysay{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);margin:0;padding:6px 6px 6px 12px;border-left:8px solid #a6e22e;background:var(--hover);font-size:var(--f2)}#onlysay[hidden]{display:none}#onlysay span{flex:1 1 220px}
 /* How many cloud machines are on, and the list behind it. */
 #room[hidden]{display:none}#room i{flex:none;width:10px;height:10px;background:#5bd68a;box-shadow:0 0 0 2px var(--k2)}#room.full i{background:#ffb400}
 #using ul{list-style:none;margin:0;padding:0;display:block}#using section{margin-top:var(--g5)}#using .top{display:flex;align-items:center;gap:var(--g3);padding-bottom:6px}#using h3{flex:1;font-size:var(--f3);margin:0}#using h3 b{color:var(--dim);font-weight:600}
@@ -73,7 +75,7 @@ nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 #shut ul{list-style:none;margin:0;padding:0;display:block}#shut li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#shut li>div{flex:1 1 170px}#shut li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#shut li p,#shut .meta{margin:0;font-size:var(--f2);color:var(--dim)}#shut li .ask{flex-basis:100%;color:inherit}
 .tool[aria-expanded=true]{background:var(--k3)}
 @media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
-#v,#f[hidden]{display:none}#one>:is(#room,#several){padding-inline:9px}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
+#v,#f[hidden]{display:none}#one>:is(#room,#several,#only){padding-inline:9px}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
 @media(max-width:375px){.sub .badge svg:last-child{display:none}nav a,nav a.hot,nav a.hot+a:not(.hot){letter-spacing:-.6px;padding-left:1px}nav a.hot{padding-left:3px!important}}
 /* The menu shows only beside the thread list. Its tray is part of the header, so it pushes the page down and covers nothing. */
 #menu{position:absolute;right:8px;top:2px;z-index:2;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--on)}#menu[aria-expanded=true]{background:var(--k4)}body:has(#threads-view[hidden],#one[hidden]) :is(#menu,#tray){display:none}
@@ -323,11 +325,11 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <main id="threads-view">
 <div class="edge"></div><nav id="counts" aria-label="Sections" hidden></nav>
 <div id="one" hidden><button id="find" class="tool" title="Search" type="button" aria-expanded="false" aria-controls="f"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><span>Search</span></button>
-<form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button><button id="several" class="quiet" type="button" aria-pressed="false" disabled>Select several</button></div>
+<form id="f" hidden><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"><select id="p" aria-label="Project"><option value="">All projects</option></select></form><div id="v" hidden><button id="all" class="quiet" type="button">Collapse all</button><button id="compact" class="quiet" type="button" aria-pressed="false" disabled>Compact view</button><button id="several" class="quiet" type="button" aria-pressed="false" disabled>Select several</button><button id="only" class="quiet" type="button" aria-pressed="false" title="Show only the threads whose agent is powered on">Powered on only</button></div>
 <button id="sync" class="tool" title="Sync now" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 0h1v4H4V3h3zM8 4h1v3H8zM1 5h4v1H2v3H1zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3z"/></svg><span>Sync now</span></button>
 <button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
-<a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a><p id="onlysay" hidden><span role="status"></span><button class="quiet" type="button">Show all threads</button></p></div>
 <section id="meanwhile" aria-label="While you wait" hidden></section>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><a id="totokens" href="#tokens" hidden>Token use</a><div id="gauges"></div></details><div id="shade"></div>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p><button id="shutgo" class="quiet" type="button" aria-haspopup="dialog" hidden></button></main>
@@ -422,6 +424,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"limit-main-chat-spark","severity":"low","area":"Sparks","title":"\"Spark:\" in a main chat is not saved until the reset","what":"There Claude itself saves the spark, which takes a reply. On the Sparks page and in a thread it takes no tokens.","around":"Add sparks on the Sparks page.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-no-run-later","severity":"low","area":"Usage limits","title":"Nothing can be planned for a chosen time","what":"You can't tell the page to start something after the reset, tonight or in a set order. Work sent during a limit goes on in the order Claude picks, and all at about the same time.","around":"Ask a thread, before the limit, to schedule its own work.","fix":"A \"run later\" list that the plugin passes to Claude's scheduled tasks. Not tested.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
 {"id":"machine-on-first","severity":"low","area":"Cards","title":"A build over 2 hours can be below others when its machine is off","what":"Urgent threads come first, then those whose machine is on. A build that takes over 2 hours doesn't count as urgent, so it can be further down when its machine is off. A machine that is on without a report in the last 15 minutes counts as off.","around":"Scroll past the cards with a lit pad. The page also alerts you about such a build.","fix":"Count a build over 2 hours as urgent too.","cause":"choice","found":"2026-12-31"},
+{"id":"powered-on-guess","severity":"low","area":"Cards","title":"\"Powered on only\" can miss a thread that is still on","what":"It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.","around":"Press Sync now, or Show all threads.","cause":"Claude","found":"2027-01-01"},
 {"id":"alike-by-words","severity":"low","area":"Sparks","title":"Alike sparks are found by words, not meaning","what":"Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.","around":"Press \"Not alike\" or \"Take out of group\", or use Select several to combine others.","fix":"Letting Claude group them, which takes tokens each time.","cause":"choice","found":"2026-12-31"},
 {"id":"alike-only-sparks-page","severity":"low","area":"Sparks","title":"Alike sparks are framed only on the Sparks page","what":"The Sparks section of the main page shows them apart, and a group never spans two projects.","around":"Open the Sparks page.","cause":"choice","found":"2026-12-31"},
 {"id":"release-safe-is-a-guess","severity":"medium","area":"Task limit","title":"\"Safe to release\" goes by a thread's last report","what":"The list can't see files that a thread changed and never saved or pushed. It judges resolved threads by that alone, and idle ones by their steps, their last reply and 30 quiet minutes.","around":"Open a thread first if you are not sure it saved its work. A released one can be brought back for a day.","cause":"Claude","found":"2026-12-31"},
@@ -876,6 +879,8 @@ let idleFrom="";
 const isNew=(t,from)=>!!from&&t.info?.raw&&t.info.lastAt&&reviewed[t.id]!==t.info.lastAt&&!movedTo(t)&&new Date(t.info.lastAt)>new Date(from)&&new Date(t.info.lastAt)>=new Date(t.info.since||0);
 const markIdle=list=>{
   if(!moreRead||!loaded)return;
+  // Powered on only opens Idle by itself and hides a part of it, so nothing in it counts as seen.
+  if(litOnly)return void(secs.idle.s.querySelector(".tag").hidden=true);
   const idle=list.filter(t=>group(t)==="idle"),open=secs.idle.s.open,now=new Date(Math.max(Date.now(),...idle.map(t=>+new Date(t.info?.lastAt||0)))).toISOString();// a reply can be ahead of this computer's clock
   if(!more.idleAt){more={...more,idleAt:now};saveMore()}
   if(!open)idleFrom="";else{idleFrom||=more.idleAt;if(!document.hidden&&idle.some(t=>isNew(t,more.idleAt))){more={...more,idleAt:now};saveMore()}}
@@ -1281,6 +1286,19 @@ setInterval(step,200);
 let projects=null,note="",unsynced=false,before=null,timer,db=null,closed=new Set(["idle","resolved","snoozed"]);
 const cards=new Map(),secs={};
 try{$("q").value=sessionStorage.q||""}catch{}
+// Powered on only: the threads whose machine is on. Every section is open then, and what the person had closed is kept apart in "closed".
+let litOnly=false,litShut=new Set(),lit=new Set(),litWaits=false;try{litOnly=sessionStorage.only==="1"}catch{}
+const shutNow=()=>litOnly?litShut:closed;
+// One that powers off stays while its card is used or selected.
+const cardInUse=t=>{const n=cards.get(t.id)?.node;return chosen.has(t.id)||!!n?.isConnected&&(points.matches&&n.matches(":hover")||!!n.querySelector(":focus-visible,select:focus,.drawer"))};
+const litOf=list=>{litWaits=false;if(!litOnly)return list;const was=lit;lit=new Set();return list.filter(t=>{const on=machineOf(t)==="on",stays=!on&&was.has(t.id)&&cardInUse(t);if(stays&&!chosen.has(t.id))litWaits=true;if(on||stays)lit.add(t.id);return on||stays})};
+const sayLit=(all,found,chats)=>{
+  const box=$("onlysay"),n=all.filter(t=>!isGone(t)).length,open=found.filter(t=>!isGone(t));box.hidden=!litOnly||!open.length;$("only").ariaPressed=String(litOnly);if(box.hidden)return;
+  const ids=new Set(all.map(t=>t.id)),miss=[["waiting","waiting on you"],["failed","failed"],["review","to review"]].map(([k,w])=>[open.filter(t=>!ids.has(t.id)&&group(t)===k).length,w]).filter(([c])=>c).map(([c,w])=>c+" "+w);
+  const text=(n?`Showing ${n} of ${open.length} thread${open.length===1?"":"s"}, only those powered on.`:"No thread is powered on right now.")+(miss.length?` Hidden: ${miss.join(", ")}.`:"")+(chats?` ${chats} main chat${chats===1?" is":"s are"} on too, without a card here.`:"");
+  if(box.firstChild.textContent!==text)box.firstChild.textContent=text};
+const showLit=on=>{litOnly=on;litShut=new Set();lit=new Set();try{sessionStorage.only=on?"1":""}catch{}draw();if(!on)$("only").focus({preventScroll:true})};
+$("only").addEventListener("click",()=>showLit(!litOnly));$("onlysay").lastChild.addEventListener("click",()=>showLit(false));
 for(const[k,n,c]of S){
   const a=el("a",{href:"#"+k},el("b"),S.find(s=>s[0]===k)[3]);a.title=n;
   a.addEventListener("click",()=>setOpen(k,true));
@@ -1296,15 +1314,15 @@ const columns=()=>{const w=$("board").clientWidth,max=more.compact?1:Math.max(1,
     if(c>max&&max>2&&fill(max-1)>fill(max))n=max-1;if(c===1)n=max;
     u.style.setProperty("--n",n||1)}findCuts()};
 const wide=new ResizeObserver(columns);wide.observe($("board"));
-const label=()=>{$("all").textContent=S.every(([k])=>closed.has(k)||!sizes[k])?"Expand all":"Collapse all"};
+const label=()=>{$("all").textContent=S.every(([k])=>shutNow().has(k)||!sizes[k])?"Expand all":"Collapse all"};
 const sizes={};
-const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];s.open=!!sizes[k]&&!closed.has(k)}label();$("still").textContent=still?"Animate robots":"Pause robots"};
+const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];s.open=!!sizes[k]&&!shutNow().has(k)}label();$("still").textContent=still?"Animate robots":"Pause robots"};
 // Nothing is saved until the stored choices have been read, so an early click can't wipe them.
 let saving=Promise.resolve(),loaded=false,early=false;
 const save=()=>{apply();if(!loaded){early=true;return}const v=[...closed];if(db)saving=saving.then(()=>db.doc("prefs/view").set({closed:v,still,bar,reviewed,snz:true,calm:true})).catch(()=>{})};
-const setOpen=(k,o)=>{if(closed.has(k)!==o)return;o?closed.delete(k):closed.add(k);save();if(k==="idle")draw()};
+const setOpen=(k,o)=>{if(litOnly){o?litShut.delete(k):litShut.add(k);return apply()}if(closed.has(k)!==o)return;o?closed.delete(k):closed.add(k);save();if(k==="idle")draw()};
 $("still").addEventListener("click",()=>{still=!still;save();room();packing()});
-$("all").addEventListener("click",()=>{closed=S.every(([k])=>closed.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));save();draw()});
+$("all").addEventListener("click",()=>{if(litOnly){litShut=S.every(([k])=>litShut.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));return apply()}closed=S.every(([k])=>closed.has(k)||!sizes[k])?new Set():new Set(S.map(([k])=>k));save();draw()});
 
 const chip=id=>{const l=lookOf(id),c=el("span",{className:"chip"},glyph(l.i));c.style.background=HUES[l.c][1];return c};
 let iconFor=null;
@@ -1361,10 +1379,10 @@ const draw=()=>{
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
   const shown=projects.filter(p=>!sel.value||p.id===sel.value),q=$("q").value.trim().toLowerCase();
-  const all=shown.flatMap(p=>p.threads).filter(t=>!q||(t.title+" "+t.p.name).toLowerCase().includes(q)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity));
+  const found=shown.flatMap(p=>p.threads).filter(t=>!q||(t.title+" "+t.p.name).toLowerCase().includes(q)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)),all=litOf(found);
   const newest=shown.length?shown.reduce((a,p)=>new Date(p.checkedAt)>new Date(a)?p.checkedAt:a,shown[0].checkedAt):null;
   if(before){const n=projects.filter(p=>p.checkedAt!==before[p.id]).length;if(n)note=`${n} of ${projects.length} project${projects.length>1?"s":""} synced.`}
-  const count=k=>all.filter(t=>group(t)===k).length,say=[["waiting","waiting on you"],["failed","failed"],["review","to review"],["working","working"]].filter(([k])=>count(k)).slice(0,3).map(([k,w])=>`${count(k)} ${w}`).join(", ");
+  const count=k=>all.filter(t=>group(t)===k).length,say=[["waiting","waiting on you"],["failed","failed"],["review","to review"],["working","working"]].map(([k,w])=>[found.filter(t=>group(t)===k).length,w]).filter(([n])=>n).slice(0,3).map(([n,w])=>`${n} ${w}`).join(", ");
   $("news").className=unsynced||!newest?"bad":"";$("fresh").textContent=note||(newest?cheer()||say||"All quiet. Nothing needs you.":"No threads have been loaded yet.");
   crew=["waiting","failed","working","review"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=$("counts").hidden=!newest;
   $("fu").textContent=newest?"updated "+ago(newest):"";
@@ -1374,8 +1392,8 @@ const draw=()=>{
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
-  drawSparks();drawWait();$("nil").hidden=!q&&!sel.value||all.some(t=>!isGone(t));drawGone(every);apply();markIdle(every);
-  const live=new Set();waits=false;
+  drawSparks();drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
+  const live=new Set();waits=litWaits;
   for(const[k]of S){
     const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
     s.querySelector("summary span").textContent=list.length;
@@ -2823,7 +2841,7 @@ $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)
 // On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
 const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
 const fit=()=>{menu(false);const[find,sync,bell,today,all,compact,several]=["find","sync","bell","today","all","compact","several"].map($);
-  if(phone.matches){$("tray").append(find,sync,bell,today,all,compact);$("one").append(several)}else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
+  if(phone.matches){$("tray").append(find,sync,bell,today,all,compact);$("one").append(several,$("only"))}else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several,$("only"));$("one").append(sync,$("room"),bell,today)}$("one").append($("onlysay"))};
 phone.addEventListener("change",()=>{fit();draw()});fit();
 $("menu").addEventListener("click",()=>menu($("tray").hidden));
 $("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
