@@ -96,7 +96,7 @@ When a thread changes status, its robot carries it along the top of the numbers 
 
 The header shows the robot of every active thread, as many as fit, with the waiting and failed ones first. Point at one, or tap it, for a label with its name, thread and status. Clicking the label goes to its card. Flags go up when no thread in any project is waiting or failed.
 
-Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. Wide pages also have a framed Usage limits panel, with one half for each limit. It says whether the limit lasts until its reset or when it runs out, and tints a half that runs out or is at least 90% used. "Change" sets how far back the pace is measured. Phones show the screens only, in a strip under the title.
+Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. When your Claude plan changes and the limits start over, only readings since then count. For the first day the weekly forecast then says "Learning your pace", unless the limit would run out soon. Wide pages also have a framed Usage limits panel, with one half for each limit. It says whether the limit lasts until its reset or when it runs out, and tints a half that runs out or is at least 90% used. "Change" sets how far back the pace is measured. Phones show the screens only, in a strip under the title.
 
 A sign beside them names your Claude plan: Free, Pro, Max, Ultra, Team or Enterprise. The page can't read it from Claude, so press the sign to pick it, and again if you change plans. It uses no tokens.
 
