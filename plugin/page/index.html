@@ -1381,7 +1381,7 @@ const setRuns=next=>{runs=next;runsBusy++;draw();return savingRuns=savingRuns.th
 const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rename: "+t.title,title:"Rename this thread"}),s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");
   for(const[k,v]of Object.entries({viewBox:"0 0 9 9",width:"14",height:"14","aria-hidden":"true","shape-rendering":"crispEdges"}))s.setAttribute(k,v);p.setAttribute("fill","currentColor");p.setAttribute("d","M6 0h2v1H6zM5 1h1v1H5zM8 1h1v2H8zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM7 3h1v1H7zM2 4h1v1H2zM6 4h1v1H6zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v3H0zM4 6h1v1H4zM3 7h1v1H3zM1 8h2v1H1z");s.append(p);b.append(s);b.addEventListener("click",()=>askTitle(t));return b};
 // What is ready, without the words that say it waits.
-const foundLead=i=>plain(sentences(i.text.replace(FOUND,"").replace(/^[\s*_]*ready for (?:your )?review[\s.:,;*_]*/i,"").split(/\n\s*\n/)[0])[0],220)||i.sum?.lead;
+const foundLead=i=>plain(sentences((i.text||"").replace(FOUND,"").replace(/^[\s*_]*ready for (?:your )?review[\s.:,;*_]*/i,"").split(/\n\s*\n/)[0])[0],220)||i.sum?.lead;
 const pointsSaid=i=>{const p=listed(i.text);return p.length>1&&plain(`${p.length} points: ${p.join(", ")}`,320)};
 const shipped=i=>{const t=plain(shipLine(i.text).replace(SHIP,"").replace(/^[\s*_]*(?:and )?ready for (?:your )?review[\s.:,;*_]*/i,""));const l=sentences(t);return plain(l.find(x=>!/^(?:on )?branch \S+$/i.test(x))||l[0],220)||i.sum?.lead};
 // ---- Batches: threads that are released together. A batch is a spark that is handed to Claude, with the threads it holds in "batch".
@@ -3953,7 +3953,7 @@ const chore=(t,critical)=>{
     if(k==="failed")return is([2,when(t.lastActivity)],(t.state==="stopped"?"stopped ":limited(t)?"could not start ":"failed ")+ago(t.lastActivity),i.reason||(limited(t)?"Too many threads are on at once. Release some to make room.":"Open the thread to see what went wrong."));
     if(unstarted(t))return is([9,-at],"needs a task","Nothing has started here yet. Write what you want done.","Write in the thread");
     if(k==="testing"){const x=testOf(t);return x?is([8,0,at],some(x.open.length,"change")+" to test",x.title,"Go to the checklist"):null}
-    if(k==="analysis"){const n=listed(i.text).length;return is([7,1,(i.text||"").length],n>1?n+" points to go through":"an analysis to go through",foundLead(i))}
+    if(k==="analysis"){const n=listed(i.text).length;return is([7,1,(i.text||"").length],n>1?n+" points to go through":"an analysis to go through",foundLead(i)||"Open the thread to read it.")}
     const asked=k==="waiting"||i.todo&&!OFFER.test(i.todo),n=i.options?.length||0,isCard=!!i.question&&k==="waiting",q=isCard?1:sentences(i.text).filter(x=>x.endsWith("?")).length,links=new Set([...(i.sum?.links||[]).map(l=>l.u),...i.prs||[]]).size,size=(i.text||"").length;
     if(asked){const r=isCard&&n>1?is([4,n,at],`pick one of ${n} options`,i.question,"Answer in the thread"):is([5,q||1,at],q>1?`${q} questions to answer`:q?"one question to answer":"Claude asks for something",isCard?i.question:i.todo||i.need||i.last||"Claude waits for your answer.","Answer in the thread");
       if(k==="waiting"&&Date.now()-at>DAY)return{...r,rank:[3,at],why:`waiting for ${long(at)}, ${r.why}`};return r}
