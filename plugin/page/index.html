@@ -397,7 +397,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <section id="meanwhile" aria-label="While you wait" hidden></section>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><a id="totokens" href="#tokens" hidden>Token use</a><div id="gauges"></div></details><div id="shade"></div>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p><button id="shutgo" class="quiet" type="button" aria-haspopup="dialog" hidden></button></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.31</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.32</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <section id="reports" aria-labelledby="repname" hidden><div id="rephead"><h2 id="repname">Reports</h2><a class="tool" href="#threads">Back to threads</a></div><div id="shelf" role="navigation" aria-label="Reports"></div></section>
 <main id="activity-view" data-report="Activity" data-at="activity" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button></div>
@@ -428,7 +428,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="planner" aria-labelledby="plh"><form method="dialog"><h2 id="plh">Your Claude plan</h2><p class="meta">This page can't read your plan from Claude, so pick it here. If you change plans, change it here too.</p><div id="plans" role="group" aria-labelledby="plh"></div><div class="ends"><button class="quiet">Close</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
-<script type="application/json" id="limlist">{"checked":"2.31","items":[
+<script type="application/json" id="limlist">{"checked":"2.32","items":[
 {"id":"long-reply-question","severity":"low","area":"Statuses","title":"A question in the middle of a very long reply can be missed","what":"The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.","around":"Under Options, in Threads, set \"Read long replies\" to More.","fix":"Look for questions in the whole reply before it is shortened.","cause":"ours","found":"2026-12-31"},
 {"id":"alerts-need-open-page","severity":"high","area":"Alerts","title":"Alerts work only while the page is open","what":"Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.","around":"Keep the page open.","cause":"ours","found":"2026-12-31"},
 {"id":"stale-project","severity":"high","area":"Statuses","title":"Statuses of a quiet project can be old, and the page does not say so","what":"A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.","around":"Press Sync now, or open a thread in the quiet project.","fix":"Show each project's own last report when it is old.","cause":"ours","found":"2026-12-31"},
@@ -543,7 +543,10 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"phone-names-hidden","severity":"low","area":"Phone","title":"On a phone some statuses lose their name when eight or more show","what":"The ones that need nothing from you then show only a number and a colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names.","around":"Press the number, or scroll to the section. Screen readers still read the names.","cause":"choice","found":"2027-01-01"},
 {"id":"pick-when-no-thread","severity":"low","area":"Sparks","title":"A spark can ask for its thread when none was started","what":"When the project's main chat decides not to start a thread, for example because the work is already done, the page isn't told. After 15 minutes the spark says \"No thread found yet\" and offers the list.","around":"Press Not started, then delete the spark, or look in the main chat for the reason.","cause":"ours","found":"2027-01-01"},
 {"id":"no-pedestal-compact","severity":"low","area":"Sparks","title":"The compact view shows no empty pedestal","what":"Compact rows have no nameplates, so a spark you handed off shows only a gap where its robot was, until its thread is there.","around":"The row's text says that it is for Claude to finish. The Sparks page shows the pedestal.","cause":"choice","found":"2027-01-01"},
-{"id":"upkeep-by-eye","severity":"low","area":"Updates","title":"Most upkeep has no alarm of its own","what":"The release check fails until someone says that the upkeep list was gone through, but it can't tell whether the jobs were done. Between releases nothing warns that a monthly job, such as model prices, is due. Its token numbers are mostly estimates from file sizes.","around":"Look at the dates in UPKEEP.md.","cause":"choice","found":"2027-01-01"}
+{"id":"upkeep-by-eye","severity":"low","area":"Updates","title":"Most upkeep has no alarm of its own","what":"The release check fails until someone says that the upkeep list was gone through, but it can't tell whether the jobs were done. Between releases nothing warns that a monthly job, such as model prices, is due. Its token numbers are mostly estimates from file sizes.","around":"Look at the dates in UPKEEP.md.","cause":"choice","found":"2027-01-01"},
+{"id":"testing-list-by-thread","severity":"medium","area":"Statuses","title":"A test checklist is only as good as the thread that wrote it","what":"The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and \"Works\" is only your word. The first real list comes with this version; before that, only made-up ones were tried.","around":"Press Problem and say that the step is wrong, or open the thread that made the change.","cause":"ours","found":"2027-01-01"},
+{"id":"testing-other-releases","severity":"low","area":"Statuses","title":"Only \"Build a batch\" asks for a checklist by itself","what":"A version that was released another way gets no card, unless its thread was told to save a list.","around":"Ask the thread that built it to save the checklist.","cause":"ours","found":"2027-01-01"},
+{"id":"testing-two-devices","severity":"low","area":"Statuses","title":"Answers given on two devices at the same moment can replace each other","what":"The answers of one version are saved together. An answer is added to what is saved at that moment, so one can be lost only when two devices answer within about a second.","around":"Answer on one device at a time.","cause":"ours","found":"2027-01-01"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"},
@@ -565,7 +568,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
 // "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, sort: of the sparks, room: the plugin may archive a resolved thread when Claude is full}. By itself, for the same reason. The plugin reads "room"
 // "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, thread: the one that made it}]}: what to test of a release. Threads save it, and the page never writes it
-// "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made}}}: the person's answers. Only the page saves them
+// "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made}}, over: when the page resolved its thread}: the person's answers. Only the page saves them
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
 // "sync/request" = {at, names: titles, moves:{thread id:{resolved, at}}}; the plugin answers in "sync/named" = {thread id:{at, isRenamed}} (0.7) and "sync/moved" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}} (0.8)
 // "sync/request" also has handoffs:{thread id:{at, project, note}}: threads handed to Claude that no plugin has answered. The answer is in "sync/handed" = {thread id:{at, state:"claimed"|"sent"|"failed"|"unsure", by, triedAt, sentAt}} (0.20)
@@ -1013,9 +1016,9 @@ const kind=t=>{
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
   return reviewed[t.id]===i.lastAt||!gives(i)&&!handBack(t)?"idle":"review"};
 // A thread waiting on a build is shown under Working, because it needs nothing from the person.
-// A release with something left to test is there instead of where its thread would be. Before it goes live that also covers its "May I release it?", but never a thread at work or one that failed.
-let listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,isOver=()=>false,goTo=()=>{};
-const toTest=(t,k)=>{const x=testOf(t);return!!x?.open.length&&!limited(t)&&(["review","idle","release","analysis"].includes(k)||k===(x.live?"resolved":"waiting"))};
+// A release with something left to test is there instead of where its thread would be. Before it goes live that also covers its "May I release it?", but never a thread at work, one that failed, or one that Claude itself stopped to ask for something.
+let listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},tendOver=()=>{},overNow=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,isOver=()=>false,goTo=()=>{};
+const toTest=(t,k)=>{const x=testOf(t);return!!x?.open.length&&!limited(t)&&(["review","idle","release","analysis"].includes(k)||k===(x.live?"resolved":"waiting")&&!(k==="waiting"&&t.info?.event))};
 const state=t=>{const k=kind(t);return k==="build"?"working":toTest(t,k)?"testing":k};
 // Replies that went straight to Idle since the person last had it open. Kept in prefs/more as idleAt.
 let idleFrom="";
@@ -1048,7 +1051,7 @@ const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push
 let syncOptions=()=>{},notSaved=()=>{},openOptions=()=>{},showOptions=()=>{};// set below: shows changed options, and says that one could not be saved
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.39.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.40.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1267,7 +1270,7 @@ const card=(t,shown)=>{
       links]
     :k==="analysis"&&i.raw?[line("Found:",foundLead(i)),line("To go through:",pointsSaid(i)),links]
     :k==="release"&&i.raw?[line("Ready:",shipped(i)),batchOf(t)&&line("In a batch:",batchSays(batchOf(t))),links]
-    :k==="testing"?[i.question&&line("Asks:",i.question)]
+    :k==="testing"?[i.question?line("Asks:",i.question):!t.resolved&&kind(t)==="waiting"&&line("Needs:",i.need||i.last)]
     :k==="idle"&&i.sum?[line("Last completed:",i.sum.lead),line("Outstanding:",left(i)||"Nothing it mentioned.")]
     :k==="failed"?[line("Reason:",limited(t)?"Claude was at its limit for tasks at the same time, so this did not start. Open the thread and send your message again.":i.reason||(t.state==="stopped"?"Its cloud machine stopped.":"Not reported yet.")),show&&now&&line("Stopped at:",now.t),limited(t)&&line("You asked:",i.ask)]
     :till?[line("Paused:",till>Date.now()?`a usage limit is reached. Claude goes on by itself after the reset (${until(till)}), so there is nothing you need to do.`:"the usage limit has reset. Claude goes on by itself, usually within a few minutes."),show&&now&&twice(line("Stopped at:",now.t),now.t),line("You asked:",i.ask)]
@@ -1459,7 +1462,9 @@ $("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();un
 document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
 goTo=id=>{if($("threads-view").hidden||onSparks()){location.hash="#threads";view();columns()}
-  const li=document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);if(!li)return;setOpen(li.closest(".sec").id,true);peek=false;measure();
+  const find=()=>document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);let li=find();
+  // A search, a project or "Powered on only" can hide the card, so they give way.
+  if(!li){$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}if(litOnly)showLit(false);else draw();li=find()}if(!li)return;setOpen(li.closest(".sec").id,true);peek=false;measure();
   scrollTo(0,li.getBoundingClientRect().top+scrollY-under()-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)};
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();goTo(id)});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
@@ -1564,7 +1569,7 @@ const draw=()=>{syncOptions();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
-  drawSparks();tendBatches(every);drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
+  drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
   for(const[k]of S){
     const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
@@ -3111,7 +3116,7 @@ const closeBatch=(s,nums)=>{
     if(!ok){lost.delete(s.id);warn();return void setTimeout(()=>shipping.delete(s.id),6e4)}shipping.delete(s.id);
     for(const t of projects.flatMap(p=>p.threads))if(holds(t))moves[t.id]=more.moves[t.id];
     const snooze={...more.snooze},handoffs={...more.handoffs};for(const t of ts){moves[t.id]={to:"resolved",key:snoozeKey(t),at,open:false};delete snooze[t.id];delete handoffs[t.id];mine.add(t.id)}
-    const b=s.batch.list&&threadBy(s.thread);if(b&&isOver(b)){moves[b.id]={to:"resolved",key:snoozeKey(b),at,open:false};mine.add(b.id)}
+    const b=threadBy(s.thread);if(b&&isOver(b)){overNow(b.id);moves[b.id]={to:"resolved",key:snoozeKey(b),at,open:false};mine.add(b.id)}
     more={...more,moves,snooze,handoffs};if(ts.length||b&&moves[b.id]){saveMore();askSync().catch(()=>{})}
     const kept=out.length-ts.length,left=all.length-out.length;
     tellHand(`The batch is released. ${ts.length===1?"1 thread is":ts.length+" threads are"} resolved.`+(kept?` ${kept} ${kept===1?"has":"have"} something new, so ${kept===1?"it stays":"they stay"} open.`:"")+(left?` ${left} ${left===1?"was":"were"} left out and still ${left===1?"waits":"wait"}.`:""));draw()})};
@@ -3152,8 +3157,9 @@ ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
 const makeBatch=(project,ts)=>{const now=Date.now(),s={id:"page-"+now.toString(36)+Math.random().toString(36).slice(2,8),title:`Build a batch of ${ts.length===1?"1 change":ts.length+" changes"}`,text:batchText(ts,project),kind:"feature",kindBy:"hand",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting",batch:{list:true,threads:ts.map(t=>({id:t.id,title:t.title,at:t.info?.lastAt||""}))}};
   tellHand(`Asked ${nameFor(project)} to build ${ts.length===1?"1 thread":ts.length+" threads"} as one batch.`);send(project,[s],undefined,{note:""});draw()};
 // ---- Testing a release ("Waiting on testing"): the checklist that its building thread saved, on that thread's own card
-{const lists=new Map(),answers=new Map(),pending=new Map(),saves=new Map(),notes=new Map(),unfolded=new Set();let heardTests=0;
-testsKnown=()=>heardTests>1;
+{const lists=new Map(),answers=new Map(),overs=new Set(),pending=new Map(),saves=new Map(),notes=new Map(),unfolded=new Set();let heardTests=0;
+// The sparks say which batches are live.
+testsKnown=()=>heardTests>1&&(!!docs||refused);
 const words=(v,n)=>(Array.isArray(v)?v.filter(x=>typeof x==="string").join(" "):typeof v==="string"||typeof v==="number"?String(v):"").trim().slice(0,n),aThread=v=>/^cmsg_\w+$/.test(v)?v:"";
 const readList=v=>{const seen=new Set(),items=(Array.isArray(v?.items)?v.items:[]).slice(0,40).flatMap(x=>{const name=words(x?.name,100);if(!name||seen.has(name))return[];seen.add(name);
     return[{name,do:(Array.isArray(x.do)?x.do:[x.do]).map(s=>words(s,500)).filter(Boolean).slice(0,8),see:words(x.see,600),chose:words(x.chose,600),where:words(x.where,200),live:x.live===true,thread:aThread(x.thread)}]});
@@ -3161,8 +3167,9 @@ const readList=v=>{const seen=new Set(),items=(Array.isArray(v?.items)?v.items:[
 // Worked out once for each redraw. A batch that went live without a list gets one with the names of its changes. A thread that Claude no longer lists is lent a card, so that its list is not lost.
 tendTests=()=>{
   listsNow=new Map(lists);
-  for(const s of docs?sparks():[]){if(!s.batch?.done||!s.batch.list||!s.thread)continue;const x=listsNow.get(s.thread),live=s.batch.done;
-    if(x){if(!x.live)listsNow.set(s.thread,{...x,live});continue}const out=s.batch.threads.filter(t=>(s.batch.out||[]).includes(t.id));
+  for(const s of docs?sparks():[]){if(!s.batch?.done||!s.thread)continue;const x=listsNow.get(s.thread),live=s.batch.done,gone=new Set(s.batch.out?s.batch.threads.map(t=>t.id).filter(id=>!s.batch.out.includes(id)):[]);
+    // What was left out of the release is not asked.
+    if(x){listsNow.set(s.thread,{...x,live:x.live||live,items:x.items.filter(i=>!gone.has(i.thread))});continue}if(!s.batch.list)continue;const out=s.batch.threads.filter(t=>(s.batch.out||[]).includes(t.id));
     if(out.length)listsNow.set(s.thread,{version:"",title:"",project:s.project,copy:"",none:"",live,isBare:true,items:[...new Map(out.map(t=>[words(t.title,100),t])).entries()].filter(([name])=>name).map(([name,t])=>({name,do:[],see:"",chose:"",where:"",live:false,thread:aThread(t.id)}))})}
   for(const p of projects){if(p.threads.some(t=>t.lent))p.threads=p.threads.filter(t=>!t.lent);
     for(const[id,x]of listsNow)if(x.live&&x.project===p.id&&!p.threads.some(t=>t.id===id)&&openIn(id,x).length){const at=typeof x.live==="string"?x.live:p.checkedAt;p.threads.push({id,title:titleOf(x),state:"done",resolved:true,resolvedAt:at,lastActivity:at,lent:true,p:{id:p.id,name:p.name}})}}};
@@ -3173,10 +3180,18 @@ testOf=t=>{const x=listsNow.get(t.id);return x?{...x,title:titleOf(x),open:openI
 testSig=t=>{const x=listsNow.get(t.id);return x&&[x,saidIn(t.id)]};
 // Its thread has nothing more to do or to ask once it is live and all is tested.
 isOver=t=>{const x=testOf(t),todo=t.info?.todo;return!!x?.live&&!x.open.length&&!t.resolved&&!t.info?.question&&!(todo&&!OFFER.test(todo))&&["review","idle","release"].includes(group(t))};
+// Only what changed is saved over what is there now, which this page may not have read yet. "over" says that the page resolved the thread once, so one that is reopened stays open.
+const isMap=v=>!!v&&typeof v==="object"&&!Array.isArray(v),keep=async(id,change,more={})=>{const d=db.doc("tested/"+id),s=await d.get(),was=s.exists?s.data():{},said={...isMap(was.said)?was.said:{}};
+  for(const k in change)change[k]?said[k]=change[k]:delete said[k];await d.set({...was,...more,at:new Date().toISOString(),said});return said};
+overNow=id=>{if(overs.has(id))return;overs.add(id);const job=(saves.get(id)||Promise.resolve()).then(()=>keep(id,{},{over:new Date().toISOString()})).catch(()=>{});saves.set(id,job)};
+// A version that was tested before it went live is done with when its thread stops, unless the person wrote there since.
+tendOver=()=>{if(!moreRead||!goneRead||!testsKnown())return;
+  const over=id=>{const t=threadBy(id),x=listsNow.get(id);return t&&x?.live&&!overs.has(id)&&!movedTo(t)&&isOver(t)&&!newer(t.info?.since,x.live)?t:null};
+  for(const id of listsNow.keys())if(over(id))setTimeout(()=>{const t=over(id);if(t){overNow(id);setMove(t,"resolved")}})};
 // "change" is {name: answer, or null to take it back}.
-const saveSaid=async(t,change)=>{const id=t.id,at=new Date().toISOString(),said={...saidIn(id),...change},was=group(t);for(const k in change)if(!change[k])delete said[k];
-  pending.set(id,said);if(group(t)!==was)mine.add(id);draw();const job=(saves.get(id)||Promise.resolve()).then(()=>db.doc("tested/"+id).set({at,said}));saves.set(id,job.catch(()=>{}));
-  try{await job;answers.set(id,said);return true}catch{notSaved();return false}finally{if(pending.get(id)===said){pending.delete(id);draw()}}};
+const saveSaid=async(t,change)=>{const id=t.id,said={...saidIn(id),...change},was=group(t);for(const k in change)if(!change[k])delete said[k];
+  pending.set(id,said);if(group(t)!==was)mine.add(id);draw();const job=(saves.get(id)||Promise.resolve()).then(()=>keep(id,change));saves.set(id,job.catch(()=>{}));
+  try{answers.set(id,await job);return true}catch{notSaved();return false}finally{if(pending.get(id)===said){pending.delete(id);draw()}}};
 const steps=x=>[x.where&&"Where: "+x.where,x.do.length&&"Do:\n"+x.do.map((s,n)=>`${n+1}. ${s}`).join("\n"),x.see&&"Should happen: "+x.see].filter(Boolean).join("\n");
 const madeBy=(t,x)=>`Found in version ${nameIt(x)}, ${x.live?"on the live page":"in the test copy"}.`;
 const newSpark=(t,v)=>{const now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);return[id,{project:t.p.id,at:new Date(now).toISOString(),order:now,state:"waiting",...v,title:clip(v.title,100),text:v.text.trim().slice(0,4000)}]};
@@ -3185,17 +3200,22 @@ const summary=(id,x)=>{const n=k=>x.items.filter(i=>answer(id,i)?.is===k).length
 // Takes answers back, with the spark they made unless it was started or still belongs to another answer.
 const unsay=async(t,names)=>{const ids=names.map(n=>saidIn(t.id)[n]?.spark).filter(Boolean);if(threadBy(t.id)&&movedTo(threadBy(t.id))==="resolved")setMove(threadBy(t.id),"");
   if(!await saveSaid(t,Object.fromEntries(names.map(n=>[n,null]))))return;for(const id of new Set(ids))if(sparks().some(s=>s.id===id&&s.state==="waiting")&&!Object.values(saidIn(t.id)).some(a=>a.spark===id))put(id,null)};
-const respond=async(t,items,is,note="",spark)=>{const names=items.map(i=>i.name),at=new Date().toISOString(),one=items[0].name;for(const n of names)notes.delete(t.id+"|"+n);
+// "made" is the sparks that hold these answers: {spark, names}.
+const respond=async(t,items,is,note="",made=[])=>{leave();const names=items.map(i=>i.name),at=new Date().toISOString(),one=items[0].name;for(const n of names)notes.delete(t.id+"|"+n);
   const wasOpen=unfolded.delete(t.id+"|"+one),before=testOf(t),after=before.open.slice(before.open.findIndex(i=>i.name===one)+1).find(i=>!names.includes(i.name))||before.open.find(i=>!names.includes(i.name));if(wasOpen&&after)unfolded.add(t.id+"|"+after.name);
-  const job=saveSaid(t,Object.fromEntries(names.map(n=>[n,{is,at,...note?{note}:{},...spark?{spark:spark[0]}:{}}])));if(after)focusTest(t.id,after.name,"works")||focusTest(t.id,after.name,"open");
-  if(!await job)return;if(spark)put(...spark);
-  const now=threadBy(t.id),x=now&&testOf(now);if(now&&isOver(now))setMove(now,"resolved");
-  const text=x&&!x.open.length?`${nameIt(x)} tested: ${summary(t.id,x)}.`:is==="works"?`"${one}" works.`:`Saved as a spark: "${spark[1].title}".`;say(text,()=>unsay(t,names)).style.setProperty("--c","var(--test)")};
-const later=(t,x,i)=>respond(t,[i],"later","",newSpark(t,{title:"Test: "+i.name,text:`Test this of version ${nameIt(x)}.\n${steps(i)}`,kind:"other",priority:"low",from:{where:i.thread?"thread":"page",...i.thread?{thread:i.thread}:{}}}));
-const restLater=(t,x)=>respond(t,x.open,"later","",newSpark(t,{title:"Test the rest of version "+nameIt(x),text:x.open.map(i=>i.name+"\n"+steps(i)).join("\n\n"),kind:"other",priority:"low",from:{where:"thread",thread:t.id}}));
+  const job=saveSaid(t,Object.fromEntries(names.map(n=>[n,{is,at,...note?{note}:{},...made.length?{spark:made.find(m=>m.names.includes(n)).spark[0]}:{}}])));if(after)focusTest(t.id,after.name,"works")||focusTest(t.id,after.name,"open");
+  if(!await job){if(note&&!notes.has(t.id+"|"+one)){notes.set(t.id+"|"+one,note);redrawn(t)}return}for(const m of made)put(...m.spark);
+  const now=threadBy(t.id),x=now&&testOf(now);if(now&&isOver(now)){overNow(t.id);setMove(now,"resolved")}
+  const text=x&&!x.open.length?`${nameIt(x)} tested: ${summary(t.id,x)}.`:is==="works"?`"${one}" works.`:`Saved as a spark: "${made[0].spark[1].title}".`;say(text,()=>unsay(t,names)).style.setProperty("--c","var(--test)")};
+const later=(t,x,i)=>respond(t,[i],"later","",[{names:[i.name],spark:newSpark(t,{title:"Test: "+i.name,text:`Test this of version ${nameIt(x)}.\n${steps(i)}`,kind:"other",priority:"low",from:{where:i.thread?"thread":"page",...i.thread?{thread:i.thread}:{}}})}]);
+// A spark holds 4,000 characters, so a long rest goes into several.
+const restLater=(t,x)=>{const parts=[];for(const i of x.open){const text=i.name+"\n"+steps(i),p=parts.at(-1);if(p&&p.text.length+text.length+2<=4000){p.text+="\n\n"+text;p.names.push(i.name)}else parts.push({text,names:[i.name]})}
+  respond(t,x.open,"later","",parts.map(({text,names},n)=>({names,spark:newSpark(t,{title:"Test the rest of version "+nameIt(x)+(parts.length>1?`, part ${n+1} of ${parts.length}`:""),text,kind:"other",priority:"low",from:{where:"thread",thread:t.id}})})))};
 const focusTest=(id,name,what)=>{const e=document.querySelector(`li.t[data-id="${CSS.escape(id)}"] [data-f="${CSS.escape(what+" "+name)}"]`);if(!e?.offsetWidth)return false;e.focus({preventScroll:true});return true};
 const fold=(d,key)=>{d.open=unfolded.has(key);d.addEventListener("toggle",()=>d.open?unfolded.add(key):unfolded.delete(key));return d};
-const redrawn=t=>{const c=cards.get(t.id);if(c)c.sig="";draw()};
+// Safari leaves the focus in the note when a button is tapped, and a card is not redrawn while one is typed in.
+const leave=()=>document.activeElement?.closest?.(".tk textarea")?.blur();
+const redrawn=t=>{leave();const c=cards.get(t.id);if(c)c.sig="";draw()};
 testBlock=(t,x)=>{
   const linked=(text,id)=>el("a",{href:linkTo({id,p:t.p}),target:"_blank",rel:"noopener",textContent:text}),line=(b,v)=>v&&el("p",{},el("b",{textContent:b+" "}),v);
   const named=(b,i,what)=>{b.ariaLabel=`${b.textContent}: ${i.name}`;b.dataset.f=what+" "+i.name;return b};
@@ -3203,7 +3223,7 @@ testBlock=(t,x)=>{
     const body=fold(el("details",{},top,el("div",{className:"tb"},line("Where:",i.where),i.do.length?el("div",{},el("b",{textContent:"Do:"}),i.do.length>1?el("ol",{},...i.do.map(s=>el("li",{textContent:s}))):el("p",{textContent:i.do[0]})):el("p",{textContent:"Its thread says what to test."}),line("See:",i.see),line("Claude chose:",i.chose),i.thread&&linked("Open the thread that made it",i.thread))),key);
     if(!notes.has(key))return el("li",{},body,el("div",{className:"tk"},named(btn("Works","quiet mark yes",()=>respond(t,[i],"works")),i,"works"),named(btn("Problem","quiet mark no",()=>{notes.set(key,"");redrawn(t);focusTest(t.id,i.name,"note")}),i,"problem"),named(btn("Later","quiet mark",()=>later(t,x,i)),i,"later")));
     const note=el("textarea",{value:notes.get(key),maxLength:1000,placeholder:"What is wrong?",ariaLabel:"What is wrong with "+i.name});note.dataset.f="note "+i.name;note.addEventListener("input",()=>notes.set(key,note.value));
-    return el("li",{},body,el("div",{className:"tk note"},note,btn("Save as a spark","mark",()=>{const v=note.value.trim();if(!v)return note.focus();respond(t,[i],"problem",v,newSpark(t,{title:`${i.name}: ${v.replace(/\s+/g," ")}`,text:`${v}\n\n${madeBy(t,x)} What was tested: ${i.name}.\n${steps(i)}`,kind:"bug",kindBy:"hand",from:{where:"thread",thread:i.thread||t.id}}))}),btn("Cancel","quiet mark",()=>{notes.delete(key);redrawn(t);focusTest(t.id,i.name,"problem")})))};
+    return el("li",{},body,el("div",{className:"tk note"},note,btn("Save as a spark","mark",()=>{const v=note.value.trim();if(!v)return note.focus();respond(t,[i],"problem",v,[{names:[i.name],spark:newSpark(t,{title:`${i.name}: ${v.replace(/\s+/g," ")}`,text:`${v}\n\n${madeBy(t,x)} What was tested: ${i.name}.\n${steps(i)}`,kind:"bug",kindBy:"hand",from:{where:"thread",thread:i.thread||t.id}})}])}),btn("Cancel","quiet mark",()=>{notes.delete(key);redrawn(t);focusTest(t.id,i.name,"problem")})))};
   const SAID={works:"Works",problem:"Problem",later:"Later"};
   return el("div",{className:"tst"},
     !x.live&&el("p",{},x.open.length?"Not live yet. ":"All tested. Nothing goes live until you say so in its thread. ",x.copy&&el("a",{href:x.copy,target:"_blank",rel:"noopener",textContent:"Open the test copy"})),x.isBare&&el("p",{textContent:"Its thread saved no steps, so these are the names of the changes."}),
@@ -3213,7 +3233,7 @@ testBlock=(t,x)=>{
     x.open.length>1?btn("Later for the rest","text",()=>restLater(t,x)):null)};
 const readTests=()=>{const hear=(name,take)=>{let first=true;const known=()=>{if(first){first=false;heardTests++}draw()};db.collection(name).onSnapshot(s=>{take(s.docs.map(d=>[d.id,d.data()]));known()},known)};
   hear("tests",all=>{lists.clear();for(const[id,v]of all){const x=aThread(id)&&readList(v);if(x)lists.set(id,x)}});
-  hear("tested",all=>{answers.clear();for(const[id,v]of all)if(v?.said&&typeof v.said==="object")answers.set(id,Object.fromEntries(Object.entries(v.said).filter(([,a])=>a&&typeof a==="object")))})};
+  hear("tested",all=>{answers.clear();for(const[id,v]of all){if(v?.over)overs.add(id);if(v?.said&&typeof v.said==="object")answers.set(id,Object.fromEntries(Object.entries(v.said).filter(([,a])=>a&&typeof a==="object")))}})};
 const readAll=readSparks;readSparks=()=>{readAll();readTests()}}
 const drawAll=()=>{
   const all=waiting();sizes.spark=all.length;sec.querySelector("summary span").textContent=docs?all.length:"";if(docs)tell("spark",true);

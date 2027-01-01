@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.39.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.40.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -277,11 +277,11 @@ One card for each version, on the thread that built it, with a checklist of what
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
   - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
-  - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark.
-- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
+  - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
+- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
 - **An answer is never an approval.** Nothing is released until you say so in the thread.
-- **Once it is live**, only what you haven't answered is left. After the last answer the thread goes to Resolved, unless it asks you something.
-- **A thread that works, failed, or asks you something after going live** stays under its own status, with the list on its card.
+- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
+- **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
 
@@ -406,11 +406,11 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.39.0, for one thread:
+As of plugin 0.40.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread roughly 3,000 to 5,000. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
@@ -418,8 +418,8 @@ As of plugin 0.39.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, and 50 to 70 KB per busy day of token use, in your own page's database |
-| Page update | About 600 KB, once per new page version |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
+| Page update | About 620 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
