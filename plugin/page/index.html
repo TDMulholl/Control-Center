@@ -18,7 +18,10 @@ main{max-width:1760px;margin:auto;padding:34px 16px 48px}
 /* The title is one drawing that fills the left panel. The news under it is read out, and shows only when something failed to load. */
 #brand{flex:0 0 362px;position:relative}h1{position:absolute;left:-16px;top:0;width:398px;height:156px;margin:0;line-height:0;box-shadow:-3px 0 0 var(--k5)}#sign{display:block;width:100%;height:100%;image-rendering:pixelated}
 #news{position:absolute;margin:0;font-size:var(--f2);line-height:1.3}#news:not(.bad){width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#news.bad{left:-16px;right:-20px;bottom:0;padding:8px 16px;background:var(--k2);border-top:3px solid var(--wait);font-weight:600}
-#scene{flex:1;overflow:hidden;border:solid var(--k5);border-width:0 3px}#crew{display:block;image-rendering:pixelated}
+#scene{flex:1;position:relative;overflow:hidden;border:solid var(--k5);border-width:0 3px}#crew{display:block;image-rendering:pixelated}
+/* The plan sign is drawn in the room. This is the button over it. */
+#plan{position:absolute;min-height:0;padding:0;border:0;border-radius:var(--r1);background:none}#plan:disabled{opacity:1}#plan:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--on)}#plan:focus-visible{outline:3px solid var(--on);outline-offset:-3px}
+#plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--g2);margin:14px 0}#plans button{background:var(--hover);color:var(--ink);border:2px solid #0000}#plans button[aria-pressed=true]{border-color:var(--ink);font-weight:800}
 #rail{background:var(--k1);border-top:3px solid var(--k2)}#rail>div{display:flex;align-items:center;gap:var(--g2);min-height:46px}
 dt{font-size:var(--f1)}dd{margin:0}
 #fu:not(:empty)::before{content:" · "}
@@ -374,7 +377,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .rst{padding-top:var(--g2);border-top:1px solid var(--line)}.rst .text{padding-left:0}#opbody textarea{width:100%;font-size:var(--f2)}.paste{padding-bottom:12px}#opbody [role=status]{color:var(--ink)}
 .addp{display:flex;flex-wrap:wrap;gap:var(--g2);padding-top:12px;border-top:1px solid var(--line)}.addp p{flex:1 1 100%;margin:0}
 @media(max-width:600px){.opt1>h3,.opt1>div{padding-inline:12px}#opbody{gap:28px}.orow:not(:has(.sw)):not(.full){grid-template-columns:minmax(0,1fr)}.orow:not(:has(.sw)) .ct{justify-content:flex-start;margin-top:6px}.orow:not(:has(.sw)) select{flex:1 1 130px;width:auto}.orow:has(.hours) .ct{display:contents}.orow .hours{grid-area:2/1/3/3;display:flex;gap:var(--g2);align-items:center;margin-top:6px}.orow:has(.hours) .sw{grid-area:1/2}.prj{grid-template-columns:auto auto auto;justify-content:space-between}.prj .who{grid-column:1/-1;justify-content:space-between}.prj .sl{min-width:0!important}}
-</style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Claude Control Center"><canvas id="sign" aria-hidden="true"></canvas></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene" aria-hidden="true"><canvas id="crew"></canvas></div></div>
+</style></head><body><header id="top"><div id="band"><div id="brand"><h1 aria-label="Claude Control Center"><canvas id="sign" aria-hidden="true"></canvas></h1><p id="news"><span id="fresh" role="status">Loading threads…</span><span id="fu" title="A project updates while its threads are active."></span></p></div><div id="scene"><canvas id="crew" aria-hidden="true"></canvas><button id="plan" type="button" aria-haspopup="dialog" disabled></button></div></div>
 <div id="rail"><div><div id="go" role="navigation" aria-label="Projects"></div><a id="look" href="#preferences" aria-label="Options" title="Options"><svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h11v1H0zM0 5h11v1H0zM0 9h11v1H0zM6 0h3v3H6zM2 4h3v3H2zM7 8h3v3H7z"/></svg><span>Options</span></a></div>
 </div><button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="tray"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h9v1H0zM0 4h9v1H0zM0 7h9v1H0z"/></svg></button><div id="tray" hidden></div></header>
 <main id="threads-view">
@@ -417,6 +420,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <dialog id="shut" aria-labelledby="shh"><h2 id="shh">Closed threads</h2><p class="meta">A closed thread comes back by itself when something new happens in it. Nothing is deleted: to delete a thread for good, use its menu in Claude.</p><ul id="shutl"></ul><form method="dialog"><div class="ends"><button id="shutd">Done</button></div></form></dialog>
 <dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
+<dialog id="planner" aria-labelledby="plh"><form method="dialog"><h2 id="plh">Your Claude plan</h2><p class="meta">This page can't read your plan from Claude, so pick it here. If you change plans, change it here too.</p><div id="plans" role="group" aria-labelledby="plh"></div><div class="ends"><button class="quiet">Close</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
 <script type="application/json" id="limlist">{"checked":"2.30","items":[
 {"id":"long-reply-question","severity":"low","area":"Statuses","title":"A question in the middle of a very long reply can be missed","what":"The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.","around":"Under Options, in Threads, set \"Read long replies\" to More.","fix":"Look for questions in the whole reply before it is shortened.","cause":"ours","found":"2026-12-31"},
@@ -535,7 +539,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // raw, one row per open thread, newest of each as written: {id, status:{at,text}, card:{at,decision}, event:{at,text}, reply:{at,text}, ask:{at,text}, error:{at,code,text} (0.14), doing, end}
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
-// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14), after: as in a spark (2.28)}} (2.12), compact, idleAt:when Idle was last open, report: the address of the report used last, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
+// "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, plan: the key in PLANS of the Claude plan on the sign in the header, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14), after: as in a spark (2.28)}} (2.12), compact, idleAt:when Idle was last open, report: the address of the report used last, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
 // "prefs/sparks" = {order:[project ids], empty until one is moved, wide:{project id: number of columns from 2, or "full"}, loose: alike sparks are not grouped (2.27), sparks:{project id: [spark ids] in the person's own order, only where one was moved}}: the project boxes on the Sparks page. Its own document, because older pages write the whole of prefs/view (2.17)
 // "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, apart:[words by which it is not put with alike sparks (2.27)], state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14), batch:{threads:[{id, title, at: its reply that was batched}], done: when it went live, went:[thread ids it resolved]} when it builds threads that wait for a release}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "prefs/reading" = {keep: characters of a reply the plugin saves, 3000, 6000 or 12000} (0.33). By itself, because an older page open elsewhere writes prefs/more without what it doesn't know
@@ -1311,19 +1315,27 @@ const roam=(w,crewIds)=>{
   }};
 // The usage screens on the wall are written in 5x7 letters.
 const TINY={0:"01110100011001110101110011000101110",1:"00100011000010000100001000010001110",2:"01110100010000100010001000100011111",3:"11111000100010000010000011000101110",4:"00010001100101010010111110001000010",5:"11111100001111000001000011000101110",6:"00110010001000011110100011000101110",7:"11111000010001000100010000100001000",8:"01110100011000101110100011000101110",9:"01110100011000101111000010001001100",
-"%":"11000110010001000100010001001100011","-":"00000000000000011111000000000000000",H:"10001100011000111111100011000110001",O:"01110100011000110001100011000101110",U:"10001100011000110001100011000101110",R:"11110100011000111110101001001010001",W:"10001100011000110101101011010101010",E:"11111100001000011110100001000011111",K:"10001100101010011000101001001010001",L:"10000100001000010000100001000011111",Y:"10001100011000101010001000010000100",S:"01111100001000001110000010000111110",T:"11111001000010000100001000010000100",I:"01110001000010000100001000010001110",N:"10001100011100110101100111000110001",D:"11100100101000110001100011001011100",F:"11111100001000011110100001000010000",A:"01110100011000111111100011000110001",M:"10001110111010110101100011000110001"," ":""};
-const write=(R,text,x,y,k,s=1)=>{for(const ch of text){const m=TINY[ch]||"";for(let i=0;i<m.length;i++)if(m[i]==="1")R(x+i%5*s,y+(i/5|0)*s,s,s,k);x+=(ch===" "?3:6)*s}return x};
+"%":"11000110010001000100010001001100011","-":"00000000000000011111000000000000000",H:"10001100011000111111100011000110001",O:"01110100011000110001100011000101110",U:"10001100011000110001100011000101110",R:"11110100011000111110101001001010001",W:"10001100011000110101101011010101010",E:"11111100001000011110100001000011111",K:"10001100101010011000101001001010001",L:"10000100001000010000100001000011111",Y:"10001100011000101010001000010000100",S:"01111100001000001110000010000111110",T:"11111001000010000100001000010000100",I:"01110001000010000100001000010001110",N:"10001100011100110101100111000110001",D:"11100100101000110001100011001011100",F:"11111100001000011110100001000010000",A:"01110100011000111111100011000110001",M:"10001110111010110101100011000110001",P:"11110100011000111110100001000010000",X:"10001100010101000100010101000110001","?":"01110100010000100010001000000000100"," ":""};
+const write=(R,text,x,y,k,s=1,t=s)=>{for(const ch of text){const m=TINY[ch]||"";for(let i=0;i<m.length;i++)if(m[i]==="1")R(x+i%5*s,y+(i/5|0)*t,s,t,k);x+=(ch===" "?3:6)*s}return x};
 const wide5=t=>[...t].reduce((n,c)=>n+(c===" "?3:6),-1);
 const gaugeOf=k=>{const f=forecast(k);if(!f)return{pct:"--%",used:0,k:"#8d95a1",reset:""};const out=!f.over&&f.full&&f.full<f.reset,h=(f.reset-Date.now())/36e5;return{pct:Math.round(f.used)+"%",used:Math.min(100,f.used),k:out||f.used>=90?"#ff7a73":k==="five_hour"?"#7aabff":"#c3a3ff",reset:f.over?"":h<1?Math.max(1,Math.round(h*60))+" MIN":h<48?Math.round(h)+" H":Math.round(h/24)+" DAYS"}};
 // Worked out again when a reading arrives, and every 10 seconds.
 let gaugeAt=0,gauges={};const readGauges=()=>{if(Date.now()-gaugeAt>1e4){gaugeAt=Date.now();gauges={five_hour:gaugeOf("five_hour"),seven_day:gaugeOf("seven_day")}}return gauges};
 const SCREENS=[["five_hour","5-HOUR"],["seven_day","WEEKLY"]];
-// Low room, on phones and narrow pages: each screen is one line, with a bar that takes what is left.
+// The plan sign beside them. The page can't read the plan, so the person picks it. Each has its name, and the lines and letter width that fit the sign of the tall room.
+const PLANS={free:["Free",["FREE"]],pro:["Pro",["PRO"],2],max:["Max",["MAX"],2],ultra:["Ultra",["ULTRA"]],team:["Team",["TEAM"]],enterprise:["Enterprise",["ENTER","PRISE"]]},GOLD="#ffcf5a";
+const myPlan=()=>Object.hasOwn(PLANS,more.plan)?PLANS[more.plan]:null,noPlan=()=>moreRead?"?":"--";
+// Puts the button over the sign that was just drawn. By touch it is at least 44 pixels each way.
+let planAt="";const placePlan=(x,w,h)=>{
+  const b=$("plan"),p=myPlan(),least=matchMedia("(pointer:coarse)").matches?44:0,wide=Math.max(w*2,least),sig=[x,wide,h,p?.[0],moreRead].join();if(sig===planAt)return;planAt=sig;
+  Object.assign(b.style,{left:x*2+w*2-wide+"px",top:0,width:wide+"px",height:Math.max(h*2,least)+"px"});b.disabled=!moreRead;b.ariaLabel="Claude plan: "+(p?p[0]+". Change it":moreRead?"not picked. Pick it":"loading");b.title=p?`Claude plan: ${p[0]}. Click to change it.`:"Click to pick your Claude plan."};
+// Low room, on phones and narrow pages: each screen is one line, with a bar that takes what is left. The three end where two would.
 const lowWall=(R,w,n)=>{
-  const each=Math.min(112,Math.floor((w-6)/2)),q=readGauges();
+  const end=2*Math.min(112,Math.floor((w-6)/2))+4,q=readGauges(),p=myPlan(),name=p?p[1].join("").slice(0,w<220&&p[1][1]?3:99):"PLAN "+noPlan(),pw=wide5(name)+6,each=Math.floor((end-6-pw)/2);
   SCREENS.forEach(([k,name],i)=>{const g=q[k],x=2+i*(each+2);R(x,0,each,13,SHADE[4]);R(x+1,1,each-2,11,SHADE[2]);
-    let c=write(R,each<100?["5H","WEEK"][i]:name,x+4,3,"#f2fbf8")+2;write(R,g.pct,c,3,g.k);const b=c+(wide5("100%")+5),bw=x+each-4-b;if(bw>5){R(b,4,bw,5,SHADE[3]);R(b,4,Math.max(1,Math.round(bw*g.used/100)),5,g.k)}});
-  for(let x=2+2*(each+2)+8,m=0;x+26<w;x+=34,m++){R(x,1,26,1,SHADE[3]);R(x,11,26,1,SHADE[3]);R(x,1,1,11,SHADE[3]);R(x+25,1,1,11,SHADE[3]);for(let l=0;l<3;l++)R(x+5+l*6,5,3,3,(n>>3)%5===(m+l)%5?["#7be0c3","#ffcf5a","#ff8a5c"][l]:SHADE[3])}};
+    let c=write(R,each<70?["5H","WK"][i]:each<84?["5H","WEEK"][i]:name,x+4,3,"#f2fbf8")+2;write(R,g.pct,c,3,g.k);const b=c+(wide5("100%")+5),bw=x+each-4-b;if(bw>5){R(b,4,bw,5,SHADE[3]);R(b,4,Math.max(1,Math.round(bw*g.used/100)),5,g.k)}});
+  R(end-pw,0,pw,13,SHADE[4]);R(end-pw+1,1,pw-2,11,SHADE[2]);write(R,name,end-pw+3,3,GOLD);placePlan(end-pw,pw,13);
+  for(let x=end+10,m=0;x+26<w;x+=34,m++){R(x,1,26,1,SHADE[3]);R(x,11,26,1,SHADE[3]);R(x,1,1,11,SHADE[3]);R(x+25,1,1,11,SHADE[3]);for(let l=0;l<3;l++)R(x+5+l*6,5,3,3,(n>>3)%5===(m+l)%5?["#7be0c3","#ffcf5a","#ff8a5c"][l]:SHADE[3])}};
 const blend=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
 // The tall room has big screens and a window that follows the time of day: hour, top and bottom of the sky.
 const hourNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
@@ -1334,11 +1346,14 @@ const highWall=(R,w,h,n)=>{
   R(0,0,w,h,blend(SHADE[0],SHADE[1],.45));for(let x=30;x<w;x+=60)R(x,0,1,floor,blend(SHADE[0],SHADE[1],.75));
   // floor with boards
   R(0,floor,w,13,SHADE[1]);R(0,floor,w,1,SHADE[4]);for(let x=12;x<w;x+=40){R(x,floor+1,1,5,SHADE[2]);R(x+20,floor+6,1,7,SHADE[2])}R(0,floor+6,w,1,SHADE[2]);
-  const each=Math.min(104,Math.floor((w-8)/2));
-  SCREENS.forEach(([k,name],i)=>{const g=q[k],x=3+i*(each+4);R(x+8,0,2,3,SHADE[5]);R(x+each-10,0,2,3,SHADE[5]);R(x,3,each,33,SHADE[5]);R(x+1,4,each-2,31,SHADE[2]);
-    write(R,name,x+5,7,"#f2fbf8");if(g.reset){write(R,"RESETS",x+58,7,SHADE[6]);write(R,g.reset,x+58,16,SHADE[6])}
-    write(R,g.pct,x+5,16,g.k,2);const b=x+58,bw=x+each-5-b;R(b,26,bw,5,SHADE[3]);R(b,26,Math.max(1,Math.round(bw*g.used/100)),5,g.k)});
-  let x=3+2*(each+4)+8;const ww=78;
+  const each=84,pw=42,px=177,rs=each-39;// where the reset and the bar start in a screen
+  SCREENS.forEach(([k,name],i)=>{const g=q[k],x=3+i*(each+3);R(x+8,0,2,3,SHADE[5]);R(x+each-10,0,2,3,SHADE[5]);R(x,3,each,33,SHADE[5]);R(x+1,4,each-2,31,SHADE[2]);
+    write(R,name,x+4,7,"#f2fbf8");if(g.reset){write(R,"RESETS",x+rs,7,SHADE[6]);write(R,g.reset,x+rs,16,SHADE[6])}
+    // Three figures leave room for a small percent sign only.
+    if(g.pct.length>3){write(R,g.pct.slice(0,-1),x+4,16,g.k,2);write(R,"%",x+39,23,g.k)}else write(R,g.pct,x+4,16,g.k,2);const b=x+rs,bw=each-4-rs;R(b,26,bw,5,SHADE[3]);R(b,26,Math.max(1,Math.round(bw*g.used/100)),5,g.k)});
+  const p=myPlan(),lines=p?p[1]:[noPlan()],s=p?p[2]||1:2;R(px+8,0,2,3,SHADE[5]);R(px+pw-10,0,2,3,SHADE[5]);R(px,3,pw,33,SHADE[5]);R(px+1,4,pw-2,31,SHADE[2]);write(R,"PLAN",px+4,7,"#f2fbf8");
+  lines.forEach((l,i)=>write(R,l,px+4,16+i*9,GOLD,s,lines.length>1?1:2));placePlan(px,pw,36);
+  let x=227;const ww=78;
   if(x+ww<w){
     let i=0;while(SKY[i+1][0]<H)i++;const[a,b]=[SKY[i],SKY[i+1]],t=(H-a[0])/(b[0]-a[0]),up=blend(a[1],b[1],t),low=blend(a[2],b[2],t);
     R(x,3,ww,33,"#8c6a4a");R(x+2,5,ww-4,29,up);for(let y=0;y<29;y++)R(x+2,5+y,ww-4,1,blend(up,low,Math.round(y/4)/7));
@@ -1349,7 +1364,7 @@ const highWall=(R,w,h,n)=>{
     const hill=blend("#2f7d4a","#101c33",night);for(let c=0;c<ww-4;c++){const y=Math.round(5+3*Math.sin(c/9)+2*Math.sin(c/4+1));R(x+2+c,34-y,1,y,hill)}
     if(night>.4)for(const c of[14,17,41,60])R(x+2+c,30,1,1,"#ffcf5a");
     R(x+ww/2-1,5,2,29,"#8c6a4a");R(x-2,36,ww+4,2,"#a9825c")}
-  const on=[[3,each],[7+each,each],...x+ww<w?[[x,ww]]:[]];x+=ww+14;
+  const on=[[3,each],[6+each,each],[px,pw],...x+ww<w?[[x,ww]]:[]];x+=ww+14;
   // shelf with plants and books, then lamps
   if(x+44<w){R(x,24,44,2,"#a9825c");R(x+4,26,2,3,"#8c6a4a");R(x+38,26,2,3,"#8c6a4a");["#ff5a52","#6aa8ff","#ffcf5a","#5bd68a","#c48bff"].forEach((k,i)=>R(x+4+i*3,24-9-(i%2),3,9+(i%2),k));R(x+26,18,8,6,"#c9552d");R(x+25,17,10,2,"#ff8a5c");for(const[a,b,c,d]of[[29,8,2,9],[26,10,3,3],[32,9,3,3],[25,13,4,2],[31,13,4,2]])R(x+a,b,c,d,"#5bd68a")}
   return{night,on}};
@@ -1865,6 +1880,9 @@ const askTitle=t=>{titling=t;const e=nameKept(t),no=e&&named[t.id]?.at===e.at&&n
 $("tic").addEventListener("click",()=>$("titler").close());$("tir").addEventListener("click",()=>{setTitle(titling,"");$("titler").close()});
 $("titler").querySelector("form").addEventListener("submit",()=>{const n=$("tii").value.replace(/\s+/g," ").trim();if(titling&&n&&n!==titling.title)setTitle(titling,n)});
 let naming=null;
+// The plan on the sign in the header.
+$("plan").addEventListener("click",()=>{if(!moreRead)return;
+  $("plans").replaceChildren(...Object.entries(PLANS).map(([k,[name]])=>{const on=k===more.plan,b=el("button",{type:"button",textContent:name,ariaPressed:String(on),autofocus:on});b.addEventListener("click",()=>{more={...more,plan:k};saveMore();room();$("planner").close()});return b}));$("planner").showModal()});
 const rename=t=>{if(!moreRead)return;naming=t;$("nat").textContent="It works on "+t.title+".";$("nap").replaceChildren(portrait(t.id));$("nai").value=nameOf(t.id);$("namer").showModal();$("nai").select()};
 $("nac").addEventListener("click",()=>$("namer").close());
 $("namer").querySelector("form").addEventListener("submit",()=>{const n=$("nai").value.trim();if(!naming||!n)return;more={...more,names:{...more.names,[naming.id]:n}};saveMore();draw()});
@@ -3487,7 +3505,7 @@ else{
   db.doc("prefs/more").onSnapshot(readMore=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved){missed=true;return}
     const v=s.exists&&s.data()||{};
-    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},report:typeof v.report==="string"?v.report:"",tokens:v.tokens,off:{...v.off}};moreRead=true;moreSaved=structuredClone(more);dress();
+    more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,plan:v.plan||"",titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},report:typeof v.report==="string"?v.report:"",tokens:v.tokens,off:{...v.off}};moreRead=true;moreSaved=structuredClone(more);dress();
     $("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;syncOptions()},()=>{});
   db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};draw()},()=>{});
