@@ -157,7 +157,7 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 
 ### What a card shows
 
-The outline has the colour of the card's status, or teal for a thread waiting on a build. Cards beside each other are as tall as the tallest of them. Each part of the text shows two lines. "Show more" opens the whole card and is there only when something is cut. With a mouse, Snooze and Mark reviewed appear when you point at the card or reach it by keyboard, or stay in sight on a line of their own when there is no room beside the time. Compact view has no outlines, light or context warning.
+The outline has the colour of the card's status, or teal for a thread waiting on a build. Cards beside each other are as tall as the tallest of them. Each part of the text shows two lines. "Show more" opens the whole card and is there only when something is cut. With a mouse, the buttons (Snooze, Close, the model and effort, Mark reviewed) appear when you point at the card or reach it by keyboard. Where there is no room for them beside the time they have a line of their own and always show, so cards on the same page can differ. Compact view has no outlines, light or context warning.
 
 A sign under the robot warns when the thread's context is 75% full, and turns red at 90%. Full means the point where Claude shortens the conversation by itself, or the whole context when that is off.
 
