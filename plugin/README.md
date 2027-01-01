@@ -193,7 +193,7 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 
 ## Waiting for release
 
-For projects where changes are released together. Tell your threads, for example in the project's instructions: "Finish and test the work, then stop and reply "Waiting for build" with the branch name and what to test." Those threads then gather under Waiting for release.
+For projects where changes are released together. Tell your threads, for example in the project's instructions: "Finish and test the work, then stop and reply 'Waiting for build' with the branch name and what to test." Those threads then gather under Waiting for release.
 
 - **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
 - **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
