@@ -1476,7 +1476,7 @@ const setTitle=(t,title)=>{const m={};for(const x of projects.flatMap(p=>p.threa
 const RUN_WAIT=30*864e5,setOn=t=>projects?.find(p=>p.id===t.p.id)?.contexts?.[t.id]||{};
 const modelName=id=>{const m=/^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?!\d)/.exec(id||"");return m?m[1][0].toUpperCase()+m[1].slice(1)+" "+m[2]+(m[3]?"."+m[3]:""):String(id||"").replace(/\[.*/,"")};
 // A model and its effort are always written as "Opus 5.6: High", everywhere on the page. A model whose effort isn't known stands alone.
-const effortName=e=>{const x=EFFORTS[e]||e;return x[0].toUpperCase()+x.slice(1)},runPair=(name,effort)=>effort?`${name}: ${effortName(effort)}`:name;
+const effortName=e=>{const x=Object.hasOwn(EFFORTS,e)?EFFORTS[e]:String(e);return x[0].toUpperCase()+x.slice(1)},runPair=(name,effort)=>effort?`${name}: ${effortName(effort)}`:name;
 const runNow=t=>{const{model,effort}=setOn(t);return model?runPair(modelName(model),effort):""};
 // The same, with a change in it: what the change leaves out stays as it is.
 const runThen=(t,x)=>{const now=setOn(t);return runPair(modelName(x.model?newestId(x.model):now.model),x.effort||now.effort)};
