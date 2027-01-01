@@ -103,7 +103,11 @@ The status numbers, the usage limits and the search line are one block under the
 - **The numbers** lead to their section. Their colours are the floor that the robots run along when a thread changes status.
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
-- **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
+- **Add spark** saves something to work on later without leaving the page. It opens the same speech bubble as the Sparks page, under the button, with your threads still in sight. Type and press Enter, and it waits in [Sparks](#sparks). It uses no tokens.
+  - You can set its project, category, priority, level and skill first, add screenshots, or press **Start** or **Hand off** at once. Nothing is saved until you press one of those or **Add spark**.
+  - Drag it by the six dots or by its bar. With the keyboard, the arrow keys move it while the six dots are selected. It opens under the button again the next time.
+  - By touch it opens at the top of the screen, so that the keyboard doesn't cover the words. If you dragged it lower, it comes up while you type and goes back afterwards. Folding or unfolding the phone puts it back at the top.
+  - Closing it keeps what you wrote on this device, also when the page closes.
 - **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
 - **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
