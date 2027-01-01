@@ -84,13 +84,25 @@ Where two cards are equal, the one with the latest activity comes first. Progres
 
 ### The top of the page
 
-The status numbers, the usage limits and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
+The status numbers, the usage limits, Next and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
 - **The numbers** lead to their section. Their colours are the floor that the robots run along when a thread changes status.
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
+- **[Next](#next)** names the thread that needs you most. Unlike the numbers and the limits, it scrolls away with the page.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
 - **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
+
+### Next
+
+The line under the usage limits names one thread and what it wants from you. On a phone, which has no line of limits, it is under the numbers. It uses no tokens.
+
+- **Next**, or a press anywhere on the line, opens that thread in Claude. The line then holds the one after it. For a version to test it goes to the checklist on the page instead.
+- **Skip** passes over a thread. One that you opened or skipped comes round again after the others, or as soon as something new happens in it. The page forgets this when you open it again.
+- The order is that of "While you wait", under [When a usage limit is reached](#when-a-usage-limit-is-reached): urgent first, then the quickest for you. Sparks, snoozed threads and threads that wait for release are left out. Search, the project filter and "Powered on only" don't change it.
+- Its button has the colour of the thread's status. While a usage limit is reached, "While you wait" takes its place.
+
+Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
 ### Only the threads that are powered on
 
