@@ -388,7 +388,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Model and effort
 
-Each spark starts its thread at one of five levels:
+Each spark starts its thread at one of five levels. The page always writes a model and its effort as "Model: Effort", such as "Opus: High":
 
 | Level | For | Model and effort |
 | --- | --- | --- |
@@ -398,7 +398,7 @@ Each spark starts its thread at one of five levels:
 | Light | Small, clear jobs | Newest Sonnet: Medium |
 | Quick | Look it up | Newest Haiku: Medium |
 
-- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level, always written as "Model: Effort", such as "Opus: High". The rest of the page writes them the same way. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
+- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
 - **Project setting** is the model and effort you set for new threads in Claude, under Project settings > General > Threads ([Claude's guide](https://code.claude.com/docs/en/claude-projects)). Any level can use it. The page can't read that setting, so Options says what most threads of each project run on.
 - **Suggestions** come from the spark's words and use no tokens. They follow Claude's advice on [models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://code.claude.com/docs/en/model-config).
   - Careful, the usual setting, suggests Light for small, clear jobs.
