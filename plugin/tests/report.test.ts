@@ -585,6 +585,58 @@ test('keeps a question at the end when the cut falls inside a block of code', ()
   expect(text.replace(/```[\s\S]*?```/g, ' ').includes('Which option do you want?')).toBe(true)
   expect(text.length <= 6_000).toBe(true)
 })
+const said = (at: string, body: string) => ({ id: at, author: 'agent', created_at: at, body })
+const list = (at: string, ...steps: string[]) => said(at, JSON.stringify({ kind: 'status', text: `Work\n\n${steps.join('\n')}` }))
+const waits = (messages: any[], waited?: any, after?: string) => (newest(messages, '', undefined, waited, after) as any).waits
+const READY = '**Waiting for build:** the button is ready. Branch: `claude/x`.'
+for (const [name, body, is] of [
+  ['the words start the reply', READY, true],
+  ['they come after the first sentence', '**The button is ready for review.** Waiting for build: branch `claude/x`.', true],
+  ['they have a line of their own', 'The button is ready.\n\nWaiting for release', true],
+  ['they are inside a later sentence', 'I saved the rule.\n\nThreads now stop when done. Waiting for build: that is the line they write.', false],
+  ['it waits for something else', 'Waiting for build 12 to finish.', false],
+] as const) test(`${is ? 'remembers' : 'does not remember'} that finished work waits for a release when ${name}`, () => {
+  expect(waits([said('T2', body)])?.at).toBe(is ? 'T2' : undefined)
+})
+test('still remembers it after later answers, also when the reply is no longer among the messages that are read', () => {
+  const later = [said('T5', 'You can skip installing.\n\nDo the bars disappear?'), { id: 'T4', author: 'user', created_at: 'T4', body: 'It fails' }]
+  expect(waits([...later, list('T3', '✓ One', '✓ Two'), said('T2', READY)])).toEqual({ at: 'T2', text: READY })
+  expect(waits(later, { at: 'T2', text: READY })).toEqual({ at: 'T2', text: READY })
+  expect(waits([said('T6', READY), ...later], { at: 'T2', text: 'Old' }).at).toBe('T6')
+})
+for (const [name, message] of [
+  ['new work started', list('T3', '✓ One', '✱ Two')],
+  ['it was merged', said('T3', 'I merged it, and the page is updated.')],
+  ['it is live', said('T3', 'The button is now live.')],
+  ['it came back with an analysis', said('T3', '**Analysis to go through:** the options are ready.')],
+] as const) test(`forgets that work waits once ${name}`, () => {
+  expect(waits([message, said('T2', READY)])).toBe(undefined)
+  expect(waits([message], { at: 'T2', text: READY })).toBe(undefined)
+})
+for (const body of ['Nothing is merged yet.', 'The live page shows it once the batch is released.', "It isn't live yet."]) test(`still remembers it after "${body}"`, () => {
+  expect(waits([said('T3', body), said('T2', READY)])?.at).toBe('T2')
+})
+test('does not remember what a thread said before it was resolved', () => {
+  expect(waits([said('T9', 'Yes, that is right.'), said('T2', READY)], { at: 'T2', text: READY }, 'T5')).toBe(undefined)
+  expect(waits([said('T9', READY)], undefined, 'T5')?.at).toBe('T9')
+})
+test('a reopened thread keeps when it was resolved, so that released work does not wait again', async ($, on) => {
+  const saved: any[] = []
+  const messages = [{ id: 'm2', author: 'agent', created_at: '2026-12-29T04:00:00Z', body: 'Yes, that is right.' }, { id: 'm1', author: 'agent', created_at: '2026-12-28T02:00:00Z', body: READY }]
+  await run($, on, (tool, args) => {
+    if (tool === 'list_threads') return { texts: [JSON.stringify({ sessions: [{ thread_id: `cmsg_${K}t0`, session_id: 'cse_0', state: 'done', title: 'T', last_activity_at: '2026-12-29T04:00:00Z' }] })] }
+    if (tool === 'read_thread') return { texts: [JSON.stringify({ messages })] }
+    if (tool === 'db_write' && args.ops[0].path.startsWith('projects/')) saved.push(args.ops[0].data)
+    if (tool !== 'db_get') return undefined
+    const before = { threads: [{ id: `cmsg_${K}t0`, resolved: true, resolvedAt: '2026-12-28T05:00:00Z' }], raw: [] }
+    return { texts: ['{"exists":true,"version":4}', args.path.startsWith('projects/') ? JSON.stringify(saved.at(-1) ?? before) : '{}'] }
+  })
+  for (const d of saved) {
+    expect(d.raw[0].waits).toBe(undefined)
+    expect(d.raw[0].after).toBe('2026-12-28T05:00:00Z')
+  }
+  expect(saved.length > 1).toBe(true)
+})
 // The reports of a session whose threads all end a long reply with a question. "prefs" and "count" can depend on the reports so far.
 async function reportLong($: any, on: any, prefs: (reports: number) => string | null, count = (_: number) => 1, body = long(20_000)): Promise<{ reports: any[][]; reads: number }> {
   const saved: any[] = []
