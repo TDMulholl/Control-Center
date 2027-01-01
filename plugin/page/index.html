@@ -3348,8 +3348,8 @@ const put=async(id,doc)=>{
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
-let doneFor=null,doneIn=[];wentAt=id=>{if(docs!==doneFor){doneFor=docs;doneIn=(docs||[]).filter(s=>s.batch?.done).map(s=>s.id)}
-  return Math.max(0,...doneIn.map(k=>held.has(k)?held.get(k).doc:docs.find(s=>s.id===k)).map(s=>s?.batch?.went?.includes?.(id)&&Date.parse(s.batch.done)||0))};
+let wentDocs=null,wentBy=[];wentAt=id=>{if(docs!==wentDocs){wentDocs=docs;wentBy=(docs||[]).filter(s=>s.batch?.done).map(s=>s.id)}
+  return Math.max(0,...wentBy.map(k=>held.has(k)?held.get(k).doc:docs.find(s=>s.id===k)).map(s=>s?.batch?.went?.includes?.(id)&&Date.parse(s.batch.done)||0))};
 comeBack=id=>{for(const s of sparks())if(s.batch?.done&&s.batch.went?.includes(id))put(s.id,{...s,batch:{...s.batch,went:s.batch.went.filter(x=>x!==id)}})};
 outAt=id=>Math.max(0,...(docs||[]).filter(s=>s.batch?.done&&s.batch.out?.includes(id)).map(s=>Date.parse(s.batch.threads.find(x=>x.id===id)?.at)||0));
 sparkSays=t=>{if(saidFor!==docs){saidFor=docs;saidBy.clear();for(const s of docs||[])if(s.state==="started"&&s.thread&&!s.batch)saidBy.set(s.thread,[...saidBy.get(s.thread)||[],String(s.text||s.title||"").trim()])}return saidBy.get(t.id)||[]};
