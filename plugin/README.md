@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.38.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.39.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -386,7 +386,7 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.38.0, for one thread:
+As of plugin 0.39.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -399,7 +399,7 @@ As of plugin 0.38.0, for one thread:
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, and 50 to 70 KB per busy day of token use, in your own page's database |
-| Page update | About 570 KB, once per new page version |
+| Page update | About 610 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -444,7 +444,7 @@ Everything goes to your own page's database.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
-- Your options. Which usage alerts were already given is kept in the browser only.
+- Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.

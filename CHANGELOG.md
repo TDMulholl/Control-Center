@@ -2,6 +2,35 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.31
+
+Threads
+
+- "Analysis" is a status for answers to go through, such as a list of suggestions or a data analysis, so they don't hide between finished work. Its section is closed until you open it, and its number shows only while a thread has it.
+- "Powered on only", beside Select several, shows just the threads whose machine is on, and says how many hidden ones need you.
+- Waiting for release comes right after Working, in the numbers and in the sections.
+- Fixed: in windows over 900 pixels wide, the text on narrow cards was squashed into two columns. Snooze, Close and the model now share one line on most cards, and the pencil stays beside the title.
+- The list of running machines keeps its title in view while you scroll, and a press outside closes it.
+
+Sparks
+
+- Hold a spark and a trash can comes up. Drop the spark in to delete it, with Undo for 10 seconds. The whole card can be held, by mouse or touch.
+- A spark you hand to Claude leaves an empty pedestal until its thread is there. Its robot comes back only if you cancel, or if it was not sent.
+- Fixed: sparks asked you to pick their thread when Claude left out a word. If a spark still has to ask, the likeliest thread comes first.
+
+Header
+
+- A sign beside the usage limits names your Claude plan. Claude doesn't tell the page which plan you have, so press the sign once to pick it.
+
+Documents
+
+- The README starts with a summary of the app and an estimate of what it does to your token use.
+- UPKEEP.md lists what has to be kept up by hand, when, and about how many tokens it takes. The release check fails until it was gone through. The roadmap file is gone.
+
+None of this uses tokens.
+
+Plugin 0.39.0 ships this page.
+
 ## 2.30
 
 Threads

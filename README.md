@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.30 (plugin 0.38.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.31 (plugin 0.39.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -12,24 +12,21 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What you can do with it now:**
 
-- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test.
+- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
 - **Keep ideas** as sparks, and turn one or several into threads with one press.
+- **Release together:** finished work that waits has a status of its own, with a button that has Claude build it as one batch.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
-- **Look back** at the day and at the time spent on each project.
+- **Look back** in the reports: the day, the time spent on each project, where your tokens went, and whose idea each change was.
+- **Set it up** on one page of options, with a backup of your settings and sparks.
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old, and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
-**Being worked on.** These are built and wait for a coming release, so they are not in this version:
+**Being worked on.** This is built and waits for a coming release, so it is not in this version:
 
-- Reports: one page for all reports, with new ones for token use and for whose idea each change was.
-- One page for all options, with a backup of your settings and sparks.
-- A status for threads whose work waits for a release, with a button to start that release.
-- Threads: a switch that shows only those whose machine is on.
-- Sparks: drag one to the trash, groups listed first, a new spark that opens over the list, and controls that stay in view.
-- The list of running machines: a title that stays in view, and closing by a press outside it.
+- Sparks and threads: Fable as a level of its own that always asks first, and suggestions that know what a project usually runs on.
 
-_Checked for version 2.29._
+_Checked for version 2.31._
 
 ## What it does to your token use
 
@@ -49,7 +46,7 @@ _Checked for version 2.29._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.29._
+_Checked for version 2.31._
 
 ## What it does
 

@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.30._
+_Checked for version 2.31._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -23,7 +23,7 @@ _Checked for version 2.30._
 | **Version numbers** | `node scripts/release.mjs bump` raises them everywhere | Check | 500 |
 | **Changelog** | Say in `CHANGELOG.md` what changed, for someone who uses the page | Check, but only that the section is there | 2,000 |
 | **Plugin description** | "New in ..." in `plugin.json` and `marketplace.json`, the same in both and at most 500 characters. `bump` writes it | Check | 200 |
-| **README** | Compare what it says about the app with the new changelog section | By eye | 4,000 |
+| **README** | Compare what it says about the app with the new changelog section, first in the two summaries at its top. Take what ships out of "Being worked on", then change their "Checked for version" lines | Check, but only that someone looked at the summaries | 4,000 |
 | **Plugin README** | The same, and its tables of options, sorting rules, what is saved and what is changed | By eye | 15,000 |
 | **Resource use** | Requests, storage and page size in both READMEs. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
 | **Known limitations** | Add new ones to `limitations.json`, move fixed ones to `fixed`, then run `node scripts/release.mjs list` | Check, but only that someone looked | 12,000 |
