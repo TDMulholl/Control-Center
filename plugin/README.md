@@ -151,7 +151,7 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | --- | --- |
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
 | Robots | Pause them all, and a link to the animation library |
-| Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch |
+| Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch, and whether a version celebrates once it's tested or once it's released |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | Each project's icon, place in the header and alerts, and projects without the plugin |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
@@ -344,6 +344,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
 - **The last answer** sets off one of five finishes: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
+- **If you don't test,** set "Celebrate a version when" to "It's released" under Options > Celebrations. The finish then plays when the version goes live, right after the rocket, even if nothing was tested. Your last answer plays only its note. A version that already had its finish while you tested gets no second one.
 - **When the version goes live**, a rocket leaves, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
 - **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, the rocket and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
 - Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
