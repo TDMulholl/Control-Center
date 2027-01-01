@@ -59,7 +59,7 @@ Failed is in the numbers at the top only while a thread in any project has faile
 - **Waiting on testing**: a version has changes for you to test. [How it works](#waiting-on-testing). The number at the top shows only while there is one.
 - **Analysis**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#analysis). The number at the top shows only while a thread has this status.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
-- **Analysis, Idle and Resolved stay closed** until you open them, even when a thread moves there.
+- **Analysis, Idle and Resolved stay closed** until you open them. A thread that newly arrives under Analysis opens that section.
 
 The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
@@ -257,7 +257,7 @@ It stays out of Analysis, and is under Waiting on you, Ready for review or Waiti
 - Claude needs you: a card with options is open, the first paragraph asks you something, it can't go on without your approval, or a short answer without points has a question. Questions after the points don't matter.
 - Something was made: the first paragraph says that something was built, there is a "What to test" part, or your last message asked to build something.
 
-The card shows the conclusion and the names of the points. The section is closed until you open it, and then stays open until you close it. To have it open by itself when a thread arrives, turn that on under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
+The card shows the conclusion and the names of the points. The section is closed at first. It opens by itself when a thread arrives, and stays open until you close it. To keep it closed, turn that off under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
 
 On a phone, when eight or more statuses have a number at the top, the ones that need nothing from you show only the number and their colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names then.
 
