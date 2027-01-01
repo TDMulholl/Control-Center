@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.36.0'
+const VERSION = '0.37.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -101,6 +101,16 @@ let seenRequest: string | undefined
 const READING_MS = 60_000
 const BUCKET_MS = 5 * 60_000
 let lastReadingAt = 0
+// How long this thread works and when its owner writes, for the time per project on the page. It goes along with the next
+// reading, so it takes no request of its own. Both are kept by the second they began at.
+let turnAt = 0
+const work = new Map<number, number>()
+const wrote = new Set<number>()
+const savedWork = new Map<number, number>()
+let isReadingLate = false
+// A turn whose saved length is this close needs no reading of its own.
+const CLOSE_S = 5
+const seconds = (ms: number): number => Math.floor(ms / 1000)
 let projectId = ''
 // This session's own thread, the only one it can rename.
 let ownThread = ''
@@ -911,10 +921,48 @@ export async function reading($: EngineInterface): Promise<string> {
   const self = obj(parseJson((await call($, 'claude-code-remote', 'get_session', {})).join('\n')).ccr)
   const used = obj(obj(self.external_metadata).usage)
   const row: Rec = { at: new Date(now).toISOString(), project: projectId, limits: rateLimits.map(l => ({ kind: l.kind, used: l.percentUsed, resetsAt: l.resetsAt ?? '' })) }
+  if (turnAt) work.set(seconds(turnAt), Math.round((now - turnAt) / 1000))
+  // Also when empty: it says that the plugin counts turns, so the page need not guess.
+  const [turns, messages] = [[...work], [...wrote]]
+  row.work = Object.fromEntries(turns)
+  if (messages.length) row.you = Object.fromEntries(messages.map(at => [at, 1]))
   row.tokens = Object.fromEntries(['input_tokens', 'output_tokens', 'cache_write_tokens', 'cache_read_tokens'].map(k => [k, Number(used[k]) || 0]))
   const key = `${Math.floor(now / BUCKET_MS)}_${str(self.id).slice(-8)}`
   await merge($, `usage/${new Date(now).toISOString().slice(0, 10)}`, async () => ({ [key]: row }))
+  savedWork.clear()
+  for (const [at, took] of turns) {
+    savedWork.set(at, took)
+    if (work.get(at) === took) work.delete(at)
+  }
+  for (const at of messages) wrote.delete(at)
   return `read ${rateLimits.length} limits`
+}
+
+// A turn of this thread has ended. The reading after it can come too soon after the last one, so one more follows if needed.
+function endTurn($: EngineInterface, now: number): void {
+  if (!turnAt) return
+  const at = seconds(turnAt)
+  const took = Math.round((now - turnAt) / 1000)
+  turnAt = 0
+  if (Math.abs(took - (savedWork.get(at) ?? -Infinity)) <= CLOSE_S) work.delete(at)
+  else work.set(at, took)
+  if (work.size) readLater($, READING_MS + 1_000)
+}
+
+// One more reading, for turns that none has saved yet. When another reading came first, or it fails, it tries again a few times.
+function readLater($: EngineInterface, wait: number, left = 3): void {
+  if (isReadingLate) return
+  isReadingLate = true
+  $.clock.after(wait, async () => {
+    if (projectId && work.size) await read($)
+    isReadingLate = false
+    if (projectId && work.size && left) readLater($, Math.max(0, lastReadingAt + READING_MS - (await $.clock.now())) + 1_000, left - 1)
+  })
+}
+
+// Whether a prompt is a message that the project's owner has just sent in the thread.
+export function isFromPerson(prompt: string): boolean {
+  return [...prompt.matchAll(/<message\b([^>]*)>/g)].some(([, attrs = '']) => / trigger="true"/.test(attrs) && / from="human"/.test(attrs) && / trust="principal"/.test(attrs))
 }
 
 // Sparks: things to work on later, kept on the page instead of in threads of their own. A message that starts with
@@ -984,8 +1032,8 @@ async function saveSparks($: EngineInterface, { message, thread, project, items 
   if (ops.length) await call($, 'claude-artifacts', 'db_write', { slug, ops })
 }
 
-function read($: EngineInterface): void {
-  reading($)
+function read($: EngineInterface): Promise<unknown> {
+  return reading($)
     .then(text => $.store.set('usage', text))
     .catch(error => $.store.set('usage', `failed: ${String(error).slice(0, 400)}`))
     .catch(() => undefined)
@@ -1038,6 +1086,7 @@ export const register: Register = on => {
     return result
   })
   on('prompt.submit', async ($, e, next) => {
+    if (isFromPerson(e.text)) wrote.add(seconds(await $.clock.now()))
     const found = e.attachments?.length ? null : sparks(e.text)
     // When saving fails, Claude gets the message, so nothing is lost.
     if (!found || !(await saveSparks($, found).then(() => true, () => false))) return next(e)
@@ -1046,6 +1095,7 @@ export const register: Register = on => {
   })
   on('turn.start', async ($, e, next) => {
     turnStartedAt = await $.clock.now()
+    if (e.agentId === undefined) turnAt = turnStartedAt
     const result = await next(e)
     schedule($)
     return result
@@ -1064,7 +1114,10 @@ export const register: Register = on => {
   })
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    if (e.agentId === undefined) schedule($)
+    if (e.agentId === undefined) {
+      endTurn($, await $.clock.now())
+      schedule($)
+    }
     return result
   })
 }

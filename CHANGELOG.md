@@ -2,6 +2,33 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.29
+
+Threads
+
+- While a usage limit is reached, "While you wait" shows one thing at a time that only you can do: urgent first, then the quickest. A message says when Claude is back.
+- "Today's activity" shows the time per project: how long each was active, about how much of that was you, and how long Claude worked, for a day, 7 days or 30 days. This uses no tokens.
+- Failed is in the numbers at the top only while a thread has failed. It slides in and out, and the other numbers share the room.
+
+Sparks
+
+- Put sparks in your own order by dragging the six dots on a card, or its robot with a mouse. "My order" is the new default under Sort. A project where you moved nothing stays in order of priority.
+- The bar at the bottom shows each spark you selected, with its robot and title. Press one to unselect it.
+- Group alike is always in view beside the search box, and says On or Off.
+- A started spark's thread no longer opens by itself, as it did since 2.28, because it could open in a new window. The message about it keeps its Open thread link.
+
+Phone and tablet
+
+- By touch the numbers join the header, and cards no longer show through between them while you scroll.
+- An unfolded phone held sideways has a lower header, so more cards fit.
+- Select several is in sight on a phone, for threads and sparks. A tap anywhere on a card ticks it, and "Hand off with others" is in a card's "..." menu.
+
+Install steps
+
+- The READMEs have complete install, update and remove steps. GitHub checks them against the plugin on every change.
+
+Plugin 0.37.0 ships this page.
+
 ## 2.28
 
 Threads

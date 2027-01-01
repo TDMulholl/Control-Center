@@ -4,12 +4,12 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.28 (plugin 0.36.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+Current version: 2.29 (plugin 0.37.0). See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
 - Groups threads into Waiting on you, Failed or stopped, Ready for review, Working, Idle and Resolved, in that order because the first ones need you most, each acted out by a small pixel robot. A thread waiting on a build is under Working, with the build and its time on the card.
-- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. The thread of the last one you start opens by itself where Claude allows it. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
+- Keeps ideas, bugs and other work for later as sparks: baby robots with a page of their own, that grow up into threads when you start them. Add one on the page, in a thread or in a project's main chat. The page guesses its category for no tokens. Start one or several with one press, each in its own thread or combined into one. Sparks about the same thing are put together for you, for no tokens. Move and resize the projects on that page as you like. [How sparks work](plugin/README.md#sparks)
 - Saves tokens by starting small jobs on a smaller model: each spark gets a level (Quick, Light, Standard or Deep), suggested from its words for no tokens and yours to change. Each thread's card shows its model and effort, and changes them. [How the levels work](plugin/README.md#model-and-effort)
 - In each status, puts the urgent threads first, then those whose cloud machine is on, by rules that fit it, such as the threads closest to done. [The order](plugin/README.md#the-order-of-the-cards)
 - Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
@@ -30,6 +30,7 @@ Current version: 2.28 (plugin 0.36.0). See [CHANGELOG.md](CHANGELOG.md) and [ROA
 - Shows the 5-hour and weekly usage limits on two screens in the header. On wide pages, a framed panel below says whether each limit lasts until its reset or when it runs out, and stays in sight as one row while you scroll.
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is a setting under Alerts.
+- Tracks the time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. It is under Today's activity, for a day, 7 days or 30 days. [What counts](plugin/README.md#time-per-project)
 - Alerts that close by themselves with a countdown, snooze, dragging cards between statuses, a day view, project icons, light and dark, and an accent colour.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
@@ -42,14 +43,26 @@ The page's text sizes, corners, gaps and control heights are named once at the t
 
 The page and the plugin have separate version numbers. Most changes only touch the page.
 
-## Setting it up
+## Install
 
-1. On claude.ai, open Customize > Plugins, choose Add > Add marketplace, and enter `TDMulholl/Control-Center`.
-2. Turn on Sync automatically, then add Control Center Dashboard.
-3. Start a new thread in any Claude project and send it a message. After about half a minute the plugin creates your own private page, called Control Center, in your artifacts.
-4. Start a new thread in each other project you want on the page.
+On claude.ai, for the threads in your projects:
 
-In a terminal: `/plugin install control-center-sync --marketplace TDMulholl/Control-Center`
+1. Open **Customize**, then **Plugins**. Press **Add**, then **Add marketplace**.
+2. Choose to add from a repository and enter `TDMulholl/Control-Center`. The repository is public, so you don't need to connect GitHub.
+3. Turn on **Sync automatically**, so that new versions arrive by themselves.
+4. In the list of plugins, select **Control Center Dashboard**, then press **Add**.
+5. Start a new thread in any Claude project and send it a message. After about half a minute the plugin creates your own private page, called Control Center, in your artifacts.
+6. Start a new thread in each other project you want on the page.
+
+In a terminal, for Claude Code on that computer:
+
+```
+claude plugin install control-center-sync --marketplace TDMulholl/Control-Center
+```
+
+A plugin installed in a terminal stays on that computer. It is not added to your claude.ai account, so the threads in your projects need the claude.ai steps. The other way round works: Claude Code gets the plugins of the claude.ai account you sign in with.
+
+**To update or remove it:** on claude.ai, open Manage Marketplace and select **Check for updates** in the Control-Center menu, or open the plugin and select **Remove** in its menu. In a terminal, use `claude plugin update` or `claude plugin uninstall`, then `control-center-sync@control-center`. Your page stays in your artifacts until you delete it.
 
 The page updates itself when the plugin ships a newer one. [plugin/README.md](plugin/README.md) covers versions and setting the page up by hand.
 
@@ -65,7 +78,7 @@ claude plugin validate plugin
 claude plugin test plugin
 ```
 
-GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name and private details in a file.
+GitHub runs these on every pull request. The first one finds versions or descriptions that do not match, a missing changelog entry, a changed plugin name, install steps that do not match the plugin, and private details in a file. GitHub also installs the plugin from the repository's files.
 
 To raise the version everywhere, with the page's version first and the plugin's second:
 

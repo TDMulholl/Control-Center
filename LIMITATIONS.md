@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.28. 81 in all: 0 critical, 4 high, 24 medium, 53 low.
+Checked for version 2.29. 89 in all: 0 critical, 4 high, 24 medium, 61 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -247,6 +247,22 @@ The plugin keeps the start and the end of a long reply, 6,000 characters in all 
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### Installing in a terminal does not reach your projects
+
+A plugin installed with the terminal command stays on that computer. Threads in your projects do not get it, so they do not show on the page.
+
+- **What you can do:** Install it on claude.ai, as the README says.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### The install steps can fall behind claude.ai's menus
+
+Each change is checked against the plugin's names, repository and terminal command. The names of claude.ai's menus and buttons can't be checked that way.
+
+- **What you can do:** If a name differs, look for the closest one under Customize, then Plugins.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
 
 ### A release does not reach the page by itself at once
 
@@ -547,14 +563,6 @@ The page asks for a few threads at a time in each project. If you close it befor
 - **Who can fix it:** Made this way on purpose
 - **Area:** Task limit
 
-### A started spark's thread may not open by itself
-
-The page follows the thread's link for you, but Claude or your browser can block a link that you didn't press yourself, and the page can't tell. Not yet tried in the Claude apps.
-
-- **What you can do:** Press Open thread in the message, or the thread's title under Started.
-- **Who can fix it:** Claude or the browser
-- **Area:** Sparks
-
 ### A closed thread may not be archived in Claude yet
 
 Closing takes the card off this page at once. Archiving it in Claude, or restoring it, needs this page open and a thread of the same project that was used in the last hour. Until then the thread is still in Claude's own list, and a machine that is on stays on.
@@ -596,6 +604,14 @@ It comes from words in the spark, not from Claude, so a hard job described in sm
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
+### In a very low window the selected sparks are out of sight
+
+In a window up to 500 pixels high, such as a phone on its side, the bar at the bottom is one row and the sparks you ticked come after its buttons.
+
+- **What you can do:** Swipe the bar sideways, or hold the phone upright.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
 ### Fable can't be picked
 
 It is left out because it can bill usage credits on top of the plan.
@@ -621,6 +637,53 @@ A closed thread comes back when something new happens in it. The page compares C
 - **Possible fix:** Use only Claude's times.
 - **Who can fix it:** Control Center
 - **Area:** Cards
+
+### The page can't tell a foldable from a small tablet
+
+The low header for an unfolded phone goes by a touch screen held sideways that is 700 to 1,000 pixels wide. A small tablet of that size gets it too, and a larger foldable keeps the tall one. It may also change while a keyboard is open. It was tested at those sizes, not on a real foldable.
+
+- **Who can fix it:** Control Center
+- **Area:** Phone
+
+### "While you wait" can put a hard question before an easy one
+
+What is quick is judged from the kind of question and the length of the reply. Its message that Claude is back comes only while the page is open.
+
+- **What you can do:** Press "Next one", or "Show all" to pick another.
+- **Possible fix:** None planned: a better guess would use tokens.
+- **Who can fix it:** Control Center
+- **Area:** Usage limits
+
+### A spark can't be dragged to another project
+
+Dragging puts sparks in order within their project only.
+
+- **What you can do:** Open the spark, press Edit and pick the project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Two devices ordering sparks at once keep only the last order
+
+If you move sparks on two devices at the same moment, the order saved last replaces the other one.
+
+- **What you can do:** Drag again.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### Time per project leaves out main chats
+
+Time in a project's main chat, in chats outside projects and in background commands is not counted. The plugin doesn't run in those chats.
+
+- **What you can do:** Work in threads for time that should count.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Your own time per project is an estimate
+
+It is worked out from when you write in threads. Reading or testing for more than 10 minutes before the next message counts as 2 minutes. Days before threads ran a plugin that times turns are estimated from usage readings, without your own time.
+
+- **Who can fix it:** Control Center
+- **Area:** What is shown
 
 ## Without tokens, at a usage limit
 

@@ -2,17 +2,26 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.36.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.37.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
-On claude.ai: Customize > Plugins > Add > Add marketplace, enter `TDMulholl/Control-Center`, turn on Sync automatically, then add Control Center Dashboard.
+On claude.ai, for the threads in your projects:
 
-In a terminal:
+1. Open **Customize**, then **Plugins**. Press **Add**, then **Add marketplace**.
+2. Choose to add from a repository and enter `TDMulholl/Control-Center`. The repository is public, so you don't need to connect GitHub.
+3. Turn on **Sync automatically**, so that new versions arrive by themselves.
+4. In the list of plugins, select **Control Center Dashboard**, then press **Add**.
+
+In a terminal, for Claude Code on that computer:
 
 ```
-/plugin install control-center-sync --marketplace TDMulholl/Control-Center
+claude plugin install control-center-sync --marketplace TDMulholl/Control-Center
 ```
+
+A plugin installed in a terminal stays on that computer. It is not added to your claude.ai account, so the threads in your projects need the claude.ai steps. The other way round works: Claude Code gets the plugins of the claude.ai account you sign in with.
+
+**To update or remove it:** on claude.ai, open Manage Marketplace and select **Check for updates** in the Control-Center menu, or open the plugin and select **Remove** in its menu. In a terminal, use `claude plugin update` or `claude plugin uninstall`, then `control-center-sync@control-center`. Your page stays in your artifacts until you delete it.
 
 ## Get the dashboard
 
@@ -40,6 +49,8 @@ Until then, several versions can run in one project at the same time. The footer
 ## How the page sorts threads
 
 The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+
+Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
@@ -71,9 +82,9 @@ The header shows the robot of every active thread, as many as fit, with the wait
 
 Two screens in the header show how much of the 5-hour and weekly limits is used. They turn red at 90%, or when the current pace would run out before the reset. Wide pages also have a framed Usage limits panel, with one half for each limit. It says whether the limit lasts until its reset or when it runs out, and tints a half that runs out or is at least 90% used. "Change" sets how far back the pace is measured. Phones show the screens only, in a strip under the title.
 
-The numbers and the Usage limits section stay under the header while you scroll. There the panel is one row. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight.
+The numbers and the Usage limits section stay under the header while you scroll. There the panel is one row. Click it to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 330 to 370 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
-On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
+On a phone, the menu at the top right holds search, sync, alerts, today's activity and the two view buttons. It opens inside the page and covers nothing. "Select several" is above the cards. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes both on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches an animation off for every device. Each status keeps at least one.
 
@@ -97,6 +108,17 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
+
+### Time per project
+
+"Today's activity" shows how long each project was worked on. The strip under a project's marks shows when, and the time is at the end of its row. "Time by project" below adds it up for that day, 7 days or 30 days, up to the day you look at.
+
+- **Active** is clock time with Claude at work or you writing. Threads that run at once count once, and breaks of up to 10 minutes are included. In the total, projects that run at once also count once.
+- **You** is an estimate, because Claude doesn't say when you read or test. Each message you send in a thread counts the time since your last one, in any project, if that is at most 10 minutes, and 2 minutes if it is longer ago. So no minute counts for two projects.
+- **Claude** adds up how long all threads worked, so it can be more than Active.
+- **Not counted:** the projects' main chats, chats outside projects, and commands that go on in the background after a reply.
+- **Earlier days:** before threads ran a plugin that times each turn, the page estimates from the usage readings, which came every few minutes. Those days have no You.
+- **Tokens:** none. The times go along with the usage readings that the plugin saves anyway.
 
 ### Closing a thread
 
@@ -144,9 +166,15 @@ The page and the plugin use no tokens, so they go on working when your 5-hour or
 - **Waits for the reset:** every reply, a thread for a spark you start or hand off, and "Spark:" in a main chat.
 - **Paused threads** are under Working with "paused until" and the time, without an alert. You don't need to restart them. If Claude has not gone on 15 minutes after the reset, the thread is under Failed. It is also there when Claude says that it won't go on by itself.
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
+- **While you wait:** while a limit is reached, a panel above the Usage limits section shows when Claude is back and one thing at a time that only you can do.
+  - Urgent things come first: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
+  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except low priority ones.
+  - Each says why it is there. "Next one" skips it and "Show all" lists them in order. Snoozed threads, and those the limit itself stopped, are left out.
+  - After the reset the panel goes away and one message, with the sound for reviews, says that Claude is back.
 
 Known limits:
 
+- "While you wait" judges what is quick from the kind of question and the length of the reply, so a short question can still be a hard one. The message about the reset comes only while the page is open.
 - A project on a plugin older than 0.36 doesn't pass on the reset time, so its paused threads are under Failed, with the usage limit as the reason.
 - The page knows that a limit is reached from the last usage reading, or from a paused thread. With usage credits on, Claude may go on past 100% while the buttons say Line up.
 - All lined up work starts at about the same time, which uses the new limit faster.
@@ -168,7 +196,7 @@ Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." men
 - **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
 - **A note** can go with it: type it in the message that has Undo, up to 300 characters. Once you begin one, nothing is sent until you press Send now or Enter. It adds to what Claude is told, but does not approve anything that can't be undone.
 - **When a usage limit is near**, nothing is sent until you press "Hand off anyway". That is when 80% of the 5-hour limit or 90% of the weekly limit is used, or when one runs out within the hour at the current pace. Once one is used up, the button says "Line it up" instead. The page goes by the last usage reading, so it can't warn you before the first one or after a reset.
-- **Several at once.** Press "Select several" above the cards (in the menu on a phone), tick up to 6 cards in any projects, then "Hand off". One message has the undo and one note for all of them.
+- **Several at once.** Press "Select several" above the cards, or on a phone "Hand off with others" in a card's "..." menu, tick up to 6 cards in any projects, then "Hand off". By touch, a tap anywhere on a card ticks it, also on its title. The same goes for sparks. One message has the undo and one note for all of them.
 - **How it gets there. The plugin in any awake thread of the project picks the request up within about 15 seconds and passes it on. This also wakes a thread whose machine is off. The project's main chat takes no part.
 - **What Claude is told:** start from where the thread stands, don't stop to ask, take the option it recommends and note it, check the work, and end with one reply that asks for your review.
 - **What it does not approve:** anything that can't be undone or that reaches other people, such as merging, releasing, deleting or sending messages. Claude gets those ready and leaves the last step to you. This is an instruction to Claude, not a lock: your permission settings still decide what a thread can do.
@@ -204,6 +232,8 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - also covers sparks you saved before 2.15 without a type
 - **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
+  - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it. This uses no tokens.
+  - With many ticked, that list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects, and "Hand off as 1" puts sparks of one project in one thread.
   - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
@@ -227,17 +257,23 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
-  - **Group alike** turns the frames off, on all your devices. The button shows only when something is alike. The Sparks section on the main page has no frames.
+  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there on the Sparks tab. The Sparks section on the main page has no frames.
 - **When the thread appears**, the spark moves to Started and its robot grows up: the thread's robot has the same name and colours. If no thread is found after 15 minutes, you can pick it from a list or put the spark back.
-- **The thread of the spark you started last opens by itself** when it appears, also for sparks combined into one. This uses no tokens.
-  - Claude or your browser may block it, and the page can't tell. So the message about the thread has an **Open thread** link, which works everywhere.
-  - Only that link shows after Hand off, after starting several threads at once, on another device than the one you pressed Start on, while you type or have clicked outside the page, or when the thread takes over 2 minutes.
+- **To open the thread**, press **Open thread** in the message that says the spark has its thread, or the thread's title under Started. The page doesn't open it by itself. This uses no tokens.
 - **Arrange the projects** with the six dots on each one. Your arrangement is saved for all your devices and uses no tokens.
   - Drag the dots to move a project. All projects close to one row while you do, and Escape gives up.
   - With a mouse, drag the left or right side of a project to make it wider, up to the whole width.
   - Press the dots for a menu that does the same, and to reset the layout.
   - A project is never wider than the page has columns for, so on a phone each one takes the whole width. Projects stay in order, so there can be a gap beside a wide one.
   - Until you move one, the project you used last comes first. After that, new projects come last.
+- **Put sparks in your own order** by dragging the six dots on a card, or its robot with a mouse. The order is saved for all your devices and uses no tokens.
+  - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
+  - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
+  - Drag a frame of alike sparks by its own dots to move it whole. A spark you drag out of its frame leaves the group, and Undo brings it back into the group.
+  - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
+  - **Back to priority order**, in a spark's details, drops a project's own order.
+  - The Sparks section on the main page sorts by priority over all projects, and keeps your order among the sparks of one project.
+  - Dragging works within a project. To move a spark to another one, use **Edit**.
 - **The Sparks number** at the top opens the Sparks page, and pressed there it goes back to your threads. Press Save first if you are editing a spark: leaving the page drops an edit that is not saved.
 - **The Sparks section** on the main page stays closed until you open it.
 
@@ -265,7 +301,7 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.36.0, for one thread:
+As of plugin 0.37.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -276,8 +312,9 @@ As of plugin 0.36.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, in your own page's database |
-| Page update | About 380 KB, once per new page version |
+| Time per project | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, in your own page's database |
+| Page update | About 470 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -323,7 +360,7 @@ Everything goes to your own page's database.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The model and effort of each level, and the changes you asked for in threads that run.
-- At most once a minute, a usage reading: the account's 5-hour and weekly limits, and the running thread's token totals.
+- At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 
 ## What it changes
 

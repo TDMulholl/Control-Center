@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Center</title>
-<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Failed to Working and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
+<meta name="claude:search" content="A status board of Claude project threads in collapsible sections, from Waiting on you and Failed to Working and Resolved. Cards show steps, what a thread needs or why it failed, and small pixel robots act out each status. Shows the 5-hour and weekly usage limits on screens in the header, with a forecast below on wide pages. Cards can be renamed, snoozed or dragged to another status and link to files to test, alerts play a sound, and a second view lists the day's activity and the time spent on each project. Project icons, a light or dark setting and an accent colour can be picked. Also known as an agent overview or thread tracker. A library shows every animation.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Shared sizes. Text: 13 small, 14 details, 16 reading, 18 headings, 24 titles, and big numbers that scale. Corners: tags, controls. Gaps: 4 to 28. --ctl is the height of a control. */
-:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:24px;--fn:clamp(24px,3vw + 12px,36px);--r1:4px;--r2:6px;--g1:4px;--g2:8px;--g3:12px;--g4:16px;--g5:20px;--g6:28px;--ctl:36px}@media(pointer:coarse){:root{--ctl:44px}}
+:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:24px;--fn:clamp(24px,3vw + 12px,36px);--r1:4px;--r2:6px;--g1:4px;--g2:8px;--g3:12px;--g4:16px;--g5:20px;--g6:28px;--ctl:36px;--gap:8px}@media(pointer:coarse){:root{--ctl:44px}}@media(pointer:coarse),(max-width:560px){:root{--gap:0px}}
 :root{color-scheme:light dark;--k0:#0f4146;--k1:#0a2f33;--k2:#072327;--k3:#17555a;--k4:#226a6d;--k5:#3f8583;--k6:#a9cfca;--k7:#17757c;--k8:#3a9a92;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121418,#f1f3f6);--dim:light-dark(#59606b,#a3abb7);--line:light-dark(#dcdfe4,#2b313b);--hover:light-dark(#f3f4f6,#191e26);
 --wait:light-dark(#b06c00,#ffb400);--on:#f2fbf8;--fail:light-dark(#d91f1a,#ff5a52);--review:light-dark(#7a3fd0,#b48cff);--work:light-dark(#0a5cff,#5b95ff);--build:light-dark(#007c89,#3cc6d4);--idle:light-dark(#7b828d,#8d95a1);--done:light-dark(#00874c,#2fc27c);--spark:light-dark(#c2247f,#ff7cc4);--hand:light-dark(#547a00,#b5d943)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
@@ -34,9 +34,10 @@ footer{color-scheme:dark;background:var(--k1);color:var(--on);border-top:3px sol
 .need{margin:6px 0 0;font-size:var(--f3);overflow-wrap:anywhere}.need b{font-weight:800}
 .pick{list-style:none;display:block;margin:6px 0 0;font-size:var(--f2)}.pick li{display:inline-block;border:1px solid var(--idle);border-radius:var(--r1);padding:2px 8px;margin:0 6px 6px 0}.pick li.rec{border:2px solid var(--c);font-weight:600}
 .tool{flex:none;display:flex;text-decoration:none;font-weight:600;cursor:pointer;align-items:center;gap:var(--g2);background:var(--k0);color:var(--on);border:0;border-bottom:4px solid var(--k2);border-radius:var(--r2);min-height:var(--ctl);padding:4px 14px 0}.tool:hover:not(:disabled){background:var(--k3)}.tool:active:not(:disabled){border-bottom-width:0;border-top:4px solid var(--bg)}
-/* On phones and narrow pages the robots get a low strip of their own under the title. A screen too short for the tall room, such as a phone on its side, keeps the strip beside the title. */
-@media(max-height:500px){#band,h1{height:84px}#brand{flex-basis:347px}h1{width:383px}#scene{border:0}}
-@media(max-width:560px),(max-width:860px) and (min-height:501px){#band{display:block;height:auto}h1{position:static;width:auto;height:58px;margin:0 -16px;box-shadow:none}#news.bad{position:static;margin:0 -16px}#scene{height:84px;border:0}}
+/* On phones and narrow pages the robots get a low strip of their own under the title. A screen too short for the tall room, such as a phone on its side, keeps the strip beside the title. So does an unfolded phone held sideways. */
+@media(max-height:500px),(pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px){#band,h1{height:84px}#brand{flex-basis:347px}h1{width:383px}#scene{border:0}}
+@media(max-height:500px) and (pointer:coarse),(pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px){#rail #go{padding-block:2px}}
+@media(max-width:560px),(max-width:860px) and (min-height:501px) and (not ((pointer:coarse) and (orientation:landscape) and (min-width:700px) and (max-width:1000px))){#band{display:block;height:auto}h1{position:static;width:auto;height:58px;margin:0 -16px;box-shadow:none}#news.bad{position:static;margin:0 -16px}#scene{height:84px;border:0}}
 /* The label of a robot in the header: its name, thread and status, in the style of the name tags. */
 #tip{position:absolute;z-index:9;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:11px 12px 9px;display:grid;gap:1px;color:#f1f3f6;text-decoration:none;font-size:var(--f2);line-height:1.35;background:linear-gradient(var(--skin) 0 5px,#232a36 5px);border-radius:var(--r1);box-shadow:0 6px 18px #0009}
 #tip[hidden]{display:none}#tip::before{content:"";position:absolute;top:-8px;left:calc(var(--at) - 10px);width:20px;height:8px;border:solid #8797a8;border-width:0 2px}
@@ -48,10 +49,12 @@ button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
 main[hidden],#one[hidden],nav[hidden],nav a[hidden]{display:none!important}
 /* A tint marks Waiting and Failed while they hold threads, because they need the person. Empty statuses, Idle and Resolved are quiet. */
-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--g1);margin-bottom:14px;position:relative}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--g1);margin-bottom:14px;position:relative}
 nav a{border-top:8px solid var(--c);padding:6px 0;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;width:max-content;transform-origin:0 80%;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--hover)}
 nav a.zero{border-color:var(--line)}nav a.zero,nav a.calm,nav a.zero b,nav a.calm b{color:var(--dim)}nav a.zero b{font-weight:400}nav a.calm b{font-weight:600}
-nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}
+nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px;font-weight:600}nav a.hot b{color:var(--c)}nav a.hot+a:not(.hot){padding-left:6px}@media(min-width:561px){nav a.hot+a[hidden]+a:not(.hot){padding-left:6px}}
+/* While a status slides in or out, each column has a set width with its gap in it. */
+nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 /* A robot carries a thread that changes status along the top of the numbers. It passes in front of the header's edge, so it needs little room. */
 .fx{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.fx canvas{display:block;image-rendering:pixelated}.lamp{height:12px}.slot{width:56px;height:56px;overflow:hidden}.glow{width:112px;height:58px}
 .roll{display:block;overflow:hidden;height:1.1em}.roll i{display:block;font-style:normal;height:1.1em}
@@ -70,7 +73,7 @@ nav a.hot{background:color-mix(in srgb,var(--c) 20%,var(--bg));padding-left:10px
 #shut ul{list-style:none;margin:0;padding:0;display:block}#shut li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);border-top:1px solid var(--line);padding:8px 0}#shut li>div{flex:1 1 170px}#shut li a{color:inherit;font-weight:600;overflow-wrap:anywhere;display:inline-block;padding-block:2px}#shut li p,#shut .meta{margin:0;font-size:var(--f2);color:var(--dim)}#shut li .ask{flex-basis:100%;color:inherit}
 .tool[aria-expanded=true]{background:var(--k3)}
 @media(max-width:560px){main{padding-top:30px}nav{margin-bottom:6px}nav a,nav a.hot,nav a.hot+a:not(.hot){font-size:var(--f1);letter-spacing:-.3px;padding-inline:2px 0;min-height:62px}nav a.hot{padding-left:4px!important}nav a.hot,nav a.hot b{color:light-dark(#fff,#121418)}nav a.hot{background:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c));border-color:light-dark(color-mix(in srgb,var(--c) 90%,#000),var(--c))}
-#v,#f[hidden]{display:none}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
+#v,#f[hidden]{display:none}#one>:is(#room,#several){padding-inline:9px}#f{display:flex;flex:1 0 100%;gap:var(--g2);margin-bottom:4px}
 @media(max-width:375px){.sub .badge svg:last-child{display:none}nav a,nav a.hot,nav a.hot+a:not(.hot){letter-spacing:-.6px;padding-left:1px}nav a.hot{padding-left:3px!important}}
 /* The menu shows only beside the thread list. Its tray is part of the header, so it pushes the page down and covers nothing. */
 #menu{position:absolute;right:8px;top:2px;z-index:2;display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--on)}#menu[aria-expanded=true]{background:var(--k4)}body:has(#threads-view[hidden],#one[hidden]) :is(#menu,#tray){display:none}
@@ -147,8 +150,10 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .mini{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.uses[open] .mini{display:none}
 .uses .nearly{background:light-dark(color-mix(in srgb,var(--fail) 6%,var(--bg)),color-mix(in srgb,var(--fail) 13%,var(--bg)))}.uses .runsdry strong{color:var(--fail)}.uses .runsdry .to{background:repeating-linear-gradient(90deg,var(--fail) 0 4px,#0000 4px 8px);opacity:1}
 /* The numbers and the usage limits stay under the header while the page scrolls (see "What stays in view"). A phone on its side has no room for that. */
-.edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#usage{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + 8px)}#usage{top:calc(var(--h,140px) + var(--nums,76px) + 12px)}#counts:has(.fx){z-index:6}}
-#counts.atop::before{content:"";position:absolute;z-index:-1;inset:-8px -16px -4px;background:var(--bg)}#counts.atop:not(:has(~#usage.atop))::before{border-bottom:3px solid var(--line)}#shade{display:none;position:fixed;z-index:3;inset:var(--h,140px) 0 auto;height:calc(var(--pin,0px) + 12px);background:var(--bg);border-bottom:3px solid var(--line)}#usage.atop+#shade{display:block}#usage.atop[open]+#shade{border-color:#0000}
+.edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#usage{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + var(--gap))}#usage{top:calc(var(--h,140px) + var(--nums,76px) + var(--gap) + 4px)}#counts:has(.fx){z-index:6}
+/* The ground under the numbers is always there and reaches under the header. A phone scrolls without waiting for the script, so cards would show through a ground that the script adds. */
+#counts::before{content:"";position:absolute;z-index:-1;inset:calc(-8px - var(--gap)) -16px -4px;background:var(--bg)}#counts:has(.fx)::before{top:calc(-1*var(--gap))}}
+#counts.atop:not(:has(~#usage.atop))::before{border-bottom:3px solid var(--line)}#shade{display:none;position:fixed;z-index:3;inset:var(--h,140px) 0 auto;height:calc(var(--pin,0px) + 12px);background:var(--bg);border-bottom:3px solid var(--line)}#usage.atop+#shade{display:block}#usage.atop[open]+#shade{border-color:#0000}
 #usage.atop[open]{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 28px)}#usage.atop[open] #gauges{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 80px);overflow:auto}
 /* Phones have the limits on the wall screens only. */
 @media(max-width:560px),(max-height:500px) and (pointer:coarse){#usage{display:none}}
@@ -179,8 +184,12 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 .toast{position:relative;overflow:hidden;display:flex;gap:var(--g3);align-items:center;background:var(--k0);color:var(--on);border-left:8px solid var(--c);border-radius:var(--r2);padding:8px 8px 8px 12px;box-shadow:0 6px 20px #0006}.toast .pic{flex:none;width:64px;height:64px}.toast div{flex:1}.toast p{margin:0;font-size:var(--f2);color:var(--k6)}.toast a{color:inherit;font-weight:600;overflow-wrap:anywhere}.toast button{font-variant-numeric:tabular-nums}.toast .time{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--c)}
 #dayhead{display:flex;flex-wrap:wrap;gap:var(--g2);align-items:center;margin-bottom:16px}#dayhead h2{font-size:var(--f5);flex:1 1 260px;outline:0}
 #tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--g1);margin:0 0 20px}#tally div{border-top:8px solid var(--c);padding-top:8px;display:flex;flex-direction:column-reverse;justify-content:flex-end}#tally dd{font-size:var(--fn);line-height:1.1;font-weight:800}#tally dt{line-height:1.2;color:inherit}
-.lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr);gap:var(--g3);align-items:center;font-size:var(--f2)}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
+.lane{display:grid;grid-template-columns:clamp(84px,16vw,200px) minmax(0,1fr) 84px;gap:var(--g3);align-items:center;font-size:var(--f2)}.lane>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{position:relative;height:28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/25% 100%}.track i{position:absolute;top:5px;width:6px;height:18px;margin-left:-3px;background:var(--c)}.track .on{position:absolute;bottom:-1px;height:5px;min-width:2px;background:var(--much)}.took{font-weight:600;text-align:right;white-space:nowrap}.track .nowl{top:0;width:2px;height:28px;margin:0;background:var(--ink)}
 .lane.axis{color:var(--dim);font-size:var(--f1);margin-bottom:18px}.axis div{display:grid;grid-template-columns:repeat(4,1fr)}
+/* The time per project: one colour for all, because the status colours mean something else. */
+#activity-view{--much:light-dark(var(--k7),var(--k8))}#time{margin-bottom:var(--g6)}#time .top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g4)}#time h3{flex:1 1 160px;margin:0;font-size:var(--f4);font-weight:800}#time [role=group]{display:flex;gap:var(--g2)}#time button{padding:0 14px;font-size:var(--f2)}#time button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#time table{width:100%;border-collapse:collapse;font-size:var(--f2);margin-top:var(--g2)}#time table[hidden]{display:none}#time :is(td,thead th:not(:first-child)){width:104px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#time :is(td,th){padding:8px 0 8px var(--g3)}#time th:first-child{padding-left:0;text-align:left}#time thead th{color:var(--dim);font-weight:600;padding-block:4px}#time :is(tbody,tfoot) tr{border-top:1px solid var(--line)}#time td:nth-child(2){font-weight:800;font-size:var(--f3)}#time .much{display:block;height:8px;min-width:2px;margin-top:6px;background:var(--much)}#timenote{margin-top:var(--g2)}
+@media(max-width:560px){.lane{grid-template-columns:84px minmax(0,1fr) 76px;gap:var(--g2)}#time [role=group]{flex:1 0 100%}#time button{flex:1;padding:0 4px}#time :is(td,thead th:not(:first-child)){width:86px}#time :is(td,th):nth-child(3){width:58px}#time :is(td,th){padding-left:var(--g2)}#time td:nth-child(2){font-size:var(--f2)}}
 #log{display:block}#log li{display:grid;grid-template-columns:76px 150px minmax(0,2fr) minmax(0,3fr);gap:var(--g1) var(--g4);padding:9px 4px;border-bottom:1px solid var(--line);align-items:baseline;font-size:var(--f2)}#log time{color:var(--dim);font-size:var(--f2);white-space:nowrap}#log b{font-size:var(--f2);border-left:8px solid var(--c);padding-left:8px;font-weight:600}#log p{margin:0;overflow-wrap:anywhere}#log .meta{display:inline}#log a.go{display:inline}
 @media(max-width:760px){#log li{grid-template-columns:72px minmax(0,1fr)}#log .what,#log .say2{grid-column:2}}
 .links{display:flex;flex-wrap:wrap;gap:0 var(--g3);margin-top:4px}.links a{display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2);font-weight:600;color:inherit;overflow-wrap:anywhere}
@@ -211,7 +220,7 @@ dialog h2{font-size:var(--f5);margin:0 0 4px}dialog form{display:block}#alf>div,
 @media(max-width:560px){#libhead h2{flex:1 0 100%}#libhead>*{flex:1;justify-content:center}}
 @media(min-width:900px){#lib{grid-template-columns:340px minmax(0,1fr)}#stage{top:calc(var(--h,84px) + 20px);display:block;border:0;border-top:8px solid var(--c);padding:12px 0 0}#stage canvas{max-width:max(150px,100vh - 530px)}.shelf li button{scroll-margin-top:calc(var(--h,84px) + 60px)}#stage h3{font-size:var(--f5);margin-top:14px}#stage p{font-size:var(--f3);margin-top:4px}.keys{margin-top:14px}.shelf canvas{height:96px}.shelf ul{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.shelf.trips ul,.shelf.sounds ul{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Sparks. The thread tools leave its page; one bar holds what the page shows on the left and how on the right. */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#usage,#nil),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.onsparks :is(#one,#usage,#nil,#meanwhile),#tray:is(.onsparks *) :is(#find,#all,#compact,#several){display:none!important}
 nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));padding-left:10px;font-weight:600}
 #sparks-view [hidden]{display:none!important}#sparks-view{padding-top:10px}
 .bar1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g5);border-bottom:4px solid var(--c);padding-bottom:var(--g2)}.back{color:inherit;display:inline-flex;align-items:center;min-height:var(--ctl);margin-left:auto}
@@ -259,18 +268,32 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .landed{animation:land 1.6s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--spark) 30%,var(--bg))}}@media(prefers-reduced-motion:reduce){.landed{animation:none}}
 @container (max-width:380px){.pin{gap:10px}.talk .cats{gap:5px}.talk .cat{flex-basis:34px}.talk .cat[aria-pressed=true]{padding:0 7px;gap:4px}.pin .pend :is(button,a):not(.kdots,.pri){padding-inline:6px}.pend .hoff svg{display:none}.pend .pri{flex:1 1 120px}.rest{grid-template-columns:1fr}}
 .stt::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}.leap{position:fixed;left:0;top:0;z-index:8;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform-origin:0 0}
+/* While you wait: what the person can do while a usage limit is reached, one at a time */
+#meanwhile{margin:var(--g3) 0;background:var(--k0);color:var(--on);border-radius:var(--r2);overflow:hidden}#meanwhile[hidden]{display:none}#meanwhile :focus-visible{outline-color:var(--on)}
+.mwbar{position:relative;background:var(--k2);color:#fff;font-size:var(--f2);font-weight:600}.mwbar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--k3) 0 10px,var(--k0) 10px 12px)}.mwbar p{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--g3);margin:0;padding:5px var(--g4,16px)}
+.mwdeck{display:flex;gap:20px;align-items:center;padding:16px}.mwdeck>div{flex:1;min-width:0}.mwdeck canvas{flex:none;width:96px;height:96px;image-rendering:pixelated}.mwdeck p{margin:0;font-size:var(--f2);color:var(--k6);overflow-wrap:anywhere}.mwn{display:flex;flex-wrap:wrap;gap:0 var(--g3)}.mwn b{color:var(--on)}
+.mwdeck h3{margin:2px 0;font-size:var(--f4);font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.mwacts{display:flex;flex-wrap:wrap;gap:var(--g2);margin-top:12px}.mwb,.mwacts .mark{display:inline-flex;align-items:center;min-height:var(--ctl);width:auto;margin:0;padding:0 14px;border:1px solid var(--k6);border-radius:var(--r2);background:none;color:var(--on);font-size:var(--f2);font-weight:600;text-decoration:none}.mwb:hover,.mwacts .mark:hover{background:var(--k3)}:is(.mwb.main,.mwacts .start){background:#fff;border-color:#fff;color:#0f4146}:is(.mwb.main,.mwacts .start):hover{background:#dfeceb}
+.mwall{list-style:none;margin:0;padding:0 16px 8px}.mwall li{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--g3);padding:4px 0;border-top:1px solid var(--k4);font-size:var(--f2);min-height:var(--ctl)}.mwall :is(a,button).mwt{flex:1 1 240px;display:flex;align-items:center;min-height:var(--ctl);padding:0;border:0;background:none;color:inherit;font-size:var(--f3);font-weight:600;text-align:left;text-decoration:none;overflow-wrap:anywhere}.mwall .mwt:hover{text-decoration:underline}.mwall span{color:var(--k6)}
+@media(max-width:560px){.mwdeck{align-items:flex-start;gap:12px;padding:12px}.mwdeck canvas{width:64px;height:64px}}
 .toast.sp{--c:var(--spark);padding:12px 12px 12px 16px}.toast.sp p{flex:1;font-size:var(--f3);color:inherit}.toast.sp .text{font-size:var(--f2);font-weight:600}.toast.sp a{flex:none;display:inline-flex;align-items:center;min-height:var(--ctl);font-size:var(--f2)}#spark>div>.tool{display:inline-flex;margin-top:var(--g3)}#copier p{margin:0 0 var(--g3)}
 /* The title opens the same details, so a narrow column can go without the "..." button. */
 @container (max-width:340px){.col .kdots{display:none}}
-@media(max-width:960px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
-@media(max-width:560px){nav{grid-template-columns:repeat(7,minmax(28px,auto))}nav a[aria-current]{padding-left:4px!important}.ctl{order:3;flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;padding-block:var(--g3) 3px;scrollbar-width:none}.pchip{flex:none}}
+@media(max-width:1200px){.fb{display:block;font-size:var(--f2)}.bar1{gap:var(--g2)}.ctl{flex:1 1 200px;flex-wrap:wrap}.ctl input{flex:1 1 110px}.opt{display:none;order:9;flex:1 0 100%;flex-wrap:wrap}.open .opt{display:flex}.opt>*{flex:1 1 30%!important}}
+/* The bar no longer holds search, "Group alike" and Filter beside the tabs. */
+@media(max-width:699px){.bar1 .ctl{order:3;flex:1 0 100%}}
+@media(max-width:560px){nav{grid-auto-columns:minmax(28px,auto)}nav a[aria-current]{padding-left:4px!important}.ctl{order:3;flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;padding-block:var(--g3) 3px;scrollbar-width:none}.pchip{flex:none}}
 .mc{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--g2);margin:0;padding:7px var(--g3) 0;font-size:var(--f1);color:var(--dim);line-height:1.4}.mc b{color:var(--ink);font-weight:600}.mc i{width:9px;height:9px;flex:none;background:var(--done)}.mc.cold i{background:none;border:2px solid var(--wait)}
 /* These two stay in view at the bottom: a project's sparks that were not sent, and the bar for the selected ones. */
 .stuck.on{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);padding:10px var(--g3);background:var(--hover);border-top:3px solid var(--spark);font-size:var(--f2)}.stuck p{flex:1 0 100%;margin:0;font-weight:600}.stuck .mark{margin:0;width:auto}
 .comb{display:inline-flex;align-items:center;justify-content:center;gap:var(--g2);background:var(--spark);color:var(--bg);border-color:var(--spark);font-weight:600}.comb:hover:not(:disabled){text-decoration:underline}.comb:disabled{background:none;color:var(--dim);border:1px dashed var(--idle);opacity:1;cursor:default}
+/* Dots to drag a spark by. Its robot works too, with a mouse. */
+.kgrip{position:absolute;z-index:1;top:0;right:0;display:grid;place-items:center;width:var(--ctl);height:var(--ctl);border-radius:var(--r1);color:var(--dim);cursor:grab;touch-action:none;-webkit-touch-callout:none;user-select:none}.kgrip:hover{background:var(--hover);color:var(--ink)}.held{cursor:grab}.can{position:relative}.can .name{padding-right:calc(var(--ctl) + 4px)}.ph{position:relative}.ph .kgrip{top:4px;right:-6px}.ph:has(.kgrip) p{padding-right:var(--ctl)}
+.sorting :is(.meta,.acts,.xt,.plate,.ph .mark,.onebox,.wrap,.t select){display:none!important}.sorting .t{padding-block:4px;align-items:center}.sorting .pet{padding:0;height:auto}.sorting .pet canvas{width:32px;height:32px;margin:0}.sorting .can{display:grid;align-items:center;min-height:var(--ctl)}
+.kg .xt .acts{flex-wrap:wrap}.ways [aria-disabled=true]{color:var(--dim);cursor:default}:is(.col>.kg>li.t:only-child) :is(.kgrip,.ways){display:none}
 /* Alike sparks. Dashed, as everything that the page guesses. */
 .pack{grid-column:1/-1;margin:var(--g2) 0;padding:0 10px;border:2px dashed var(--spark);border-radius:var(--r2);background:color-mix(in srgb,var(--spark) 7%,var(--bg))}.col .pack .kg{padding:0}.ph{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0 2px}.ph p{flex:1 1 calc(100% - 100px);min-width:0;margin:0;font-size:var(--f3);overflow-wrap:anywhere}.ph .mark{margin:0;width:auto;padding:0 9px}.ph :is(.comb,.hoff){flex:1 1 auto;max-width:200px}
-#sparkopt .group[aria-pressed=true]{background:none;color:inherit;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.ctl .group b{display:inline-block;min-width:1.8em;font-weight:800}.ctl .group[aria-checked=true]{box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
 .also{list-style:square;margin:4px 0 0;padding:0 0 0 18px;font-size:var(--f2);color:var(--dim)}.also li{overflow-wrap:anywhere}
 .bulk{position:sticky;bottom:0;z-index:3;border-top:3px solid var(--spark);border-radius:var(--r2) var(--r2) 0 0;margin-top:var(--g4)}button.start{border-color:var(--ink)}#sparks-view:has(.bulk:not([hidden])) .stuck.on{position:static}
 #handbar{border-top-color:var(--hand)}body:has(#threads-view:not([hidden]) #handbar:not([hidden])) #toasts{bottom:130px}#handbar .mark{margin:0;width:auto}#handbar[hidden],#handgo[hidden]{display:none}#threads-view .ck{accent-color:var(--hand)}
@@ -278,7 +301,10 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .hoff{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hand);background:var(--bg);color:var(--hand);font-weight:600;white-space:nowrap}.hoff.full{background:var(--hand);color:var(--bg)}.hoff:hover:not(:disabled){text-decoration:underline}.hoff:disabled{border:1px dashed var(--idle);color:var(--dim);opacity:1;cursor:default}
 .grp{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);padding:6px 8px;border:1px solid var(--line);border-radius:var(--r2);font-size:var(--f1);font-weight:600}.grp.h{border-color:var(--hand)}.grp.h>span{color:var(--hand)}.bulk .grp .mark{margin:0;width:auto}@media(max-width:560px){.bulk .grp{flex:1 1 100%}.bulk .grp .mark{flex:1 1 auto}}
 /* A phone on its side: one row that scrolls sideways, so the sparks stay in view. */
-@media(max-height:500px){#sparks-view .bulk{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px}#sparks-view .bulk>*{flex:none}.bulk .grp{flex:none;flex-wrap:nowrap;padding:0;border:0}.bulk .grp>span:first-child{display:none}}
+/* The selected sparks, in the bar. */
+.picks{display:flex;flex-wrap:wrap;gap:var(--g1) var(--g2);flex:1 0 100%;max-height:calc(3.5*(var(--ctl) + var(--g1)));margin:0;padding:0;list-style:none;overflow:auto;scrollbar-width:thin}.picks li{flex:none;max-width:240px}.bulk .pk{display:flex;align-items:center;gap:var(--g2);width:100%;height:var(--ctl);min-height:0;padding:0 10px 0 4px;font-size:var(--f2)}.pk i{flex:none;position:relative;width:50px;height:32px;overflow:hidden}.pk canvas{position:absolute;left:-4px;bottom:0;width:64px;height:64px;margin:0;image-rendering:pixelated}.pk span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pk svg{flex:none}.pk:focus-visible{outline-offset:-2px}
+@media(max-width:560px){.picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.picks~b{order:1;flex:none}.bulk>select{flex:1 1 0;min-width:110px}#sparks-view .bulk{row-gap:var(--g1);padding-block:var(--g2)}.bulk .grp{row-gap:var(--g1);padding-block:var(--g1)}}
+@media(max-height:500px){.bulk>.picks{order:1;flex-wrap:nowrap;max-height:none;overflow:visible;width:auto}.picks~b{order:0}#sparks-view .bulk{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px}#sparks-view .bulk>*{flex:none}.bulk .grp{flex:none;flex-wrap:nowrap;padding:0;border:0}.bulk .grp>span:first-child{display:none}}
 .kg .off .pet{opacity:.3}
 #fx{position:fixed;inset:0;z-index:8;pointer-events:none;image-rendering:pixelated}
 .toast.hd{--c:var(--hand);display:grid;gap:var(--g2);padding:12px 12px 8px 16px}.toast.hd p{font-size:var(--f3);color:inherit}.toast.hd input{width:100%;font-size:max(16px,var(--f2))}.toast.hd .text{font-size:var(--f2);font-weight:600}
@@ -302,12 +328,14 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <button id="room" class="tool" type="button" aria-haspopup="dialog" hidden><i aria-hidden="true"></i><span></span></button>
 <button id="bell" class="tool" title="Alerts" type="button" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v4H2zM1 6h7v1H1zM4 8h1v1H4z"/></svg><span>Alerts</span></button>
 <a id="today" class="tool" href="#activity" title="Today's activity"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v1H0zM3 1h6v1H3zM0 4h2v1H0zM3 4h4v1H3zM0 7h2v1H0zM3 7h5v1H3z"/></svg><span>Today's activity</span></a></div>
+<section id="meanwhile" aria-label="While you wait" hidden></section>
 <div class="edge"></div><details id="usage" class="uses" hidden><summary><h2>Usage limits</h2><span class="mini"></span></summary><a id="totokens" href="#tokens" hidden>Token use</a><div id="gauges"></div></details><div id="shade"></div>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p><button id="shutgo" class="quiet" type="button" aria-haspopup="dialog" hidden></button></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.28</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.29</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <main id="activity-view" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button><a class="tool" href="#threads">Back to threads</a></div>
-<dl id="tally"></dl><div id="lanes" aria-hidden="true"></div><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
+<dl id="tally"></dl><div id="lanes"></div>
+<section id="time" aria-labelledby="timeh"><div class="top"><h3 id="timeh">Time by project</h3><div role="group" aria-labelledby="timeh"></div></div><p id="timesay" class="meta" role="status"></p><table aria-labelledby="timeh"><thead><tr><th scope="col">Project</th><th scope="col">Active</th><th scope="col">You</th><th scope="col">Claude</th></tr></thead><tbody></tbody><tfoot></tfoot></table><p id="timenote" class="meta"></p></section><ul id="log"></ul><p class="none" id="lognote">Each thread's newest events come from its last report. While Control Center is open it also saves them here, so events that were replaced while it was closed can be missing.</p></main>
 <main id="limits-view" hidden><div id="limhead"><h2 id="limname" tabindex="-1">Known limitations</h2><a class="tool" href="#threads">Back to threads</a></div>
 <p class="meta">What Control Center can't do, or gets wrong, and what you can do about it.</p>
 <div id="limtools"><input id="limfind" type="search" placeholder="Search limitations" aria-label="Search limitations"><label><span>Sort</span><select id="limsort" aria-label="Sort"><option value="severity">Most severe</option><option value="newest">Newest</option><option value="area">Area</option></select></label><label><span>Show</span><select id="limarea" aria-label="Show"><option value="">All areas</option></select></label></div>
@@ -327,7 +355,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 <dialog id="titler" aria-labelledby="tih"><form method="dialog"><h2 id="tih">Rename thread</h2><p class="meta" id="tin"></p><input id="tii" maxlength="100" autocomplete="off" aria-labelledby="tih" style="width:100%;margin-top:10px"><div class="ends"><button type="button" class="quiet" id="tir">Use the name in Claude</button><button type="button" class="quiet" id="tic">Cancel</button><button id="tis">Save name</button></div></form></dialog>
 <dialog id="iconer" aria-labelledby="ich"><h2 id="ich">Project icon</h2><div id="icp"></div><div id="ici" role="group" aria-label="Icon"></div><div id="icc" role="group" aria-label="Colour"></div><form method="dialog"><div class="ends"><button>Done</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
-<script type="application/json" id="limlist">{"checked":"2.28","items":[
+<script type="application/json" id="limlist">{"checked":"2.29","items":[
 {"id":"long-reply-question","severity":"low","area":"Statuses","title":"A question in the middle of a very long reply can be missed","what":"The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Alerts. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.","around":"Under Alerts, set \"Read long replies\" to More.","fix":"Look for questions in the whole reply before it is shortened.","cause":"ours","found":"2026-12-31"},
 {"id":"alerts-need-open-page","severity":"high","area":"Alerts","title":"Alerts work only while the page is open","what":"Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.","around":"Keep the page open.","cause":"ours","found":"2026-12-31"},
 {"id":"stale-project","severity":"high","area":"Statuses","title":"Statuses of a quiet project can be old, and the page does not say so","what":"A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.","around":"Press Sync now, or open a thread in the quiet project.","fix":"Show each project's own last report when it is old.","cause":"ours","found":"2026-12-31"},
@@ -336,6 +364,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"needs-awake-thread","severity":"medium","area":"Plugin","title":"Most buttons need an awake thread in the project","what":"Start, Sync now, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.","around":"Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.","cause":"Claude","found":"2026-12-30"},
 {"id":"outside-projects","severity":"medium","area":"What is shown","title":"Work outside projects is not on the page","what":"Ordinary chats, and Claude Code sessions that are not project threads, never appear.","around":"Do work you want to track in a project.","cause":"ours","found":"2026-12-31"},
 {"id":"project-needs-new-thread","severity":"medium","area":"What is shown","title":"A project appears only after a new thread has run there","what":"Threads that ran before the plugin was installed do not bring their project onto the page.","around":"Start one thread in each project.","cause":"Claude","found":"2026-12-30"},
+{"id":"terminal-install","severity":"low","area":"Plugin","title":"Installing in a terminal does not reach your projects","what":"A plugin installed with the terminal command stays on that computer. Threads in your projects do not get it, so they do not show on the page.","around":"Install it on claude.ai, as the README says.","cause":"Claude","found":"2026-12-31"},
+{"id":"install-menu-names","severity":"low","area":"Plugin","title":"The install steps can fall behind claude.ai's menus","what":"Each change is checked against the plugin's names, repository and terminal command. The names of claude.ai's menus and buttons can't be checked that way.","around":"If a name differs, look for the closest one under Customize, then Plugins.","cause":"Claude","found":"2026-12-31"},
 {"id":"wording","severity":"medium","area":"Statuses","title":"Statuses are partly judged from wording","what":"Claude says only that a turn ended. Whether that means Ready for review, Idle or waiting on a build is worked out from the words of the last reply, so it can be wrong.","around":"Move the card by hand.","cause":"ours","found":"2026-12-30"},
 {"id":"english-only","severity":"medium","area":"Statuses","title":"Status and priority rules know only English","what":"Finished work described in French or German went to Idle, not Ready for review. The page itself is in English only.","cause":"ours","found":"2026-12-31"},
 {"id":"report-errors-hidden","severity":"medium","area":"Plugin","title":"The page does not show when the plugin fails to report","what":"A failed report is noted only inside the thread. On the page the project just stops updating.","around":"If a project looks stuck, start a new thread there.","fix":"Save the last error with the project and show it.","cause":"ours","found":"2026-12-31"},
@@ -398,7 +428,6 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"release-all-none-awake","severity":"low","area":"Task limit","title":"Releasing every thread of a project leaves nobody to bring them back","what":"Bring back needs an awake thread in the same project. After Release all there may be none.","around":"Unarchive one of the threads in Claude and write in it.","fix":"Leave one awake thread on in each project.","cause":"ours","found":"2026-12-31"},
 {"id":"release-all-open-page","severity":"low","area":"Task limit","title":"Release all stops when the page is closed","what":"The page asks for a few threads at a time in each project. If you close it before it says that they are released, the rest stay on.","around":"Open Release agents again and press Release all.","cause":"choice","found":"2026-12-31"},
 {"id":"limit-credits","severity":"low","area":"Usage limits","title":"With usage credits on, buttons may say Line up while Claude still works","what":"The page takes a reading of 100% as the limit. It can't see whether you pay for usage beyond it, so it says that work waits when it may start at once.","around":"Press the button anyway. The request goes out the same way.","cause":"ours","group":"no-tokens","found":"2026-12-31"},
-{"id":"auto-open-blocked","severity":"low","area":"Sparks","title":"A started spark's thread may not open by itself","what":"The page follows the thread's link for you, but Claude or your browser can block a link that you didn't press yourself, and the page can't tell. Not yet tried in the Claude apps.","around":"Press Open thread in the message, or the thread's title under Started.","cause":"Claude","found":"2026-12-31"},
 {"id":"close-needs-awake","severity":"low","area":"Cards","title":"A closed thread may not be archived in Claude yet","what":"Closing takes the card off this page at once. Archiving it in Claude, or restoring it, needs this page open and a thread of the same project that was used in the last hour. Until then the thread is still in Claude's own list, and a machine that is on stays on.","around":"The list of closed threads says which ones are not archived. Archive or unarchive it from its menu in Claude, or write in any thread of that project with this page open.","cause":"ours","found":"2026-12-31"},
 {"id":"close-not-delete","severity":"low","area":"Cards","title":"A thread can't be deleted for good from here","what":"Close archives a thread. The plugin has no way to delete one.","around":"Use Delete in the thread's menu in Claude.","cause":"Claude","found":"2026-12-31"},
 {"id":"archived-in-claude-stays","severity":"low","area":"Cards","title":"A thread you archive in Claude keeps its card here","what":"The page isn't told that you archived a thread in Claude. Its card stays in the section it was in.","around":"Press Close on its card.","fix":"The plugin sees which threads are archived, so it could pass that on.","cause":"ours","found":"2026-12-31"},
@@ -406,9 +435,16 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"run-running-unproven","severity":"medium","area":"Cards","title":"Changing a running thread's model is not proven in real use","what":"The plugin uses Claude's own tools for it and says if they refuse, but it was tested with stand-ins only. It also happens only while the thread is awake, or when it next runs.","around":"Check the model picker inside the thread after the first few changes.","cause":"ours","found":"2026-12-31"},
 {"id":"run-switch-cost","severity":"low","area":"Cards","title":"Changing the model of a long thread costs tokens first","what":"Another model can't use what the first one kept in its cache, so its next message reads the whole thread again at full rate. A change of effort does not do that on recent models.","around":"Change the model of a new or short thread, or change only the effort of a long one.","cause":"Claude","found":"2026-12-31"},
 {"id":"run-guess","severity":"low","area":"Sparks","title":"The suggested level can be wrong","what":"It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.","around":"Pick the level yourself, or turn suggestions off under Change levels.","cause":"choice","found":"2026-12-31"},
+{"id":"picks-low-window","severity":"low","area":"Sparks","title":"In a very low window the selected sparks are out of sight","what":"In a window up to 500 pixels high, such as a phone on its side, the bar at the bottom is one row and the sparks you ticked come after its buttons.","around":"Swipe the bar sideways, or hold the phone upright.","cause":"choice","found":"2026-12-31"},
 {"id":"run-no-fable","severity":"low","area":"Sparks","title":"Fable can't be picked","what":"It is left out because it can bill usage credits on top of the plan.","around":"Pick it inside the thread.","cause":"choice","found":"2026-12-31"},
 {"id":"add-by-hand","severity":"low","area":"What is shown","title":"You can't add or change a limitation on the page","what":"The Known limitations page only shows the list. New ones are saved by a thread that works on Control Center.","around":"Tell a thread in the Control Center project what you found.","fix":"An Add button on the page.","cause":"choice","found":"2026-12-31"},
-{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"}
+{"id":"close-clock","severity":"low","area":"Cards","title":"A closed thread can stay hidden when your computer's clock is wrong","what":"A closed thread comes back when something new happens in it. The page compares Claude's time with your computer's, so with a clock that runs minutes ahead, a question that comes in those minutes doesn't bring it back.","around":"Set your computer's clock by itself. Closed threads are always in the list under the last section.","fix":"Use only Claude's times.","cause":"ours","found":"2026-12-31"},
+{"id":"foldable-by-size","severity":"low","area":"Phone","title":"The page can't tell a foldable from a small tablet","what":"The low header for an unfolded phone goes by a touch screen held sideways that is 700 to 1,000 pixels wide. A small tablet of that size gets it too, and a larger foldable keeps the tall one. It may also change while a keyboard is open. It was tested at those sizes, not on a real foldable.","cause":"ours","found":"2026-12-31"},
+{"id":"wait-order-guess","severity":"low","area":"Usage limits","title":"\"While you wait\" can put a hard question before an easy one","what":"What is quick is judged from the kind of question and the length of the reply. Its message that Claude is back comes only while the page is open.","around":"Press \"Next one\", or \"Show all\" to pick another.","fix":"None planned: a better guess would use tokens.","cause":"ours","found":"2026-12-31"},
+{"id":"own-order-one-project","severity":"low","area":"Sparks","title":"A spark can't be dragged to another project","what":"Dragging puts sparks in order within their project only.","around":"Open the spark, press Edit and pick the project.","cause":"choice","found":"2026-12-31"},
+{"id":"own-order-last-wins","severity":"low","area":"Sparks","title":"Two devices ordering sparks at once keep only the last order","what":"If you move sparks on two devices at the same moment, the order saved last replaces the other one.","around":"Drag again.","cause":"ours","found":"2026-12-31"},
+{"id":"time-not-all","severity":"low","area":"What is shown","title":"Time per project leaves out main chats","what":"Time in a project's main chat, in chats outside projects and in background commands is not counted. The plugin doesn't run in those chats.","around":"Work in threads for time that should count.","cause":"Claude","found":"2026-12-31"},
+{"id":"time-you-guess","severity":"low","area":"What is shown","title":"Your own time per project is an estimate","what":"It is worked out from when you write in threads. Reading or testing for more than 10 minutes before the next message counts as 2 minutes. Days before threads ran a plugin that times turns are estimated from usage readings, without your own time.","cause":"ours","found":"2026-12-31"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"}]}</script>
@@ -418,7 +454,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // The page turns raw into what a card shows (info below). Plugins before 0.5 sent threads[].info ready made.
 // "prefs/seen" = {section key:[thread ids last seen there]}
 // "prefs/more" = {alerts (see ALERTS), snooze:{thread id:{until,key}}, names:{thread id:robot name}, icons:{project id:{i:icon name, c:colour number}}, moves:{thread id:{to:section, key, at, open: it was resolved then}}, pace:{five_hour,seven_day: hours to look back}, handoffs:{thread id:{at, note, pending: can still be undone, asleep, pasted, over: Claude asked or failed, busy: its thread was still at work then, grew: its spark was handed off, so the thread began with it (2.14), after: as in a spark (2.28)}} (2.12), compact, idleAt:when Idle was last open, usage:{wide: open or not}, titles:{thread id:{title, was: its name in Claude then, at}}, theme:{mode:"auto"|"light"|"dark", accent:"" or "#rrggbb"}, off:{pose, or "trip":[numbers of the animations switched off in the library]}}
-// "prefs/sparks" = {order:[project ids], empty until one is moved, wide:{project id: number of columns from 2, or "full"}, loose: alike sparks are not grouped (2.27)}: the project boxes on the Sparks page. Its own document, because older pages write the whole of prefs/view (2.17)
+// "prefs/sparks" = {order:[project ids], empty until one is moved, wide:{project id: number of columns from 2, or "full"}, loose: alike sparks are not grouped (2.27), sparks:{project id: [spark ids] in the person's own order, only where one was moved}}: the project boxes on the Sparks page. Its own document, because older pages write the whole of prefs/view (2.17)
 // "sparks/<id>" = {title, text, kind:"feature"|"design"|"research"|"bug"|"other", kindBy:"hand" when picked on this page (else "other" is guessed when shown), project, from:{where:"page"|"thread"|"chat", thread, message}, at, order, priority:"critical"|"high"|"normal"|"low" when set by hand, skill, apart:[words by which it is not put with alike sparks (2.27)], state:"waiting"|"starting"|"started", startedAt, twins, thread, group, hand:{note} when handed to Claude (2.14)}. Sparks that share one thread have the same "group", the id of the first, and the same startedAt, one for each spark (0.16)
 // "prefs/reading" = {keep: characters of a reply the plugin saves, 3000, 6000 or 12000} (0.33). By itself, because an older page open elsewhere writes prefs/more without what it doesn't know
 // A spark started while a usage limit was reached also has after: when that limit resets, and Claude can begin (2.28)
@@ -432,6 +468,8 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 // "sync/request" also has runs:{thread id:{at, model, effort}}, kept in prefs/more as "runs" until it is answered in "sync/ran" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}}. "projects/<id>".contexts has each thread's model and effort (0.36)
 // "sync/limit" = {worked, refused, at, seen}: the most machines seen on together, and how many were on when Claude refused one more, 0 while not known. "sync/queue" = {thread id, or project id for its main chat:{since, tries, triedAt, project}}: what waits for room (0.34)
 // "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
+// Such a row also has work:{"<start of a turn, in seconds>":its length so far} and you:{"<seconds>":1}, when the person wrote. A row without "work" is from an older plugin
+// "time/<local date>" = {v:1, projects:{project id:{a:[start,end,start,end...] active, y, c: the person's and Claude's time, all in seconds, g: guessed from older rows}}}: a finished day, saved here so that long ranges open fast
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
 // "prefs/view" = {closed:[section keys], still:robots paused, snz:section list includes snoozed, calm:saved since Idle and Resolved stay closed, reviewed:{thread id: time of the reply marked reviewed}, bar:{order:[project ids], hidden:[ids], extra:[{id,name}]}}
 // By how much a status needs the person: stuck until they act, then finished and waiting for a look, then nothing to do. The sections, the numbers, the drag bar and the Move to list all follow this order.
@@ -758,7 +796,7 @@ const read=(r,state)=>{
   const e=r.error,last=e&&!e.resolved&&![e.goesOn?null:r.ask,r.reply,r.status,r.card,r.event].some(x=>x&&new Date(x.at)>new Date(e.at));
   if(last&&e.code==="init_container_limit")i.limitAt=e.at;
   // A 5-hour or weekly limit. Claude goes on by itself after the reset, which plugins before 0.36 don't pass on.
-  if(last&&e.code==="rate_limited"){if(e.goesOn===true&&Date.parse(e.resetsAt)){i.pausedAt=e.at;i.pausedTill=e.resetsAt}
+  if(last&&e.code==="rate_limited"){i.isFull=true;if(e.goesOn===true&&Date.parse(e.resetsAt)){i.pausedAt=e.at;i.pausedTill=e.resetsAt}
     if(i.reason)i.reason="Hit a usage limit"+(e.goesOn?", and did not go on after the reset. Write in the thread to go on.":e.goesOn===false?". It won't go on by itself, so write in the thread after the reset.":". Claude normally goes on by itself after the reset. If it doesn't, write in the thread.")}
   return i};
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
@@ -801,7 +839,7 @@ const limited=t=>!t.resolved&&!!t.info?.limitAt;
 const PAUSE_OVER=9e5,stopAsks=t=>!t.resolved&&!!t.info?.pausedTill&&!!t.info.question&&!(new Date(t.info.since)>new Date(t.info.askedAt)),paused=t=>{const n=Date.now()-Date.parse(t.info?.pausedTill);return!t.resolved&&!stopAsks(t)&&n<(t.state==="working"?0:PAUSE_OVER)};
 // When the usage limits that are reached now reset, or 0: by the last reading, or by a thread that was stopped after it.
 const fullNow=()=>[["five_hour","5-hour"],["seven_day","weekly"]].map(([k,name])=>{const l=readings.findLast(x=>x.limits.some(l=>l.kind===k))?.limits.find(l=>l.kind===k);return{name,at:l?.used>=100&&Date.parse(l.resetsAt)||0}}).filter(l=>l.at>Date.now());
-const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<(readings.at(-1)?.ms||0))).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
+const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<limitsAt())).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
 // Kept with what is asked for while a limit is reached: Claude can begin only then.
 const afterNow=()=>{const at=fullTill();return at?{after:new Date(at).toISOString()}:{}};
 // Claude's limit on machines that are on at once. The plugin learns it and tries stopped threads again; it has the same waits.
@@ -850,7 +888,7 @@ const ALERTS={on:true,sound:{waiting:"robot",failed:"alarm",review:"chime",stuck
 let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,seven_day:24},compact:false,titles:{},handoffs:{},runs:{},usage:{},theme:{mode:"auto",accent:""},off:{}},moreRead=false;
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.36.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.37.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1084,7 +1122,7 @@ const card=(t,shown)=>{
     z.addEventListener("change",()=>{if(z.value)setSnooze(t,SNOOZES[z.value][1]())});own.append(z);sets.push(["Snooze",SNOOZES.map(([n,f])=>[n,()=>setSnooze(t,f())])])}
   if(moved)button("Undo move",()=>setMove(t,""));
   const shuts=goneRead&&hand!=="undo"&&hand!=="send";if(shuts){const x=el("button",{type:"button",className:"quiet mark shuts",ariaLabel:"Close: "+t.title,title:"Take it off this page and archive it in Claude"},cross(),el("span",{textContent:"Close"}));x.addEventListener("click",()=>shutThread(t));own.append(x)}
-  if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown),give=!t.resolved&&!handing(t),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})),...give?[el("hr"),el("option",{value:"handoff",textContent:"Hand off to Claude"})]:[]);if(give)one.push(["Hand off to Claude",()=>handOff(t)]);m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
+  if(moreRead){const to=TARGETS.filter(s=>s[0]!==shown),give=!t.resolved&&!handing(t),m=el("select",{className:"mark mv",ariaLabel:"Move: "+t.title},el("option",{value:"",textContent:"Move to"}),...to.map(s=>el("option",{value:s[0],textContent:s[1]})),...give?[el("hr"),el("option",{value:"handoff",textContent:"Hand off to Claude"})]:[]);if(give){one.push(["Hand off to Claude",()=>handOff(t)]);if(!choosing&&choosable(t))one.push(["Hand off with others",()=>{choose(true);chosen.add(t.id);draw()}])}m.addEventListener("change",()=>{if(m.value)setMove(t,m.value)});own.append(m);sets.push(["Move to",to.map(s=>[s[1],()=>setMove(t,s[0]),s[2]])])}
   if(moreRead&&!t.resolved&&runNow(t)){const opts=runOpts(t),r=el("select",{className:"mark runs",ariaLabel:"Runs on: "+t.title},el("option",{value:"",textContent:runNow(t)}),...opts.map(([value,textContent])=>el("option",{value,textContent})));r.addEventListener("change",()=>{const o=opts.find(o=>o[0]===r.value);r.value="";o?.[2]()});own.append(r);sets.push(["Runs on "+runNow(t),opts.map(([,n,fn])=>[n,fn])])}
   if(shuts)sets.push(["Done with it?",[["Close thread",()=>shutThread(t)]]]);
   const slim=phone.matches&&!more.compact;if(own.childNodes.length&&!slim)(points.matches&&!more.compact?head.lastChild:buttons).append(own);
@@ -1106,7 +1144,7 @@ setInterval(()=>{if(!document.hidden&&!still)for(const r of document.querySelect
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;
-const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+const step=()=>{if(document.hidden||still)return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1336,7 +1374,7 @@ const draw=()=>{
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
-  drawSparks();$("nil").hidden=!q&&!sel.value||all.some(t=>!isGone(t));drawGone(every);apply();markIdle(every);
+  drawSparks();drawWait();$("nil").hidden=!q&&!sel.value||all.some(t=>!isGone(t));drawGone(every);apply();markIdle(every);
   const live=new Set();waits=false;
   for(const[k]of S){
     const {s}=secs[k],box=s.lastElementChild,list=steady(ranked(all.filter(t=>group(t)===k),k),box.querySelector("ul"));
@@ -1353,6 +1391,7 @@ const draw=()=>{
   }
   // Only threads that the search and the filter leave in view travel.
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
+  for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
   columns();titleCount();keepLog(every);drawDay();if(held)fillLabel();
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
@@ -1375,7 +1414,7 @@ let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
 const moves=list=>{
   if(!loaded||!moreRead||!seenRead||!handKnown())return;
-  const first=!was;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
+  const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
     const k=stuck(t)?"stuck":group(t),from=was.get(t.id);now.set(t.id,k);
@@ -1401,6 +1440,7 @@ const HOW={
   moon:{pose:"moon",ms:3.6,flip:true,under:(g,f)=>{stamp(g,"note",-20,-26-f%4,"#c48bff");stamp(g,"note",-26,-14-(f+2)%4,"#6aa8ff")}}};
 const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,out=t=>1-(1-t)**3,mix=(a,b,t)=>a+(b-a)*t;
 const glide=(ms,fn)=>new Promise(done=>{const t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms);fn(t);t<1?requestAnimationFrame(f):done()};f()});
+const glideOn=glide;
 const coming={};// threads on their way to a status, which its number leaves out until they land
 const tell=(k,rolls)=>{
   const b=secs[k].a.firstChild,n=Math.max(0,(sizes[k]||0)-(coming[k]||0)),old=b.dataset.n;if(old===String(n))return;b.dataset.n=n;
@@ -1409,9 +1449,31 @@ const tell=(k,rolls)=>{
   const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
   glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
 const spot=k=>{const n=$("counts").getBoundingClientRect(),a=secs[k].a.getBoundingClientRect(),b=secs[k].a.firstChild.getBoundingClientRect();return{x:a.left-n.left,y:a.top-n.top,w:a.width,at:Math.max(28,b.left-n.left+b.width/2)}};
+// ---- Statuses that come and go
+// These have a place in the row only while a thread in any project has them, or while a robot is on its way to or from them. A search or a project filter does not move the row.
+const RARE=["failed"],some={},busyWith={};
+let slide=0,shift=0,settled=false,colW=null;// the width of each column with its gap, while the row changes
+const fullW=new Map(),cells=()=>[...$("counts").querySelectorAll("a")],gapW=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--g1"));
+const widths=()=>new Map(cells().map(a=>[a,a.hidden?0:a.getBoundingClientRect().width+gapW()]));
+const fitRow=()=>{
+  const on=k=>!!some[k]||!!busyWith[k]||[...trips.values()].some(([from])=>from===k)||secs[k].a.matches(":focus-visible"),news=RARE.filter(k=>on(k)===!!secs[k].out);if(!news.length)return;
+  const nav=$("counts"),moves=settled&&!still&&!document.hidden&&nav.offsetWidth>0,from=colW||moves&&widths(),id=++slide;
+  const rest=()=>{colW=null;shift++;nav.classList.remove("sliding");nav.style.gridTemplateColumns="";for(const a of cells())a.style.width=a.style.clipPath=a.style.justifySelf="";for(const k of RARE)secs[k].a.hidden=!!secs[k].out};
+  for(const k of news)secs[k].out=!secs[k].out;rest();if(!moves)return;
+  const to=widths(),part=new Set(cells().filter(a=>!from.get(a)||!to.get(a)||fullW.has(a)));
+  // A status that slides keeps its full width and is cut off, so its words don't wrap on the way.
+  for(const a of part){fullW.set(a,to.get(a)||fullW.get(a)||from.get(a));a.hidden=false}
+  nav.classList.add("sliding");
+  glide(360,t=>{
+    if(id!==slide)return;const e=ease(t);shift++;colW=new Map(cells().map(a=>[a,mix(from.get(a),to.get(a),e)]));nav.style.gridTemplateColumns=[...colW.values()].map(w=>w+"px").join(" ");
+    for(const a of part){const w=fullW.get(a)-gapW();a.style.justifySelf="start";a.style.width=w+"px";a.style.clipPath=`inset(0 ${Math.max(0,w-Math.max(0,colW.get(a)-gapW()))}px 0 0)`}
+    if(t===1){rest();fullW.clear()}})};
+$("counts").addEventListener("focusout",()=>setTimeout(fitRow));
 let lastHow="",flights=0;const ways=()=>Object.keys(HOW).filter((_,v)=>!isOff("trip",v));
 const fly=async(id,from,to,land)=>{
-  const can=ways(),other=can.filter(h=>h!==lastHow),pick=other.length?other:can,h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],p=spot(from),q=spot(to),same=Math.abs(p.y-q.y)<4,px=p.at,qx=q.at,d=Math.abs(qx-px),dir=qx>=px?1:-1,PAD=46;
+  const can=ways(),other=can.filter(h=>h!==lastHow),pick=other.length?other:can,h=HOW[lastHow=pick[Math.floor(Math.random()*pick.length)]],PAD=46;let p=spot(from),q=spot(to),px=p.at,qx=q.at,seen=shift;const same=Math.abs(p.y-q.y)<4,d=Math.abs(qx-px),dir=qx>=px?1:-1;
+  // The row can change on the way, so the places are looked up again.
+  const glide=(ms,fn)=>glideOn(ms,t=>{if(seen!==shift){seen=shift;p=spot(from);q=spot(to);px=p.at;qx=q.at}fn(t)});
   const glow=el("div",{className:"fx glow"}),lamp=el("div",{className:"fx lamp"}),c=el("canvas",{width:56,height:56}),slot=el("div",{className:"fx slot"},c),g=c.getContext("2d"),s=sheet(h.pose,0,id),all=[glow,lamp,slot],color=k=>k==="spark"?"var(--spark)":`var(--${S.find(s=>s[0]===k)[2]})`;
   for(const e of all)e.ariaHidden="true";g.imageSmoothingEnabled=false;$("counts").append(...all);
   const robot=(x,y,up,t)=>{
@@ -1435,12 +1497,12 @@ const fly=async(id,from,to,land)=>{
 // Moves made while the page is out of sight wait here until it is looked at again. A thread then travels from where it first was to where it is now.
 const trips=new Map();
 const depart=()=>{
-  if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);return}
+  if(document.hidden){for(const[k]of S)if(k!=="snoozed")tell(k);fitRow();return}
   const go=[...trips].filter(([,[a,b]])=>a!==b&&secs[a]&&secs[b]&&a!=="snoozed"&&b!=="snoozed"&&!secs[a].a.hidden&&!secs[b].a.hidden);trips.clear();
   const n=$("counts"),free=!still&&ways().length&&!n.hidden&&n.offsetWidth&&!n.classList.contains("atop")&&n.getBoundingClientRect().top>=$("top").getBoundingClientRect().bottom;
   // At most three robots at a time. Any more threads are only counted.
-  for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;land()}),wait)}
-  for(const[k]of S)if(k!=="snoozed")tell(k,true)};
+  for(const[id,[a,b]]of free?go.slice(-(3-flights)||go.length):[]){const wait=flights*220;flights++;coming[b]=(coming[b]||0)+1;for(const k of[a,b])busyWith[k]=(busyWith[k]||0)+1;let up=true;const land=()=>{if(up){up=false;coming[b]--;tell(b,true)}};setTimeout(()=>fly(id,a,b,land).catch(()=>{}).finally(()=>{flights--;for(const k of[a,b])busyWith[k]--;land();fitRow()}),wait)}
+  for(const[k]of S)if(k!=="snoozed")tell(k,true);fitRow()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{if(trips.size)depart()},500)});
 
 // ---- Alerts
@@ -1474,6 +1536,8 @@ const toast=(t,k)=>{
   const n=el("div",{className:"toast"},el("div",{className:"pic"},portrait(t.id,{pose,v:allowed(pose)[hash(t.id)%allowed(pose).length]})),el("div",{},el("p",{textContent:`${nameOf(t.id)} ${WHAT[k]}`}),el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),toProject(t.p.id,t.p.name)),close);
   n.style.setProperty("--c",`var(--${alertOf(k)[2]})`);n.dataset.id=t.id;n.dataset.k=k;close.addEventListener("click",()=>n.remove());
   $("toasts").append(n);for(const old of[...$("toasts").querySelectorAll(".toast:not(.hd)")].slice(0,-3))old.remove();
+  fade(n,close)};
+const fade=(n,close)=>{
   // The time left runs on a timer, not CSS (see the frames above). It holds while the message is pointed at or focused, or the page is out of sight.
   const all=more.alerts.stay*1e3;if(!all)return;
   const bar=el("i",{className:"time",ariaHidden:"true"}),num=el("span",{ariaHidden:"true"});n.append(bar);close.append(" ",num);let left=all,at=Date.now();
@@ -1675,8 +1739,10 @@ const verdict=f=>{
   return{say,when,runsdry:out||f.used>=100,nearly:out||f.used>=90}};
 const usageOpen=()=>more.usage.wide??true;
 $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{...more.usage,wide:!usageOpen()}};saveMore();drawUsage()});
-const useDays=new Map();let readings=[];
-const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage()};
+const useDays=new Map(),lostDays=new Set();let readings=[];// the usage rows of each UTC day, and the days that could not be read
+// When the limits were last read. A thread that has just started saves a row without any.
+const limitsAt=()=>readings.findLast(r=>r.limits.length)?.ms||0;
+const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait();drawDay()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
 const spent=(list,from)=>{
   let sum=0,last=null,start=null;
@@ -1723,10 +1789,12 @@ const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").h
 drawSign();setInterval(()=>{if(!document.hidden)drawSign()},200);
 const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0);
 const fitUsage=()=>{const u=$("usage");u.open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-u.getBoundingClientRect().height+"px":""};
+// The room between the header and the numbers. By touch there is none.
+const gap=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"))||0;
 const stick=()=>{
   if(!pins()){$("counts").classList.remove("atop");if(pinned){pinned=peek=false;$("usage").classList.remove("atop");fitUsage()}return}
-  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),on=!!$("usage").offsetHeight&&b+14<h+$("counts").offsetHeight+12;
-  $("counts").classList.toggle("atop",a<h+8);
+  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("usage")].map(e=>e.previousElementSibling.getBoundingClientRect().top),g=gap(),on=!!$("usage").offsetHeight&&b+14<h+$("counts").offsetHeight+g+4;
+  $("counts").classList.toggle("atop",a<h+g);
   // A pace that is being changed stays open.
   if(on!==pinned){pinned=on;peek=on&&$("gauges").contains(document.activeElement);$("usage").classList.toggle("atop",on);fitUsage()}};
 const measure=()=>{
@@ -1734,15 +1802,16 @@ const measure=()=>{
   // Both heights are read by opening and closing it, which would take the focus from a pace that is being changed. The browser must not scroll along with that, so its scroll anchoring is off meanwhile.
   if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
   else if(shown){css.overflowAnchor="none";u.classList.add("atop");u.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");u.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
-  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+12+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();if(css.overflowAnchor){void u.offsetHeight;css.overflowAnchor=""}};
+  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+gap()+4+(shown?lineH+4:0)+"px":"0px");if(shown)fitUsage();stick();if(css.overflowAnchor){void u.offsetHeight;css.overflowAnchor=""}};
 {const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
 let watched="";
 const watchUsage=()=>{
-  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const first=!watched;watched=today;watchUsage.off?.();
-  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{});
-  if(first)for(let n=1;n<8;n++)db.doc("usage/"+day(n)).get().then(s=>{if(s.exists){useDays.set(day(n),s.data());gather()}}).catch(()=>{})};
+  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const last=watched;watched=today;watchUsage.off?.();
+  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{lostDays.add(today);gather()});
+  // A page that slept missed what was saved after it stopped listening, so the days since then are read again.
+  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);db.doc("usage/"+d).get().then(s=>{lostDays.delete(d);useDays.set(d,s.exists?s.data():{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
 setInterval(()=>{watchUsage();drawUsage()},6e4);
 
 // ---- Dragging a card to another status
@@ -1805,6 +1874,12 @@ const passOn=async(ids,note)=>{
   try{const ref=db.doc("sync/handed");if(!handed||!Object.keys(handed).length){const s=await ref.get();if(!s.exists&&!s.metadata?.fromCache)await ref.set({})}await askSync()}catch{}
   // An unanswered request is taken back, so that it can't be sent late.
   setTimeout(()=>{draw();if(projects.flatMap(p=>p.threads).some(t=>ids.includes(t.id)&&more.handoffs[t.id]&&handPhase(t)==="bad"&&handed?.[t.id]?.at!==more.handoffs[t.id].at))askSync().catch(()=>{})},HAND_WAIT+200);for(const ms of[HAND_WAIT*2,HAND_QUIET+2e4])setTimeout(draw,ms+200)};
+// By touch, a tap anywhere on a card ticks it while several are being selected, also on its robot, title and pencil. Its other buttons still work.
+const byTouch=matchMedia("(pointer:coarse)"),tapPicks=(root,on)=>root.addEventListener("click",e=>{
+  if(!on()||!byTouch.matches)return;const c=e.target.closest("li.t")?.querySelector(":scope>.ck"),name=e.target.closest("a.go,.ti,.pen,.pet");
+  if(!c||e.target===c||!name&&e.target.closest("a,button,summary,select,input,textarea,.drawer"))return;
+  e.preventDefault();e.stopPropagation();c.click()},true);
+tapPicks($("board"),()=>choosing);
 // The bar for the selected cards.
 const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({preventScroll:true})};
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
@@ -1894,19 +1969,60 @@ const keepLog=list=>{
   const day=dayOf(Date.now()),news=happened(list).filter(e=>dayOf(e.at)===day),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(logs.has(day)&&same(mergeLog(logs.get(day),news),logs.get(day)))return;
   busy=true;loadLog(day).then(async()=>{const all=mergeLog(logs.get(day),news);if(!same(all,logs.get(day))){await db.doc("activity/"+day).set({events:all});logs.set(day,all)}}).catch(()=>{}).finally(()=>{busy=false;drawDay()})};
+// ---- Time per project, worked out from the usage rows. A break of up to PAUSE counts as active. A message with none in the PAUSE before it counts for ALONE.
+const PAUSE=6e5,ALONE=12e4,joined=(list,rest=PAUSE)=>{const out=[];for(const[a,b]of list.sort((x,y)=>x[0]-y[0])){const l=out.at(-1);if(l&&a-l[1]<=rest)l[1]=Math.max(l[1],b);else out.push([a,b])}return out},total=list=>list.reduce((n,[a,b])=>n+b-a,0);
+const timesOf=(from,to,docs)=>{
+  const turns=new Map(),old=new Map(),said=new Map(),out={},end=Math.min(to,Date.now()),within=list=>list.map(([a,b])=>[Math.max(a,from),Math.min(b,end)]).filter(([a,b])=>b>a),num=x=>typeof x==="number"&&x>=0?x*1e3:NaN;
+  for(const d of docs)for(const[k,r]of Object.entries(d||{})){
+    if(typeof r?.project!=="string"||!r.project)continue;const p=r.project,sid=k.split("_")[1],at=Date.parse(r.at);
+    // A turn that was saved while it ran is there again later, longer.
+    if(r.work&&typeof r.work==="object")for(const[x,n]of Object.entries(r.work)){const a=+x*1e3,took=num(n),key=sid+x;if(a>0&&took>=(turns.get(key)?.took??0))turns.set(key,{p,a,took})}
+    else if(at){const key=p+" "+sid;old.set(key,[...old.get(key)||[],[at-ALONE,at]])}
+    for(const x of Object.keys(r.you||{}))if(+x>0)said.set(sid+x,{p,at:x*1e3})}
+  const of=p=>out[p]??={a:[],y:0,c:0,g:false},add=(p,list,who)=>{const o=of(p);o.a.push(...list);o[who]+=total(within(list))};
+  for(const{p,a,took}of turns.values())add(p,[[a,a+took]],"c");
+  for(const[k,list]of old){const p=k.split(" ")[0];add(p,joined(list),"c");of(p).g=true}
+  // The time since the last message, in any project, goes to the one written in now, so no minute counts twice.
+  let last=0;for(const{p,at}of[...said.values()].sort((x,y)=>x.at-y.at)){add(p,[[at-(at-last<=PAUSE?at-last:ALONE),at]],"y");last=at}
+  for(const[p,o]of Object.entries(out)){o.a=within(joined(o.a));if(!o.a.length)delete out[p]}return out};
+const called=id=>everyProject().find(p=>p.id===id)?.name||"Another project";
+const dayTimes=new Map(),SETTLED=432e5,startOf=day=>{const[y,m,d]=day.split("-");return new Date(y,m-1,d)},plusDays=(day,n)=>{const d=startOf(day);d.setDate(d.getDate()+n);return dayOf(d)};
+const docsFor=(from,to)=>[...new Set([from,to].map(x=>new Date(x).toISOString().slice(0,10)))];
+// The times of a day: at once while it is not settled, else from its saved document. Undefined while that loads, null when it can't be read.
+const timeOn=day=>{
+  const from=+startOf(day),to=+startOf(plusDays(day,1));if(Date.now()<to+SETTLED){const days=docsFor(from,to).filter(k=>k<=new Date().toISOString().slice(0,10)),missing=days.filter(k=>!useDays.has(k));return missing.length?missing.some(k=>lostDays.has(k))?null:undefined:timesOf(from,to,days.map(k=>useDays.get(k)))}
+  if(!dayTimes.has(day)&&db){dayTimes.set(day,undefined);loadTime(day,from,to).then(x=>dayTimes.set(day,x),()=>dayTimes.set(day,null)).then(drawDay)}return dayTimes.get(day)};
+const loadTime=async(day,from,to)=>{
+  const read=async p=>{const s=await db.doc(p).get();if(s.metadata?.fromCache)throw 0;return s.exists?s.data():undefined},saved=await read("time/"+day),pairs=a=>a.reduce((l,x,i)=>(i%2?l.at(-1).push(x*1e3):l.push([x*1e3]),l),[]);
+  if(saved?.v===1)return Object.fromEntries(Object.entries(saved.projects||{}).map(([p,o])=>[p,{a:pairs(o.a||[]),y:o.y*1e3,c:o.c*1e3,g:!!o.g}]));
+  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(k=>read("usage/"+k)))),s=ms=>Math.round(ms/1e3);
+  if(Object.keys(x).length)db.doc("time/"+day).set({v:1,projects:Object.fromEntries(Object.entries(x).map(([p,o])=>[p,{a:o.a.flat().map(s),y:s(o.y),c:s(o.c),...o.g?{g:true}:{}}]))}).catch(()=>{});return x};
+const lasted=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
+let ranged=7;const RANGES=[[1,"This day"],[7,"7 days"],[30,"30 days"]];
+$("time").querySelector("[role=group]").append(...RANGES.map(([n,textContent])=>{const b=el("button",{className:"quiet",type:"button",textContent,ariaPressed:String(n===ranged)});b.addEventListener("click",()=>{ranged=n;for(const x of b.parentNode.children)x.ariaPressed=String(x===b);drawDay()});return b}));
+const drawTime=day=>{
+  const list=Array.from({length:ranged},(_,i)=>timeOn(plusDays(day,-i))),sum=new Map();let all=0;
+  for(const d of list)if(d){all+=total(joined(Object.values(d).flatMap(o=>o.a.map(x=>[...x])),0));for(const[p,o]of Object.entries(d)){const x=sum.get(p)||{a:0,y:0,c:0,g:true};x.a+=total(o.a);x.y+=o.y;x.c+=o.c;x.g&&=o.g;sum.set(p,x)}}
+  const sig=JSON.stringify([day,ranged,list.map(x=>x??String(x)),[...sum.keys()].map(p=>[called(p),lookOf(p)])]);if($("time").dataset.sig===sig)return;$("time").dataset.sig=sig;
+  const box=$("time"),rows=[...sum].sort((x,y)=>y[1].a-x[1].a),most=rows[0]?.[1].a||1,guessed=list.some(d=>d&&Object.values(d).some(o=>o.g)),cells=o=>[lasted(o.a),o.g&&!o.y?"–":lasted(o.y),lasted(o.c)].map(textContent=>el("td",{textContent}));
+  $("timesay").textContent=[list.includes(undefined)&&"Loading earlier days…",list.includes(null)&&"Some days could not be loaded, so they are left out. Reopen this page to try again.",!rows.length&&!list.includes(undefined)&&"No time was tracked "+(ranged>1?"in these days.":"on this day.")].filter(Boolean).join(" ");
+  box.querySelector("table").hidden=$("timenote").hidden=!rows.length;
+  box.querySelector("tbody").replaceChildren(...rows.map(([p,o])=>{const bar=el("i",{className:"much"});bar.style.width=Math.round(o.a/most*1e3)/10+"%";return el("tr",{},el("th",{scope:"row"},toProject(p,called(p)),bar),...cells(o))}));
+  const sums=k=>rows.reduce((n,[,o])=>n+o[k],0);box.querySelector("tfoot").replaceChildren(...rows.length>1?[el("tr",{},el("th",{scope:"row",textContent:"All projects"}),...cells({a:all,y:sums("y"),c:sums("c"),g:rows.every(([,o])=>o.g)}))]:[]);
+  $("timenote").textContent="Active is clock time with Claude at work or you writing, breaks of up to 10 minutes included. What runs at once counts once. You is an estimate from when you wrote in threads. Claude adds up all threads, so it can be more than Active. Main chats are not counted."+(guessed?" Older days are estimates, and don't have You.":"")};
 let back=0;
 const drawDay=()=>{
   if($("activity-view").hidden||!projects)return;
   const d=new Date();d.setDate(d.getDate()-back);const day=dayOf(d),list=mergeLog(logs.get(day)||[],happened(projects.flatMap(p=>p.threads)).filter(e=>dayOf(e.at)===day));
   if(!logs.has(day)&&db&&back)loadLog(day).then(drawDay,()=>{});
   $("dayname").textContent=(back?back===1?"Yesterday's activity, ":"Activity, ":"Today's activity, ")+d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});$("next").disabled=!back;
-  const mins=Math.floor(Date.now()/6e4),sig=JSON.stringify([day,list,mins,more.icons]);if($("log").dataset.sig===sig)return;$("log").dataset.sig=sig;
+  const mins=Math.floor(Date.now()/6e4),times=timeOn(day)||{};drawTime(day);const sig=JSON.stringify([day,list,mins,more.icons,times]);if($("log").dataset.sig===sig)return;$("log").dataset.sig=sig;
   const tint=(e,c)=>{e.style.setProperty("--c",`var(--${c})`);return e},pos=x=>{const t=new Date(x);return(t.getHours()*60+t.getMinutes())/14.4+"%"};
   $("tally").replaceChildren(...Object.entries(KINDS).map(([k,[n,c]])=>tint(el("div",{},el("dt",{textContent:n}),el("dd",{textContent:list.filter(e=>e.kind===k).length})),c)));
-  const rows=new Map();for(const e of list)rows.set(e.p,[...(rows.get(e.p)||[]),e]);
-  $("lanes").replaceChildren(...[...rows.values()].map(es=>{const tr=el("div",{className:"track"},...es.map(e=>{const i=tint(el("i",{title:`${clock(e.at)}: ${e.title}`}),KINDS[e.kind][1]);i.style.left=pos(e.at);return i}));
-    if(!back){const n=el("i",{className:"nowl"});n.style.left=pos(Date.now());tr.append(n)}return el("div",{className:"lane"},toProject(es[0].p,es[0].pn),tr)}),
-    ...rows.size?[el("div",{className:"lane axis"},el("span"),el("div",{},...[0,6,12,18].map(h=>el("span",{textContent:new Date(2026,0,1,h).toLocaleTimeString([],{hour:"numeric"})}))))]:[]);
+  const rows=new Map();for(const e of list)rows.set(e.p,[...(rows.get(e.p)||[]),e]);for(const p in times)if(!rows.has(p))rows.set(p,[]);
+  $("lanes").replaceChildren(...[...rows].map(([p,es])=>{const mine=times[p]?.a||[],tr=el("div",{className:"track",ariaHidden:"true"},...mine.map(([a,b])=>{const i=el("b",{className:"on"});i.style.left=pos(a);i.style.width=(b-a)/864e3+"%";return i}),...es.map(e=>{const i=tint(el("i",{title:`${clock(e.at)}: ${e.title}`}),KINDS[e.kind][1]);i.style.left=pos(e.at);return i}));
+    if(!back){const n=el("i",{className:"nowl"});n.style.left=pos(Date.now());tr.append(n)}return el("div",{className:"lane"},toProject(p,es[0]?.pn||called(p)),tr,el("span",{className:"took",textContent:mine.length?lasted(total(mine)):""}))}),
+    ...rows.size?[el("div",{className:"lane axis",ariaHidden:"true"},el("span"),el("div",{},...[0,6,12,18].map(h=>el("span",{textContent:new Date(2026,0,1,h).toLocaleTimeString([],{hour:"numeric"})}))))]:[]);
   $("log").replaceChildren(...list.length?list.map(e=>tint(el("li",{},el("time",{dateTime:e.at,textContent:clock(e.at)}),el("b",{textContent:KINDS[e.kind]?.[0]||e.kind}),el("p",{className:"what"},el("a",{className:"go",href:linkTo({id:e.id,p:{id:e.p}}),target:"_blank",rel:"noopener",textContent:e.title})," ",toProject(e.p,e.pn)),el("p",{className:"say2",textContent:e.text||""})),KINDS[e.kind]?.[1]||"idle")):[el("li",{},el("p",{className:"what",textContent:back?"Nothing was saved for this day.":"Nothing has happened yet today."}))]);
 };
 $("prev").addEventListener("click",()=>{back++;drawDay()});$("next").addEventListener("click",()=>{back=Math.max(0,back-1);drawDay()});
@@ -1982,6 +2098,8 @@ const alikeIn=list=>{const all=[...list].sort((a,b)=>String(a.at).localeCompare(
 // High, normal or low, and why. The person's choice, else a plain rule that reads the spark's own words, so it uses no tokens.
 const priorityOf=s=>{if(s.priority)return[s.priority,""];const words=s.title+" "+s.text,w=/\b(crash\w*|broken|wrong|error|lost|fails?)\b/i.exec(words);
   return w?["high",`it says "${w[0].toLowerCase()}"`]:kindOf(s)[0]==="bug"?["high","it's a bug"]:/\b(maybe|someday|nice to have)\b/i.test(words)?["low",`it says "${/\b(maybe|someday|nice to have)\b/i.exec(words)[0].toLowerCase()}"`]:Date.now()-new Date(s.at)>30*864e5?["low","it has waited over 30 days"]:["normal","nothing stands out"]};
+// Rebuilds a small group only when it changed, and keeps the focus on the same button.
+const redo=(box,sig,make)=>{sig=JSON.stringify(sig);if(box.dataset.sig===sig)return;const at=box.contains(document.activeElement)&&document.activeElement.dataset.f;box.dataset.sig=sig;box.replaceChildren(...make());if(at)box.querySelector(`[data-f="${CSS.escape(at)}"]`)?.focus({preventScroll:true})};
 // ---- Which model a thread runs on, and how hard it thinks, in four levels. Standard sends nothing unless the person gave it a model or an effort.
 const RUNS={quick:["Quick","Look something up"],light:["Light","Small, clear jobs"],standard:["Standard","Most work"],deep:["Deep","Hard or risky work"]},RUNKEYS=Object.keys(RUNS);
 // Fable is left out, because it can bill usage credits.
@@ -2004,7 +2122,7 @@ const RUN_ASK=' "Run on" is the model and effort I set for its thread. Start it 
 // Of sparks that share a thread: the highest level that the person picked, else the highest suggested.
 const highest=list=>(list.some(s=>RUNS[s.run])?list.filter(s=>RUNS[s.run]):list).map(s=>runOf(s)[0]).sort((a,b)=>RUNKEYS.indexOf(b)-RUNKEYS.indexOf(a))[0];
 const levelName=k=>{const{model,effort}=runs.levels[k];return model||effort?[model&&MODELS[model],effort&&EFFORTS[effort]+" effort"].filter(Boolean).join(", "):"the project's usual"};
-let readSparks=()=>{},readStarts=()=>{},growUp=()=>{},drawSparks=()=>{},showSparks=()=>{};{
+let drawWait=()=>{},readSparks=()=>{},readStarts=()=>{},growUp=()=>{},drawSparks=()=>{},showSparks=()=>{},sparkWork=null;{
 const KIND={feature:"Feature",design:"Design",research:"Research",bug:"Bug",other:"Other"},PRI={critical:["Critical",4,"Do it now"],high:["High",3,"Do it next"],normal:["Normal",2,"In its turn"],low:["Low",1,"Someday"]},RANKS=Object.keys(PRI),LATE=15*6e4,ID=/^[\w-]+$/;
 const EMPTY="No sparks yet. Add a feature, a bug or anything else for later. In a project's thread, start a message with \"Spark:\" to add one.";
 // Baby and half-grown robots, 32x32 with 8 frames like the others, in the colours, antenna and feet that the full robot will have.
@@ -2087,11 +2205,10 @@ tellHand=(...x)=>{const n=say(...x);n.style.setProperty("--c","var(--hand)");ret
 const grow=(id,a,b)=>{if(still)return;for(const c of document.querySelectorAll(`[data-kid="${id}"] canvas`)){let n=0;const t=setInterval(()=>{n++;c.sheet=n%2?b:a;c.style.filter=n%2?"brightness(1.9)":"";if(n>=7){clearInterval(t);c.sheet=b;c.style.filter=""}paint(c,beat())},130)}};
 // When Claude can begin on it: at once, or after the reset of a usage limit that was reached before its thread came.
 const canBegin=s=>Math.max(+new Date(s.startedAt),Date.parse(s.after)||0),linedUp=s=>s.state==="starting"&&canBegin(s)>Date.now(),isLate=s=>s.state==="starting"&&Date.now()-canBegin(s)>LATE;
-// The thread of the last start opens by itself: "opens" is when that was pressed here. Claude can't be asked whether it opened, so the message has a link too.
-// Not after 2 minutes, while the person types or works outside the page, because it takes them from what they do.
-let opens="";const OPEN_FOR=12e4,mayOpen=s=>s.startedAt===opens&&!s.hand&&Date.now()-new Date(opens)<OPEN_FOR&&!document.hidden&&document.hasFocus()&&!document.activeElement?.matches("input,textarea,select");
+// When the last start was pressed here. Its message about the thread shows on the main page too. The page never opens the thread itself: Claude shows a link that no one pressed as a popup.
+let startedHere="";
 const begin=s=>{if(s.state==="starting")return copy(s,s.group||s.hand?pasteOf(mates(s)):undefined);
-  const next={...s,state:"starting",startedAt:new Date().toISOString(),after:undefined,...afterNow(),...twinsOf(s)};if(!s.hand)opens=next.startedAt;copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
+  const next={...s,state:"starting",startedAt:new Date().toISOString(),after:undefined,...afterNow(),...twinsOf(s)};if(!s.hand)startedHere=next.startedAt;copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
 // Start without pasting: "starts/<project id>" asks the plugin in any awake thread of that project to send the sparks to its main chat.
 // For an hour after its thread's last turn ("until") such a plugin looks every 15 seconds and reports every 5 minutes.
 const starts=new Map(),queue=new Map(),filing=new Set(),saving=new Set(),WAIT=3e4,GONE=6e4,HOUR=36e5;
@@ -2121,7 +2238,7 @@ const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const wan
   starts.set(id,isSaved?starts.get(id)?.at===at?starts.get(id):r:{...r,state:"withdrawn"});for(const g of groups)for(const x of g.sparks)want.delete(x);if(!want.size)queue.delete(id);filing.delete(id);later(WAIT);later(GONE);draw()};
 const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.title)===alike(s.title)).map(t=>t.id);return twins.length?{twins}:{}};
 // With "group", all of them share one thread, so they go together or not at all.
-const send=async(id,list,group,hand,many=list.length>1&&!group)=>{const at=new Date().toISOString();shown="";if(!hand)opens=many?"":at;
+const send=async(id,list,group,hand,many=list.length>1&&!group)=>{const at=new Date().toISOString();shown="";if(!hand)startedHere=many?"":at;
   const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,after:_a,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...afterNow(),...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
   if(group&&ok.includes(false)){await Promise.all(list.map((s,n)=>ok[n]&&put(s.id,s)));for(const s of list){saving.delete(s.id);lost.set(s.id,{doc:{...s,state:"starting",by:"plugin",group,...hand?{hand}:{}},was:s})}warn();draw();return}
   const q=queue.get(id)||new Set();queue.set(id,q);list.forEach((s,n)=>{saving.delete(s.id);if(ok[n])q.add(s.id)});await file(id);draw()};
@@ -2185,8 +2302,8 @@ const march=async(list,one)=>{
 const joining=new Map();// spark id to thread id, while the link is being saved
 // The thread's robot is the spark's, grown up: it keeps the name and the looks.
 const join=(s,t)=>{const all=mates(s).filter(m=>m.state==="starting"&&!joining.has(m.id));for(const m of all)link(m,t);
-  const go=mayOpen(s);if(!go&&!onSparks())return;
-  const n=say((all.length>1?`${all.length} sparks have their thread.`:`"${s.title}" has its thread.`)+(go?" If it didn't open, press Open thread.":all.length>1?" They are now under Started.":" It is now under Started."),null,linkTo(t));if(go){opens="";n.querySelector("a").click()}};
+  if(s.startedAt!==startedHere&&!onSparks())return;
+  say((all.length>1?`${all.length} sparks have their thread.`:`"${s.title}" has its thread.`)+(all.length>1?" They are now under Started.":" It is now under Started."),null,linkTo(t))};
 const link=(s,t)=>{const{twins,by,sent,after,...x}=s,first=s.group||s.id;born.set(t.id,first);joining.set(s.id,t.id);more={...more,names:{...more.names,[t.id]:nameOf(first)}};if(s.hand&&!more.handoffs[t.id]&&!t.resolved)more={...more,handoffs:{...more.handoffs,[t.id]:{at:s.startedAt,grew:true,...s.hand.note?{note:s.hand.note}:{}}}};saveMore();trips.set(t.id,["spark",group(t)]);
   setTimeout(async()=>{const ok=await put(s.id,{...x,state:"started",thread:t.id});setTimeout(()=>joining.delete(s.id),ok?0:3e4)})};
 
@@ -2202,7 +2319,7 @@ growUp=()=>{
   for(const byCode of[true,false])for(const s of open){if(joining.has(s.id)||!byCode&&s.group)continue;const mate=s.group&&threadBy(list.find(m=>m.state==="started"&&isMate(m,s))?.thread);if(mate){join(s,mate);continue}const id=sparkThread(s,byCode?all(s.project).filter(t=>t.words.includes("Spark "+sparkCode(s))):all(s.project),taken);if(!id)continue;taken.add(id);join(s,threadBy(id))}};
 
 // ---- Cards. Kept while nothing on them changes, so what is open or typed stays.
-const F={q:"",kind:"",sort:"pri",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
+const F={q:"",kind:"",sort:"own",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
 const note=s=>{const g=priorityOf(s),t=s.from.where==="thread"&&threadBy(s.from.thread);return[s.skill&&`Skill: ${s.skill}.`,s.from.where==="page"?"Added here.":s.from.where==="chat"?"From the project's chat.":t?`From ${t.title}.`:"From a thread.",g[1]&&`Priority suggested: ${g[1]}.`].filter(Boolean).join(" ")};
 const pic=(s,stage,t)=>{const c=t?portrait(t.id):el("canvas",{width:32,height:32});if(!t){c.sheet=stage===2?sheet("hop",0,s.id):kid(stage,kindOf(s)[0],s.id);c.off=hash(s.id)%8;c.className="bot";paint(c,beat())}
   const n=nameOf(t?t.id:s.id),p=el("span",{className:"pet",title:n},c,el("span",{className:"plate"},el("span",{textContent:n})));p.dataset.kid=s.id;p.dataset.stage=stage;p.style.setProperty("--skin",SKINS[hash(s.id)%8][0]);return p};
@@ -2277,6 +2394,7 @@ const form=s=>{
   f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();end()}});return f};
 // ---- Alike sparks sit together in a frame, dashed because the page guessed it.
 const packOf=new Map();// spark id to the group it is shown in
+const spots=new Map();// spark id to its place on the page: the cards and frames of its project, in order, which of them it is in, and its number there
 // Remembers that these are not alike, by the words that put them together. "keysOf" gives those of each spark.
 const setApart=async(list,keysOf,text)=>{const now=list.map(s=>sparks().find(x=>x.id===s.id)).filter(s=>s?.state==="waiting"),saves=now.map(s=>put(s.id,{...s,apart:[...new Set([...s.apart||[],...keysOf(s)])]}));if(now.length)toCard(now[0]);
   if((await Promise.all(saves)).every(Boolean)&&now.length)say(text,()=>{for(const s of now){const x=sparks().find(x=>x.id===s.id);if(x)put(s.id,{...x,apart:s.apart})}})};
@@ -2284,12 +2402,14 @@ const mentions=(s,k)=>aboutOf(s.title).has(k)||aboutOf(s.text.slice(0,600)).has(
 const takeOut=(s,g)=>setApart([s],()=>g.keys.filter(k=>mentions(s,k)),`"${s.title}" is out of the group.`);
 const pack=(c,g,list)=>{const key=g.keys[0]+" "+g.part;let o=c.packs.get(key);if(!o){o={head:el("div",{className:"ph"}),ul:el("ul",{className:"kg"})};o.li=el("li",{className:"pack"},o.head,o.ul);c.packs.set(key,o)}
   const n=list.length,ids=list.map(s=>s.id),now=()=>ids.map(id=>sparks().find(s=>s.id===id)).filter(s=>s?.state==="waiting"),going=ids.some(id=>leaving.has(id)),all=ids.every(id=>picked.has(id)),named=(b,t=b.textContent)=>{b.ariaLabel=`${t}: ${g.label}`;return b},then=fn=>()=>{const l=now();fn(l);if(l.length)toCard(l[0])};o.li.ariaLabel=`${n} alike: ${g.label}`;
-  redo(o.head,[g,ids,going,picking,all],()=>[el("p",{title:`They share "${g.label}". The page goes by their words, so it uses no tokens.`},el("b",{textContent:`${n} alike:`})," "+g.label),...going?[]:picking?[named(btn(`${all?"Unselect":"Select"} these ${n}`,"mark",()=>{for(const id of ids)all?picked.delete(id):picked.add(id);draw()},"ps"))]:
+  redo(o.head,[g,ids,going,picking,all],()=>[...going||picking?[]:[gripOf(()=>pullSpark(list[0].project,()=>ids,`${n} alike: ${g.label}`))],el("p",{title:`They share "${g.label}". The page goes by their words, so it uses no tokens.`},el("b",{textContent:`${n} alike:`})," "+g.label),...going?[]:picking?[named(btn(`${all?"Unselect":"Select"} these ${n}`,"mark",()=>{for(const id of ids)all?picked.delete(id):picked.add(id);draw()},"ps"))]:
     [named(btn("Not alike","quiet mark",()=>setApart(now(),s=>g.keys.filter(k=>mentions(s,k)),`These ${n} are no longer a group.`),"pn")),named(toOne(list,then(l=>l.length>1?combine(l):l.length&&send(l[0].project,l)))),named(toHand("Hand off as 1",then(l=>handSparks(l,true)),"bg"))]]);
   place(o.ul,list.map(s=>keep(s,"page")));return o.li};
 // A project's cards in their order. A group takes the place of its first one.
 const packed=(c,list,groups)=>{const seen=new Map();for(const g of groups){const l=list.filter(s=>g.ids.includes(s.id));if(l.length>1){seen.set(g,l);for(const s of l)packOf.set(s.id,g)}}
-  const out=[],used=new Set();for(const s of list){const g=packOf.get(s.id);if(!g)out.push(keep(s,"page"));else if(!used.has(g)){used.add(g);out.push(pack(c,g,seen.get(g)))}}
+  const units=[],used=new Set();for(const s of list){const g=packOf.get(s.id);if(!g)units.push({of:[s]});else if(!used.has(g)){used.add(g);units.push({g,of:seen.get(g)})}}
+  units.forEach((u,i)=>u.of.forEach((s,k)=>{const text=(d,inside,beside)=>inside?"Move "+d:beside?`Move ${u.g?"group ":""}${d}`:"";spots.set(s.id,{units,i,k,up:text("up",k,i),down:text("down",k<u.of.length-1,i<units.length-1)})}));
+  const out=units.map(u=>u.li=u.g?pack(c,u.g,u.of):keep(u.of[0],"page"));
   const lis=new Set(out);for(const[k,o]of c.packs)if(!lis.has(o.li))c.packs.delete(k);return out};
 const card=(s,main)=>{
   if(!main&&editing===s.id)return el("li",{className:"t ed"},form(s));
@@ -2298,32 +2418,36 @@ const card=(s,main)=>{
   const dots=!main&&btn("","quiet mark kdots",flip,"more");if(dots){dots.append(el("i"),el("i"),el("i"));dots.ariaLabel="More for "+s.title;dots.ariaExpanded=String(open)}
   const tick=!main&&picking&&el("input",{type:"checkbox",className:"ck",checked:picked.has(s.id),ariaLabel:"Select "+s.title});if(tick){tick.dataset.f="ck";tick.addEventListener("change",()=>{tick.checked?picked.add(s.id):picked.delete(s.id);draw()})}
   const news=late?threadsOf(s.project).filter(t=>sinceStart(s,t)&&!born.has(t.id)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)):[];
-  return el("li",{className:"t"+(leaving.has(s.id)?" off":"")},tick,pic(s,begun?1:0),el("div",{className:"card"},el("div",{className:"name"},title,main&&toProject(s.project,nameFor(s.project))),
+  const free=!main&&!begun&&!picking&&!leaving.has(s.id),bot=pic(s,begun?1:0),held=()=>pullSpark(s.project,()=>[s.id]),way=d=>{const b=btn(spots.get(s.id)?.[d]||"Move "+d,"quiet mark",()=>step(s,d),d);b.ariaDisabled=String(!spots.get(s.id)?.[d]);return b};if(free){bot.classList.add("held");pullable(bot,held,true)}
+  return el("li",{className:"t"+(leaving.has(s.id)?" off":"")},tick,bot,el("div",{className:"card"+(free?" can":"")},el("div",{className:"name"},title,main&&toProject(s.project,nameFor(s.project))),free&&gripOf(held,flip),
     el("p",{className:"meta"},el("span",{className:"kd"},mark(kindOf(s)[0],14),KIND[kindOf(s)[0]]),runMark(s),el("span",{className:"age"}),begun&&el("span",{className:"wf",textContent:late?"No thread found yet":{send:"Sending to the main chat"+withN(s),asleep:"Not sent",bad:"Not sent",unsure:"May not be sent"}[at]||(linedUp(s)?`Lined up${withN(s)}. Starts ${afterAt(canBegin(s))}`:isSlow(s)?FIRST:"Waiting for its thread"+withN(s))}),s.hand&&begun&&!late?el("span",{textContent:"For Claude to finish"}):leaving.has(s.id)&&el("span",{className:"wf",textContent:"Goes to Claude in a moment"})),
     late&&news.length&&pick("Its thread: "+s.title,[["","Pick its thread"],...news.map(t=>[t.id,t.title])],"",id=>{const t=threadBy(id);if(t){join(s,t);draw()}},"list"),
     el("div",{className:"acts"},...at==="send"||isStuck(s)&&!main?[]:begun?[isStuck(s)?toPaste(mates(s),"go"):at==="sent"&&!late?isSlow(s)&&openChat(s):toStart(s,"Copy again","go"),btn("Not started","quiet mark",()=>back(s),"no")]:[(main||!picking)&&!leaving.has(s.id)&&startOf(s),(main||!picking)&&!leaving.has(s.id)&&handOf(s),priority(s),dots]),
-    open&&!begun&&el("div",{className:"xt"},s.text.trim()&&s.text.trim()!==s.title&&el("p",{className:"say",textContent:s.text.startsWith(s.title)?s.text.slice(s.title.length).trim():s.text}),el("p",{className:"meta",textContent:note(s)}),el("div",{className:"acts"},runPick(s),btn("Edit","quiet mark",()=>{stay(s.id);editing=s.id;draw();document.querySelector("#sparks-view form textarea")?.focus()},"edit"),btn("Delete","quiet mark",()=>remove([s]),"del"),packOf.has(s.id)&&!leaving.has(s.id)&&btn("Take out of group","quiet mark",()=>takeOut(s,packOf.get(s.id)),"out")))))};
+    open&&!begun&&el("div",{className:"xt"},s.text.trim()&&s.text.trim()!==s.title&&el("p",{className:"say",textContent:s.text.startsWith(s.title)?s.text.slice(s.title.length).trim():s.text}),el("p",{className:"meta",textContent:note(s)}),free&&el("div",{className:"acts ways"},way("up"),way("down"),layout.sparks?.[s.project]&&btn("Back to priority order","quiet mark",()=>{const{[s.project]:_,...rest}=layout.sparks;ownOrder(rest,"This project is in order of priority again.");toCard(s)},"zo")),el("div",{className:"acts"},runPick(s),btn("Edit","quiet mark",()=>{stay(s.id);editing=s.id;draw();document.querySelector("#sparks-view form textarea")?.focus()},"edit"),btn("Delete","quiet mark",()=>remove([s]),"del"),packOf.has(s.id)&&!leaving.has(s.id)&&btn("Take out of group","quiet mark",()=>takeOut(s,packOf.get(s.id)),"out")))))};
 const grown=s=>{const all=mates(s),n=all.length,t=threadBy(s.thread),st=t&&S.find(x=>x[0]===group(t)),li=el("li",{className:"t"},pic({...s,id:s.group||s.id},2,t),el("div",{className:"card"},el("div",{className:"name"},el("a",{className:"go",href:linkTo({id:s.thread,p:{id:s.project}}),target:"_blank",rel:"noopener",textContent:t?.title||(n>1?`${s.title} and ${n-1} more`:s.title)}),toProject(s.project,nameFor(s.project))),
     el("p",{className:"meta"},el("span",{className:"kd stt",textContent:st?st[1]:"Not on this page now"}),el("span",{className:"age"})),n>1&&el("ul",{className:"also",ariaLabel:"Sparks in this thread"},...all.map(m=>el("li",{textContent:m.title}))),el("div",{className:"acts"},btn(n>1?`Put ${n} back`:"Put back","quiet mark",()=>back(s),"back"))));li.style.setProperty("--c",`var(--${st?st[2]:"idle"})`);return li};
 let refocus=null,used=new Set();
 const keep=(s,view)=>{
   const key=view+s.id,t=view==="done"&&threadBy(s.thread),src=threadBy(s.from.thread),late=isLate(s),ed=view==="page"&&editing===s.id,when=s.state==="waiting"?s.at:s.startedAt;used.add(key);
-  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),linedUp(s),startsAt(),awake(s.project),leaving.has(s.id),shown===s.id,view==="page"&&packOf.get(s.id)?.keys,picking&&[picked.has(s.id)],priorityOf(s),runOf(s),runs,late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
+  const sig=ed?"edit":JSON.stringify([s,s.group&&mates(s).map(m=>m.title),phase(s),isSlow(s),linedUp(s),startsAt(),awake(s.project),leaving.has(s.id),shown===s.id,view==="page"&&packOf.get(s.id)?.keys,shown===s.id&&view==="page"&&[spots.get(s.id)?.up,spots.get(s.id)?.down,!!layout.sparks?.[s.project]],picking&&[picked.has(s.id)],priorityOf(s),runOf(s),runs,late&&[...threadsOf(s.project).map(t=>[t.id,t.title]),...born.keys()],src?.title,nameOf(t?t.id:s.id),nameFor(s.project),lookOf(s.project),t&&[t.title,group(t),actOf(t.id)]]);let o=nodes.get(key);
   if(o?.sig!==sig){const at=o?.node.contains(document.activeElement)&&document.activeElement.dataset.f,node=view==="done"?grown(s):card(s,view==="main");node.dataset.spark=s.id;if(at)refocus=[node,at];o={sig,node};nodes.set(key,o)}
   const age=o.node.querySelector(".age"),a=isNaN(new Date(when))?"":(s.state==="waiting"?"":"started ")+ago(when);if(age&&age.textContent!==a)age.textContent=a;return o.node};
 // Puts the nodes in place without touching the ones that stay, so the focus and typed text hold.
 const place=(box,list)=>{const want=new Set(list);for(const x of[...box.children])if(!want.has(x))x.remove();list.forEach((x,i)=>{if(box.children[i]!==x)box.insertBefore(x,box.children[i]||null)})};
-const byRank=list=>{const r=s=>RANKS.indexOf(priorityOf(s)[0]),at=s=>new Date(s.at).getTime()||0,near=(a,b)=>at(b)-at(a)||(a.order||0)-(b.order||0);return[...list].sort((a,b)=>F.sort==="old"?-near(a,b):F.sort==="new"?near(a,b):r(a)-r(b)||near(a,b))};
+const byRank=list=>{const r=s=>RANKS.indexOf(priorityOf(s)[0]),at=s=>new Date(s.at).getTime()||0,near=(a,b)=>at(b)-at(a)||(a.order||0)-(b.order||0),all=[...list].sort((a,b)=>F.sort==="old"?-near(a,b):F.sort==="new"?near(a,b):r(a)-r(b)||near(a,b));if(F.sort!=="own")return all;
+  // The person's own order holds within a project. One that it does not name yet goes above the first of the same or a lower priority.
+  const own=new Map(Object.entries(layout.sparks||{}).map(([id,o])=>{const mine=all.filter(s=>s.project===id),nth=new Map(o.map((x,i)=>[x,i])),out=mine.filter(s=>nth.has(s.id)).sort((a,b)=>nth.get(a.id)-nth.get(b.id));for(const s of mine.filter(s=>!nth.has(s.id)).reverse()){const i=out.findIndex(x=>r(x)>=r(s));out.splice(i<0?out.length:i,0,s)}return[id,out]}));
+  return all.map(s=>own.get(s.project)?.shift()||s)};
 
 // ---- The page
 const cols=new Map(),newest=id=>Math.max(0,...threadsOf(id).map(t=>new Date(t.lastActivity).getTime()||0));
 // The person's own order comes first. Without one, and for projects it does not name, the project used last comes first. That order holds while the page is open, so nothing moves under the pointer.
 let layout={order:[],wide:{}},layoutRead=false,layoutLost=false,savingLayout=Promise.resolve(),undoLayout=null;
 // What was last read or saved, so that the page's own save coming back is not taken for a change.
-const sameAs=l=>JSON.stringify([l.order,Object.entries(l.wide).sort(),!!l.loose]);let lastLayout="";
+const sameAs=l=>JSON.stringify([l.order,Object.entries(l.wide).sort(),!!l.loose,Object.entries(l.sparks||{}).sort()]);let lastLayout="";
 const ids=()=>{const have=waiting().map(s=>s.project),all=[...new Set([...everyProject().map(p=>p.id).filter(id=>!bar.hidden.includes(id)||have.includes(id)),...have])];order??=[...all].sort((a,b)=>newest(b)-newest(a));for(const id of all)if(!order.includes(id))order.push(id);const at=id=>{const n=layout.order.indexOf(id);return n<0?1e3:n};return order.filter(id=>all.includes(id)).sort((a,b)=>at(a)-at(b))};
 // ---- Moving and resizing the project boxes
-const readLayout=v=>{const w=v?.wide&&typeof v.wide==="object"?v.wide:{},next={order:Array.isArray(v?.order)?v.order.filter(x=>typeof x==="string"):[],wide:Object.fromEntries(Object.entries(w).filter(([,n])=>n==="full"||Number.isInteger(n)&&n>1)),...v?.loose===true?{loose:true}:{}};const sig=sameAs(next);if(layoutRead&&sig===lastLayout)return;lastLayout=sig;undoLayout?.remove();stopPull(false);layout=next;layoutRead=true;draw()};
+const readLayout=v=>{const w=v?.wide&&typeof v.wide==="object"?v.wide:{},next={order:Array.isArray(v?.order)?v.order.filter(x=>typeof x==="string"):[],wide:Object.fromEntries(Object.entries(w).filter(([,n])=>n==="full"||Number.isInteger(n)&&n>1)),...v?.loose===true?{loose:true}:{}},own=Object.entries(v?.sparks&&typeof v.sparks==="object"?v.sparks:{}).filter(([,o])=>Array.isArray(o)).map(([id,o])=>[id,o.filter(x=>typeof x==="string")]).filter(([,o])=>o.length);if(own.length)next.sparks=Object.fromEntries(own);const sig=sameAs(next);if(layoutRead&&sig===lastLayout)return;lastLayout=sig;undoLayout?.remove();stopPull(false);layout=next;layoutRead=true;draw()};
 let unsaved=0,missed=false;
 const saveLayout=v=>{undoLayout?.remove();layout=v;lastLayout=sameAs(v);draw();unsaved++;savingLayout=savingLayout.then(()=>db.doc("prefs/sparks").set(v)).catch(()=>{say("The layout was not saved. Try again.")}).then(()=>{
   // What another device saved in the meantime was skipped, so it is read now.
@@ -2341,24 +2465,47 @@ const arrange=()=>{const n=fits(),us=visible.map(id=>unitsOf(id,n));let most=1,r
 // One drag at a time: start, then move with the pointer, then end with true for a drop and false when given up. A release can go missing, so any sign that nothing is pressed gives up.
 let pull=null;
 const stopPull=drop=>{const p=pull;if(!p)return;pull=null;if(p.on){document.body.classList.remove("dragging","arranging","resizing");p.end(drop)}};
-const pullable=(node,make)=>{
-  node.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary||!layoutRead)return;stopPull(false);node.pulled=false;pull={...make(),id:e.pointerId,x:e.clientX,y:e.clientY,node};node.setPointerCapture(e.pointerId)});
+const pullable=(node,make,mouse)=>{
+  node.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary||!layoutRead||mouse&&e.pointerType!=="mouse")return;stopPull(false);node.pulled=false;pull={...make(),id:e.pointerId,x:e.clientX,y:e.clientY,node};node.setPointerCapture(e.pointerId)});
   node.addEventListener("pointermove",e=>{const p=pull;if(!p||p.node!==node||e.pointerId!==p.id)return;if(!e.buttons)return stopPull(false);if(!p.on){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<7)return;p.on=node.pulled=true;menu?.end();getSelection()?.removeAllRanges();document.body.classList.add("dragging");p.start()}p.at={x:e.clientX,y:e.clientY};p.move(p.at,p)});
   node.addEventListener("pointerup",e=>{if(pull?.node===node&&e.pointerId===pull.id)stopPull(true)});
   for(const k of["pointercancel","lostpointercapture","touchcancel"])node.addEventListener(k,()=>{if(pull?.node===node)stopPull(false)});
   node.addEventListener("contextmenu",e=>{if(pull?.node===node)e.preventDefault()});node.addEventListener("dragstart",e=>e.preventDefault())};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&pull?.on){e.stopPropagation();stopPull(false)}},true);addEventListener("pointerdown",e=>{if(e.isPrimary)stopPull(false)},true);addEventListener("hashchange",()=>stopPull(false));document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPull(false)});
 const ghostAt=(g,{x,y})=>{g.style.transform=`translate(${Math.max(4,Math.min(x-24,innerWidth-g.offsetWidth-4))}px,${y-46}px)`},dropline=el("div",{id:"dropline",hidden:true});
+// Of a list of {b: box on screen}, the nearest to the pointer, and the side of it the pointer is on: left or right where boxes share a row, else above or below.
+const nearest=(list,at,wide)=>{const far=({b})=>Math.hypot(Math.max(b.left-at.x,0,at.x-b.right),Math.max(b.top-at.y,0,at.y-b.bottom)),near=list.reduce((a,c)=>far(c)<far(a)?c:a),b=near.b,flat=b.width<wide;return{near,flat,after:flat?at.x>(b.left+b.right)/2:at.y>(b.top+b.bottom)/2}};
+const lineAt=(b,flat,after,gap)=>{const s=dropline.style;if(flat){s.width="4px";s.height=b.height+"px";s.top=b.top+"px";s.left=(after?b.right+gap:b.left-gap-4)+"px"}else{s.height="4px";s.width=b.width+"px";s.left=b.left+"px";s.top=(after?b.bottom+gap:b.top-gap-4)+"px"}};
+// Scrolls while the pointer is held near an edge. A node that a redraw replaced gets no more signals, so that gives up.
+const follows=(box,node,aim)=>{let y=scrollY;return setInterval(()=>{if(!node.isConnected)return stopPull(false);const at=pull?.at;if(!at)return;const b=box.getBoundingClientRect(),top=under(),up=at.y<top+36&&b.top<top,down=at.y>innerHeight-36&&b.bottom>innerHeight;if(up||down)scrollBy({top:up?-6:6,behavior:"instant"});if(scrollY!==y){y=scrollY;aim(at)}},16)};
 const pullMove=id=>{let ghost,from,to=null,timer;
-  // The nearest box, and the side of it the pointer is on: left or right where boxes share a row, else above or below.
-  const aim=at=>{ghostAt(ghost,at);const list=visible.map(x=>({id:x,b:cols.get(x).root.getBoundingClientRect()})),far=({b})=>Math.hypot(Math.max(b.left-at.x,0,at.x-b.right),Math.max(b.top-at.y,0,at.y-b.bottom)),near=list.reduce((a,c)=>far(c)<far(a)?c:a),b=near.b,flat=b.width<grid.clientWidth-1,after=flat?at.x>(b.left+b.right)/2:at.y>(b.top+b.bottom)/2;
-    to=near.id===id||moved(id,near.id,after).filter(x=>visible.includes(x)).join()===visible.join()?null:{id:near.id,after};dropline.hidden=!to;if(!to)return;
-    const s=dropline.style;if(flat){s.width="4px";s.height=b.height+"px";s.top=b.top+"px";s.left=(after?b.right+6:b.left-10)+"px"}else{s.height="4px";s.width=b.width+"px";s.left=b.left+"px";s.top=(after?b.bottom+6:b.top-10)+"px"}};
+  const aim=at=>{ghostAt(ghost,at);const{near,flat,after}=nearest(visible.map(x=>({id:x,b:cols.get(x).root.getBoundingClientRect()})),at,grid.clientWidth-1);
+    to=near.id===id||moved(id,near.id,after).filter(x=>visible.includes(x)).join()===visible.join()?null:{id:near.id,after};dropline.hidden=!to;if(to)lineAt(near.b,flat,after,6)};
   return{start(){const root=cols.get(id).root;ghost=el("div",{id:"ghost"},el("span",{textContent:nameFor(id)}));document.body.append(ghost);root.classList.add("lifted");from=scrollY;document.body.classList.add("arranging");
       const b=grid.getBoundingClientRect(),top=under();if(b.top<top||b.bottom>innerHeight)scrollTo({top:scrollY+b.top-top-4,behavior:"instant"});
-      timer=setInterval(()=>{const at=pull?.at;if(!at)return;const b=grid.getBoundingClientRect(),top=under(),up=at.y<top+36&&b.top<top,down=at.y>innerHeight-36&&b.bottom>innerHeight;if(up||down){scrollBy({top:up?-6:6,behavior:"instant"});aim(at)}},16)},
+      timer=follows(grid,root,aim)},
     move:aim,
     end(drop){clearInterval(timer);ghost.remove();dropline.hidden=true;const root=cols.get(id).root;root.classList.remove("lifted");const go=drop&&to&&visible.includes(id)&&visible.includes(to.id);if(go)saveLayout({...layout,order:moved(id,to.id,to.after)});scrollTo({top:from,behavior:"instant"});if(go)inView(root)}}};
+// ---- Moving sparks within their project
+const gripOf=(make,press)=>{const g=el("span",{className:"kgrip",title:press?"Drag to move, or press for more":"Drag to move the group",ariaHidden:"true"});g.innerHTML=GRIP;pullable(g,make);if(press)g.addEventListener("click",()=>{if(!g.pulled)press();g.pulled=false});return g};
+const ownOrder=(own,text)=>{const was=layout,sort=F.sort,{sparks:_,...rest}=layout;F.sort=sorts.value="own";saveLayout(Object.keys(own).length?{...rest,sparks:own}:rest);if(text)undoLayout=say(text,()=>{F.sort=sorts.value=sort;const{sparks:_,...now}=layout;saveLayout(was.sparks?{...now,sparks:was.sparks}:now)})};
+// Puts sparks before or after others of the project, as shown. Those that a filter hides keep their places.
+const putBy=(units,ids,ref,after)=>{const flat=units.flatMap(u=>u.of.map(s=>s.id)).filter(x=>!ids.includes(x)),near=ref.filter(x=>!ids.includes(x)),i=after?flat.indexOf(near.at(-1))+1:flat.indexOf(near[0]);flat.splice(i,0,...ids);return flat};
+const orderBy=(project,flat)=>{const seen=new Set(flat),next=[...flat],all=byRank(waiting().filter(s=>s.project===project)).map(s=>seen.has(s.id)?next.shift():s.id);ownOrder({...layout.sparks,[project]:all},F.sort==="own"?"":"This project keeps the order you see, with the one you moved.")};
+const idsOf=u=>u.of.map(s=>s.id),nodeOf=id=>nodes.get("page"+id)?.node;
+// By a button, one place at a time: within its frame, then the whole frame.
+const step=(s,d)=>{if(!layoutRead)return noLayout();const p=spots.get(s.id);if(!p?.[d])return;const n=d==="up"?-1:1,u=p.units[p.i],mate=u.of[p.k+n];orderBy(s.project,mate?putBy(p.units,[s.id],[mate.id],n>0):putBy(p.units,idsOf(u),idsOf(p.units[p.i+n]),n>0));
+  const now=spots.get(s.id),li=nodeOf(s.id);if(!now||!li)return;inView(li);const flat=now.units.flatMap(idsOf);heard.textContent=`${s.title} is now ${flat.indexOf(s.id)+1} of ${flat.length}`};
+const pullSpark=(project,ids,name)=>{let ghost,li,timer,from,to=null;const c=cols.get(project),first=()=>spots.get(ids()[0]);
+  // Inside its own frame a spark moves among the others there. Anywhere else it moves among the cards and frames, which takes it out of its frame.
+  const aim=at=>{ghostAt(ghost,at);const mine=ids(),p=first();to=null;dropline.hidden=true;if(!p)return;const own=p.units[p.i],box=own.li.getBoundingClientRect(),framed=own.g&&!name,inside=framed&&at.x>=box.left&&at.x<=box.right&&at.y>=box.top&&at.y<=box.bottom,list=inside?own.of.map(s=>({ids:[s.id],li:nodeOf(s.id)})):p.units.map(u=>({ids:idsOf(u),li:u.li}));
+    const{near,flat,after}=nearest(list.filter(x=>x.li).map(x=>({...x,b:x.li.getBoundingClientRect()})),at,(inside?own.li:c.ul).clientWidth*.75);if(near.ids.every(x=>mine.includes(x)))return;
+    const next=putBy(p.units,mine,near.ids,after),out=framed&&!inside;if(!out&&next.join()===p.units.flatMap(idsOf).join())return;to={ref:near.ids,after,out:out&&own.g};dropline.hidden=false;lineAt(near.b,flat,after,flat?4:-2)};
+  return{start(){const id=ids()[0];li=name?first()?.units[first().i].li:nodeOf(id);ghost=el("div",{id:"ghost"},el("span",{textContent:name||inPin(id)?.title||""}));if(!name){const k=el("canvas",{width:32,height:32}),art=li?.querySelector("canvas");if(art)k.getContext("2d").drawImage(art,0,0);ghost.prepend(k)}document.body.append(ghost);li?.classList.add("lifted");
+      // The project's cards close to their titles, and the held one stays under the pointer.
+      from=scrollY;const y=li?.getBoundingClientRect().top;c.root.classList.add("sorting");if(li)scrollBy({top:li.getBoundingClientRect().top-y,behavior:"instant"});timer=follows(c.ul,this.node,aim)},move:aim,
+    end(drop){clearInterval(timer);ghost.remove();dropline.hidden=true;li?.classList.remove("lifted");c.root.classList.remove("sorting");scrollTo({top:from,behavior:"instant"});const p=first(),mine=ids();if(!drop||!to||!p||!mine.every(x=>spots.has(x))||!to.ref.some(x=>spots.has(x)&&!mine.includes(x)))return;
+      const s=to.out&&inPin(mine[0]);orderBy(project,putBy(p.units,mine,to.ref,to.after));if(s)takeOut(s,to.out);const at=nodeOf(mine[0]);if(at)inView(at)}}};
 const inView=root=>{const b=root.getBoundingClientRect(),top=under()+8;if(b.top<top||b.top>innerHeight-120)scrollBy({top:b.top-top,behavior:"instant"})};
 const pullSide=(id,sign)=>{let ghost,n,first,was;return{start(){const root=cols.get(id).root;n=fits();was=layout;first=unitsOf(id,n);root.classList.add("sizing");document.body.classList.add("resizing");ghost=el("div",{id:"ghost"},el("span"));document.body.append(ghost)},
     move(at,p){const u=Math.max(1,Math.min(n,first+Math.round(sign*(at.x-p.x)/((grid.clientWidth+GAP)/n))));ghost.firstChild.textContent=widthName(u,n);ghostAt(ghost,at);if(u!==unitsOf(id,n)){layout=u===first?was:widen(id,u===n?"full":u);arrange()}},
@@ -2436,10 +2583,12 @@ const column=id=>{let c=cols.get(id);if(c)return c;
   grip.innerHTML=GRIP;grip.title="Drag to move, or press for more";grip.ariaHasPopup="menu";grip.ariaExpanded="false";pullable(grip,()=>pullMove(id));sides.forEach((s,i)=>pullable(s,()=>pullSide(id,i?1:-1)));
   const cost=el("p",{className:"mc"}),strip=el("div",{className:"stuck",role:"status"});
   c={root:el("section",{className:"col"},el("div",{className:"lh"},head,grip),cost,el("div",{className:"onebox"},box,plus),ul,strip,...sides),packs:new Map(),cost,strip,head,grip,ul,box,plus,sig:""};cols.set(id,c);return c};
-const pg=el("div",{id:"sparks-view",hidden:true}),heard=el("p",{className:"sr",role:"status"}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search sparks",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
+const pg=el("div",{id:"sparks-view",hidden:true}),heard=el("p",{className:"sr",role:"status"}),name=el("h2",{className:"sr",tabIndex:-1,textContent:"Sparks"}),tabs=el("div",{className:"tabs",role:"group",ariaLabel:"Show"}),q=el("input",{type:"search",placeholder:"Search",ariaLabel:"Search sparks"}),chips=el("div",{className:"chips",role:"group",ariaLabel:"Projects to show"}),bulk=el("div",{className:"bulk",hidden:true}),grid=el("div",{className:"cols"}),line=el("p",{className:"none",role:"status"}),done=el("ul",{className:"kg"});let many=30;const rest=btn("","quiet",()=>{many+=30;draw()});
+tapPicks(grid,()=>picking);
 const clear=()=>{F.q=F.kind=q.value=kinds.value="";F.only.clear();draw()},none=btn("Clear filters","quiet",()=>{clear();q.focus()});
-const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"pri",v=>{F.sort=v;draw()}),together=btn("Group alike","quiet mark group",()=>{if(!layoutRead)return noLayout();const{loose,...l}=layout;saveLayout(loose?l:{...l,loose:true})}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
-const ctl=el("div",{className:"ctl"},q,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts,together,several),wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
+const kinds=pick("Category",[["","All categories"],...Object.entries(KIND)],"",v=>{F.kind=v;draw()}),sorts=pick("Sort",[["own","My order"],["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],"own",v=>{F.sort=v;draw()}),together=btn("","quiet mark group",()=>{if(!layoutRead)return noLayout();const{loose,...l}=layout;saveLayout(loose?l:{...l,loose:true})}),grouped=el("b",{ariaHidden:"true"}),several=btn("Select several","quiet mark",()=>{unpin();picking=!picking;picked.clear();draw()}),wipe=btn("Clear","text",clear),more1=btn("Filter","quiet fb",()=>{filters=!filters;draw()});
+together.setAttribute("role","switch");together.ariaLabel="Group alike";together.title="Frames the sparks that look alike, on all your devices";together.hidden=true;together.append("Group alike ",grouped);
+const ctl=el("div",{className:"ctl"},q,together,more1,el("div",{className:"opt",id:"sparkopt"},kinds,sorts),several,wipe),head=el("div",{className:"bar1"},tabs,ctl,el("a",{className:"back",href:"#threads",textContent:"Back to threads"}));more1.setAttribute("aria-controls","sparkopt");
 q.addEventListener("input",()=>{F.q=q.value;draw()});
 for(const[k,t]of[["wait","Sparks"],["done","Started"]]){const b=btn("","tab",()=>{unpin();tab=k;draw()});b.append(el("span",{textContent:t}),el("em"));b.dataset.k=k;tabs.append(b)}
 pg.append(name,heard,head,chips,line,none,grid,bulk,done,rest,dropline);new ResizeObserver(()=>arrange()).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
@@ -2448,23 +2597,30 @@ const menuFor=(name,opts,fn,f)=>{const s=pick(name,opts,"",v=>{s.value="";if(v)f
 // Three squares that become one.
 const MERGE='<svg viewBox="0 0 10 9" width="20" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v2H0zM2 1h2v1H2zM0 3h2v3H0zM2 4h4v1H2zM0 7h2v2H0zM2 7h2v1H2zM4 1h1v7H4zM6 3h3v3H6z"/></svg>';
 const toOne=(ks,go)=>{const off=ks.length>MOST,b=btn("","mark comb",go,"bo");b.disabled=off;b.title=off?"More would not fit in one message to the main chat":`Starts one thread that holds all ${ks.length} sparks`;if(!off)b.innerHTML=MERGE;b.append(el("span",{textContent:off?`Combine takes up to ${MOST}`:"Combine into 1"}));return b};
-// Rebuilds a small group only when it changed, and keeps the focus on the same button.
-const redo=(box,sig,make)=>{sig=JSON.stringify(sig);if(box.dataset.sig===sig)return;const at=box.contains(document.activeElement)&&document.activeElement.dataset.f;box.dataset.sig=sig;box.replaceChildren(...make());if(at)box.querySelector(`[data-f="${CSS.escape(at)}"]`)?.focus({preventScroll:true})};
+// The selected sparks in the bar, in the order they were picked. A press takes one out, and the next one gets the focus.
+const picks=el("ul",{className:"picks",ariaLabel:"Selected sparks"});let pickSeen=0;
+const unpick=id=>{const at=[...picks.children].findIndex(li=>li.firstChild.dataset.f==="un"+id);picked.delete(id);draw();const l=picks.children;(l.length?l[Math.min(at,l.length-1)].firstChild:several).focus()};
+const showPicks=ks=>{const l=[...picked].map(id=>ks.find(s=>s.id===id)).filter(Boolean);
+  redo(picks,l.map(s=>[s.id,s.title,kindOf(s)[0],nameFor(s.project)]),()=>l.map(s=>{const b=btn("","quiet pk",()=>unpick(s.id),"un"+s.id);b.append(el("i",{},pic(s,0).firstChild),el("span",{textContent:s.title}),cross());b.ariaLabel="Unselect "+s.title;b.title=`${s.title} (${nameFor(s.project)}). Press to unselect.`;return el("li",{},b)}))};
 const page=()=>{
   const all=waiting(),begun=started().sort((a,b)=>new Date(b.startedAt)-new Date(a.startedAt)).filter((s,n,l)=>!s.group||l.findIndex(x=>isMate(x,s))===n),wait=tab==="wait",words=F.q.trim().toLowerCase(),some=words||F.kind;
   for(const b of tabs.children){b.ariaPressed=String(b.dataset.k===tab);b.lastChild.textContent=(b.dataset.k==="wait"?all:begun).length}
-  const list=byRank(all.filter(s=>(!F.kind||kindOf(s)[0]===F.kind)&&(!words||`${s.title} ${s.text} ${nameFor(s.project)}`.toLowerCase().includes(words)))),here=ids();for(const id of F.only)if(!here.includes(id))F.only.delete(id);
+  const list=byRank(all).filter(s=>(!F.kind||kindOf(s)[0]===F.kind)&&(!words||`${s.title} ${s.text} ${nameFor(s.project)}`.toLowerCase().includes(words))),here=ids();for(const id of F.only)if(!here.includes(id))F.only.delete(id);
   const pin=docs&&wait?pinNow():null,show=here.filter(id=>pin?.project===id||(!F.only.size||F.only.has(id))&&(!some||list.some(s=>s.project===id)));
   ctl.hidden=!wait||!all.length;chips.hidden=!wait||here.length<2;grid.hidden=!wait||!docs;done.hidden=wait;rest.hidden=wait||begun.length<=many;rest.textContent=`Show ${Math.min(30,begun.length-many)} more`;head.classList.toggle("open",filters);more1.ariaExpanded=String(filters);wipe.hidden=!some&&!F.only.size;kinds.classList.toggle("set",!!F.kind);several.ariaPressed=String(picking);several.textContent=picking?"Stop selecting":"Select several";
   redo(chips,[here.map(id=>[id,nameFor(id),lookOf(id),all.filter(s=>s.project===id).length]),[...F.only]],()=>[["","All projects"],...here.map(id=>[id,nameFor(id)])].map(([id,n])=>{const b=btn("","quiet pchip",()=>{if(!id)F.only.clear();else F.only.has(id)?F.only.delete(id):F.only.add(id);draw()},"p"+id);b.append(...id?[face(id),el("span",{textContent:n}),el("em",{textContent:all.filter(s=>s.project===id).length})]:[n]);b.ariaPressed=String(id?F.only.has(id):!F.only.size);return b}));
   for(const id of picked)if(!all.some(s=>s.id===id))picked.delete(id);
   const ks=all.filter(s=>picked.has(s.id)&&s.state==="waiting"&&!leaving.has(s.id)),isOne=ks.length>1&&ks.every(s=>s.project===ks[0].project),leave=()=>{picking=false;picked.clear()};bulk.hidden=!wait||!picking;
-  redo(bulk,[picking,startsAt(),ks,runs,here.map(nameFor)],()=>[el("b",{textContent:ks.length?`${ks.length} selected`:"Select sparks to start or change them together."}),...ks.length?[el("span",{className:"grp"},el("span",{textContent:"You work on it"}),btn(`${startsAt()?"Line up":"Start"} ${ks.length>1?ks.length+(isOne?" threads":" sparks"):"1 spark"}`,"mark start",()=>{leave();for(const id of new Set(ks.map(s=>s.project)))send(id,ks.filter(s=>s.project===id),undefined,undefined,ks.length>1);several.focus({preventScroll:true})},"bs"),isOne&&toOne(ks,()=>{leave();combine(ks);several.focus({preventScroll:true})})),el("span",{className:"grp h"},el("span",{textContent:"Claude finishes"}),...handsOf(ks,isOne,one=>{leave();handSparks(ks,one);several.focus({preventScroll:true})})),levelsOf(ks),runsOf(ks),menuFor("Project of the selected sparks",[["","Move to project"],...here.map(id=>[id,nameFor(id)])],v=>{for(const s of ks)put(s.id,{...s,project:v})},"bm"),btn("Delete","quiet mark",()=>remove(ks),"bd")].filter(Boolean):[]]);
+  const seen=[picks.scrollLeft,picks.scrollTop];showPicks(ks);
+  redo(bulk,[picking,startsAt(),ks,runs,here.map(nameFor)],()=>[ks.length&&picks,el("b",{textContent:ks.length?`${ks.length} selected`:"Select sparks to start or change them together."}),...ks.length?[el("span",{className:"grp"},el("span",{textContent:"You work on it"}),btn(`${startsAt()?"Line up":"Start"} ${ks.length>1?ks.length+(isOne?" threads":" sparks"):"1 spark"}`,"mark start",()=>{leave();for(const id of new Set(ks.map(s=>s.project)))send(id,ks.filter(s=>s.project===id),undefined,undefined,ks.length>1);several.focus({preventScroll:true})},"bs"),isOne&&toOne(ks,()=>{leave();combine(ks);several.focus({preventScroll:true})})),el("span",{className:"grp h"},el("span",{textContent:"Claude finishes"}),...handsOf(ks,isOne,one=>{leave();handSparks(ks,one);several.focus({preventScroll:true})})),levelsOf(ks),runsOf(ks),menuFor("Project of the selected sparks",[["","Move to project"],...here.map(id=>[id,nameFor(id)])],v=>{for(const s of ks)put(s.id,{...s,project:v})},"bm"),btn("Delete","quiet mark",()=>remove(ks),"bd")]:[]].filter(Boolean));
+  // A new one comes into sight. Anything else leaves the list where it was scrolled to.
+  const isMore=ks.length>pickSeen;pickSeen=ks.length;[picks.scrollLeft,picks.scrollTop]=isMore?[picks.scrollWidth,picks.scrollHeight]:seen;
   const text=refused&&!docs?"Sparks could not be loaded. Reopen this page to try again.":!docs?"Loading sparks…":!wait?begun.length?"":"Nothing started yet. Press Start on a spark to turn it into a thread.":!all.length?EMPTY:!show.length?"No sparks match.":"";line.hidden=!text;if(line.textContent!==text)line.textContent=text;none.hidden=!wait||!docs||!all.length||!!show.length;
+  together.hidden=!docs||!wait;
   if(!docs)return;
   if(!wait){place(done,begun.slice(0,many).map(s=>keep(s,"done")));return}
-  packOf.clear();const isGrouped=(layoutRead||layoutLost)&&!layout.loose,alikes=new Map(show.map(id=>{const nth=new Map();return[id,alikeIn(all.filter(s=>s.project===id&&s.state==="waiting")).map(g=>{const k=g.keys[0],part=nth.get(k)||0;nth.set(k,part+1);return{...g,part}})]}));
-  together.hidden=![...alikes.values()].some(g=>g.length);together.ariaPressed=String(isGrouped);
+  packOf.clear();spots.clear();const isGrouped=(layoutRead||layoutLost)&&!layout.loose,alikes=new Map(show.map(id=>{const nth=new Map();return[id,alikeIn(all.filter(s=>s.project===id&&s.state==="waiting")).map(g=>{const k=g.keys[0],part=nth.get(k)||0;nth.set(k,part+1);return{...g,part}})]}));
+  together.ariaChecked=String(isGrouped);grouped.textContent=isGrouped?"On":"Off";
   const at=document.activeElement,typing=grid.contains(at)&&at,mark=typing&&[typing.selectionStart,typing.selectionEnd];
   place(grid,show.map(id=>{const c=column(id),n=nameFor(id),mine=list.filter(s=>s.project===id&&s.id!==pin?.id),of=all.filter(s=>s.project===id).length,n1=mine.length+(pin?.project===id);
     c.root.ariaLabel=n;c.grip.ariaLabel="Move or resize "+n;c.box.ariaLabel=c.plus.ariaLabel="Add to "+n;c.box.placeholder="Add to "+n;c.root.style.setProperty("--h",HUES[lookOf(id).c][1]);
@@ -2485,7 +2641,77 @@ const drawAll=()=>{
   if(!pg.hidden)page();
   if(refocus)(refocus[0].querySelector(`[data-f="${refocus[1]}"]`)||refocus[0].querySelector(".ti,.go"))?.focus({preventScroll:true});
   for(const k of nodes.keys())if(!used.has(k))nodes.delete(k)};
+// What "While you wait" shows of the sparks.
+sparkWork={list:()=>waiting().filter(s=>s.state==="waiting"&&!leaving.has(s.id)).map(s=>({s,name:nameFor(s.project),level:RANKS.indexOf(priorityOf(s)[0]),isBare:!fullText(s)})),
+  urgentThreads:()=>new Set(started().filter(s=>s.priority==="critical").map(s=>s.thread)),lined:()=>sparks().filter(linedUp).length,art:s=>pic(s,0).querySelector("canvas"),start:s=>startOf(s,()=>sparks().find(x=>x.id===s.id)||s),
+  edit:id=>{location.hash="#sparks";view();clear();unpin();editing=id;draw();const f=document.querySelector("#sparks-view .ed form textarea");f?.focus({preventScroll:true});f?.scrollIntoView({block:"center"})}};
 showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggle("onsparks",on);lead(on);if(on){a0.ariaCurrent="page";order=null;tab="wait";draw();name.focus({preventScroll:true})}else{a0.removeAttribute("aria-current");editing="";unpin();pinNow();picking=false;picked.clear();columns();draw()}}}
+
+// ---- While you wait: while a usage limit is reached, what only the person can do, one at a time
+// The order: what is urgent first, then what is quickest for the person. Ranks are compared number by number, and the first number says which of these it is:
+// 0 critical, 1 Claude did not get it, 2 failed, 3 waiting for over a day | 4 pick an option, 5 a question or request, 6 a short reply, 7 a long reply or links, 8 a file to try, 9 a thread without a task yet | 10 a spark without details
+{const box=$("meanwhile"),DAY=864e5,SHORT=600,passed=new Set();let now="",open=false,wasFull=null,wake=0,heard="";
+const some=(n,one,many=one+"s")=>`${n} ${n===1?one:many}`,when=d=>+new Date(d)||0,long=d=>{const n=Math.floor((Date.now()-d)/DAY);return n<2?"over a day":n+" days"};
+const chore=(t,critical)=>{
+  const i=t.info||{},k=group(t),at=when(since(t)),is=(rank,why,head,act="Open the thread")=>({id:t.id,key:t.id+snoozeKey(t),t,rank,why,head,act});
+  if(isGone(t))return null;
+  if(astray(t)){const h=handPhase(t),lost=h==="asleep"||h==="bad";return is([1,at],lost?"not sent to Claude":h==="unsure"?"may not have reached Claude":"Claude hasn't started",lost?"Claude did not get this. Paste it in the thread, and Claude starts after the reset.":"Open the thread to see whether Claude got this.",lost?"Copy and open thread":undefined)}
+  // Nothing can be done before the reset about one that the usage limit itself stopped.
+  if(handing(t)||!["waiting","failed","review"].includes(k)||k==="failed"&&i.isFull)return null;
+  const own=()=>{
+    if(k==="failed")return is([2,when(t.lastActivity)],(t.state==="stopped"?"stopped ":limited(t)?"could not start ":"failed ")+ago(t.lastActivity),i.reason||(limited(t)?"Too many threads are on at once. Release some to make room.":"Open the thread to see what went wrong."));
+    if(unstarted(t))return is([9,-at],"needs a task","Nothing has started here yet. Write what you want done.","Write in the thread");
+    const asked=k==="waiting"||i.todo&&!OFFER.test(i.todo),n=i.options?.length||0,isCard=!!i.question&&k==="waiting",q=isCard?1:sentences(i.text).filter(x=>x.endsWith("?")).length,links=new Set([...(i.sum?.links||[]).map(l=>l.u),...i.prs||[]]).size,size=(i.text||"").length;
+    if(asked){const r=isCard&&n>1?is([4,n,at],`pick one of ${n} options`,i.question,"Answer in the thread"):is([5,q||1,at],q>1?`${q} questions to answer`:q?"one question to answer":"Claude asks for something",isCard?i.question:i.todo||i.need||i.last||"Claude waits for your answer.","Answer in the thread");
+      if(k==="waiting"&&Date.now()-at>DAY)return{...r,rank:[3,at],why:`waiting for ${long(at)}, ${r.why}`};return r}
+    const head=i.sum?.lead||i.last||"Claude has something for you to look at.";
+    if(i.file&&i.file.at===i.lastAt)return is([8,at],"a file to try",head);
+    return links||size>SHORT?is([7,links,size],links?`${some(links,"link")} to check`:"a longer reply to read",head):is([6,at],"a short reply to read",head)};
+  const r=own();return critical.has(t.id)&&r.rank[0]>0?{...r,rank:[0,...r.rank],why:"critical, "+r.why}:r};
+const seed=({s,name,level,isBare})=>{const at=when(s.at),x={id:s.id,key:s.id+s.title+s.text,s,name,isBare};
+  return level===0?{...x,rank:[0,isBare?10:4,at],why:isBare?"critical spark without details":"critical spark, not started",head:s.title}:isBare&&level<3?{...x,rank:[10,level,at],why:"no details yet, "+PRI_WORD[level]+" priority",head:s.title}:null};
+const PRI_WORD=["critical","high","normal"];
+const sorted=list=>list.sort((a,b)=>{for(let n=0;n<Math.max(a.rank.length,b.rank.length);n++){const d=(a.rank[n]||0)-(b.rank[n]||0);if(d)return d}return 0});
+const isUrgent=x=>x.rank[0]<4,isExtra=x=>x.rank[0]===10;
+const chores=()=>{const critical=sparkWork.urgentThreads();return sorted([...projects.flatMap(p=>p.threads).map(t=>chore(t,critical)),...sparkWork.list().map(seed)].filter(Boolean))};
+const act=(text,f,fn,cls="mwb")=>{const b=el("button",{type:"button",className:cls,textContent:text});b.dataset.f=f;b.addEventListener("click",fn);return b};
+const link=(x,cls,text)=>{const a=el("a",{className:cls,href:linkTo(x.t),target:"_blank",rel:"noopener",textContent:text});a.dataset.f=cls+(cls==="mwt"?x.id:"");if(x.act==="Copy and open thread")a.addEventListener("click",()=>pasteHand(x.t));return a};
+const whyOf=x=>{const w=isUrgent(x)?"Urgent: "+x.why:x.why;return w[0].toUpperCase()+w.slice(1)};
+const deck=(x,list)=>{
+  const need=list.filter(y=>!isExtra(y)),own=isExtra(x)?list.filter(isExtra):need,n=own.indexOf(x)+1,count=isExtra(x)?`${n} of ${some(own.length,"spark")} that could use details`:own.length===1?"1 thing needs you":`${n} of ${own.length} that need you`;
+  const next=()=>{passed.add(x.key);if(list.every(y=>passed.has(y.key)))passed.clear();now="";drawWait(true);heard=box.querySelector(".mwn")?.textContent+". "+box.querySelector("h3")?.textContent;tell()};
+  const first=x.t?link(x,"mwb main",x.act):x.isBare?act("Add details","edit",()=>sparkWork.edit(x.id),"mwb main"):sparkWork.start(x.s);
+  if(x.t)first.ariaLabel=x.act+": "+x.t.title;else if(x.isBare)first.ariaLabel="Add details: "+x.s.title;
+  const mark=x.t&&group(x.t)==="review"&&x.t.info?.lastAt&&act("Mark reviewed","done",()=>{mine.add(x.t.id);reviewed={...reviewed,[x.t.id]:x.t.info.lastAt};save();draw()});if(mark)mark.ariaLabel="Mark reviewed: "+x.t.title;
+  return el("div",{className:"mwdeck"},x.t?portrait(x.t.id):sparkWork.art(x.s),el("div",{},el("p",{className:"mwn"},el("span",{textContent:count}),el("b",{textContent:whyOf(x)})),el("h3",{textContent:x.head}),
+    el("p",{},...x.t?[el("span",{textContent:x.t.title+" "}),toProject(x.t.p.id,x.t.p.name)]:[toProject(x.s.project,x.name)]),
+    el("div",{className:"mwacts"},first,mark,list.length>1&&act("Next one","next",next),list.length>1&&all(list))))};
+const all=list=>{const b=act(open?"Hide the list":`Show all ${list.length}`,"all",()=>{open=!open;drawWait(true)});b.ariaExpanded=String(open);return b};
+const rows=(list,x)=>el("ol",{className:"mwall",ariaLabel:"In this order"},...list.map(y=>{const li=el("li",{},y.t?link(y,"mwt",y.t.title):act(y.s.title,"mwt"+y.id,()=>sparkWork.edit(y.id),"mwt"),el("span",{textContent:whyOf(y)}),el("span",{textContent:y.t?y.t.p.name:y.name}));if(y===x)li.ariaCurrent="true";return li}));
+// Nothing needs the person: say what goes on by itself.
+const rest=()=>{const every=projects.flatMap(p=>p.threads).filter(t=>!isGone(t)),n=every.filter(paused).length,h=every.filter(t=>handing(t)&&!paused(t)&&handPhase(t)==="sent"&&t.state!=="working").length+sparkWork.lined(),what=[n&&some(n,"paused thread"),h&&`${h} lined up`].filter(Boolean).join(" and ");
+  return el("div",{className:"mwdeck"},el("div",{},el("h3",{textContent:"Nothing needs you now."}),el("p",{textContent:what?`${what} ${n+h===1?"goes":"go"} on ${startsAt()}.`:"You can write in threads and line up sparks now. Claude keeps them until the reset."})))};
+const said=el("p",{className:"sr"});said.setAttribute("role","status");const tell=()=>{said.textContent=heard};
+const top=el("div",{className:"mwbar"}),body=el("div"),lower=el("div");box.append(top,body,lower,said);box.tabIndex=-1;
+// Claude is back: one message, with the sound of something to review.
+const back=paused=>{const a=more.alerts;if(!a.on)return;const close=el("button",{type:"button",className:"text",textContent:"Close",ariaLabel:"Close message about the usage limit"}),n=el("div",{className:"toast sp"},el("p",{textContent:"Claude is back."+(paused?` ${some(paused,"paused thread")} ${paused===1?"goes":"go"} on in a few minutes.`:"")}),close);
+  n.style.setProperty("--c","var(--work)");close.addEventListener("click",()=>n.remove());$("toasts").append(n);fade(n,close);if(TUNES[a.sound.review]&&!hush())play(a.sound.review)};
+// "sure" draws the next one even while the panel is in use. Otherwise what is shown stays while it is pointed at or focused.
+drawWait=sure=>{
+  if(!projects||!moreRead||!loaded)return;
+  const till=fullTill(),stopped=projects.flatMap(p=>p.threads).filter(paused).length;
+  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||limitsAt()>wasFull.ms))back(wasFull.stopped);
+  wasFull=till?{till,ms:limitsAt(),stopped}:null;
+  clearTimeout(wake);if(till&&till-Date.now()<DAY)wake=setTimeout(draw,till-Date.now()+500);
+  box.hidden=!till;if(!till){passed.clear();now="";open=false;return}
+  const span=fullNow().some(l=>l.name==="weekly"&&l.at===till)||till-Date.now()>18e6?7*DAY:18e6,part=Math.round(100*Math.max(0,Math.min(1,1-(till-Date.now())/span)));
+  redo(top,[till,part,inside(till)],()=>[el("i",{ariaHidden:"true",style:`width:${part}%`}),el("p",{},el("span",{textContent:`Claude is back ${/^\d/.test(until(till))?"at ":""}${until(till)}`}),el("span",{textContent:"in "+inside(till)}))]);
+  const had=box.contains(document.activeElement),list=chores(),busy=!sure&&(points.matches&&box.matches(":hover")||!!box.querySelector(":focus-visible")),x=busy&&list.find(y=>y.id===now)||list.find(y=>!passed.has(y.key))||list[0];now=x?.id||"";if(list.length<2)open=false;
+  const sig=y=>[y.key,y.rank[0],whyOf(y),y.head,y.act,y.t?.title,y.name];
+  redo(body,x?[sig(x),list.indexOf(x),list.length,list.filter(isExtra).length,open,startsAt(),x.t?[actOf(x.t.id),group(x.t)]:awake(x.s.project)]:["none",rest().textContent],()=>[x?deck(x,list):rest()]);
+  redo(lower,open?list.map(sig).concat(now):[],()=>open?[rows(list,x)]:[]);
+  // The button that was pressed can be gone with what it was about.
+  if(had&&document.activeElement===document.body)(box.querySelector(".mwacts :is(a,button)")||box).focus({preventScroll:true})}}
 
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
@@ -2597,7 +2823,7 @@ $("find").addEventListener("click",()=>{const on=$("f").hidden;search(on);if(on)
 // On a phone the tools move into the header's menu. The same buttons are used, so each keeps its state.
 const menu=on=>{const back=!on&&$("tray").contains(document.activeElement);$("tray").hidden=!on;$("menu").ariaExpanded=String(on);if(back)$("menu").focus({preventScroll:true})};
 const fit=()=>{menu(false);const[find,sync,bell,today,all,compact,several]=["find","sync","bell","today","all","compact","several"].map($);
-  if(phone.matches)$("tray").append(find,sync,bell,today,all,compact,several);else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
+  if(phone.matches){$("tray").append(find,sync,bell,today,all,compact);$("one").append(several)}else{shutDrawer();$("one").prepend(find);$("v").append(all,compact,several);$("one").append(sync,$("room"),bell,today)}};
 phone.addEventListener("change",()=>{fit();draw()});fit();
 $("menu").addEventListener("click",()=>menu($("tray").hidden));
 $("tray").addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest("#sync"))menu(false)},true);
