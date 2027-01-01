@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createContext, runInContext, Script } from 'node:vm'
 
 const MANIFEST = 'plugin/.claude-plugin/plugin.json'
 const MARKET = '.claude-plugin/marketplace.json'
@@ -238,6 +239,44 @@ function upkeepMistakes(root) {
   return problems
 }
 
+/** The statement in the page that starts at `from`. It ends at the first end of a line where it is complete. */
+function statement(page, from) {
+  for (let end = page.indexOf(';\n', from); end > 0; end = page.indexOf(';\n', end + 1)) {
+    const code = page.slice(from, end)
+    try { return new Script(code) && code } catch { /* It goes on after this line. */ }
+  }
+  throw new Error('has no end')
+}
+
+/** Robot animations and sounds that the page's library leaves out, names wrongly or no longer has. */
+function animationMistakes(page) {
+  const context = createContext({})
+  const say = what => `${PAGE}: animation library: ${what}`
+  const parts = {}
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'SHELVES']) {
+    try {
+      const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
+      parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
+      // Some are added further down the page.
+      if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
+    } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
+  }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2 }
+  for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
+  const problems = []
+  for (const [, title, , , pose, names] of SHELVES) {
+    if (!Object.hasOwn(counts, pose)) problems.push(say(`"${title}" shows "${pose}", which the page does not have`))
+    else if (names.length !== counts[pose]) problems.push(say(`"${title}" names ${names.length} animations, but the page has ${counts[pose]}`))
+  }
+  const shown = new Set([...SHELVES.map(shelf => shelf[4]), ...Object.values(HOW).map(how => how.pose)])
+  for (const pose of Object.keys(counts)) if (!shown.has(pose)) problems.push(say(`has no shelf for the robot animations in "${pose}"`))
+  const sounds = Object.keys(TUNES).map(tune => SOUNDS[tune])
+  const shelf = SHELVES.find(s => s[4] === 'sound')
+  if (shelf?.[5].length === sounds.length && shelf[5].some((name, i) => name !== sounds[i])) problems.push(say(`"${shelf[1]}" should name ${sounds.map(name => `"${name}"`).join(', ')}, in this order`))
+  return problems.length ? [...problems, say(`see "Keeping the animation library up to date" in ${UPKEEP}`)] : []
+}
+
 function isNewer(a, b) {
   const [x, y] = [a, b].map(v => v.split('.').map(Number))
   const i = [0, 1, 2].find(n => (x[n] ?? 0) !== (y[n] ?? 0))
@@ -279,7 +318,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {

@@ -396,3 +396,38 @@ test('the bump command refuses news without quotes and changes nothing', () => {
   assert.match(run.stderr, /quotes/)
   assert.deepEqual(snapshot(root), before)
 })
+
+/** Changes the page, and gives what the check says about its animation library. */
+function library(from, to) {
+  const root = copy()
+  edit(root, PAGE, from, to)
+  return check(root).filter(p => p.startsWith(`${PAGE}: animation library`)).join('\n')
+}
+const PAGE = 'plugin/page/index.html'
+test('finds a robot animation without a name in the library', () => {
+  assert.match(library(/^  idle:\[$/m, '  idle:[\n    ({bot})=>bot({}),'), /"Idle" names 3 animations, but the page has 4/)
+})
+test('finds a name without a robot animation', () => {
+  assert.match(library('"Counting sheep"]', '"Counting sheep","Snoring"]'), /"Snoozed" names 4 animations, but the page has 3/)
+})
+test('finds a group of robot animations that has no shelf', () => {
+  assert.match(library(/^  idle:\[$/m, '  paused:[({bot})=>bot({})],\n  idle:['), /has no shelf for the robot animations in "paused"/)
+})
+test('finds robot animations that are added further down the page', () => {
+  assert.match(library(/^POSES\.release=POSES\.build;$/m, '$&\nPOSES.later=[({bot})=>{const a=1;\n  bot({x:a})}];'), /has no shelf for the robot animations in "later"/)
+})
+test('finds a shelf for robot animations that are gone', () => {
+  assert.match(library('"snoozed",["In bed"', '"napping",["In bed"'), /"Snoozed" shows "napping", which the page does not have/)
+})
+test('finds a trip between statuses without a name', () => {
+  assert.match(library(/^const HOW=\{$/m, 'const HOW={\n  run:{pose:"walk",ms:1},'), /"Trips between statuses" names 6 animations, but the page has 7/)
+})
+test('finds an alert sound that the library calls something else', () => {
+  assert.match(library('chime:"Chime"', 'chime:"Bell"'), /"Alert sounds" should name "Robot chatter", "Bell", "Alarm", "Power up", "Coin", in this order/)
+})
+test('finds a category of sparks without its robot', () => {
+  assert.match(library('const KIND={', 'const KIND={chore:"Chore",'), /"Waiting sparks" names 5 animations, but the page has 6/)
+})
+test('finds an animation library that it cannot read', () => {
+  assert.match(library('const SHELVES=[', 'const SHELFS=['), /could not read SHELVES/)
+})
