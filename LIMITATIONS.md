@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.34. 142 in all: 0 critical, 4 high, 31 medium, 107 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -897,6 +897,14 @@ Groups are listed first in their project. A group moves only among groups, a sin
 - **What you can do:** Turn Group alike off to order them freely.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
+
+### Any newer reply takes a Reviewed mark off
+
+On a Waiting for release card the mark belongs to the reply you looked over. The page can't tell a new version of the work from a short answer, so both take the mark off.
+
+- **What you can do:** Press Mark reviewed again.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
 
 ### Threads are resolved after a release only while the page is open
 
