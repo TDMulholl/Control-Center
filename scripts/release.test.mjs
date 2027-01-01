@@ -156,6 +156,7 @@ test('accepts Windows line endings', () => {
   assert.deepEqual(check(root), [])
 })
 const LIST = 'limitations.json'
+const UPKEEP = 'UPKEEP.md'
 /** Changes the list of limitations, and its copies too unless told not to. */
 function change(root, make, copies = true) {
   const data = JSON.parse(read(root, LIST))
@@ -224,6 +225,7 @@ const snapshot = root => FILES.map(file => readFileSync(join(root, file), 'latin
 
 test('bump updates every place and passes the check', () => {
   const root = copy()
+  kept(root, NEXT.page)
   bump(root, NEXT.page, NEXT.plugin, 'each robot costs $& less.')
   finds(root, LIST, new RegExp(`expected ${NEXT.page}\\.`))
   change(root, d => { d.checked = NEXT.page })
@@ -252,6 +254,42 @@ for (const file of ['README.md', 'plugin/README.md']) {
     })
   }
 }
+/** Says that the upkeep was gone through for a version. */
+function kept(root, version) { edit(root, UPKEEP, /^_Checked for version .+\._$/m, `_Checked for version ${version}._`) }
+test('finds upkeep that was not gone through for this version', () => {
+  const root = copy()
+  kept(root, '1.0')
+  finds(root, UPKEEP, /checked for 1\.0, expected .*Go through/)
+  assert.equal(check(root).length, 1)
+})
+test('finds upkeep without the version it was checked for', () => {
+  const root = copy()
+  edit(root, UPKEEP, /^_Checked for version .+\._$/m, '')
+  finds(root, UPKEEP, /should say "_Checked for version/)
+})
+test('finds a missing upkeep file', () => {
+  const root = copy()
+  rmSync(join(root, UPKEEP))
+  finds(root, UPKEEP, /is missing/)
+})
+test('finds an upkeep file without jobs', () => {
+  const root = copy()
+  edit(root, UPKEEP, /^\| \*\*.*\n/gm, '')
+  finds(root, UPKEEP, /lists no jobs/)
+})
+test('finds a README without the upkeep summary', () => {
+  const root = copy()
+  edit(root, 'README.md', '## Upkeep\n', '## Something else\n')
+  finds(root, 'README.md', /has no "## Upkeep" section/)
+})
+test('finds an upkeep summary in the README that misses a new job', () => {
+  const root = copy()
+  const [, title, jobs] = /^## (.+)\n[^]*?((?:^\| \*\*.*\n)+)/m.exec(read(root, UPKEEP))
+  const count = jobs.trim().split('\n').length
+  edit(root, UPKEEP, jobs, () => `${jobs}| **Another job** | x | x |\n`)
+  finds(root, 'README.md', new RegExp(`the upkeep summary should say "\\*\\*${title}\\*\\* \\(${count + 1}\\)"`))
+  assert.equal(check(root).length, 1)
+})
 test('finds install steps left behind when the repository moves', () => {
   const root = copy()
   edit(root, MANIFEST, /("repository": "https:\/\/github.com\/)[^"]+/, '$1Someone/Moved')
@@ -270,6 +308,7 @@ test('bump leaves history alone', () => {
 })
 test('a patch without news keeps the description and leaves the changelog line to write', () => {
   const root = copy()
+  kept(root, '98.1.2')
   const patch = `${major}.${minor}.${Number(manifest.version.split('.')[2]) + 1}`
   bump(root, '98.1.2', patch)
   assert.equal(JSON.parse(read(root, MANIFEST)).description, manifest.description)

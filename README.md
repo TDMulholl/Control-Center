@@ -72,7 +72,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 600 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
+No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 700 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 
@@ -89,6 +89,16 @@ To raise the version everywhere, with the page's version first and the plugin's 
 ```
 node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 ```
+
+## Upkeep
+
+Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it and whether a check catches it when forgotten. In short:
+
+- **At each release** (8): version numbers, changelog, description, both READMEs with their resource use, known limitations, and a look at the live page.
+- **When something changes** (8): what goes along with a new option, report, status, animation or kind of saved data, and with a move of the repository.
+- **Every month** (6): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
+
+The release check fails until the list was gone through for the new version, and when these numbers differ from it.
 
 ## Privacy
 
