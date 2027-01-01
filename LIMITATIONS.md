@@ -1108,11 +1108,11 @@ After your last answer the page resolves the thread unless it asks you something
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
-### A row in a batch has no buttons, and batches fold again when the page is reloaded
+### A tile has no buttons, and panels fold again when the page is reloaded
 
-Threads in a batch show as rows without Move to, Close and Mark reviewed. "Show as cards" brings those back for one batch, and is not remembered after a reload or on another device.
+Threads in a batch, and threads you marked reviewed, show as tiles without Move to, Close and Undo review. "Show as cards" brings those back for one panel, and is not remembered after a reload or on another device.
 
-- **What you can do:** Press "Show as cards" on the batch, or hold a row's robot to move the thread.
+- **What you can do:** Press "Show as cards" on the panel, or hold a tile's robot to move the thread.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
