@@ -464,15 +464,15 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Model and effort
 
-Each spark starts its thread at one of five levels:
+Each spark starts its thread at one of five levels. The page always writes a model and its effort as "Model: Effort", such as "Opus: High":
 
 | Level | For | Model and effort |
 | --- | --- | --- |
-| Fable | The hardest work | Fable 5.2, high |
-| Deep | Hard or risky work | Newest Opus, high |
+| Fable | The hardest work | Fable 5.2: High |
+| Deep | Hard or risky work | Newest Opus: High |
 | Standard | Most work | Project setting |
-| Light | Small, clear jobs | Newest Sonnet, medium |
-| Quick | Look it up | Newest Haiku, medium |
+| Light | Small, clear jobs | Newest Sonnet: Medium |
+| Quick | Look it up | Newest Haiku: Medium |
 
 - **Pick one** in an open spark, in the bubble of a new one, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
 - **Project setting** is the model and effort you set for new threads in Claude, under Project settings > General > Threads ([Claude's guide](https://code.claude.com/docs/en/claude-projects)). Any level can use it. The page can't read that setting, so Options says what most threads of each project run on.
