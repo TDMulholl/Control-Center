@@ -182,6 +182,8 @@ a.go{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;d
 .plate>span{position:relative;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 7px 2px;line-height:17px;font-weight:700;color:light-dark(#16202c,#e6edf5);background:linear-gradient(var(--skin) 0 5px,light-dark(#e9eff5,#2a3340) 5px);clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))}.pet:hover .plate>span{text-decoration:underline}
 select.mark{flex:none;width:96px;min-width:0;font-weight:600;padding:0 8px;background:none}select.mark option{background:var(--bg);color:var(--ink)}
 .acts,.acts>div{display:flex;flex-wrap:wrap;gap:0 var(--g2)}
+/* An aura lies behind its robot, in pixels of the same size. A strong one breaks out of the top of the card. */
+.pet{position:relative;isolation:isolate}.pet .aura{position:absolute;z-index:-1;left:50%;top:-22px;width:88px;height:88px;margin-left:-44px;pointer-events:none}.row .pet .aura{top:-11px;width:44px;height:44px;margin-left:-22px;clip-path:inset(8px 0 0)}@media(max-width:560px){.panel .pet .aura{clip-path:inset(0 4px)}}
 .row li.t{padding:3px 4px;align-items:center;gap:var(--g2)}.row .pet{width:32px;height:32px;padding:0}.row .pet canvas{width:32px;height:32px}.row .plate{display:none}
 /* A full card is a panel with an outline in its status colour. The corners are cut like the name plates and the lower edge is darker, like the buttons. Cards in a row are as tall as the tallest. */
 ul:has(>.panel){--g6:16px;row-gap:14px;margin:12px 0 4px}
@@ -575,6 +577,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"heist-less-motion","severity":"low","area":"Sparks","title":"The getaway truck ignores a device's \"less motion\" setting at first","what":"Handing off a spark plays the truck even when Windows \"Animation effects\" is off or the device asks for less motion, like the page's other robots.","around":"Turn on \"Less motion when this device asks for it\" under Options, in Look.","cause":"choice","found":"2026-12-31"},
 {"id":"context-age","severity":"low","area":"Threads","title":"The context warning can be old or missing","what":"How full a context is comes from the last report, for the 30 threads with the latest activity, and only once a thread in that project runs plugin 0.28.0 or newer.","around":"Open the thread to see the current number.","cause":"ours","found":"2026-12-31"},
 {"id":"library-no-scenes","severity":"low","area":"What is shown","title":"The animation library leaves out whole scenes","what":"It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.","around":"See them where they happen, such as by handing off a spark.","cause":"choice","found":"2027-01-01"},
+{"id":"aura-last-report","severity":"low","area":"What is shown","title":"An aura can show an older model or effort, or none","what":"It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.","around":"Open the thread to see what it runs on.","cause":"ours","found":"2027-01-01"},
 {"id":"light-less-motion","severity":"low","area":"Cards","title":"The light on a card ignores a device's \"less motion\" setting at first","what":"The light that runs along the outline moves even when the device asks for less motion, like the robots.","around":"Turn on \"Less motion when this device asks for it\" under Options, in Look.","cause":"choice","found":"2026-12-31"},
 {"id":"same-height-blank","severity":"low","area":"Cards","title":"A short card beside a tall one has blank space","what":"Cards in a row are as tall as the tallest. Opening Show more or a checklist on one makes its whole row taller.","around":"Close the tall card's checklist, or use Compact view.","cause":"choice","found":"2026-12-31"},
 {"id":"pinned-rows-room","severity":"low","area":"Layout","title":"The pinned rows leave less room for cards","what":"With the header, the status numbers and usage limits keep about 315 to 335 pixels at the top of a computer window, and somewhat less on a phone. Windows up to 500 pixels high, such as a phone on its side, pin only the header.","around":"Use a taller window.","cause":"choice","found":"2026-12-31"},
@@ -709,7 +712,8 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"reports","in":"back","title":"Check what it can't do, and whose idea it was","why":"Two reports about Control Center itself.","do":["Press **Reports**, then **Known limitations** before you report a problem.","Each one says what you can do about it.","**Originality Report** shows which changes were your idea. It is listed once Claude has saved some."],"go":["limitations","#limtools"],"act":"analysis","since":"2.27","words":"limitations bugs originality ideas"},
 {"id":"options","in":"yours","title":"Change how it looks and behaves","why":"Every setting is on one page and saves by itself, for all your devices.","do":["Press **Options**.","Jump to **Look**, **Robots**, **Celebrations**, **Alerts**, **Projects**, **Threads**, **Limits** or **Sparks** with the buttons at the top.","Press **Compact view** on the main page for one line for each thread."],"go":["preferences","#opbar"],"act":"idle","since":"2.30","words":"settings theme dark light colour accent icon compact"},
 {"id":"plan","in":"yours","title":"Put your plan on the sign","why":"The page can't read which Claude plan you have, so you set the sign once.","do":["Press the **Plan** sign in the header.","Pick your plan."],"go":["threads","#plan"],"act":"handoff","since":"2.31","words":"pro max header"},
-{"id":"library","in":"yours","title":"Meet all the robots","why":"Every animation, trick, trip and alert sound in one place, with the robots of sparks and the power pad.","do":["Press **Animation library** at the bottom of the main page.","Press **Play all**, or try one on another robot.","Turn off **Robots use this** for the ones you don't like."],"go":["library","#libhead"],"cool":"party","since":"2.2","words":"animation sound switch off footer"},
+{"id":"auras","in":"see","title":"Read the aura around a robot","why":"It shows at a glance which model a thread runs on and how hard it thinks. Robots that rest have none.","do":["Look at its shape: flames are Opus, waves are Sonnet, a breeze is Haiku and a star is Fable.","Look at its strength: the higher the effort, the bigger it is. Sparks fly from High, and lightning strikes at Max.","Press **Options** to turn **Auras** off, or turn off one model in the **Animation library**."],"go":["library","#kinds"],"act":"working","since":"2.35","words":"aura power flames glow model effort super"},
+{"id":"library","in":"yours","title":"Meet all the robots","why":"Every animation, trick, trip and alert sound in one place, with the robots of sparks, the auras and the power pad.","do":["Press **Animation library** at the bottom of the main page.","Press **Play all**, or try one on another robot.","Turn off **Robots use this** for the ones you don't like."],"go":["library","#libhead"],"cool":"party","since":"2.2","words":"animation sound switch off footer"},
 {"id":"backup","in":"yours","title":"Keep your data safe without doing anything","why":"Your sparks, options and history are saved to a private page of their own, every 15 minutes while a thread works.","do":["Under **Options**, in **Backup**, see when the last backup was made.","Press **Open backups** to see them all. They go back hours, days and months.","Turn off **Back up by itself** if you don't want it."],"tip":"Before something risky, press **Copy backup** for a copy by hand.","go":["preferences","#autosay"],"act":"release","since":"2.34","words":"automatic autosave save copy export lost"},
 {"id":"backup-files","in":"yours","title":"Save backups to your computer","why":"Files on your own disk are still there if anything happens to your pages in Claude.","do":["Under **Options**, in **Backup**, press **Open backups**.","Open that page in the Claude desktop app and press Install on this computer. In the app, press Allow and start.","Keep the app open, also minimized. Each backup lands in Control Center backups in your Documents."],"tip":"The files hold all you wrote in your sparks, so keep the folder private. After an update the app can ask for access again.","go":["preferences","#autosay"],"act":"build","since":"2.34","words":"local drive disk file folder windows app install autosave"},
 {"id":"restore","in":"yours","title":"Get your data back","why":"A backup fills in what is missing. Nothing you have now is removed.","do":["Under **Options**, in **Backup**, press **Choose a file** and pick the newest backup.","Read what will come back, then press **Restore**.","For a copy made by hand, press **Paste a backup** instead."],"tip":"No file on your computer? Press **Open backups**, then Download beside the one you want.","go":["preferences","#op-backup"],"act":"done","since":"2.34","words":"restore recover deleted lost undo backup import"}
@@ -729,7 +733,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "prefs/credits" = {upto: the last version with all its entries, since: the day from which ideas that were turned down are saved}. The Originality Report is on the shelf only when it exists
 // "limits/<id>" = a limitation that a thread found after this version: {severity, area, title, what, cause, found, around?, fix?, group?}, as in limitations.json
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
-// "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, ana: saved since Analysis opens by itself, sort: of the sparks, room: the plugin may archive a resolved thread when Claude is full, fun:{on, sound, build, live, ends:{fireworks, curtain, giant, boss, domino}}: which celebrations play, backup: the plugin saves all of this to the backup page}. By itself, for the same reason. The plugin reads "room"
+// "prefs/options" = {calm: robots stand still while the device asks for less motion, use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, ana: saved since Analysis opens by itself, sort: of the sparks, aura: robots have auras, room: the plugin may archive a resolved thread when Claude is full, fun:{on, sound, build, live, ends:{fireworks, curtain, giant, boss, domino}}: which celebrations play, backup: the plugin saves all of this to the backup page}. By itself, for the same reason. The plugin reads "room"
 // "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, go: the page it starts on in the test copy, such as sparks, size: "phone" when it needs that width, thread: the one that made it}]}: what to test of a release. Threads save it, and the page never writes it
 // "tested/<the same id>" = {at, said:{name of an item:{is:"works"|"problem"|"later", at, note, spark: the id of the spark it made}}, over: when the page resolved its thread, played:{end: the finish of its card, n: how many were answered when it played, live: when its Lift-off played}}: the person's answers. Only the page saves them
 // "sync/page" = {version}: this page's version, so the plugin can tell whether the one it ships is newer (0.9)
@@ -894,6 +898,55 @@ const sheet=(pose,v,id)=>{
     draw({f,R,bot,G,Z,X,turn,mirror});g.restore()}
   c.slow=!!draw.slow;c.pv=pose+v;sheets.set(key,c);return c};
 
+// Auras: power around a robot, by what its thread runs on. They are a layer of their own behind the robot, so the robots above and the auras here can each be changed without touching the other.
+// A frame is 44x44 pixels and there are 16. The robot stands in it at 6,11, so its feet are on line 42.
+// AURAS is the look of a family of models: its colours (deep, main, bright) and its shape. POWER is what an effort does to any of them: how high and wide the shape is, how many parts it has, and what flies around it.
+// To change one model or one effort, change only its lines. The library switches models off by their place in AURAS, so add new ones at the end.
+const AURA=[44,44,16],wave=(f,by,off=0)=>Math.sin(2*Math.PI*(f*by/16+off)),speck=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const POWER={
+  low:{high:15,wide:16,parts:1},
+  medium:{high:26,wide:18,parts:2},
+  high:{high:35,wide:19,parts:3,sparks:5},
+  xhigh:{high:40,wide:20,parts:4,sparks:8,stones:4},
+  max:{high:43,wide:21,parts:5,sparks:10,stones:6,bolts:true}};
+const AURAS={
+  // Flames that lick up around the robot.
+  opus:{ink:["#f08a00","#ffc21f","#fff3b0"],draw({R,f,high,wide,ink}){
+    for(const[k,w,h]of[[0,1,1],[1,.8,.8],[2,.58,.62]])for(let x=-wide;x<=wide;x++){const a=Math.abs(x)/(wide*w+.5);if(a>=1)continue;
+      const c=Math.floor((x+40)/3),tip=((x+40)%3===1?0:-2),lick=.8+.13*wave(f,2,c*.37)+.07*wave(f,3,c*.61),top=Math.round(high*h*Math.sqrt(1-a*a)*lick)+tip;if(top>0)R(22+x,43-top,1,top,ink[k])}}},
+  // Waves that spread from the robot, one after another.
+  sonnet:{ink:["#2f7bff","#6fb4ff","#dff0ff"],draw({R,f,high,wide,parts,ink}){
+    for(let n=0;n<parts;n++){const t=(f/16+n/parts)%1,w=wide*(.45+.55*t),h=high*(.45+.55*t),k=t<.35?2:t<.75?1:0;
+      for(let y=0;y<h;y++){const e=Math.sqrt(1-(y/h)**2),x=Math.round(w*Math.min(1,e*1.25)),up=Math.round(w*Math.min(1,Math.sqrt(Math.max(0,1-((y+1)/h)**2))*1.25)),l=Math.max(k===0?1:2,x-up);R(22-x,42-y,l,1,ink[k]);R(22+x-l+1,42-y,l,1,ink[k])}}}},
+  // A breeze that circles the robot.
+  haiku:{ink:["#12b886","#4fe0b0","#dcfff2"],draw({R,f,high,wide,parts,ink}){
+    for(let n=0;n<=parts;n++){const y=39-Math.round((high-5)*n/parts),dir=n%2?-1:1,w=wide-2*(n%2),a0=dir*f/16+speck(n+9);
+      for(let i=60;i>=0;i--){const a=2*Math.PI*(a0-dir*i*.007),k=i<14?2:i<34?1:0;R(22+Math.round(w*Math.cos(a)),y+Math.round(3*Math.sin(a)),k?2:1,k?2:1,ink[k])}}}},
+  // Rays of a star that turns slowly behind the robot.
+  fable:{ink:["#a347ff","#d79bff","#fff0ff"],draw({R,f,high,wide,parts,ink}){
+    const n=4+parts*2,cy=42-high/2;for(let y=0;y<high;y++)for(let x=-wide;x<=wide;x++){const dy=42-y-cy,r=Math.hypot(x/wide,dy/(high/2)),a=((Math.atan2(dy,x)/(2*Math.PI)*n+f/16)%1+1)%1,long=Math.abs(a-.5)*2;
+      if(r<1-long*.62)R(22+x,42-y,1,1,ink[r<.62-long*.3?2:r<.84-long*.5?1:0])}}},
+  // For a model that has no look of its own yet: a calm glow.
+  other:{ink:["#7c8ca3","#b9c6d6","#f4f8fb"],draw({R,f,high,wide,ink}){
+    const g=.95+.05*wave(f,1),edge=(s,y)=>y<0||y>=high*s*g?-1:Math.round(wide*s*g*Math.sqrt(1-(y/(high*s*g))**2));
+    for(const[k,s]of[[0,1],[1,.86]])for(let y=0;y<high*s*g;y++){const w=edge(s,y),l=Math.max(2,w-edge(s,y+1));R(22-w,42-y,l,1,ink[k]);R(22+w-l+1,42-y,l,1,ink[k])}}}};
+const flying=({R,f,high,wide,sparks=0,stones=0,bolts,ink})=>{
+  for(let n=0;n<stones;n++){const x=22+(n%2?1:-1)*Math.round(wide*(.72+.25*speck(n+3))),y=38-Math.round(high*.55*speck(n+20))+Math.round(1.5*wave(f,1,speck(n))),s=2+n%2;R(x,y,s,s,"#4a5464");R(x,y,s,1,"#8797a8")}
+  for(let n=0;n<sparks;n++){const t=(f/16*(1+n%2)+speck(n+40))%1,x=22+(n%2?1:-1)*Math.round(wide*(.55+.45*speck(n+60))),y=Math.round(41-(high-2)*t);R(x,y,t<.5?2:1,t<.5?2:1,ink[t<.5?2:1])}
+  if(bolts)for(const[at,side]of[[2,-1],[10,1]]){const on=(f-at+16)%16;if(on>3)continue;let x=22+side*(wide-3),y=12+6*(side>0);for(let i=0;i<5;i++){const to=x+(i%2?-1:1)*side*3;for(let j=0;j<4;j++){const q=Math.round(x+(to-x)*j/4);R(q-1,y,4,1,ink[0]);R(q,y++,2,1,on<2?"#fff":ink[2])};x=to}}};
+const auras=new Map();
+const auraOf=(look,effort)=>{const key=look+" "+effort;if(auras.has(key))return auras.get(key);
+  const[w,h,n]=AURA,c=document.createElement("canvas"),g=c.getContext("2d"),{ink,draw}=AURAS[look];c.width=w*n;c.height=h;
+  for(let f=0;f<n;f++){g.save();g.beginPath();g.rect(f*w,0,w,h);g.clip();g.translate(f*w,0);const p={...POWER[effort],f,ink,R:(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,a|0,b|0)}};draw(p);flying(p);g.restore()}
+  auras.set(key,c);return c};
+// The aura a thread's robot has now, as [look, effort], or null. Only threads at work or waiting for the person have one: a robot that rests, failed or is done has none.
+const LIT=["waiting","review","working","release","testing","analysis"];
+const auraFor=t=>{if(!opts.aura||!LIT.includes(group(t)))return null;const{model,effort}=setOn(t),family=/^claude-([a-z]+)-/.exec(model||"")?.[1];if(!model)return null;
+  const look=Object.hasOwn(AURAS,family)?family:"other";return isOff("aura",Object.keys(AURAS).indexOf(look))?null:[look,Object.hasOwn(POWER,effort)?effort:"medium"]};
+const pulse=()=>resting()?0:Math.floor(Date.now()/100);
+const paintAura=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,44,44);g.drawImage(c.sheet,(n+c.off)%16*44,0,44,44,0,0,44,44)};
+const auraBy=t=>{const a=auraFor(t);if(!a)return null;const c=el("canvas",{width:44,height:44,className:"aura",ariaHidden:"true"});[c.dataset.look,c.dataset.effort]=a;c.sheet=auraOf(...a);c.off=hash(t.id)%16;paintAura(c,pulse());return c};
+
 // Which animation each robot performs. A newcomer to a status gets one nobody there is using, at random; once all are taken, the least used.
 const acts=new Map(),partying=new Map();
 const poseOf=t=>{const k=group(t);return k==="failed"&&t.state==="stopped"?"stopped":building(t)?"build":k==="working"&&handing(t)&&handAt(t)&&!movedTo(t)?"handoff":k};
@@ -929,7 +982,7 @@ const CUES={
     else{R(15,9,1,2,K);R(20,9,1,2,K);R(17,0,2,2,W);R(19,1,8,1,W);R(26,1,2,3,W);R(25,4,4,3,M);R(25,7,1,2,M);R(28,7,1,2,M)}}]};
 const paintCue=(c,n)=>{const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);CUES[c.kind][1]((x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},c.on,n+c.off)};
 const cue=(t,kind)=>{const c=el("canvas",{width:36,height:CUES[kind][0],className:"cue "+kind});c.kind=kind;c.on=machineOf(t)==="on";c.off=hash(t.id)%8;paintCue(c,beat());return c};
-const pet=t=>{const n=nameOf(t.id),m=machineOf(t),full=contextOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.${full?` Context ${full}% full.`:""}`,b=el("button",{type:"button",className:"pet "+m+(isUp(t.id)?" taken":""),title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));if(full&&!more.compact)b.append(el("span",{className:"ctx"+(full>=90?" top":"")},el("b",{textContent:full+"%"}),"context"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
+const pet=t=>{const n=nameOf(t.id),m=machineOf(t),full=contextOf(t),says=` Its cloud machine is ${m==="off"&&!machineSaid(t)?"shown as off, because nothing recent says it is on":m}.${full?` Context ${full}% full.`:""}`,b=el("button",{type:"button",className:"pet "+m+(isUp(t.id)?" taken":""),title:n+"."+says+" Click to rename, or press and hold to move its card.",ariaLabel:`Rename ${n}, the robot for ${t.title}.${says}`},portrait(t.id),auraBy(t),cue(t,"pad"),el("span",{className:"plate"},el("span",{textContent:n})),cue(t,"plug"));if(full&&!more.compact)b.append(el("span",{className:"ctx"+(full>=90?" top":"")},el("b",{textContent:full+"%"}),"context"));b.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);b.addEventListener("click",()=>rename(t));holdable(b);return b};
 const NAMES="Bolt Pip Sprocket Widget Gizmo Cog Beep Rusty Pixel Dot Zap Tinker Chip Gadget Whirr Nibble Servo Diode Blip Rivet Socket Bingo Turbo Wobble Fidget Doodle Biscuit Noodle Pickle Waffle Mochi Pebble Button Scooter Domino Marble Tofu Peanut Radar Echo Orbit Comet Nova Astro Luna Cosmo Jet Clank".split(" ");
 const nameOf=id=>more.names[id]||NAMES[hash(id)%NAMES.length];
 
@@ -1231,9 +1284,9 @@ let more={alerts:ALERTS,snooze:{},names:{},icons:{},moves:{},pace:{five_hour:1,s
 let autoSaved=null;
 // The options that came with the Options page. What is saved can be from another version, or edited in a backup, so each value is checked.
 const SORTS=[["own","My order"],["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],isTime=x=>typeof x==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x),yes=(x,or)=>typeof x==="boolean"?x:or;
-const OPTS={calm:false,use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,release:false,testing:true,analysis:true,idle:false},sort:"own",room:true,backup:true,ana:true,fun:{on:true,sound:true,build:true,live:true,ends:{fireworks:true,curtain:true,giant:true,boss:true,domino:true}}};
+const OPTS={calm:false,use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,release:false,testing:true,analysis:true,idle:false},sort:"own",room:true,aura:true,backup:true,ana:true,fun:{on:true,sound:true,build:true,live:true,ends:{fireworks:true,curtain:true,giant:true,boss:true,domino:true}}};
 const readYes=(or,v)=>Object.fromEntries(Object.entries(or).map(([k,x])=>[k,yes(v?.[k],x)]));
-const readOpts=v=>{v??={};const opens=v.ana?v.opens:{...v.opens,analysis:true};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room),backup:yes(v.backup,OPTS.backup),ana:true,fun:{...readYes(OPTS.fun,v.fun),ends:readYes(OPTS.fun.ends,v.fun?.ends)}}};
+const readOpts=v=>{v??={};const opens=v.ana?v.opens:{...v.opens,analysis:true};return{calm:yes(v.calm,OPTS.calm),use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room),aura:yes(v.aura,OPTS.aura),backup:yes(v.backup,OPTS.backup),ana:true,fun:{...readYes(OPTS.fun,v.fun),ends:readYes(OPTS.fun.ends,v.fun?.ends)}}};
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
 const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved)};
@@ -1528,7 +1581,7 @@ const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("chan
 const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot,#pad:not([hidden]) .bot,#picked .bot,#bench .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
-let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
+let crew=[],auraOn=new Map();const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
 const roam=(w,crewIds)=>{
   const t=Date.now(),spots=Math.max(1,Math.floor(w/34)),x=n=>Math.round((w-spots*34)/2)+n*34+1,first=!actors.size;
   const free=()=>{const taken=new Set([...actors.values()].map(a=>a.spot));return Array.from({length:spots},(_,n)=>n).filter(n=>!taken.has(n))},pick=l=>l[Math.floor(Math.random()*l.length)];
@@ -1623,8 +1676,9 @@ const room=()=>{
   roam(w,crew.length?crew:["quiet"]);
   // In the tall room, a robot on the move steps to the front of the floor and passes the ones at work.
   for(const a of actors.values()){const to=tall&&a.walk&&!resting()?7:0;a.dy=resting()?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
+  const feet=a=>h-32-(tall?8:0)+a.dy;for(const[id,a]of actors){const p=auraOn.get(id);if(p)g.drawImage(auraOf(...p),(pulse()+hash(id))%16*44,0,44,44,a.x-6,feet(a)-11,44,44)}
   for(const[id,a]of[...actors].sort((p,q)=>(p[1].dy||0)-(q[1].dy||0)||!!p[1].walk-!!q[1].walk)){
-    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=h-32-(tall?8:0)+a.dy;
+    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=feet(a);
     g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
   hang()};
 // The footer's packing line: one box on the belt for each thread finished in the last 7 days, as many as fit, and a sign with the number.
@@ -1673,6 +1727,7 @@ goTo=id=>{if($("threads-view").hidden||onSparks()){location.hash="#threads";view
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();goTo(id)});
 const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
 setInterval(step,200);
+setInterval(()=>{if(document.hidden||resting())return;const n=pulse();for(const c of document.querySelectorAll(".sec[open] .aura"))paintAura(c,n)},100);
 let projects=null,db=null,closed=new Set(["analysis","idle","resolved","snoozed"]);
 const cards=new Map(),secs={};
 try{$("q").value=sessionStorage.q||""}catch{}
@@ -1756,7 +1811,7 @@ const draw=()=>{syncOptions();
   if(!projects)return;
   tendTests();const typing=document.activeElement?.closest?.(".tk textarea"),every=projects.flatMap(p=>p.threads);
   retitle(every);settle(every);tendGone(every);growUp();moves(every);cast(every);christen(every);
-  calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
+  auraOn=new Map(every.map(t=>[t.id,auraFor(t)]));calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
   const shown=projects.filter(p=>!sel.value||p.id===sel.value),q=$("q").value.trim().toLowerCase();
@@ -1779,7 +1834,7 @@ const draw=()=>{syncOptions();
     s.querySelector("summary span").textContent=list.length;
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,testSig(t),k==="release"&&batchOf(t)&&batchSays(batchOf(t)),building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const sig=JSON.stringify([k,testSig(t),k==="release"&&batchOf(t)&&batchSays(batchOf(t)),building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),auraFor(t),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
       // A card is not made anew while a note is typed on it.
       if(old?.sig===sig||typing&&old?.k===k&&old.node.contains(typing))return old.node;
       const node=card(t,k);
@@ -3998,7 +4053,7 @@ drawWait=sure=>{
 // ---- Library: every animation and sound, one on the stage and all of them on shelves
 let library=()=>{},restage=()=>{};{
 // Every animation a robot has belongs here. How to add one, and what stays out, is in UPKEEP.md under "Keeping the animation library up to date". The release check compares this list with the page.
-// [part, title, colour, when it is used, pose, names in the order of POSES, HOW, KIND, CUES or TUNES]
+// [part, title, colour, when it is used, pose, names in the order of POSES, HOW, KIND, CUES, AURAS, POWER or TUNES]
 const SHELVES=[
   ["status","Waiting on you","wait","A thread is waiting on you.","waiting",["Question sign","Raised sign","Ringing a bell"]],
   ["status","Working","work","A thread is working.","working",["Typing","Hammering","Packing boxes"]],
@@ -4021,8 +4076,10 @@ const SHELVES=[
   ["spark","Getaway truck","hand","You hand off a spark, and Claude drives away with it.","getaway",["Masked driver"]],
   ["spark","Getaway crew","hand","A spark you handed off works on the truck.","toil",["Hammering in a hard hat","Typing in a hard hat","Packing in a hard hat"]],
   ["power","Power","done","The pad and cable show if a thread's cloud machine is on.","power",["Machine on","Machine off"]],
+  ["aura","Auras by model","work","A thread that is at work or needs you runs on this model.","aura",["Opus flames","Sonnet waves","Haiku breeze","Fable star","Plain glow"]],
+  ["aura","Aura strength by effort","work","The effort of a thread makes the aura of its model weaker or stronger. Shown with Opus flames.","effort",["Low","Medium","High","Extra high","Max"]],
   ["sound","Alert sounds","wait","A sound you can pick under Options.","sound",["Robot chatter","Chime","Alarm","Power up","Coin"]]];
-const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["spark","Sparks"],["power","Power"],["sound","Sounds"]];
+const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["spark","Sparks"],["power","Power"],["aura","Auras"],["sound","Sounds"]];
 const ITEMS=SHELVES.flatMap(([part,title,c,when,pose,names])=>names.map((name,v)=>({part,title,c,when,pose,v,name,how:pose==="trip"&&Object.keys(HOW)[v],tune:pose==="sound"&&Object.keys(TUNES)[v]})));
 let shelf="all",at=0,running=true,slow=false,touring=0,wear=[2,0,0],libT=0,libLast=0,sung=0;
 const wearer=()=>{for(let n=0;;n++){const h=hash("w"+n);if(h%8===wear[0]&&(h>>>5)%4===wear[1]&&(h>>>9)%3===wear[2])return"w"+n}};let who=wearer();
@@ -4040,11 +4097,12 @@ const show=(c,i,ms)=>{
     for(const[,s,l,a,b]of T){const x0=4+s/end*(W-8),w=l/end*(W-8);for(let k=0;k<w-1;k+=3){const q=k/w,here=on&&p>=s+l*q;g.fillStyle=here?"#5b95ff":"#ffb400";const v=y(a+(b-a)*q);g.fillRect(Math.round(x0+k),Math.round(v),2,Math.round(H-2-v))}}return}
   // As on a card: the robot on its pad, with the cable under it.
   if(i.pose==="power"){const n=Math.floor(ms/200);g.clearRect(0,0,c.width,c.height);g.drawImage(sheet("idle",0,who),n%8*32,0,32,32,2,0,32,32);for(const[k,y]of[["pad",32],["plug",38]])CUES[k][1]((x,t,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y+t,w,h)},!i.v,n);return}
+  if(i.part==="aura"){const by=i.pose==="aura"?[Object.keys(AURAS)[i.v],"high"]:["opus",Object.keys(POWER)[i.v]];g.clearRect(0,0,44,44);g.drawImage(auraOf(...by),Math.floor(ms/100)%16*44,0,44,44,0,0,44,44);g.drawImage(sheet("idle",0,who),Math.floor(ms/200)%8*32,0,32,32,6,11,32,32);return}
   g.clearRect(0,0,32,32);const s=i.pose==="baby"?sparkBots.kid(0,sparkBots.kinds[i.v],who):i.pose==="packed"?sparkBots.kid(1,"other",who):sheet(i.pose,i.v,i.pose==="getaway"?sparkBots.thief:who),f=Math.floor(ms/(i.pose==="trick"?170:i.pose==="getaway"?120:i.pose==="toil"?110:s.slow?400:200))%8;g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 let singing="";
 const sing=i=>{wakeAudio();singing=i.tune;setTimeout(()=>{sung=performance.now();play(i.tune)},audio?.state==="running"?0:150)};
-const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:i.pose==="power"?36:32;c.height=i.how||i.tune?48:i.pose==="power"?51:32};
-const uses=i=>!["status","trick","trip"].includes(i.part)||i.pose==="party"?null:!isOff(i.pose,i.v);
+const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:i.pose==="power"?36:i.part==="aura"?44:32;c.height=i.how||i.tune?48:i.pose==="power"?51:i.part==="aura"?44:32};
+const uses=i=>!["status","trick","trip","aura"].includes(i.part)||i.pose==="effort"||i.pose==="party"?null:!isOff(i.pose,i.v);
 const stage=()=>{const i=ITEMS[at],l=shown();$("stage").style.setProperty("--c",`var(--${i.c})`);size($("big"),i,true);$("tname").textContent=i.name;$("twhen").textContent=i.when;$("tof").textContent=`${l.indexOf(i)+1} of ${l.length}`;
   $("lplay").textContent=i.tune?"Play":running?"Pause":"Play";$("lslow").disabled=!!i.tune;$("lslow").ariaPressed=String(slow);
   const u=uses(i),last=i.part==="status"&&u&&onesOn(i.pose).length<2;$("uses").hidden=u===null;$("use").ariaChecked=String(u);$("use").disabled=!moreRead||last;$("usenote").textContent=last?"Each status keeps at least one.":"";
@@ -4170,7 +4228,7 @@ const readOptions=v=>{const part=(x,f)=>Object.fromEntries(Object.entries(x&&typ
   const read={theme:x=>({mode:["light","dark"].includes(x?.mode)?x.mode:"auto",accent:/^#[0-9a-f]{6}$/i.test(x?.accent)?x.accent:""}),
     alerts:x=>{x??={};const a=ALERTS;return{on:yes(x.on,a.on),sound:Object.fromEntries(Object.entries(a.sound).map(([k,or])=>[k,Object.hasOwn(SOUNDS,x.sound?.[k])?x.sound[k]:or])),vol:num(x.vol,5,100,a.vol),again:from(AGAINS,x.again,a.again),quiet:yes(x.quiet,a.quiet),from:isTime(x.from)?x.from:a.from,to:isTime(x.to)?x.to:a.to,count:yes(x.count,a.count),mute:projects(x.mute),party:yes(x.party,a.party),stay:from(STAYS,x.stay,a.stay)}},
     icons:x=>part(x,([id,l])=>isProject(id)&&Object.hasOwn(ICONS,l?.i)&&HUES[l.c]&&[id,{i:l.i,c:l.c}]),pace:x=>({five_hour:num(x?.five_hour,1,72,1),seven_day:num(x?.seven_day,1,168,24)}),
-    off:x=>part(x,([k,l])=>(Object.hasOwn(POSES,k)||k==="trip")&&Array.isArray(l)&&[k,l.filter(n=>Number.isInteger(n)&&n>=0&&n<(POSES[k]?.length||99))]),compact:x=>x===true,still:x=>x===true,
+    off:x=>part(x,([k,l])=>(Object.hasOwn(POSES,k)||k==="trip"||k==="aura")&&Array.isArray(l)&&[k,l.filter(n=>Number.isInteger(n)&&n>=0&&n<(k==="aura"?Object.keys(AURAS).length:POSES[k]?.length||99))]),compact:x=>x===true,still:x=>x===true,
     bar:x=>({order:projects(x?.order),hidden:projects(x?.hidden),extra:(Array.isArray(x?.extra)?x.extra:[]).filter(e=>isProject(e?.id)&&typeof e.name==="string"&&e.name.trim()).map(e=>({id:e.id,name:e.name.trim().slice(0,100)}))}),
     keep:x=>from(KEEPS,x,6e3),runs:readRuns,layout:x=>sparkOptions.goodLayout(x),opts:readOpts};
   return Object.fromEntries(Object.entries(read).filter(([k])=>v&&Object.hasOwn(v,k)).map(([k,f])=>[k,f(v[k])]))};
@@ -4225,7 +4283,7 @@ const can=()=>optsRead;
 const look=()=>{const own=field("color","Your own colour",()=>more.theme.accent||TEAL[7],accent=>setTheme({accent}));own.addEventListener("input",()=>{more={...more,theme:{...more.theme,accent:own.value}};dress();room()});
   return[line("Brightness","",choice("Brightness","seg",[["auto","Automatic"],["light","Light"],["dark","Dark"]],()=>more.theme.mode,mode=>setTheme({mode}))),
     and(line("Accent colour","The header and buttons use deep shades of it, so their text stays readable. Status and project colours stay the same.",choice("Accent colour","sws",[["","Original",TEAL[7]],...HUES.filter(([n])=>n!=="Teal").map(([n,h])=>[h,n,h])],()=>more.theme.accent,accent=>setTheme({accent}))),"full"),line("Your own colour","",own),line("Less motion when this device asks for it","Follows your device's setting. Robots, celebrations, the light on cards and the getaway truck then stand still.",sw("Less motion when this device asks for it",()=>opts.calm,calm=>setOpts({calm}),can))]};
-const robots=()=>[line("Robots move","Also stops celebrations, the light on cards and the getaway truck when off.",sw("Robots move",()=>!still,v=>setStill(!v))),line("Animations","Pick which ones your robots use.",el("a",{className:"quiet",href:"#library",textContent:"Open the animation library"}))];
+const robots=()=>[line("Robots move","Also stops celebrations, the light on cards and the getaway truck when off.",sw("Robots move",()=>!still,v=>setStill(!v))),line("Auras","Power around each robot. The model sets how it looks, the effort how strong it is.",sw("Auras",()=>opts.aura,v=>setOpts({aura:v}),()=>optsRead)),line("Animations","Pick which ones your robots use.",el("a",{className:"quiet",href:"#library",textContent:"Open the animation library"}))];
 const setFun=change=>setOpts({fun:{...opts.fun,...change}});
 const celebrations=()=>{const on=()=>opts.fun.on,all=()=>can()&&on(),
   trial=(name,kind)=>{const b=btn("Play",()=>{if(resting())return void sparkOptions.say(still?"Robots are paused, so nothing plays.":"This device asks for less motion, so nothing plays.");wakeAudio();gala.demo(kind)},{ariaLabel:"Play "+name});syncs.push(()=>b.disabled=!all());return b},
@@ -4283,7 +4341,7 @@ const sparkPart=()=>{const can=()=>!!sparkOptions.layout,sug=line("Suggest a lev
 const{mute:_,party,...USUAL_ALERTS}=ALERTS;
 // Your own order of the sparks is not an option, so it stays.
 const noLayout=()=>({order:[],wide:{},...sparkOptions.layout?.sparks?{sparks:sparkOptions.layout.sparks}:{}});
-const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{}}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[]},icons:{},alerts:{mute:[]}}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
+const RESETS={look:()=>({theme:{mode:"auto",accent:""},opts:part(OPTS,"calm")}),robots:()=>({still:false,off:{},opts:part(OPTS,"aura")}),fun:()=>({alerts:{party},opts:part(OPTS,"fun")}),alerts:()=>({alerts:USUAL_ALERTS,opts:part(OPTS,"use")}),projects:()=>({bar:{order:[],hidden:[]},icons:{},alerts:{mute:[]}}),threads:()=>({keep:6e3,opts:part(OPTS,"wake","opens")}),limits:()=>({pace:{five_hour:1,seven_day:24},opts:part(OPTS,"room")}),sparks:()=>({runs:readRuns(),layout:noLayout(),opts:part(OPTS,"sort")}),backup:()=>({opts:part(OPTS,"backup")})};
 const EVERYTHING=()=>({theme:{mode:"auto",accent:""},alerts:ALERTS,icons:{},pace:{five_hour:1,seven_day:24},off:{},still:false,bar:{order:[],hidden:[]},keep:6e3,runs:readRuns(),layout:noLayout(),opts:OPTS});
 const reset=async(o,text)=>{if(!sparkOptions.layout)delete o.layout;if(!optsRead)delete o.opts;const now=optionsNow(),was=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,["alerts","opts","bar"].includes(k)?part(now[k],...Object.keys(v)):now[k]])),p=applyOptions(o);saves(p);if(await p)sparkOptions.say(text,()=>saves(applyOptions(was)))};
 const many=(n,one,more)=>`${n} ${n===1?one:more}`;

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.34. 142 in all: 0 critical, 4 high, 31 medium, 107 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -540,6 +540,14 @@ It shows what one robot does. Scenes that fill the page or the header, such as t
 
 - **What you can do:** See them where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### An aura can show an older model or effort, or none
+
+It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.
+
+- **What you can do:** Open the thread to see what it runs on.
+- **Who can fix it:** Control Center
 - **Area:** What is shown
 
 ### The light on a card ignores a device's "less motion" setting at first
