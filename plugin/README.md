@@ -134,7 +134,7 @@ The Sparks page has the same line of limits, and its controls stay in view under
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
-"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaway truck, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip or the aura of a model off for every device. Each status keeps at least one. The robots of sparks and the power pad have no switch, because there is one for each category and state. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaways, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip, celebration, toy, getaway or the aura of a model off for every device. Each status, category of sparks and kind of getaway keeps at least one. A switch for a getaway driver is also the one for its ride. The power pad has no switch. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 
@@ -394,8 +394,8 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
 - **The last answer** sets off one of five finishes: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
-- **When the version goes live**, a rocket leaves, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
-- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, the rocket and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
+- **When the version goes live**, it leaves by rocket, hot-air balloon or ship, picked at random, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
+- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, lift-off, each way to lift off and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
 - Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
 - None of this uses tokens.
 
@@ -469,7 +469,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects. "Hand off as 1" combines them in one thread, by the same rules as Combine below.
   - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
-  - A truck then steals the sparks' robots and drives off with them. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
+  - A truck, a flying saucer or a steam train then takes the sparks' robots away, picked at random. Switch off the ones you don't like in the animation library, under Getaway. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
   - Their pedestals then stay empty until the thread is there, and then the card leaves the list. A robot comes back only if you cancel, press "Not started", or the spark could not be sent.
   - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
   - It uses the tokens of a start plus those of the work, which nobody can tell in advance.

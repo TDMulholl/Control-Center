@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.35. 158 in all: 0 critical, 3 high, 34 medium, 121 low.
+Checked for version 2.35. 159 in all: 0 critical, 3 high, 34 medium, 122 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -565,9 +565,9 @@ In a window wider than a phone, the speech bubble of the spark you just added li
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### The getaway truck ignores a device's "less motion" setting at first
+### Getaways ignore a device's "less motion" setting at first
 
-Handing off a spark plays the truck even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
+Handing off a spark plays the truck, saucer or train even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
 - **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
 - **Who can fix it:** Made this way on purpose
@@ -583,9 +583,9 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 ### The animation library leaves out whole scenes
 
-It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.
+It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
 
-- **What you can do:** See them where they happen, such as by handing off a spark.
+- **What you can do:** Play the lift-offs and finishes under Options &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
@@ -1121,6 +1121,13 @@ Once you click in the copy, it gets the keys.
 
 - **What you can do:** Press the buttons, or click beside the copy first.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A tested version always waits as a rocket
+
+Once all is tested, the picture on the testing card is a rocket, also when the version then leaves by balloon or ship. The way it leaves is only picked at that moment.
+
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### A Lift-off can be silent
