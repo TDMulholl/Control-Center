@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.32. 120 in all: 0 critical, 4 high, 31 medium, 85 low.
+Checked for version 2.33. 125 in all: 0 critical, 4 high, 32 medium, 89 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -212,7 +212,7 @@ The list can't see files that a thread changed and never saved or pushed. It jud
 
 ### A spark's level may not reach its new thread
 
-The page asks the project's main chat to start the thread with that model and effort. Claude does the starting, so it can miss the request, and the page can't make it.
+The page asks the project's main chat to start the thread with that model and effort. Claude does the starting, so it can miss the request, and the page can't make it. The first three sparks set to Light did start on it.
 
 - **What you can do:** Look at "Runs on" on the thread's card, and change it there.
 - **Who can fix it:** Claude or the browser
@@ -225,6 +225,14 @@ The plugin uses Claude's own tools for it and says if they refuse, but it was te
 - **What you can do:** Check the model picker inside the thread after the first few changes.
 - **Who can fix it:** Control Center
 - **Area:** Cards
+
+### Starting a thread on Fable is not proven in real use
+
+The page sends Fable by its full name. That Claude takes it, for a new thread and for one that runs, was tested with stand-ins only, because a real try uses Fable.
+
+- **What you can do:** Look at the model on the thread's card after the first one.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
 
 ### A backup is made only when you copy one
 
@@ -261,7 +269,7 @@ With busy days all year, that and the usage readings fill Claude's 100 MB for a 
 
 ### "Waiting for release" goes by a thread's words
 
-It needs a line that starts with "Waiting for build" or "Waiting for release", in English. A thread that says it another way stays under Ready for review.
+It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review.
 
 - **What you can do:** Put the wording in the project's instructions, or move the card by hand.
 - **Who can fix it:** Control Center
@@ -275,9 +283,9 @@ In Claude a thread can only resolve itself, and waking it would use tokens.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
-### Analysis is worked out from the title and wording
+### Analysis is worked out from wording
 
-An assessment whose title or last message does not start with a word such as assess, suggest or compare stays in Ready for review or Waiting on you. Only the newest reply counts.
+It needs the word "analyze" in the spark, the title or your last message, or one of them to start with a word such as assess, suggest or compare, in English. Without that, an assessment stays in Ready for review or Waiting on you. Whether Claude needs you or has built something is read from the newest reply only, and can be taken wrongly.
 
 - **What you can do:** Move the card by hand, or tell your threads to start a line with "Analysis to go through".
 - **Who can fix it:** Control Center
@@ -521,7 +529,7 @@ A page with room for one column shows every project at its whole width, and its 
 
 ### An open new spark covers the sparks under it
 
-In a window wider than a phone, the speech bubble of the spark you just added lies over the first sparks of its project, and over the project below if the list is short. Moving with the Tab key can reach a spark that is covered.
+In a window wider than a phone, the speech bubble of the spark you just added lies over the first sparks of its project, and over the project below if the list is short. Since 2.33 it is one row taller, because its level always shows. Moving with the Tab key can reach a spark that is covered.
 
 - **What you can do:** Press Done, or Escape in the bubble or its add box.
 - **Who can fix it:** Made this way on purpose
@@ -677,7 +685,7 @@ Another model can't use what the first one kept in its cache, so its next messag
 
 ### The suggested level can be wrong
 
-It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Most sparks stay at Standard, so the suggestions alone save little.
+It comes from words in the spark, not from Claude, so a hard job described in small words can be suggested as Light. Of 104 real sparks, Careful suggested Light for 13, so the suggestions alone save little.
 
 - **What you can do:** Pick the level yourself, or turn suggestions off under Change levels.
 - **Who can fix it:** Made this way on purpose
@@ -691,11 +699,43 @@ In a window up to 500 pixels high, such as a phone on its side, the bar at the b
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### Fable can't be picked
+### The page works out a project's model and effort setting, it can't read it
 
-It is left out because it can bill usage credits on top of the plan.
+Claude doesn't say what new threads start with. The page takes what more than half of the project's threads run on, and needs at least three. Just after you change the project's model, it still shows the old one.
 
-- **What you can do:** Pick it inside the thread.
+- **What you can do:** Look under Project settings &gt; General &gt; Threads in Claude, or set Standard's model and effort yourself under Options &gt; Sparks.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A new Fable or an older version has to be added by hand
+
+The newest Opus, Sonnet and Haiku follow by themselves. Fable and the list of older versions, with their prices, are in the page and the plugin.
+
+- **What you can do:** Pick another version inside the thread.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### A thread on an older plugin can't take Fable or an older version
+
+A plugin before 0.41 doesn't know those names. While such a thread is awake its list leaves them out. If its machine was thought to be asleep but still runs the old plugin, the card can keep saying "Changes to" for up to 30 days.
+
+- **What you can do:** Cancel the change on the card, or pick the model inside the thread.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### Opening Analysis by itself comes back on once if it was switched off before
+
+It was off by default before. A switch turned off then can't be told from one never touched, so it is on after the update.
+
+- **What you can do:** Switch it off again under Options &gt; Threads.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### On hold does not move a spark you placed yourself
+
+Under "My order", a spark in a project you have ordered by hand stays where it is when you put it on hold.
+
+- **What you can do:** Drag it down, or use Back to priority order.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 

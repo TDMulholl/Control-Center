@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.40.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.41.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -53,13 +53,13 @@ The statuses are in this order, mostly by how much they need you: Waiting on you
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
-- **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
-- **Waiting for release**: the last reply has a line that starts with "Waiting for build" or "Waiting for release", and asks you nothing. The number at the top shows only while a thread has this status.
+- **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something. A thread that Claude calls blocked is here too when its reply opens with "ready for review" and asks you nothing.
+- **Waiting for release**: the last reply has a line, or a sentence in its first paragraph, that starts with "Waiting for build" or "Waiting for release", or says that the work still waits for release, and asks you nothing. The number at the top shows only while a thread has this status.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Waiting on testing**: a version has changes for you to test. [How it works](#waiting-on-testing). The number at the top shows only while there is one.
 - **Analysis**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#analysis). The number at the top shows only while a thread has this status.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
-- **Analysis, Idle and Resolved stay closed** until you open them, even when a thread moves there.
+- **Analysis, Idle and Resolved stay closed** until you open them. A thread that newly arrives under Analysis opens that section.
 
 The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
@@ -224,7 +224,7 @@ The page and the plugin use no tokens, so they go on working when your 5-hour or
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 - **While you wait:** while a limit is reached, a panel above the Usage limits section shows when Claude is back and one thing at a time that only you can do.
   - Urgent things come first: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
-  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except low priority ones.
+  - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except those that are low priority or on hold.
   - Each says why it is there. "Next one" skips it and "Show all" lists them in order. Snoozed threads, and those the limit itself stopped, are left out.
   - After the reset the panel goes away and one message, with the sound for reviews, says that Claude is back.
 
@@ -250,15 +250,19 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 For answers that lead to more work, such as a list of suggestions or a data analysis, so they don't hide between features you have to test. A thread is here when its newest reply answers you and one of these is true:
 
 - A line of the reply starts with "Analysis to go through", "Findings to go through", "List to go through" or "Ready to go through". You can tell your threads to write it, for example in the project's instructions.
-- The title or your last message asks for an assessment: it starts with a word such as assess, investigate, research, explore, compare, analyze, audit, evaluate, review, suggest, recommend, brainstorm or find. The reply then has at least three points, a table or a link to a document, or it is a short answer later on in such a thread. Its first paragraph does not say that something was built.
+- What you asked has the word "analyze" or "analyse" in it, anywhere in the spark the thread came from, in your last message or in the title, or asks for "an analysis". Any answer counts then, also a short one. A spark that begins with what to make, such as "Add a chart to analyze usage", doesn't count.
+- The spark, the title or your last message starts with a word that asks for an assessment, such as assess, investigate, research, explore, compare, audit, evaluate, review, suggest, recommend, brainstorm or find, or a spark starts with "look into" or "find out". The reply then has at least three points, a table or a link to a document, or it is a short answer later on in a thread with such a title.
 
-Questions at the end of the list don't matter. A card with options to pick from is still under Waiting on you, and "Waiting for build" still goes to Waiting for release.
+It stays out of Analysis, and is under Waiting on you, Ready for review or Waiting for release instead, when:
 
-The card shows the conclusion and the names of the points. The section is closed until you open it, and then stays open until you close it. To have it open by itself when a thread arrives, turn that on under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
+- Claude needs you: a card with options is open, the first paragraph asks you something, it can't go on without your approval, or a short answer without points has a question. Questions after the points don't matter.
+- Something was made: the first paragraph says that something was built, there is a "What to test" part, or your last message asked to build something.
+
+The card shows the conclusion and the names of the points. The section is closed at first. It opens by itself when a thread arrives, and stays open until you close it. To keep it closed, turn that off under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
 
 On a phone, when eight or more statuses have a number at the top, the ones that need nothing from you show only the number and their colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names then.
 
-It is worked out from English wording, so it can be wrong. Move the card by hand then. This uses no tokens.
+It is worked out from English wording, so it can be wrong. Move the card by hand then. The spark counts for as long as it is under Started on the Sparks page. This uses no tokens.
 
 ## Waiting for release
 
@@ -274,7 +278,7 @@ For projects where changes are released together. Tell your threads, for example
 
 One card for each version, on the thread that built it, with a checklist of what changed. Testing on it uses no tokens.
 
-- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread roughly 3,000 to 5,000 tokens. If a batch goes live without a list, the page lists the names of its changes.
+- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes.
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
   - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
@@ -338,7 +342,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - knows English words only, and leaves about a third of short titles without a category
   - follows the first line, so it can change when you edit that
   - also covers sparks you saved before 2.15 without a type
-- **Priority** is Critical, High, Normal or Low. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical. A dashed border marks a suggestion, and the spark's details say why.
+- **Priority** is Critical, High, Normal, Low or On hold. Press it and the list opens around the button, with the level it has now on the button itself. It is yours when you set it, and Suggest hands it back. Until then the page suggests one by plain rules: bugs, and words such as "broken" or "crash", are high. "Maybe" or a wait of over 30 days is low. The page never suggests Critical or On hold. On hold is for sparks you want to keep but not do now: they come last, and "While you wait" leaves them out. A dashed border marks a suggestion, and the spark's details say why.
 - **Start** makes a thread from a spark. **Select several** has a Start for all the sparks you tick, in one or more projects. Starting uses tokens: see [Sparks and tokens](#sparks-and-tokens).
   - The bar at the bottom shows each spark you tick, with its robot and title, in the order you ticked them. They stay there when a search or a filter hides their cards. Press one to unselect it. This uses no tokens.
   - With many ticked, that list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
@@ -394,21 +398,31 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 
 ## Model and effort
 
-Each spark starts its thread at one of four levels:
+Each spark starts its thread at one of five levels:
 
 | Level | For | Model and effort |
 | --- | --- | --- |
-| Quick | Look something up | Haiku, medium |
-| Light | Small, clear jobs | Sonnet, medium |
-| Standard | Most work | The project's usual |
-| Deep | Hard or risky work | Opus, high |
+| Fable | The hardest work | Fable 5.2, high |
+| Deep | Hard or risky work | Newest Opus, high |
+| Standard | Most work | Project setting |
+| Light | Small, clear jobs | Newest Sonnet, medium |
+| Quick | Look it up | Newest Haiku, medium |
 
-- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. A dashed border means that the level is suggested.
-- **Suggestions** come from the spark's words and use no tokens. Careful, the usual setting, suggests Light for small, clear jobs. A risky one says "Deep suggested", but runs on Standard until you pick Deep. Thrifty suggests Light for all that is not a bug, a build or a design. Off leaves every spark at Standard. Quick is never suggested.
-- **Anything above Standard asks first.** Picking Deep opens a popup, and nothing changes until you confirm. So does raising a running thread's model or effort above Standard. If Standard is the project's usual, the page can't see what that is, so it asks about any raise above what the thread has now.
-- **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard.
-- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none.
-- **A thread that already runs** shows its model and effort on its card. Pick another there and the thread's own plugin changes it, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it.
+- **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
+- **Project setting** is the model and effort you set for new threads in Claude, under Project settings > General > Threads ([Claude's guide](https://code.claude.com/docs/en/claude-projects)). Any level can use it. The page can't read that setting, so Options says what most threads of each project run on.
+- **Suggestions** come from the spark's words and use no tokens. They follow Claude's advice on [models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://code.claude.com/docs/en/model-config).
+  - Careful, the usual setting, suggests Light for small, clear jobs.
+  - Risky work, a hidden cause, or something that still fails after a try says "Deep suggested".
+  - Very large work that also hides its cause or beat an earlier try says "Fable suggested". That is rare.
+  - Both are hints: the spark runs on Standard until you pick the level.
+  - Thrifty also suggests Quick for short questions, and Light for all that is not a bug, a build or a design. Off leaves every spark at Standard.
+  - Light and Quick are suggested only where they are less than what the project usually runs on, and Deep only where it is more.
+- **Anything above Standard asks first.** A popup shows Standard beside your pick and, when the model differs, how much more it costs per token. Nothing changes until you confirm. The same goes for raising the model or effort of a running thread.
+- **Fable asks for more.** You have to tick a box each time before its button works, and "Use Deep instead" is beside it. It is never picked for you, it can't be the model of another level, and sparks that share a thread use it only if you picked it for all of them. On Max and Ultra it counts toward your weekly limit, up to half of it. On Pro it is paid with usage credits ([Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan)).
+- **Versions.** "Newest" moves on by itself when Claude brings out a new version. Opus 5.5, Opus 5 and Sonnet 5.5 can be picked by hand, for a level or a running thread, and the page says what is newer and whether it costs less. It never suggests an older version: none costs less than the newest, and Opus 5 costs more.
+- **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard. A level that uses the project setting counts as above Standard when that is more than what Standard sets, or when the page can't tell.
+- **Sparks that share a thread** use the highest level you picked, or the highest suggested if you picked none. Fable is the exception above.
+- **A thread that already runs** shows its model and effort on its card. Press it for a list of both. The thread's own plugin makes the change, within 15 seconds while the thread is awake, else when it next runs. Until then you can cancel it. On a phone it is in the card's menu, under "Change model or effort". While a thread is awake with a plugin older than 0.41, its list leaves out Fable and older versions, and says so.
 
 What it saves depends on the work. At list prices Sonnet 5.6 costs half of Opus 5.6 per token ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). Claude does not publish how plan limits weigh each model, only that the model and the effort count ([usage limits](https://support.claude.com/en/articles/11647753-understanding-usage-limits)).
 
@@ -416,11 +430,11 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.40.0, for one thread:
+As of plugin 0.41.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread roughly 3,000 to 5,000. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
@@ -429,7 +443,7 @@ As of plugin 0.40.0, for one thread:
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
-| Page update | About 620 KB, once per new page version |
+| Page update | About 640 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -486,7 +500,7 @@ When you rename a thread on the page, the plugin in that thread gives it the new
 
 When you move a card into or out of Resolved, the plugin in that thread resolves or reopens it in Claude. This is the only status Claude lets a thread change. Other moves show only on the page. If the thread is no longer running, the page says that the move applies only there.
 
-When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
+When you pick a model or an effort on a thread's card, the plugin in that thread sets it in Claude, once. It takes only Opus, Sonnet and Haiku, the older versions named above, and Fable if you ticked the box for it. It waits up to 30 days for a thread that sleeps, and the page says so if Claude refuses.
 
 When you press Start or Hand off on a spark, the plugin in one of that project's threads sends one message to the project's main chat, or a few when there are many sparks. It sends only what your page asked for, once, and nothing older than 2 minutes.
 
