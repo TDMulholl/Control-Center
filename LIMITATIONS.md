@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.30. 106 in all: 0 critical, 4 high, 29 medium, 73 low.
+Checked for version 2.32. 118 in all: 0 critical, 4 high, 31 medium, 83 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -273,6 +273,22 @@ In Claude a thread can only resolve itself, and waking it would use tokens.
 
 - **What you can do:** Resolve it in Claude yourself, or write in it.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### Analysis is worked out from the title and wording
+
+An assessment whose title or last message does not start with a word such as assess, suggest or compare stays in Ready for review or Waiting on you. Only the newest reply counts.
+
+- **What you can do:** Move the card by hand, or tell your threads to start a line with "Analysis to go through".
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A test checklist is only as good as the thread that wrote it
+
+The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and "Works" is only your word. The first real list comes with this version; before that, only made-up ones were tried.
+
+- **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
+- **Who can fix it:** Control Center
 - **Area:** Statuses
 
 ## Low
@@ -584,6 +600,14 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
+### "Powered on only" can miss a thread that is still on
+
+It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
+
+- **What you can do:** Press Sync now, or Show all threads.
+- **Who can fix it:** Claude or the browser
+- **Area:** Cards
+
 ### Alike sparks are found by words, not meaning
 
 Sparks are grouped when their titles share a telling word. Two that say the same in other words are missed, and two that only share a word are put together. Endings and stand-in words are known for English only.
@@ -816,6 +840,79 @@ Groups are listed first in their project. A group moves only among groups, a sin
 If you open the page later, it resolves them then. Machines are released only within an hour of the release.
 
 - **What you can do:** Use Release agents for machines that are still on.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Some sparks can't be dragged to the trash
+
+The spark you just added, while it is open under its box, sparks in the section on the main page, and sparks that are starting can't be held. While you select several, none can.
+
+- **What you can do:** Use Delete in the spark's details, or in the bar for selected sparks.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### The token estimate in the README is rough
+
+It goes by list prices, one measurement and an assumed ordinary day. Nobody has measured an average user, and Claude does not publish how plan limits count each kind of token.
+
+- **What you can do:** Compare your own usage limits over a few days.
+- **Possible fix:** Use measured shares from the Token use report.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
+### The plan on the sign does not follow a change of plan
+
+Claude doesn't tell the page which plan you have, so the sign shows the one you picked.
+
+- **What you can do:** Press the sign and pick the new plan.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### On a phone some statuses lose their name when eight or more show
+
+The ones that need nothing from you then show only a number and a colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names.
+
+- **What you can do:** Press the number, or scroll to the section. Screen readers still read the names.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Phone
+
+### A spark can ask for its thread when none was started
+
+When the project's main chat decides not to start a thread, for example because the work is already done, the page isn't told. After 15 minutes the spark says "No thread found yet" and offers the list.
+
+- **What you can do:** Press Not started, then delete the spark, or look in the main chat for the reason.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### The compact view shows no empty pedestal
+
+Compact rows have no nameplates, so a spark you handed off shows only a gap where its robot was, until its thread is there.
+
+- **What you can do:** The row's text says that it is for Claude to finish. The Sparks page shows the pedestal.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Most upkeep has no alarm of its own
+
+The release check fails until someone says that the upkeep list was gone through, but it can't tell whether the jobs were done. Between releases nothing warns that a monthly job, such as model prices, is due. Its token numbers are mostly estimates from file sizes.
+
+- **What you can do:** Look at the dates in UPKEEP.md.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Updates
+
+### Only "Build a batch" asks for a checklist by itself
+
+A version that was released another way gets no card, unless its thread was told to save a list.
+
+- **What you can do:** Ask the thread that built it to save the checklist.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Answers given on two devices at the same moment can replace each other
+
+The answers of one version are saved together. An answer is added to what is saved at that moment, so one can be lost only when two devices answer within about a second.
+
+- **What you can do:** Answer on one device at a time.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
