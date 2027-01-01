@@ -347,6 +347,26 @@ function animationMistakes(page) {
   return problems.length ? [...problems, say(`see "Keeping the animation library up to date" in ${UPKEEP}`)] : []
 }
 
+/** Game features that the Game features switch would not turn off. It can't see one that nobody calls a game feature. */
+function gameMistakes(page) {
+  const say = what => `${PAGE}: game features: ${what}`
+  let listed
+  try {
+    listed = runInContext(`${statement(page, /^const GAMES=\[/m.exec(page).index)};GAMES`, createContext({}), { timeout: 1000 })
+  } catch { return [say('could not read GAMES. Did its name or form change?')] }
+  // Without the lines that make the switch, comments, and the styles and texts the page holds.
+  const code = page.replace(/<script type="application\/json"[^]*?<\/script>/g, '').replace(/<style>[^]*?<\/style>/g, '')
+    .replace(/^(\/\/|const (GAMES|gameOn|game|clearGames|gameFeatures)=).*$/gm, '')
+  const problems = []
+  const used = new Set([...code.matchAll(/(?<![\w$.])game\("([^"]+)"/g)].map(([, key]) => key))
+  for (const [key, name] of listed) if (!used.has(key)) problems.push(say(`"${name}" is in GAMES, but nothing calls game("${key}", …)`))
+  for (const key of used) if (!listed.some(([k]) => k === key)) problems.push(say(`game("${key}", …) is called, but GAMES does not list "${key}"`))
+  if (/(?<![\w$.])game\((?!")/.test(code)) problems.push(say('game() is called without its key written out'))
+  if (/\bopts\.games\b/.test(code)) problems.push(say('only gameOn may read opts.games'))
+  if (/\bdataset\.game\b|data-game\b/.test(code)) problems.push(say('only game() may set data-game'))
+  return problems
+}
+
 function isNewer(a, b) {
   const [x, y] = [a, b].map(v => v.split('.').map(Number))
   const i = [0, 1, 2].find(n => (x[n] ?? 0) !== (y[n] ?? 0))
@@ -388,7 +408,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...gameMistakes(reader(root)(PAGE)), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {

@@ -152,6 +152,7 @@ Opening it uses no tokens and saves nothing. It can only point at what is on you
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
 | Robots | Pause them all, and a link to the animation library |
 | Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch |
+| Game features | One switch for everything game-like, on at first. There are no game features yet |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | Each project's icon, place in the header and alerts, and projects without the plugin |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
