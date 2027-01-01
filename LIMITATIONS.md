@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.35. 160 in all: 0 critical, 3 high, 34 medium, 123 low.
+Checked for version 2.36. 162 in all: 0 critical, 3 high, 35 medium, 124 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -305,6 +305,15 @@ It compares titles, so it misses work that is named in other words, and shows sp
 - **Possible fix:** Letting Claude read the sparks and threads, which takes tokens each time.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
+
+### A released thread can show under Waiting for release again
+
+After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.
+
+- **What you can do:** Move them to Resolved by hand, and untick them in Build a batch.
+- **Possible fix:** Go by the released batches that the page keeps, and not only by the moved cards.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
 
 ## Low
 
@@ -1250,6 +1259,14 @@ Project buttons go by your messages in threads and by what you open from this pa
 - **What you can do:** Under Options, in Projects, pick My own to set the order by hand.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
+
+### Full screen needs a browser that allows it, and can end by itself
+
+The button shows only on a touch screen where full screen is possible, so it may be missing in the Claude app. Opening another app or tab, or a new version of the page, can end full screen.
+
+- **What you can do:** Open the page in Chrome, and press Full screen again when you are back.
+- **Who can fix it:** Claude or the browser
+- **Area:** Phone
 
 ## Without tokens, at a usage limit
 

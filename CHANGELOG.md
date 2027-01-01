@@ -2,6 +2,37 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.36
+
+Threads
+
+- **Next**, a line under the usage limits, names the thread that needs you most and what it wants. Press it to open that thread, or Skip to pass over it. It scrolls away with the page.
+- **Hand off to Claude** now stops for your pick before it builds a new look: the thread shows mock-ups and asks. After that it finishes alone, as before. Sparks that you hand off do the same.
+
+Waiting for release
+
+- Starting a batch powers off its threads, once Claude says they are idle. One that is working, asks you something or has something new stays on.
+- Nothing is powered off by itself any more unless Claude clearly says that it is idle.
+- **Bring back** also shows for a thread when the answer of the plugin got lost.
+
+Testing a version
+
+- Pressing something in the checklist no longer moves the page to another card.
+- On a phone the checklist is as wide as the card, with its answers on one line.
+- **Start testing** and **Pick up the checklist** can each be switched off under Options > Threads.
+- **Celebrate a version when**, under Options > Celebrations: when it's tested, as before, or when it's released, for when you don't test.
+
+Phones and tablets
+
+- **Full screen**, at the end of the row of projects, hides the bars of the browser and the phone. It shows only by touch, in a browser that allows it, such as Chrome.
+
+Fixed
+
+- An analysis without any text could stop the page from drawing its cards.
+- "While you wait" no longer offers an analysis that you marked reviewed.
+
+These changes use no tokens by themselves. The hand-off message is about 50 tokens longer. Plugin 0.44.0 ships this page, powers off only threads that are idle, and has handed-off threads stop for a new look.
+
 ## 2.35
 
 Header

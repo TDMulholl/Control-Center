@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.35 (plugin 0.43.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.36 (plugin 0.44.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -12,7 +12,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What you can do with it now:**
 
-- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. One switch shows only those whose machine is on.
+- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. Next opens the one that needs you most. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
 - **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
 - **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test, beside a copy of that version.
@@ -25,11 +25,10 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **Being worked on.** These are built and wait for a coming release, so they are not in this version:
 
-- Celebrations: a finish of your own for a tested version, with your words, picture and sound.
-- Phones and tablets: a button that shows the page on the full screen.
-- On an Android phone or tablet, a Full screen button that hides the bars of the browser and the phone.
+- The Sparks page: its buttons in one line, like those of the main page.
+- Add spark on the main page: the same box as on the Sparks page, which you can move.
 
-_Checked for version 2.35._
+_Checked for version 2.36._
 
 ## What it does to your token use
 
@@ -53,7 +52,7 @@ _Checked for version 2.35._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.35._
+_Checked for version 2.36._
 
 ## What it does
 
@@ -75,17 +74,18 @@ _Checked for version 2.35._
 - Moves a card when you press and hold its robot, by touch or mouse: the other sections close to one row, and you drop the robot on the one you want.
 - Keeps the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch, and see where it lands before you let go.
 - With a pen, such as on a foldable phone: write sparks by hand on a notepad, one on each line, and draw around cards to hand off, snooze or move them together. [Using a pen](plugin/README.md#using-a-pen)
+- On an Android phone or tablet, has a Full screen button that hides the bars of the browser and the phone. [Where it works](plugin/README.md#the-top-of-the-page)
 - On a phone, keeps Snooze, Move to, Mark reviewed and Close behind the "..." button on each card. They open inside the card.
 - Links to the newest file to install and test, such as an APK.
 - Renames threads, here and in Claude.
 - Resolves or reopens a thread in Claude when you move its card.
 - Closes a thread with Close on its card: the card leaves the page and the thread is archived in Claude, with 8 seconds to undo. A list under the sections brings it back. [How it works](plugin/README.md#closing-a-thread)
 - Keeps lists and analyses apart from finished work: when you asked a thread to assess something, its answer is under [Analysis](plugin/README.md#analysis).
-- Collects finished threads that wait to be released together, has Claude build them as one batch, and resolves them once it is live. You can mark the ones you have looked over: [how it works](plugin/README.md#waiting-for-release).
+- Collects finished threads that wait to be released together, has Claude build them as one batch, powers off those that are idle, and resolves them once it is live. You can mark the ones you have looked over: [how it works](plugin/README.md#waiting-for-release).
 - Gives you one checklist for each new version to test, before and after it goes live. What doesn't work becomes a spark. Pick the checklist up, and it stays in the header while you move between pages: [how it works](plugin/README.md#waiting-on-testing).
 - Opens the test copy of a new version inside the page, with what to test beside it. [How it works](plugin/README.md#testing-in-the-test-copy).
-- Celebrates when you finish testing a version, and when it goes live. [Each part can be switched off](plugin/README.md#celebrations).
-- Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
+- Celebrates when you finish testing a version, and when it goes live. If you don't test, the whole celebration can wait for the release. [Each part can be switched off](plugin/README.md#celebrations).
+- Hands a thread to Claude with "Hand off to Claude" on its card. Claude finishes it alone, stops only for your pick of a new look, and asks for your review: [how it works](plugin/README.md#handing-off-to-claude).
 - Shows the 5-hour and weekly usage limits on two screens in the header, beside a sign with the Claude plan you picked. On wide pages, a line under the status numbers says whether each limit lasts until its reset or when it runs out, and stays in sight while you scroll.
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. The small dish beside the sign asks every awake thread for its latest status. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
