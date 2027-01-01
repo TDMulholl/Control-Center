@@ -79,3 +79,16 @@ test('tools that come late are asked once more', async () => {
 test('a page that can not be read means no rule, and the thread still starts', async () => {
   expect(await (await session(world({ fails: 'db_get' })))()).toBe(1)
 })
+test('an answer that comes too late for the first turn does not change the instructions later', async () => {
+  const w = world({ hold: { projects: { [PROJECT]: true } } })
+  const real = w.$.mcp.call
+  let go = () => {}
+  const late = new Promise<void>(done => { go = done })
+  w.$.mcp.call = async (...args: [string, string]) => { await late; return real(...args) }
+  w.$.clock.sleep = async () => undefined
+  const compose = await session(w)
+  expect(await compose()).toBe(1)
+  go()
+  for (let n = 0; n < 20; n++) await Promise.resolve()
+  expect(await compose()).toBe(1)
+})

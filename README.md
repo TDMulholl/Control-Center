@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.34 (plugin 0.42.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.35 (plugin 0.43.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -14,21 +14,21 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 - **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
-- **Keep ideas** as sparks, and turn one or several into threads with one press.
-- **Release together:** finished work that waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test, beside a copy of that version.
+- **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
+- **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test, beside a copy of that version.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
 - **Look back** in the reports: the day, the time spent on each project, where your tokens went, and whose idea each change was.
 - **Find your way** with the how-to guide, which points at the real buttons.
-- **Set it up** on one page of options, with automatic backups of your sparks, settings and history.
+- **Set it up** on one page of options, which shows what still needs an answer, with automatic backups of your sparks, settings and history.
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
 **Being worked on.** These are built and wait for a coming release, so they are not in this version:
 
-- Sparks: a button that finds the ones that look done or already have a thread, and offers to delete them.
+- Celebrations: a finish of your own for a tested version, with your words, picture and sound.
 - Phones and tablets: a button that shows the page on the full screen.
 
-_Checked for version 2.34._
+_Checked for version 2.35._
 
 ## What it does to your token use
 
@@ -37,6 +37,7 @@ _Checked for version 2.34._
 | What you do | What it adds |
 | --- | --- |
 | Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
+| Put a screenshot on a spark | Nothing until its thread opens it: about 1,000 to 5,000 tokens for each picture |
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
 | Switch on "Hold finished work" for a project | About 170 more tokens that Claude reads along in each of its new threads. Releasing together saves more than that |
 | Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
@@ -51,7 +52,7 @@ _Checked for version 2.34._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.34._
+_Checked for version 2.35._
 
 ## What it does
 
