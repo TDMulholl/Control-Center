@@ -390,11 +390,12 @@ Each spark starts its thread at one of five levels:
 | --- | --- | --- |
 | Fable | The hardest work | Fable 5.2, high |
 | Deep | Hard or risky work | Newest Opus, high |
-| Standard | Most work | The project's usual |
+| Standard | Most work | Project setting |
 | Light | Small, clear jobs | Newest Sonnet, medium |
 | Quick | Look it up | Newest Haiku, medium |
 
 - **Pick one** in a spark's "..." menu, in its edit form, in the bubble of a new spark, or for several at once. The list shows the model and effort of each level. For Standard that is what most threads of the project run on, once three or more agree. A dashed border means that the level is suggested.
+- **Project setting** is the model and effort you set for new threads in Claude, under Project settings > General > Threads ([Claude's guide](https://code.claude.com/docs/en/claude-projects)). Any level can use it. The page can't read that setting, so Options says what most threads of each project run on.
 - **Suggestions** come from the spark's words and use no tokens. They follow Claude's advice on [models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort](https://code.claude.com/docs/en/model-config).
   - Careful, the usual setting, suggests Light for small, clear jobs.
   - Risky work, a hidden cause, or something that still fails after a try says "Deep suggested".
