@@ -565,9 +565,11 @@ async function bringBack($: EngineInterface, id: string, session: string): Promi
 
 async function putOff($: EngineInterface, id: string, session: string, isSure: boolean): Promise<string> {
   const now = obj(parseJson((await call($, 'claude-code-remote', 'get_session', { session_id: session })).join('\n')).ccr)
-  const isWorking = now.session_status === 'SESSION_STATUS_RUNNING' || now.status_bucket === 'SESSION_STATUS_BUCKET_WORKING'
-  if (isWorking && !isSure) return 'busy'
-  if (now.session_status !== 'SESSION_STATUS_ARCHIVED') await call($, 'claude-code-remote', 'archive_session', { session_id: session })
+  const isArchived = now.session_status === 'SESSION_STATUS_ARCHIVED'
+  // Only a clear "idle" will do. A thread at work, or one that Claude says nothing clear about, stays on.
+  const isIdle = now.session_status === 'SESSION_STATUS_IDLE' && now.status_bucket !== 'SESSION_STATUS_BUCKET_WORKING' && now.foreground_active !== true
+  if (!isArchived && !isIdle && !isSure) return 'busy'
+  if (!isArchived) await call($, 'claude-code-remote', 'archive_session', { session_id: session })
   seen.archived.add(id)
   const off = { is: 'disconnected', at: new Date(await $.clock.now()).toISOString(), active: obj(seen.threads.find(t => t.id === id)).lastActivity ?? '' }
   seen.machines[id] = off
