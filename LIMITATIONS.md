@@ -389,7 +389,7 @@ One report covers up to 1,000 threads, reads the messages of 12, and asks about 
 
 ### Usage is read only while a thread is active
 
-Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on.
+Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on. For a day after a plan change, the weekly limit warns only when it would run out soon. A plan change that lowers a limit by less than 3 points and starts no new 5 hours isn't noticed.
 
 - **What you can do:** Point at a limit on a wide page to see when it was read.
 - **Who can fix it:** Claude or the browser

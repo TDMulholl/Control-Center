@@ -555,7 +555,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"hidden-project","severity":"low","area":"What is shown","title":"Hiding a project hides only its button","what":"Its threads stay on the page and in the numbers. A project deleted in Claude also stays, because nothing removes it.","around":"Filter by project, or turn off its alerts.","cause":"ours","found":"2026-12-31"},
 {"id":"report-caps","severity":"low","area":"Plugin","title":"Very large projects are not read in full","what":"One report covers up to 1,000 threads, reads the messages of 12, and asks about the machines of 30. Messages not read catch up in later reports.","cause":"choice","found":"2026-12-31"},
 {"id":"machine-guess","severity":"low","area":"What is shown","title":"The machine pad is partly a guess","what":"\"On\" means that Claude says connected, which can last over an hour after a turn. With no recent report a pad shows as off.","around":"Point at the robot to see whether it is an assumption.","cause":"Claude","found":"2026-12-30"},
-{"id":"usage-readings","severity":"low","area":"Usage limits","title":"Usage is read only while a thread is active","what":"Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on.","around":"Point at a limit on a wide page to see when it was read.","cause":"Claude","found":"2026-12-31"},
+{"id":"usage-readings","severity":"low","area":"Usage limits","title":"Usage is read only while a thread is active","what":"Between turns the numbers are as old as the last reading. The forecast assumes that your recent pace goes on. For a day after a plan change, the weekly limit warns only when it would run out soon. A plan change that lowers a limit by less than 3 points and starts no new 5 hours isn't noticed.","around":"Point at a limit on a wide page to see when it was read.","cause":"Claude","found":"2026-12-31"},
 {"id":"phone-no-forecast","severity":"low","area":"Usage limits","title":"Phones show no usage forecast","what":"Only the two screens in the header show there.","cause":"choice","found":"2026-12-30"},
 {"id":"no-own-order","severity":"low","area":"Moving cards","title":"You cannot order the cards within a section","what":"They follow fixed rules for each status.","cause":"choice","found":"2026-12-31"},
 {"id":"spark-sizes","severity":"low","area":"Sparks","title":"Sparks have size limits","what":"A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main chat gets at most 1,700 characters in a message, so long texts are cut and the thread reads the rest later. A message with a file goes to Claude, not to Sparks.","cause":"Claude","found":"2026-12-31"},
@@ -1096,7 +1096,7 @@ const limited=t=>!t.resolved&&!!t.info?.limitAt;
 // Claude calls such a thread failed. One that it calls working again has gone on, once the reset is over. A question that is still open comes first.
 const PAUSE_OVER=9e5,stopAsks=t=>!t.resolved&&!!t.info?.pausedTill&&!!t.info.question&&!(new Date(t.info.since)>new Date(t.info.askedAt)),paused=t=>{const n=Date.now()-Date.parse(t.info?.pausedTill);return!t.resolved&&!stopAsks(t)&&n<(t.state==="working"?0:PAUSE_OVER)};
 // When the usage limits that are reached now reset, or 0: by the last reading, or by a thread that was stopped after it.
-const fullNow=()=>[["five_hour","5-hour"],["seven_day","weekly"]].map(([k,name])=>{const l=readings.findLast(x=>x.limits.some(l=>l.kind===k))?.limits.find(l=>l.kind===k);return{name,at:l?.used>=100&&Date.parse(l.resetsAt)||0}}).filter(l=>l.at>Date.now());
+const fullNow=()=>[["five_hour","5-hour"],["seven_day","weekly"]].map(([k,name])=>{const l=levelsOf(k).list.at(-1);return{name,at:l?.used>=100&&l.reset||0}}).filter(l=>l.at>Date.now());
 const fullTill=()=>Math.max(0,...fullNow().map(l=>l.at),...(projects||[]).flatMap(p=>p.threads).filter(t=>paused(t)&&!(new Date(t.info.pausedAt)<limitsAt())).map(t=>Date.parse(t.info.pausedTill)).filter(at=>at>Date.now()));
 // Kept with what is asked for while a limit is reached: Claude can begin only then.
 const afterNow=()=>{const at=fullTill();return at?{after:new Date(at).toISOString()}:{}};
@@ -1932,7 +1932,9 @@ const usageNews=(now,told,at)=>Object.entries(now).filter(([k,f])=>f&&!f.over&&f
 let told={};try{told={...JSON.parse(localStorage.ccTold)}}catch{}
 const keepTold=v=>{told=v;try{localStorage.ccTold=JSON.stringify(v)}catch{}};
 const tellUsage=()=>{if(!moreRead||!(optsRead||optsLost)||!opts.use.on||!more.alerts.on)return;
-  const now=Object.fromEntries(Object.keys(LIMITS).map(k=>[k,forecast(k)])),news=usageNews(now,told,opts.use.at);if(!news.length)return;keepTold({...told,...Object.fromEntries(news.map(k=>[k,now[k].reset]))});
+  const now=Object.fromEntries(Object.keys(LIMITS).map(k=>[k,forecast(k)])),again=Object.keys(told).filter(k=>now[k]?.changed&&now[k].used<opts.use.at);
+  // A new plan starts a limit again with the same reset, so what was told on the old one no longer counts.
+  if(again.length)keepTold(Object.fromEntries(Object.entries(told).filter(([k])=>!again.includes(k))));const news=usageNews(now,told,opts.use.at);if(!news.length)return;keepTold({...told,...Object.fromEntries(news.map(k=>[k,now[k].reset]))});
   for(const k of news){const f=now[k],name=LIMITS[k][0],close=el("button",{type:"button",className:"text",textContent:"Close",ariaLabel:`Close message about your ${name}`}),n=el("div",{className:"toast us"},el("p",{textContent:`Your ${name.replace("Weekly","weekly")} is ${Math.round(f.used)}% used.${f.reset?` It resets ${new Date(f.reset).toDateString()===new Date().toDateString()?"at ":""}${until(f.reset)}.`:""}`}),close);
     n.style.setProperty("--c","var(--wait)");close.addEventListener("click",()=>n.remove());$("toasts").append(n);fade(n,close)}
   if(!hush())play("chime")};
@@ -2274,7 +2276,7 @@ const LIMITS={five_hour:["5-hour limit","work","5-hour"],seven_day:["Weekly limi
 // What to know about a limit: the answer, which is the same expanded and collapsed, and the times behind it. A tint (nearly) means the same as red in the header.
 const verdict=f=>{
   const at=ms=>{const t=until(ms);return / at /.test(t)?t[0].toUpperCase()+t.slice(1):"At "+t},out=!f.over&&f.used<100&&!!f.full&&f.full<f.reset,resets=f.reset?`Resets ${until(f.reset)}, in ${inside(f.reset)}.`:"";
-  const[say,when,brief]=f.used>=100?["Limit reached",resets,"Reached"]:f.over?["Reset "+ago(f.reset),"No reading since. It updates when a thread next runs.","Reset"]:!f.known?["Learning your pace",resets+" A forecast needs 15 minutes of readings.","Learning"]:out?["Runs out in "+inside(f.full),`${at(f.full)}. Resets ${until(f.reset)}, ${inside(f.reset-f.full+Date.now())} later.`,"Out in "+inside(f.full)]:["Lasts until the reset",`${resets} About ${Math.min(99,Math.round(f.end))}% used by then.`,"Lasts"];
+  const[say,when,brief]=f.used>=100?["Limit reached",resets,"Reached"]:f.over?["Reset "+ago(f.reset),"No reading since. It updates when a thread next runs.","Reset"]:!f.known?["Learning your pace",resets+" A forecast needs 15 minutes of readings.","Learning"]:f.young?["Learning your pace",`${resets} Your limits changed ${ago(f.changed)}, and a forecast needs a full day.`,"Learning"]:out?["Runs out in "+inside(f.full),`${at(f.full)}. Resets ${until(f.reset)}, ${inside(f.reset-f.full+Date.now())} later.`,"Out in "+inside(f.full)]:["Lasts until the reset",`${resets} About ${Math.min(99,Math.round(f.end))}% used by then.`,"Lasts"];
   return{say,when,brief,runsdry:out||f.used>=100,nearly:out||f.used>=90}};
 // "open" since the limits are one line. Before, "wide" meant a panel of its own.
 const usageOpen=()=>more.usage.open===true;
@@ -2292,11 +2294,30 @@ const spent=(list,from)=>{
       if(x.ms>from){const part=last.ms>=from?1:(x.ms-from)/(x.ms-last.ms);sum+=gain*part}}
     if(x.ms<from)start=from;else start??=x.ms;last=x}
   return{sum,hours:start===null?0:(Date.now()-start)/36e5}};
+// How a limit rose, from its readings: one window for each reset, and a new one when the limit started again before its time, as it does when the plan changes.
+// A thread that sleeps repeats its old reading, which says nothing once another thread has read something else. So a fall counts only when the later readings stay low, and at once when a thread reads less than it did before.
+let winsFrom,winsOf={};
+const windowsOf=kind=>{
+  if(winsFrom!==readings){winsFrom=readings;winsOf={}}if(winsOf[kind])return winsOf[kind];
+  const mine=new Map(),same=(a,b)=>!!a&&a.used===b.used&&Math.abs(a.reset-b.reset)<6e5;let prev;
+  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind),reset=Date.parse(l?.resetsAt);return reset&&typeof l.used==="number"?[{ms:x.ms,used:l.used,reset,sid:x.sid}]:[]}).filter(r=>{const isOld=same(mine.get(r.sid),r)&&!same(prev,r);mine.set(r.sid,r);if(!isOld)prev=r;return!isOld}),out=[];
+  for(const r of list){let w=out.findLast(w=>Math.abs(w.reset-r.reset)<6e5);if(!w)out.push(w={reset:r.reset,from:r.ms,list:[],isNew:!!out.length,isEarly:!!out.length&&r.ms<out.at(-1).reset-6e5&&r.reset>out.at(-1).reset});w.list.push(r)}
+  return winsOf[kind]=out.flatMap(w=>{const parts=[],later=[];let l=w.list,high=0,start=w,from=0;for(let i=l.length,n=0;i--;)later[i]=n=Math.max(n,l[i].used);
+    for(let i=0;i<l.length;i++){if(high-later[i]>=3&&(l.slice(from,i).some(r=>r.sid===l[i].sid&&r.used-l[i].used>=3)||l.length-i>=3&&(l[i].sid!==l.at(-1).sid||l.at(-1).ms-l[i].ms>=18e5||new Set(l.slice(i).map(r=>r.sid)).size>1))){parts.push({...start,list:l.slice(from,i)});start={...w,from:l[i].ms,isNew:true,isEarly:true};from=i;high=0}high=Math.max(high,l[i].used)}
+    return[...parts,{...start,list:l.slice(from)}]})};
+// What the limits say now: the readings since the plan last changed, which starts one of the limits again before its time. Use on the old plan says nothing about the new one.
+// Within a window a limit only rises, so a lower reading is an old one.
+const levelsOf=kind=>{
+  const all=windowsOf(kind),key=kind+" now";if(winsOf[key])return winsOf[key];
+  const raw=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind);return l?[{ms:x.ms,used:l.used,reset:Date.parse(l.resetsAt)||0}]:[]}),changed=Math.max(0,...Object.keys(LIMITS).flatMap(windowsOf).filter(w=>w.isEarly).map(w=>w.from));
+  return winsOf[key]={changed,list:raw.length&&!raw.at(-1).reset?raw.filter(x=>x.ms>=changed):all.flatMap(w=>{let high=0;return w.list.filter(x=>x.ms>=changed).map(x=>({...x,used:high=Math.max(high,x.used)}))}).sort((a,b)=>a.ms-b.ms)}};
 const forecast=kind=>{
-  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l.kind===kind);return l?[{ms:x.ms,used:l.used,reset:Date.parse(l.resetsAt)||0}]:[]}),now=Date.now(),last=list.at(-1);
+  const{list,changed}=levelsOf(kind),now=Date.now(),last=list.at(-1);
   if(!last)return null;
   const over=last.reset&&last.reset<=now,used=over?0:last.used,look=more.pace[kind],{sum,hours}=spent(list,now-look*36e5),known=hours>=.25,rate=known?sum/hours:0,left=over||!last.reset?0:(last.reset-now)/36e5;
-  return{used,over,reset:last.reset,at:last.ms,rate,known,hours,look,end:used+rate*left,full:rate>0&&used<100?now+(100-used)/rate*36e5:0,tokens:burned(now-look*36e5)}};
+  // The first hours on a new plan are hours of work, without a night. So for a day the pace only tells what is near.
+  const full=rate>0&&used<100?now+(100-used)/rate*36e5:0,young=!!changed&&look>=24&&now-changed<864e5&&!(full&&full-now<=now-changed);
+  return{used,over,reset:last.reset,at:last.ms,rate,known,hours,look,changed,young,end:young?used:used+rate*left,full:young?0:full,tokens:burned(now-look*36e5)}};
 // New tokens (read, written to the cache, or produced) since a time, from each thread's running total.
 const burned=from=>{const at=new Map();let sum=0;for(const x of readings){const t=x.tokens||{},n=(t.input_tokens||0)+(t.output_tokens||0)+(t.cache_write_tokens||0),p=at.get(x.sid);if(p!==undefined&&x.ms>=from)sum+=Math.max(0,n-p);at.set(x.sid,n)}return sum};
 const big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(n);
@@ -2687,14 +2708,6 @@ const itemsOf=day=>{
     if(Array.isArray(r.side))add(OTHER,{effort:UNKNOWN,skill:OTHER,plugin:OTHER,tool:OTHER,agent:OTHER},r.side.slice(0,4),0,0,PRICES["haiku-5-5"])}
   return out};
 const tokenUse=(from,to)=>{const out=[];for(let t=Date.parse(new Date(from).toISOString().slice(0,10));t<to;t+=A_DAY)for(const x of itemsOf(new Date(t).toISOString().slice(0,10)))if(x.at>=from&&x.at<to)out.push(x);return out};
-// How a limit rose, from its readings: one window for each reset, and a new one when the limit started again before its time, as it does when the plan changes.
-// A thread that sleeps repeats its old reading, so a fall counts only when the later readings stay low.
-const windowsOf=kind=>{
-  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind),reset=Date.parse(l?.resetsAt);return reset&&typeof l.used==="number"?[{ms:x.ms,used:l.used,reset,sid:x.sid}]:[]}),out=[];
-  for(const r of list){let w=out.findLast(w=>Math.abs(w.reset-r.reset)<6e5);if(!w)out.push(w={reset:r.reset,from:r.ms,list:[],isNew:!!out.length,isEarly:!!out.length&&r.ms<out.at(-1).reset-6e5&&r.reset>out.at(-1).reset});w.list.push(r)}
-  return out.flatMap(w=>{const parts=[],later=[];let l=w.list,high=0,start=w,from=0;for(let i=l.length,n=0;i--;)later[i]=n=Math.max(n,l[i].used);
-    for(let i=0;i<l.length;i++){if(high-later[i]>=3&&l.length-i>=3&&(l[i].sid!==l.at(-1).sid||l.at(-1).ms-l[i].ms>=18e5||new Set(l.slice(i).map(r=>r.sid)).size>1)){parts.push({...start,list:l.slice(from,i)});start={...w,from:l[i].ms,isNew:true,isEarly:true};from=i;high=0}high=Math.max(high,l[i].used)}
-    return[...parts,{...start,list:l.slice(from)}]})};
 const LENGTH={five_hour:5*AN_HOUR,seven_day:7*A_DAY};let tkRates={};
 const levelAt=(w,ms)=>w.list.reduce((n,r)=>r.ms<=ms?Math.max(n,r.used):n,0);
 // Dollars for 1%, for each stretch between two changes of plan. Use that Control Center can't see makes a point look cheaper than it is, so the high end of the stretches is taken.
