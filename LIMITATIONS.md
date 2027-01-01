@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.35. 158 in all: 0 critical, 3 high, 34 medium, 121 low.
+Checked for version 2.35. 159 in all: 0 critical, 3 high, 34 medium, 122 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1064,6 +1064,14 @@ Versions usually share one test copy. When the next version is put there, the ca
 A version that was released another way gets no card, unless its thread was told to save a list.
 
 - **What you can do:** Ask the thread that built it to save the checklist.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The version in a batch's title is a guess at first
+
+Build a batch titles the new thread one version above the newest in the project's checklists and batches. A version released without those is not counted, so the number can be too low until the thread has read the project and renamed itself.
+
+- **What you can do:** Ask the thread to rename itself, or rename it on its card.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
