@@ -321,6 +321,19 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));fon
 .ctl .group b{display:inline-block;min-width:1.8em;font-weight:800}.ctl .group[aria-checked=true]{box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
 .also{list-style:square;margin:4px 0 0;padding:0 0 0 18px;font-size:var(--f2);color:var(--dim)}.also li{overflow-wrap:anywhere}
 .bulk{position:sticky;bottom:0;z-index:3;border-top:3px solid var(--spark);border-radius:var(--r2) var(--r2) 0 0;margin-top:var(--g4)}button.start{border-color:var(--ink)}#sparks-view:has(.bulk:not([hidden])) .stuck.on{position:static}
+/* The pen: the notepad, and the line drawn around cards. Nothing of it shows before a pen has been near the page. */
+#pad{position:fixed;z-index:4;display:flex;flex-direction:column;background:#17101f;color:#f1f3f6;border-top:4px solid var(--k2);color-scheme:dark;--ink:#f1f3f6;--bg:#17101f}#pad[hidden],#padtab[hidden],#ring[hidden]{display:none}#pad :focus-visible{outline-color:#fff;outline-offset:-4px}
+#pad .tabs2{display:flex;background:var(--k2)}#pad .tabs2>div{flex:1;display:flex;min-width:0;overflow-x:auto;scrollbar-width:thin}#pad .tabs2 button{flex:1 0 112px;max-width:100%;min-height:48px;display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;border:0;border-top:8px solid var(--c);border-radius:0;background:var(--k1);color:var(--k6);font-size:var(--f2)}#pad .tabs2 button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pad .tabs2 button[aria-pressed=true]{background:#17101f;color:#fff;font-weight:800}#pad .tabs2 .x{flex:0 0 48px;justify-content:center;border-top-color:var(--k2);color:#fff}
+#pad svg{flex:none}#pad .tabs2 svg{width:18px;height:18px}#lines{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(90deg,#0000 57px,#ff7cc455 57px 59px,#0000 59px)}
+#lines>div{display:flex;align-items:center;height:58px;border-bottom:1px solid #4a3a5c}#lines .hatch{flex:0 0 58px;display:grid;place-items:center;height:57px;overflow:hidden}#lines canvas{width:48px;height:48px;image-rendering:pixelated}
+#lines input{flex:1;min-width:0;height:57px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;color:#fff;font:inherit;font-size:20px}#lines input:focus{outline:0;background:#ffffff0d;box-shadow:inset 0 -3px #ff7cc4}#lines input::placeholder{color:#a895bb;opacity:1}#lines .kn{flex:none;padding-right:12px;font-size:var(--f1);color:#c9b8da}
+#pad .end{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--k2)}#pad .end button{min-height:44px;margin:0}#pad .go{flex:1;min-width:0;background:#ff7cc4;border:1px solid #ff7cc4;color:#2a0c1e}#pad .go:disabled{background:none;color:#c9b8da;border:1px dashed #8a75a0;opacity:1}#pad .clear{background:none;color:#fff;border:1px solid #8a75a0}
+#padtab{position:fixed;z-index:4;right:0;bottom:22px;min-height:56px;display:flex;align-items:center;gap:8px;margin:0;padding:0 16px 0 14px;border:0;border-radius:var(--r2) 0 0 var(--r2);background:#ff7cc4;color:#2a0c1e;font-weight:800;box-shadow:0 4px 18px #000a}
+.padside :is(#board,#give,#sparks-view){margin-right:var(--padw)}.padlow #threads-view{padding-bottom:var(--padh)}body:has(#padtab:not([hidden])) #toasts{bottom:90px}body.padlow #toasts{bottom:calc(var(--padh) + 8px)}body.padside #toasts{right:calc(var(--padw) + 16px);width:min(380px,calc(100vw - var(--padw) - 48px))}
+#ink{position:fixed;inset:0;z-index:6;width:100%;height:100%;pointer-events:none;color:var(--hand)}.inking #board{user-select:none;-webkit-user-select:none}
+li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--hand),0 0 22px 4px var(--hand)}
+#ring{position:fixed;z-index:7;width:min(300px,calc(100vw - 16px));padding:10px;background:#1b1024;color:#f1f3f6;border:2px solid #b5d943;border-radius:var(--r2);box-shadow:0 12px 40px #000c;color-scheme:dark}#ring :focus-visible{outline-color:#fff;outline-offset:2px}#ring p{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-weight:800}#ring canvas{width:40px;height:40px;image-rendering:pixelated;margin:-6px -4px -2px}#ring p span{margin-left:auto}
+#ring div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ring button{min-height:48px;margin:0;padding:0 8px;background:#33203f;color:#fff;border:0;font-size:var(--f2)}#ring .big{grid-column:1/-1;background:#b5d943;color:#1a2400;font-size:var(--f3)}#ring .big:disabled{background:none;color:#f1f3f6;border:1px dashed #8a75a0;opacity:1}
 #handbar{border-top-color:var(--hand)}body:has(#threads-view:not([hidden]) #handbar:not([hidden])) #toasts{bottom:130px}#handbar .mark{margin:0;width:auto}#handbar[hidden],#handgo[hidden]{display:none}#threads-view .ck{accent-color:var(--hand)}
 .kg .acts:has(.hoff){flex-wrap:wrap}.kg .acts:has(.hoff) .pri{flex:1 1 122px}.kg .hoff{padding:0 9px}.kg .acts:has(.hoff){gap:var(--g2) 6px}.kg .acts:has(.hoff) .start{padding:0 9px}
 .hoff{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hand);background:var(--bg);color:var(--hand);font-weight:600;white-space:nowrap}.hoff.full{background:var(--hand);color:var(--bg)}.hoff:hover:not(:disabled){text-decoration:underline}.hoff:disabled{border:1px dashed var(--idle);color:var(--dim);opacity:1;cursor:default}
@@ -1421,7 +1434,7 @@ setInterval(()=>{if(!document.hidden&&!resting())for(const r of document.querySe
 let still=false;const calmer=matchMedia("(prefers-reduced-motion:reduce)");
 // Everything that moves by itself stands still: the robots were paused, or the device asks for less motion and that is to be followed.
 const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("change",()=>{room();packing()});
-const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot,#pad:not([hidden]) .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[];const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1667,7 +1680,7 @@ const draw=()=>{syncOptions();
   packed=every.filter(t=>group(t)==="resolved"||t.resolved&&isGone(t)).map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
-  for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();tellAstray(every);
+  for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
   drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
   for(const[k]of S){
@@ -1688,7 +1701,7 @@ const draw=()=>{syncOptions();
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
-  followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
+  markCaught();followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
 };
 
@@ -2194,6 +2207,42 @@ const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({p
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
 $("handgo").addEventListener("click",()=>{const ts=projects.flatMap(p=>p.threads).filter(t=>chosen.has(t.id));choose(false);handOff(...ts)});
 drawChoosing=()=>{const n=chosen.size;$("handbar").hidden=!choosing;$("several").ariaPressed=String(choosing);words($("several"),choosing?"Stop( selecting)":"Select( several)");$("handbar").firstChild.textContent=n?`${n} selected${n===HAND_MOST?", the most at once":""}`:`Select up to ${HAND_MOST} threads to hand to Claude together.`;$("handgo").hidden=!n;$("handgo").textContent=`Hand off ${n} to Claude`};
+// ---- The pen. Its parts come once one has been near the page, so a mouse or a finger never meets them. A pen's drag draws a line around cards, and a finger's still scrolls.
+let drawPad=()=>{},markCaught=()=>{};const penMet=()=>document.body.classList.contains("haspen");
+{const box=$("threads-view"),ring=el("div",{id:"ring",hidden:true,role:"dialog"});ring.setAttribute("aria-label","Circled threads");document.body.append(ring);let pts=null,had=[],ink=null,frame=0,fade=0;
+const find=id=>projects.flatMap(p=>p.threads).find(t=>t.id===id),wipeInk=()=>{clearInterval(fade);cancelAnimationFrame(frame);ink?.remove();ink=null;document.body.classList.remove("inking")};
+const line=(p,shut,a=1)=>{if(!ink){const d=devicePixelRatio;ink=el("canvas",{id:"ink",width:innerWidth*d,height:innerHeight*d,ariaHidden:"true"});document.body.append(ink);ink.getContext("2d").setTransform(d,0,0,d,0,0);document.body.classList.add("inking")}
+  const g=ink.getContext("2d"),hue=getComputedStyle(ink).color;g.clearRect(0,0,innerWidth,innerHeight);g.lineJoin=g.lineCap="round";g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fillStyle=g.strokeStyle=hue;if(shut){g.closePath();g.globalAlpha=.12*a;g.fill()}
+  for(const[w,o]of[[18,.2],[7,1]]){g.globalAlpha=o*a;g.lineWidth=w;g.stroke()}g.globalAlpha=a;g.strokeStyle="#fff";g.lineWidth=2.5;g.stroke()};
+const inside=([x,y],p)=>{let on=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)on=!on}return on};
+// A card counts when a third of what shows of it is inside the line.
+const within=p=>[...$("board").querySelectorAll("li.t")].filter(li=>{const r=li.getBoundingClientRect(),top=Math.max(r.top,under()),low=Math.min(r.bottom,innerHeight),t=find(li.dataset.id);if(!r.width||low-top<16||!t||!choosable(t))return false;let n=0;for(let i=1;i<7;i++)for(let j=1;j<7;j++)n+=inside([r.left+r.width*i/7,top+(low-top)*j/7],p);return n>=12}).map(li=>li.dataset.id);
+markCaught=()=>{for(const li of $("board").querySelectorAll("li.t"))li.classList.toggle("caught",had.includes(li.dataset.id))};
+const end=()=>{had=[];markCaught();ring.hidden=true;wipeInk()};
+// Snooze or move them all, with one Undo. A thread that Claude resolved meanwhile is opened again by it.
+const change=(ts,words,to,fn)=>{const was=ts.map(t=>({id:t.id,k:group(t),move:more.moves[t.id],snooze:more.snooze[t.id]}));ts.forEach(fn);
+  tellHand(`${ts.length>1?ts.length+" threads":`"${ts[0].title}"`} ${words}.`,()=>{const moves={...more.moves},snooze={...more.snooze},asked=was.some(x=>find(x.id)&&toClaude(find(x.id))),shut=[];
+    for(const x of was){const t=find(x.id);mine.add(x.id);if(t?.resolved){shut.push([t,x.k]);continue}if(x.move)moves[x.id]=x.move;else delete moves[x.id];if(x.snooze)snooze[x.id]=x.snooze;else delete snooze[x.id]}
+    more={...more,moves,snooze};saveMore();draw();for(const[t,k]of shut)setMove(t,k);if(asked&&!shut.length)askSync().catch(()=>{})})};
+const open=(x,y)=>{const ts=had.map(find).filter(Boolean),n=ts.length,many=n>HAND_MOST,at=snoozes()[2][1](),act=(text,fn,cls="")=>{const b=el("button",{type:"button",className:cls,textContent:text});b.addEventListener("click",()=>{const now=ts.map(t=>find(t.id)).filter(t=>t&&choosable(t));end();if(now.length)fn(now)});return b};
+  const big=act(many?`Hand off takes up to ${HAND_MOST}`:n>1?`Hand off ${n} to Claude`:"Hand off to Claude",now=>handOff(...now),"big");big.disabled=many;
+  ring.replaceChildren(el("p",{},...ts.slice(0,4).map(t=>portrait(t.id)),el("span",{textContent:n>1?n+" threads":"1 thread"})),el("div",{},big,act("Snooze until tomorrow",now=>change(now,"snoozed until "+until(at),"",t=>setSnooze(t,at))),...[["resolved","Resolved"],["idle","Idle"]].map(([k,name])=>act("Move to "+name,now=>change(now,"moved to "+name,k,t=>setMove(t,k)))),act("Cancel",()=>{})));
+  ring.hidden=false;const r=ring.getBoundingClientRect();ring.style.left=Math.max(8,Math.min(x+14,innerWidth-r.width-8))+"px";ring.style.top=Math.max(under()+8,Math.min(y-20,innerHeight-r.height-8))+"px";ring.querySelector("button:not(:disabled)").focus({preventScroll:true})};
+const met=e=>{if(e.pointerType!=="pen")return;removeEventListener("pointermove",met,true);removeEventListener("pointerdown",met,true);document.body.classList.add("haspen");
+  // Else Android takes the pen's drag as scrolling. It has to be here before the pen comes down, and would slow a finger's scrolling where no pen is used.
+  box.addEventListener("touchmove",e=>{if(pts&&e.cancelable)e.preventDefault()},{passive:false});drawPad()};
+addEventListener("pointermove",met,true);addEventListener("pointerdown",met,true);
+addEventListener("pointerdown",e=>{if(!e.isPrimary||e.target.closest?.("#ring"))return;if(!ring.hidden){end();noClick(500)}pts=null;
+  if(e.pointerType!=="pen"||e.button||$("board").hidden||!box.contains(e.target)||e.target.closest("#counts,#limits,#one,#handbar,#spark,select,input,textarea"))return;wipeInk();pts=[[e.clientX,e.clientY]]},true);
+addEventListener("pointermove",e=>{if(!pts||e.pointerType!=="pen")return;if(!e.buttons){pts=null;return wipeInk()}const all=e.getCoalescedEvents?.()||[];for(const x of all.length?all:[e])pts.push([x.clientX,x.clientY]);
+  if(ink||Math.hypot(e.clientX-pts[0][0],e.clientY-pts[0][1])>10){getSelection()?.removeAllRanges();cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>pts&&line(pts))}},true);
+addEventListener("pointerup",e=>{if(!pts||e.pointerType!=="pen")return;const p=pts;pts=null;cancelAnimationFrame(frame);const size=i=>{const v=p.map(a=>a[i]);return Math.max(...v)-Math.min(...v)},w=size(0),h=size(1);if(w<12&&h<12)return wipeInk();
+  noClick(60);if(w<40||h<40)return wipeInk();const ids=within(p);
+  if(choosing){wipeInk();for(const id of ids)if(chosen.size<HAND_MOST)chosen.add(id);return draw()}
+  if(!ids.length){line(p,false,.4);fade=setInterval(wipeInk,200);return}
+  had=ids;markCaught();line(p,true);let a=1;fade=setInterval(()=>{a-=.12;if(a<=0)wipeInk();else line(p,true,a)},60);open(e.clientX,e.clientY)},true);
+addEventListener("pointercancel",()=>{pts=null;if(ring.hidden)wipeInk()},true);addEventListener("scroll",()=>!ring.hidden&&end(),{passive:true});addEventListener("resize",end);addEventListener("hashchange",end);
+addEventListener("contextmenu",e=>{if(pts)e.preventDefault()},true);addEventListener("keydown",e=>{if(e.key==="Escape"&&!ring.hidden)end()})}
 const pasteHand=t=>{const at=new Date().toISOString();const note=more.handoffs[t.id]?.note;copyFor({project:t.p.id},handText(note),"the thread");dropHand(t.id);more={...more,handoffs:{...more.handoffs,[t.id]:{at,pasted:at,...afterNow(),...note?{note}:{}}}};saveMore();draw();setTimeout(draw,HAND_QUIET+200)};
 const setMove=(t,to)=>{
   if(to==="handoff")return handOff(t);
@@ -2217,7 +2266,7 @@ const targetAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e?.closest("#dro
 $("board").addEventListener("dragstart",e=>e.preventDefault());
 $("board").addEventListener("pointerdown",e=>{
   const robot=!!e.target.closest(".pet"),touch=e.pointerType==="touch";
-  if(drag||e.button||touch&&!robot||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr,.get"))return;
+  if(drag||e.button||e.pointerType==="pen"||touch&&!robot||!moreRead||e.target.closest("button:not(.pet),select,input,summary,.links a,.pr,.get"))return;
   const li=e.target.closest("li.t"),t=li&&projects.flatMap(p=>p.threads).find(t=>t.id===li.dataset.id);if(!t)return;
   wasHeld=false;drag={t,x:e.clientX,y:e.clientY,id:e.pointerId,robot,touch};if(robot)drag.timer=setTimeout(lift,HOLD)});
 const endDrag=()=>{
@@ -2729,14 +2778,38 @@ sparksKnown=()=>!!docs||refused;
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
 // The first line is the title.
 const titled=words=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim();return{title:line.length>100?line.slice(0,99)+"…":line,text}};
-const add=(project,words,shows=true)=>{const now=Date.now(),id="page-"+now.toString(36)+Math.random().toString(36).slice(2,8);unpin();if(shows&&!picking)pinned=id;
+const newId=()=>"page-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const add=(project,words,shows=true,id=newId(),later=0)=>{const now=Date.now()+later;unpin();if(shows&&!picking)pinned=id;
   return put(id,{...titled(words),kind:"other",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting"})};
 // From the main page, in a box of its own. Closing it keeps what was typed and its project. Else it offers the project that the threads are filtered by, or that the last one went to.
 {const d=$("jotter"),t=$("jott"),p=$("jotp");shutOutside(d);$("jotc").addEventListener("click",()=>d.close());
-$("jot").addEventListener("click",()=>{const was=p.value,list=ids(),last=sparks().filter(s=>s.from.where==="page").sort((a,b)=>b.order-a.order)[0]?.project;p.replaceChildren(...list.map(id=>el("option",{value:id,textContent:nameFor(id)})));p.value=[t.value.trim()?was:"",$("p").value,last,list[0]].find(id=>list.includes(id))||"";d.showModal();t.focus()});
+$("jot").addEventListener("click",e=>{if(e.pointerType==="pen"&&showPad(true))return;const was=p.value,list=ids(),last=sparks().filter(s=>s.from.where==="page").sort((a,b)=>b.order-a.order)[0]?.project;p.replaceChildren(...list.map(id=>el("option",{value:id,textContent:nameFor(id)})));p.value=[t.value.trim()?was:"",$("p").value,last,list[0]].find(id=>list.includes(id))||"";d.showModal();t.focus()});
 t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("jots").click()}});
 d.firstElementChild.addEventListener("submit",async e=>{e.preventDefault();const text=t.value,to=p.value;if(!text.trim()||!to)return t.focus();t.value="";d.close();$("jot").focus({preventScroll:true});
   const before=new Set(sparks().map(s=>s.id)),saving=add(to,text,false),made=sparks().find(s=>!before.has(s.id));if(await saving&&made)say(`Added "${made.title}" to ${nameFor(to)}.`,()=>put(made.id,null))})}
+// The notepad, for writing by hand: one line, one spark. Each line has the id its spark will get, so its robot stays the same. What isn't saved yet stays on this device.
+let showPad=()=>false;
+{const P='<svg viewBox="0 0 11 11" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M8 0h2v1h1v2h-1v1H9V3H8V2H7V1h1zM6 2h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4v1H3v1H0V8h1V7h1V6h1V5h1V4h1V3h1z"/></svg>';
+const pad=el("section",{id:"pad",hidden:true}),tabs=el("div",{role:"group"}),lines=el("div",{id:"lines"}),go=btn("","go",()=>save()),tab=el("button",{id:"padtab",type:"button",hidden:true});tab.innerHTML=P;tab.append("Write");pad.setAttribute("aria-label","Notepad");tabs.setAttribute("aria-label","Project");let on=false,to="",drawn="";
+const rows=()=>[...lines.children].map(d=>({id:d.dataset.id,text:d.querySelector("input").value.trim()})).filter(r=>r.text),keep=()=>{try{const r=rows();if(r.length)localStorage.ccPad=JSON.stringify({to,rows:r});else delete localStorage.ccPad}catch{}};
+const sum=()=>{const n=rows().length;go.disabled=!n||!to;go.textContent=n?`Save ${n} spark${n>1?"s":""}${to?" to "+nameFor(to):""}`:"One line, one spark"};
+const line=(r={id:newId(),text:""})=>{const i=el("input",{ariaLabel:"A spark",autocomplete:"off",enterKeyHint:"next",maxLength:4000,value:r.text}),k=el("span",{className:"hatch"}),n=el("span",{className:"kn"}),d=el("div",{},k,i,n);d.dataset.id=r.id;
+  const look=()=>{const v=i.value.trim(),kind=v?kindOf({kind:"other",title:v,text:v})[0]:"";if(k.dataset.k===kind)return;k.dataset.k=kind;n.textContent=kind?KIND[kind]:"";k.replaceChildren();if(!kind)return;const c=el("canvas",{width:32,height:32,className:"bot",ariaHidden:"true"});c.sheet=kid(0,kind,r.id);c.off=hash(r.id)%8;k.append(c);paint(c,beat())};look();
+  i.addEventListener("input",()=>{look();if(i.value.trim()&&d===lines.lastChild)lines.append(line());sum();keep()});
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();d.nextSibling?.querySelector("input").focus()}});return d};
+const fill=(list=[])=>{lines.replaceChildren(...list.map(line));do lines.append(line());while(lines.children.length<4);lines.querySelector("input").placeholder="Write here";sum()};
+const heads=()=>{const list=ids();if(!list.includes(to))to=[$("p").value,sparks().filter(s=>s.from.where==="page").sort((a,b)=>b.order-a.order)[0]?.project,list[0]].find(id=>list.includes(id))||"";const sig=JSON.stringify([to,list.map(id=>[id,nameFor(id),lookOf(id)])]);if(sig===drawn)return;drawn=sig;const had=tabs.contains(document.activeElement);
+  tabs.replaceChildren(...list.map(id=>{const b=btn("","",()=>{to=id;heads();keep()});b.append(glyph(lookOf(id).i),el("span",{textContent:nameFor(id)}));b.ariaPressed=String(id===to);b.style.setProperty("--c",HUES[lookOf(id).c][1]);return b}));const now=tabs.querySelector("[aria-pressed=true]");if(now&&on){if(had)now.focus({preventScroll:true});tabs.scrollLeft=now.offsetLeft-tabs.offsetLeft-20}sum()};
+const close=()=>{showPad(false);tab.focus({preventScroll:true})};
+pad.append(el("div",{className:"tabs2"},tabs,(()=>{const b=btn("✕","x",close);b.ariaLabel="Close the notepad";return b})()),lines,el("div",{className:"end"},btn("Clear","clear",()=>{const was=rows();if(!was.length)return;fill();keep();say("Cleared the notepad.",()=>{const now=rows();fill([...was,...now]);keep()})}),go));document.body.append(pad,tab);
+// Beside the cards on a wide window, and under them on a tall one.
+const fit=()=>{const here=!$("threads-view").hidden,use=here&&on,body=document.body,bar=[...document.querySelectorAll("#threads-view .bulk:not([hidden])")].some(b=>b.offsetParent);pad.hidden=!use;tab.hidden=!here||on||!docs||bar||!penMet();const side=innerWidth>=760&&innerWidth>innerHeight&&innerHeight>500;body.classList.toggle("padside",use&&side);body.classList.toggle("padlow",use&&!side);if(!use)return;
+  const c=$("counts").getBoundingClientRect(),low=Math.max(under(),...[onSparks()?"limits":"one","counts"].map(id=>$(id).getBoundingClientRect()).filter(r=>r.height&&r.bottom>under()).map(r=>r.bottom+8)),w=Math.round(c.width*.48),h=Math.round(Math.min(innerHeight*(innerHeight>500?.46:.55),340));body.style.setProperty("--padw",w+14+"px");body.style.setProperty("--padh",h+"px");pad.style.cssText=side?`top:${low}px;right:${document.documentElement.clientWidth-c.right}px;width:${w}px;bottom:0`:`left:0;right:0;bottom:0;height:${h}px`};
+drawPad=()=>{if(on)heads();fit()};
+showPad=yes=>{if(yes&&!docs)return false;if(yes&&!lines.children.length){let d={};try{d=JSON.parse(localStorage.ccPad||"{}")||{}}catch{}to=typeof d.to==="string"?d.to:"";fill((Array.isArray(d.rows)?d.rows:[]).filter(r=>typeof r?.text==="string"&&ID.test(r.id)&&!sparks().some(s=>s.id===r.id)))}on=yes;drawn="";drawPad();return true};
+const save=async()=>{const list=rows(),where=to;if(!list.length||!where)return;fill();keep();lines.scrollTop=0;const done=await Promise.all(list.map((r,n)=>add(where,r.text,false,r.id,n))),made=list.filter((_,n)=>done[n]);if(made.length)say(`Added ${made.length} spark${made.length>1?"s":""} to ${nameFor(where)}.`,()=>made.forEach(r=>put(r.id,null)))};
+tab.addEventListener("click",()=>{if(showPad(true))[...lines.querySelectorAll("input")].find(i=>!i.value)?.focus({preventScroll:true})});pad.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.stopPropagation();close()}});
+addEventListener("resize",fit);addEventListener("scroll",()=>on&&fit(),{passive:true});addEventListener("hashchange",()=>setTimeout(fit))}
 // The sparks that share this one's thread, with itself. They start, wait and go back together.
 const isMate=(a,b)=>!!a.group&&a.group===b.group&&a.startedAt===b.startedAt,mates=s=>s.group?sparks().filter(x=>x.state!=="waiting"&&isMate(x,s)):[s];
 const back=s=>{const at=phase(s);if(s.hand&&["send","sent","unsure"].includes(at))tellHand(`"${s.title}" is back in the list, but Claude may still get it. If its thread appears, stop it there.`);for(const m of mates(s)){const{startedAt,after,thread,twins,by,sent,group,hand,...x}=m;put(m.id,{...x,state:"waiting"})}};
