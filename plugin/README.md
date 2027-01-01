@@ -48,17 +48,17 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Findings to go through, Waiting for release, Working, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+The statuses are in order of how much they need you: Waiting on you, Failed or stopped, Ready for review, Waiting for release, Working, Analysis, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
-- **Findings to go through**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#findings-to-go-through). The number at the top shows only while a thread has this status.
 - **Waiting for release**: the last reply has a line that starts with "Waiting for build" or "Waiting for release", and asks you nothing. The number at the top shows only while a thread has this status.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
+- **Analysis**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#analysis). The number at the top shows only while a thread has this status.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
-- **Idle and Resolved stay closed** until you open them, even when a thread moves there.
+- **Analysis, Idle and Resolved stay closed** until you open them, even when a thread moves there.
 
 The page judges this from the wording, so it can be wrong. Press and hold the robot on a card, then drop it on the right section. Every section closes to one row while you hold it, and opens again as it was after. With a mouse you can also drag the rest of the card, onto a section or the bar at the bottom.
 
@@ -71,9 +71,9 @@ In every section the urgent threads come first, whether their cloud machine is o
 | Waiting on you | Waiting over 24 hours, longest first. Then the most progress first. Not started last |
 | Failed or stopped | Stopped by the task limit, longest wait first. Then steps left, the most progress first. Then no checklist. Every step done last |
 | Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
-| Findings to go through | The longest wait first |
 | Waiting for release | Threads that are in no batch yet, then the longest wait |
 | Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first, then threads that wait for room. Not started last |
+| Analysis | The longest wait first |
 | Idle | New replies, then something outstanding, then the rest. Not started last |
 | Snoozed | The first to wake |
 | Resolved | The latest resolved |
@@ -230,16 +230,16 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 - Each report asks about the 30 threads with the latest activity that are not archived. Threads past those count as not reported.
 - With no recent report, a thread shows as off, and pointing at its robot says so. It shows as on if Claude is working there now. A project reports machines once one of its threads runs plugin 0.15.1 or newer. Until then a quiet thread whose machine is still on also shows as off.
 
-## Findings to go through
+## Analysis
 
 For answers that lead to more work, such as a list of suggestions or a data analysis, so they don't hide between features you have to test. A thread is here when its newest reply answers you and one of these is true:
 
-- A line of the reply starts with "Findings to go through", "List to go through" or "Ready to go through". You can tell your threads to write it, for example in the project's instructions.
+- A line of the reply starts with "Analysis to go through", "Findings to go through", "List to go through" or "Ready to go through". You can tell your threads to write it, for example in the project's instructions.
 - The title or your last message asks for an assessment: it starts with a word such as assess, investigate, research, explore, compare, analyze, audit, evaluate, review, suggest, recommend, brainstorm or find. The reply then has at least three points, a table or a link to a document, or it is a short answer later on in such a thread. Its first paragraph does not say that something was built.
 
 Questions at the end of the list don't matter. A card with options to pick from is still under Waiting on you, and "Waiting for build" still goes to Waiting for release.
 
-The card shows the conclusion and the names of the points. **Mark done** sends it to Idle until a new reply comes, and "Move back to findings" undoes that. Its alert has the sound you picked for Ready for review.
+The card shows the conclusion and the names of the points. The section is closed until you open it, and then stays open until you close it. To have it open by itself when a thread arrives, turn that on under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
 
 On a phone, when eight or more statuses have a number at the top, the ones that need nothing from you show only the number and their colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names then.
 
