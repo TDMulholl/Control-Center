@@ -533,13 +533,13 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 {"id":"tokens-storage","severity":"medium","area":"What is shown","title":"Token use adds 50 to 70 KB a day to the page's storage","what":"With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner. Nothing is condensed yet.","around":"None yet.","cause":"ours","found":"2026-12-31","fix":"A clean-up page is a saved idea."},
 {"id":"tokens-new-machine","severity":"low","area":"What is shown","title":"Token use can miss part of an hour when a thread moves to a new machine","what":"If the new machine has a shorter record of the conversation, only the fuller of the two counts for the hour of the move.","around":"None needed: later hours are complete.","cause":"ours","found":"2026-12-31"},
 {"id":"groups-stay-first","severity":"low","area":"Sparks","title":"A single spark cannot be placed above a group of alike sparks","what":"Groups are listed first in their project. A group moves only among groups, a single spark only among singles.","around":"Turn Group alike off to order them freely.","cause":"choice","found":"2026-12-31"},
-{"id":"release-by-words","severity":"medium","area":"Statuses","title":"\"Waiting for release\" goes by a thread's words","what":"It needs a line that starts with \"Waiting for build\" or \"Waiting for release\", in English. A thread that says it another way stays under Ready for review.","around":"Put the wording in the project's instructions, or move the card by hand.","cause":"ours","found":"2026-12-31"},
+{"id":"release-by-words","severity":"medium","area":"Statuses","title":"\"Waiting for release\" goes by a thread's words","what":"It needs \"Waiting for build\" or \"Waiting for release\" at the start of a line or of a sentence in the first paragraph, or an answer that says the work \"still waits for release\", in English. A thread that says it another way stays under Ready for review.","around":"Put the wording in the project's instructions, or move the card by hand.","cause":"ours","found":"2026-12-31"},
 {"id":"release-asleep-page-only","severity":"medium","area":"Statuses","title":"A sleeping thread is resolved on this page only after a release","what":"In Claude a thread can only resolve itself, and waking it would use tokens.","around":"Resolve it in Claude yourself, or write in it.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-open-page","severity":"low","area":"Statuses","title":"Threads are resolved after a release only while the page is open","what":"If you open the page later, it resolves them then. Machines are released only within an hour of the release.","around":"Use Release agents for machines that are still on.","cause":"ours","found":"2026-12-31"},
 {"id":"trash-not-everywhere","severity":"low","area":"Sparks","title":"Some sparks can't be dragged to the trash","what":"The spark you just added, while it is open under its box, sparks in the section on the main page, and sparks that are starting can't be held. While you select several, none can.","around":"Use Delete in the spark's details, or in the bar for selected sparks.","cause":"choice","found":"2027-01-01"},
 {"id":"token-estimate-rough","severity":"low","area":"Data","title":"The token estimate in the README is rough","what":"It goes by list prices, one measurement and an assumed ordinary day. Nobody has measured an average user, and Claude does not publish how plan limits count each kind of token.","around":"Compare your own usage limits over a few days.","fix":"Use measured shares from the Token use report.","cause":"ours","found":"2027-01-01"},
 {"id":"plan-by-hand","severity":"low","area":"What is shown","title":"The plan on the sign does not follow a change of plan","what":"Claude doesn't tell the page which plan you have, so the sign shows the one you picked.","around":"Press the sign and pick the new plan.","cause":"Claude","found":"2027-01-01"},
-{"id":"analysis-by-title","severity":"medium","area":"Statuses","title":"Analysis is worked out from the title and wording","what":"An assessment whose title or last message does not start with a word such as assess, suggest or compare stays in Ready for review or Waiting on you. Only the newest reply counts.","around":"Move the card by hand, or tell your threads to start a line with \"Analysis to go through\".","cause":"ours","found":"2027-01-01"},
+{"id":"analysis-by-title","severity":"medium","area":"Statuses","title":"Analysis is worked out from wording","what":"It needs the word \"analyze\" in the spark, the title or your last message, or one of them to start with a word such as assess, suggest or compare, in English. Without that, an assessment stays in Ready for review or Waiting on you. Whether Claude needs you or has built something is read from the newest reply only, and can be taken wrongly.","around":"Move the card by hand, or tell your threads to start a line with \"Analysis to go through\".","cause":"ours","found":"2027-01-01"},
 {"id":"phone-names-hidden","severity":"low","area":"Phone","title":"On a phone some statuses lose their name when eight or more show","what":"The ones that need nothing from you then show only a number and a colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names.","around":"Press the number, or scroll to the section. Screen readers still read the names.","cause":"choice","found":"2027-01-01"},
 {"id":"pick-when-no-thread","severity":"low","area":"Sparks","title":"A spark can ask for its thread when none was started","what":"When the project's main chat decides not to start a thread, for example because the work is already done, the page isn't told. After 15 minutes the spark says \"No thread found yet\" and offers the list.","around":"Press Not started, then delete the spark, or look in the main chat for the reason.","cause":"ours","found":"2027-01-01"},
 {"id":"no-pedestal-compact","severity":"low","area":"Sparks","title":"The compact view shows no empty pedestal","what":"Compact rows have no nameplates, so a spark you handed off shows only a gap where its robot was, until its thread is there.","around":"The row's text says that it is for Claude to finish. The Sparks page shows the pedestal.","cause":"choice","found":"2027-01-01"},
@@ -896,7 +896,7 @@ const read=(r,state)=>{
   if(r.status){i.steps=r.status.text.split("\n").slice(1).flatMap(l=>{l=l.trim();const m=M[l[0]];return m?[{s:m,t:plain(l.slice(1),140)}]:[]});i.stepsAt=r.status.at}
   // The words that hand a thread to Claude are not a reply, and not a question of the person's when they pasted them.
   if(r.reply?.text?.startsWith(HAND))r={...r,reply:undefined};
-  if(r.ask){i.byHand=r.ask.text.startsWith(HAND);i.ask=i.byHand?"":plain(r.ask.text,200);i.since=r.ask.at}
+  if(r.ask){i.byHand=r.ask.text.startsWith(HAND);i.ask=i.byHand?"":plain(r.ask.text,200);i.ask600=i.byHand?"":plain(r.ask.text,600);i.since=r.ask.at}
   if(r.card?.decision){const d=r.card.decision;i.question=plain(d.question,200);i.askedAt=r.card.at;i.pick=d.recommended;i.why=plain(d.reason,200);i.options=(Array.isArray(d.options)?d.options:[]).slice(0,4).map(o=>plain(o?.label,60))}
   if(r.reply){const t=r.reply.text;i.text=t;i.last=plain(t,280);i.lastAt=r.reply.at;i.need=need(t);i.todo=asks(t);i.sum=summary(t,i.steps||[])}
   if(r.event&&!(r.reply&&new Date(r.reply.at)>new Date(r.event.at)))i.event=plain(r.event.text,200);
@@ -978,7 +978,26 @@ const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";
 const SHIP=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))[*_]*[\s.:,;!]*/im;
 // A request without a question mark. Steps to test, such as "Open the page", are not one.
 const NEEDS=/^(?:please|pick|choose|approve|confirm)\b|\b(?:tell me|you need to|needs? you to|needs you|(?:need|want|wait(?:s|ing)? (?:on|for)) your (?!review)\w+|waiting (?:on|for) you)\b/i;
-const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&SHIP.test(i.text)&&!sentences(i.text).some(x=>x.endsWith("?"))};
+// The same words after the first sentence of the opening get a line of their own. A later answer in such a thread can say that its work still waits.
+const shipLine=x=>{const[p]=x.split(/\n\s*\n/);return p.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi,"$1\n")+x.slice(p.length)};
+const STILL=/\b(?:branch|it|this|work|changes?|fix|feature|rest)\b[^.?!]{0,40}\bstill (?:waits?|waiting) for (?:(?:the|a) )?(?:next build|(?:next )?(?:batch|release))(?=[.,;:!)]|\s*$|\s+(?:and|with|so)\b)/i,MAYBE=/\b(?:if|when|until|once|whether)\b/i;
+const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!sentences(i.text).some(x=>x.endsWith("?"))};
+// A spark tells what was asked better than its thread's title, which Claude writes. Set below: the words of the sparks a thread came from, and whether the sparks were read.
+let sparkSays=()=>[],sparksKnown=()=>false;
+// The word "analyze" anywhere in what was asked. As a noun it can be about something with that name, such as the status.
+const WORD=/\banaly[sz](?:e[sd]?|ing)\b|\b(?:analysis (?:of|on|into)|(?:do|perform|run|make|give me|get me|want|need) (?:\w+ ){0,3}analysis(?! (?:status|section|card|colou?r|page|bucket|number)))\b/i,LOOK=/^(?:please )?(?:look into|find out|suggested|recommended|assessments?)\b/i;
+// What was asked for with that word is an analysis whatever the answer looks like, unless something was made.
+const analyzed=t=>sparkSays(t).some(x=>WORD.test(x))||WORD.test(t.info.ask600||"")||WORD.test(t.title)&&!MAKE.test(t.title);
+const TO_TEST=/^[\s#*_]*what to test\b/im;
+// Claude can't go on, or has nothing yet: it asks for something first thing, or a short answer without points holds a question.
+const ASKS_FOR=/\bI (?:still )?need\b[^.?!]{0,60}\byou(?:r)?\b|\bneeds? you\b|\b(?:tell|send|give|show) me\b|\bwaiting (?:on|for) you\b/i;
+const needsYou=i=>sentences(i.text.split(/\n\s*\n/)[0]).some(x=>x.endsWith("?")||ASKS_FOR.test(x)&&!OFFER.test(x)&&!/\bif\b/i.test(x))||i.text.length<600&&listed(i.text).length<3&&!PAPER.test(i.text)&&sentences(i.text).some(x=>x.endsWith("?"));
+// Only the opening message of a thread that a spark started, which ends with the spark's code.
+const isGist=i=>!i.ask&&!i.byHand&&/\bSpark [0-9a-z]{6}[^0-9a-z]*$/.test(i.text);
+// Claude calls some finished threads blocked. One that opens with "ready for review" and asks nothing waits for a look, not for an answer.
+const READY=/\bready for (?:your )?review\b/i;
+const onlyReady=t=>{const i=t.info;if(!i?.raw||i.question||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return false;const all=sentences(i.text),own=i.text.split(/\n\s*\n/).filter(x=>!/^\s*(?:[-*]\s|\d+\.|#|>|\|)/.test(x)).flatMap(x=>sentences(x));
+  return READY.test(all[0])&&!UNDONE.test(all[0])&&!all.some(x=>x.endsWith("?"))&&!own.some(x=>(NEEDS.test(x)||YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x))};
 // What an assessment or an analysis came back with, which the person goes through to decide on further work: the newest reply says so on a line of its own,
 // or an assessment was asked for and there is a list, a table or a document, while nothing was built. A short answer later on keeps such a thread here. A question at the end is part of it, an open card is not.
 const FOUND=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?(?:(?:findings|list|analysis)(?: ready)?|ready) to go through(?=[*_]*(?:[.,:;!(]|\s*$))[*_]*[\s.:,;!]*/im;
@@ -1002,12 +1021,14 @@ const listed=t=>{
     run.names.push(plain(/^\*\*(.+?)\*\*/.exec(s)?.[1]||s,60).replace(/[:.*]+$/,""))}
   return runs.filter(r=>!r.skip).reduce((a,r)=>r.names.length>a.length?r.names:a,[])};
 const finds=t=>{const i=t.info;if(!i?.raw||t.resolved||i.question||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0)||unstarted(t)||jobOf(t))return false;
-  if(FOUND.test(i.text))return true;if(MAKE.test(i.ask||t.title)||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
-  return(ASSESS.test(t.title)||ASSESS.test(i.ask||""))&&!sentences(i.text.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x))&&(listed(i.text).length>2||PAPER.test(i.text)||ASSESS.test(t.title)&&base(t)!=="waiting"&&(gives(i)||!!handBack(t)))};
+  if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
+  if(sentences(i.text.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x)))return false;if(sure)return!TO_TEST.test(i.text);
+  return(ASSESS.test(t.title)||ASSESS.test(i.ask||"")||own.length>0&&own.every(x=>ASSESS.test(x)||LOOK.test(x)))&&(listed(i.text).length>2||PAPER.test(i.text)||ASSESS.test(t.title)&&base(t)!=="waiting"&&(gives(i)||!!handBack(t)))};
 const kind=t=>{
   const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(["review","idle","waiting"].includes(b)&&!limited(t)&&ships(t)&&!(b==="waiting"&&sentences(i.text).some(x=>NEEDS.test(x)&&!OFFER.test(x))))return"release";
   if(["review","idle","waiting"].includes(b)&&!limited(t)&&finds(t))return reviewed[t.id]===i.lastAt?"idle":"analysis";
+  if(b==="waiting"&&!limited(t)&&!paused(t)&&!jobOf(t)&&onlyReady(t))return reviewed[t.id]===i.lastAt?"idle":"review";
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
@@ -1169,7 +1190,7 @@ const pen=t=>{const b=el("button",{type:"button",className:"pen",ariaLabel:"Rena
 // What is ready, without the words that say it waits.
 const foundLead=i=>plain(sentences(i.text.replace(FOUND,"").replace(/^[\s*_]*ready for (?:your )?review[\s.:,;*_]*/i,"").split(/\n\s*\n/)[0])[0],220)||i.sum?.lead;
 const pointsSaid=i=>{const p=listed(i.text);return p.length>1&&plain(`${p.length} points: ${p.join(", ")}`,320)};
-const shipped=i=>{const t=plain(i.text.replace(SHIP,"").replace(/^[\s*_]*(?:and )?ready for (?:your )?review[\s.:,;*_]*/i,""));const l=sentences(t);return plain(l.find(x=>!/^(?:on )?branch \S+$/i.test(x))||l[0],220)||i.sum?.lead};
+const shipped=i=>{const t=plain(shipLine(i.text).replace(SHIP,"").replace(/^[\s*_]*(?:and )?ready for (?:your )?review[\s.:,;*_]*/i,""));const l=sentences(t);return plain(l.find(x=>!/^(?:on )?branch \S+$/i.test(x))||l[0],220)||i.sum?.lead};
 // ---- Batches: threads that are released together. A batch is a spark that is handed to Claude, with the threads it holds in "batch".
 let batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{};const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
 const mine=new Set();// moves the person just made: no alert, no party
@@ -1537,7 +1558,7 @@ let seen=null,seenRead=false;
 // Without the answers a finished handoff looks like one that is still going, and a closed thread like one that is new.
 const handKnown=()=>(goneRead||goneLost)&&(!!handed||handLost||!Object.keys(more.handoffs).length);
 const arrivals=()=>{
-  if(!loaded||!seenRead||!projects||!moreRead||!(optsRead||optsLost)||!handKnown()||!testsKnown())return;
+  if(!loaded||!seenRead||!projects||!moreRead||!(optsRead||optsLost)||!handKnown()||!testsKnown()||!sparksKnown())return;
   const now=Object.fromEntries(S.map(([k])=>[k,projects.flatMap(p=>p.threads).filter(t=>group(t)===k).map(t=>t.id).sort()]));
   if(JSON.stringify(now)===JSON.stringify(seen))return;
   const open=seen?S.map(([k])=>k).filter(k=>opts.opens[k]&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
@@ -1607,7 +1628,7 @@ const christen=list=>{
 let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
 const moves=list=>{
-  if(!loaded||!moreRead||!seenRead||!handKnown()||!testsKnown())return;
+  if(!loaded||!moreRead||!seenRead||!handKnown()||!testsKnown()||!sparksKnown())return;
   const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
@@ -2190,7 +2211,7 @@ const mergeLog=(a,b)=>{const m=new Map(a.map(e=>[e.k,e]));for(const e of b){cons
 const logs=new Map();let logging=Promise.resolve(),busy=false;
 const loadLog=async day=>{const s=await db.doc("activity/"+day).get();if(s.metadata?.fromCache)throw 0;const e=s.exists&&s.data().events;logs.set(day,Array.isArray(e)?e:[])};
 const keepLog=list=>{
-  if(!db||!loaded||busy)return;
+  if(!db||!loaded||busy||!sparksKnown())return;
   const day=dayOf(Date.now()),news=happened(list).filter(e=>dayOf(e.at)===day),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(logs.has(day)&&same(mergeLog(logs.get(day),news),logs.get(day)))return;
   busy=true;loadLog(day).then(async()=>{const all=mergeLog(logs.get(day),news);if(!same(all,logs.get(day))){await db.doc("activity/"+day).set({events:all});logs.set(day,all)}}).catch(()=>{}).finally(()=>{busy=false;drawDay()})};
@@ -2580,6 +2601,10 @@ const put=async(id,doc)=>{
   try{await job;return true}catch{if(held.get(id)===mark){lost.set(id,{doc,was});warn()}return false}
   finally{if(held.get(id)===mark)held.delete(id);if(busy.get(id)===done)busy.delete(id);draw()}};
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()})};
+// Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
+let saidFor=null;const saidBy=new Map();
+sparkSays=t=>{if(saidFor!==docs){saidFor=docs;saidBy.clear();for(const s of docs||[])if(s.state==="started"&&s.thread&&!s.batch)saidBy.set(s.thread,[...saidBy.get(s.thread)||[],String(s.text||s.title||"").trim()])}return saidBy.get(t.id)||[]};
+sparksKnown=()=>!!docs||refused;
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
 // The first line is the title.
 const titled=words=>{const text=words.trim().slice(0,4000),line=text.split("\n")[0].trim();return{title:line.length>100?line.slice(0,99)+"…":line,text}};

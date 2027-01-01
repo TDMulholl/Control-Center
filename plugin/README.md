@@ -53,8 +53,8 @@ The statuses are in this order, mostly by how much they need you: Waiting on you
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
 - **Failed or stopped**: the last turn failed, its cloud machine stopped, or Claude's limit for tasks at the same time kept it from starting. Claude still calls that last kind working. While the plugin can [try again by itself](#claudes-limit-on-tasks-at-the-same-time), such a thread is under Working instead. So is one that [a usage limit paused](#when-a-usage-limit-is-reached). It leaves Failed when you send your message again. A thread that hit the limit before you wrote anything to it is then under Waiting on you.
-- **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
-- **Waiting for release**: the last reply has a line that starts with "Waiting for build" or "Waiting for release", and asks you nothing. The number at the top shows only while a thread has this status.
+- **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something. A thread that Claude calls blocked is here too when its reply opens with "ready for review" and asks you nothing.
+- **Waiting for release**: the last reply has a line, or a sentence in its first paragraph, that starts with "Waiting for build" or "Waiting for release", or says that the work still waits for release, and asks you nothing. The number at the top shows only while a thread has this status.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
 - **Waiting on testing**: a version has changes for you to test. [How it works](#waiting-on-testing). The number at the top shows only while there is one.
 - **Analysis**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#analysis). The number at the top shows only while a thread has this status.
@@ -249,15 +249,19 @@ Each robot stands on a pad, with a cable under its name plate. A green pad and a
 For answers that lead to more work, such as a list of suggestions or a data analysis, so they don't hide between features you have to test. A thread is here when its newest reply answers you and one of these is true:
 
 - A line of the reply starts with "Analysis to go through", "Findings to go through", "List to go through" or "Ready to go through". You can tell your threads to write it, for example in the project's instructions.
-- The title or your last message asks for an assessment: it starts with a word such as assess, investigate, research, explore, compare, analyze, audit, evaluate, review, suggest, recommend, brainstorm or find. The reply then has at least three points, a table or a link to a document, or it is a short answer later on in such a thread. Its first paragraph does not say that something was built.
+- What you asked has the word "analyze" or "analyse" in it, anywhere in the spark the thread came from, in your last message or in the title, or asks for "an analysis". Any answer counts then, also a short one.
+- The spark, the title or your last message starts with a word that asks for an assessment, such as assess, investigate, research, explore, compare, audit, evaluate, review, suggest, recommend, brainstorm or find, or a spark starts with "look into" or "find out". The reply then has at least three points, a table or a link to a document, or it is a short answer later on in a thread with such a title.
 
-Questions at the end of the list don't matter. A card with options to pick from is still under Waiting on you, and "Waiting for build" still goes to Waiting for release.
+It stays out of Analysis, and is under Waiting on you, Ready for review or Waiting for release instead, when:
+
+- Claude needs you: a card with options is open, the first paragraph asks you something, it can't go on without your approval, or a short answer without points has a question. Questions after the points don't matter.
+- Something was made: the first paragraph says that something was built, there is a "What to test" part, or your last message asked to build something.
 
 The card shows the conclusion and the names of the points. The section is closed until you open it, and then stays open until you close it. To have it open by itself when a thread arrives, turn that on under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
 
 On a phone, when eight or more statuses have a number at the top, the ones that need nothing from you show only the number and their colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names then.
 
-It is worked out from English wording, so it can be wrong. Move the card by hand then. This uses no tokens.
+It is worked out from English wording, so it can be wrong. Move the card by hand then. The spark counts for as long as it is under Started on the Sparks page. This uses no tokens.
 
 ## Waiting for release
 

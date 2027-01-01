@@ -261,7 +261,7 @@ With busy days all year, that and the usage readings fill Claude's 100 MB for a 
 
 ### "Waiting for release" goes by a thread's words
 
-It needs a line that starts with "Waiting for build" or "Waiting for release", in English. A thread that says it another way stays under Ready for review.
+It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review.
 
 - **What you can do:** Put the wording in the project's instructions, or move the card by hand.
 - **Who can fix it:** Control Center
@@ -275,9 +275,9 @@ In Claude a thread can only resolve itself, and waking it would use tokens.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
-### Analysis is worked out from the title and wording
+### Analysis is worked out from wording
 
-An assessment whose title or last message does not start with a word such as assess, suggest or compare stays in Ready for review or Waiting on you. Only the newest reply counts.
+It needs the word "analyze" in the spark, the title or your last message, or one of them to start with a word such as assess, suggest or compare, in English. Without that, an assessment stays in Ready for review or Waiting on you. Whether Claude needs you or has built something is read from the newest reply only, and can be taken wrongly.
 
 - **What you can do:** Move the card by hand, or tell your threads to start a line with "Analysis to go through".
 - **Who can fix it:** Control Center
