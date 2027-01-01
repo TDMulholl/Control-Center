@@ -8,7 +8,8 @@ export type Api = {
   // The Control Center page, the backup page that the plugin ships, and a way to put a new version of it in place.
   page: () => Promise<string>
   file: () => Promise<string>
-  replace: (slug: string, content: string) => Promise<void>
+  // Says whether it was put in place.
+  replace: (slug: string, content: string) => Promise<boolean>
   now: () => Promise<number>
   wait: (ms: number) => Promise<void>
 }
@@ -28,7 +29,7 @@ const EVERY_MS = 15 * 60_000
 const MAX_OPS = 25
 const MAX_SIZE = 400_000
 const PAUSE_MS = 2_000
-const IN_LIST = 1_500
+const IN_LIST = 750
 const CAPABILITIES = { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] }, desktop: {}, downloads: true }
 const PAGE_VERSION = /id="ver"[^>]*>Version (\d+)</
 
@@ -63,7 +64,6 @@ export function thin(saves: Save[], now: number): string[] {
 export class Saver {
   private nextAt = 0
   private isBusy = false
-  private box: { slug: string; url: string } | undefined
   constructor(private api: Api) {}
 
   // What to tell on the page, or nothing when it is not time yet or switched off.
@@ -72,10 +72,6 @@ export class Saver {
     this.isBusy = true
     try {
       return await this.look()
-    } catch (error) {
-      // The backup page may be gone, so the next time it is looked for again.
-      this.box = undefined
-      throw error
     } finally {
       this.isBusy = false
     }
@@ -86,9 +82,9 @@ export class Saver {
     this.nextAt = now + EVERY_MS
     const page = await this.api.page()
     if ((await this.get(page, 'prefs/options')).data.backup === false) return undefined
-    const problem = await this.findBox()
-    if (problem || !this.box) return { error: problem }
-    const { slug, url } = this.box
+    const box = await this.findBox()
+    if (typeof box === 'string') return { error: box }
+    const { slug, url } = box
     const run = await this.get(slug, 'state/run')
     const last = Date.parse(str(run.data.at)) || 0
     if (now - last < EVERY_MS) {
@@ -218,32 +214,35 @@ export class Saver {
     const out = new Map<string, string>()
     for (let n = 0; n < (save.parts ?? 0); n++) {
       const part = await this.get(slug, `lists/${save.id}-${n}`)
-      if (!part.isThere) throw new Error(`the list of ${save.id} is missing`)
+      // Taken as empty, it would let tidy take out copies that this save needs.
+      if (!part.isThere || part.isLarge) throw new Error(`the list of ${save.id} could not be read`)
       for (const [path, stamp] of Object.entries(obj(part.data.docs))) out.set(path, str(stamp))
     }
     return out
   }
 
   // The backup page, made the first time. Says why there is none to use, if so.
-  private async findBox(): Promise<string> {
-    if (this.box) return ''
-    const found = head(await this.api.call('list_artifacts', { query: TITLE })).artifacts
-    if (!Array.isArray(found)) throw new Error('the list of artifacts could not be read')
-    const mine = found.map(obj).filter(a => a.rel === 'mine' && a.title === TITLE)
-    // One that was deleted is made again: the switch on the page is the way to stop this.
-    let box = mine.filter(a => a.soft_deleted !== true).sort((a, b) => (str(a.slug) < str(b.slug) ? -1 : 1))[0]
+  private async findBox(): Promise<string | { slug: string; url: string }> {
+    // Looked up each time: two threads can each have made one, and then all go on with the same.
+    let box = await this.pick()
     if (!box) {
       await this.api.call('publish_version', { title: TITLE, icon: 'archive', content: await this.api.file() })
-      box = (head(await this.api.call('list_artifacts', { query: TITLE })).artifacts as Rec[] | undefined)?.find(a => a.rel === 'mine' && a.title === TITLE && a.soft_deleted !== true)
+      box = await this.pick()
       if (!box) throw new Error('the backup page could not be made')
     }
     const slug = str(box.slug)
     const { version, capabilities, read } = head(await this.api.call('read_declaration', { slug }))
-    // It holds everything the owner wrote, so nothing goes to a page that others can open.
-    if ((read ?? box.read ?? 'owner') !== 'owner') return 'shared'
+    // It holds everything the owner wrote, so nothing goes to a page that others can open, or that may be one.
+    if (read !== 'owner') return 'shared'
     if (!obj(capabilities).db) await this.api.call('declare_capabilities', { slug, base_version: version, capabilities: CAPABILITIES })
-    this.box = { slug, url: str(box.url) }
-    return ''
+    return { slug, url: str(box.url) }
+  }
+
+  // One that was deleted is made again: the switch on the page is the way to stop this.
+  private async pick(): Promise<Rec | undefined> {
+    const found = head(await this.api.call('list_artifacts', { query: TITLE })).artifacts
+    if (!Array.isArray(found)) throw new Error('the list of artifacts could not be read')
+    return found.map(obj).filter(a => a.rel === 'mine' && a.title === TITLE && a.soft_deleted !== true).sort((a, b) => (str(a.slug) < str(b.slug) ? -1 : 1))[0]
   }
 
   // The app asks again for access to the files after each new version, so this page has a version of its own.
@@ -252,7 +251,7 @@ export class Saver {
     const ships = Number(PAGE_VERSION.exec(content)?.[1]) || 0
     const noted = await this.get(slug, 'state/page')
     if (ships <= (Number(noted.data.version) || 0)) return
-    if (noted.isThere) await this.api.replace(slug, content)
+    if (noted.isThere && !(await this.api.replace(slug, content))) return
     await this.write(slug, [{ op: 'set', path: 'state/page', data: { version: ships }, ...noted.version }])
   }
 

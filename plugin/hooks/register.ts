@@ -343,12 +343,14 @@ async function comparePage($: EngineInterface): Promise<void> {
   }
 }
 
-async function replacePage($: EngineInterface, slug: string, content: string, isWanted: (live: string) => boolean, label: string): Promise<void> {
+async function replacePage($: EngineInterface, slug: string, content: string, isWanted: (live: string) => boolean, label: string): Promise<boolean> {
   const { text, version } = await readPage($, slug)
-  if (!isWanted(text)) return
+  if (!isWanted(text)) return false
   const page = parseJson((await call($, 'claude-artifacts', 'get_artifact', { slug })).join('\n'))
   // The version makes this fail when another session has just updated the page.
-  if (page.read === 'owner' && page.version === version) await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label })
+  if (page.read !== 'owner' || page.version !== version) return false
+  await call($, 'claude-artifacts', 'publish_version', { slug, base_version: page.version, content, label })
+  return true
 }
 
 // The automatic backup, after a report. What became of it goes to sync/backup, for the page to show.
