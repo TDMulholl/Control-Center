@@ -290,6 +290,7 @@ It is worked out from English wording, so it can be wrong. Move the card by hand
 For projects where changes are released together. Tell your threads, for example in the project's instructions: "Finish and test the work, then stop and reply 'Waiting for build' with the branch name and what to test." Those threads then gather under Waiting for release.
 
 - **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
+- **Mark reviewed** puts a "Reviewed" mark on a card you have looked over, so you can tell which are left. The card stays where it is, and the list of Build a batch shows the same mark. Press the mark to take it off; on a phone that is "Undo review" behind the "..." button. It goes off by itself when the thread has a newer reply. It is only a note for you: it approves nothing and uses no tokens.
 - **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
 - **A thread stays where it is** if it was left out, or if it has a new reply, message or question since you built the batch.
 - **A thread that is asleep** is resolved on this page only, because in Claude a thread can only resolve itself.
