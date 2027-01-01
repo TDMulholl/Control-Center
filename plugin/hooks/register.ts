@@ -298,7 +298,8 @@ async function call($: EngineInterface, server: string, tool: string, args: Rec)
   return texts
 }
 
-// First use: publishes the page this plugin ships, private to the person, with a database only they can read.
+// First use: publishes the page this plugin ships, private to the person, with a database only they can read and room
+// for the screenshots of their sparks.
 async function createPage($: EngineInterface): Promise<string> {
   const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
   const made = parseJson((await call($, 'claude-artifacts', 'publish_version', { title: TITLE, icon: 'dashboard', content })).join('\n'))
@@ -307,7 +308,7 @@ async function createPage($: EngineInterface): Promise<string> {
   for (let attempt = 0; ; attempt++) {
     try {
       const { version } = parseJson((await call($, 'claude-artifacts', 'read_declaration', { slug })).join('\n'))
-      await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] } } })
+      await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] }, assets: {} } })
       return slug
     } catch (error) {
       if (attempt >= 2) throw error
@@ -353,11 +354,21 @@ async function updatePage($: EngineInterface): Promise<void> {
   await comparePage($).then(() => { pageTries = 0 }).finally(() => { isUpdating = false })
 }
 
+// A page from before screenshots has no permission to keep them. What it may do already stays as it is.
+async function allowScreenshots($: EngineInterface, slug: string): Promise<void> {
+  const { read, version, capabilities } = parseJson((await call($, 'claude-artifacts', 'read_declaration', { slug })).join('\n'))
+  const has = obj(capabilities)
+  if (read !== 'owner' || !has.db || has.assets) return
+  await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { ...has, assets: {} } })
+}
+
 async function comparePage($: EngineInterface): Promise<void> {
   const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
   const shipped = PAGE_VERSION.exec(content)?.[1]
   if (shipped) {
     const slug = await findPage($)
+    // Before the page is read, because this makes a new version of it.
+    await allowScreenshots($, slug).catch(() => undefined)
     const noted = str((await readDoc($, 'sync/page')).data.version)
     if (!noted || isOlder(noted, shipped)) {
       await replacePage($, slug, content, text => {

@@ -179,7 +179,7 @@ test('creates the page on first use, private with a database', async ($, on) => 
   expect(made.length).toBe(1)
   expect(made[0]!.args.title).toBe('Control Center')
   const declared = calls.filter(c => c.tool === 'declare_capabilities').map(c => c.args)
-  expect(declared).toEqual([{ slug: 'new-1', base_version: 'v1', capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] } } }])
+  expect(declared).toEqual([{ slug: 'new-1', base_version: 'v1', capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] }, assets: {} } }])
   expect(calls.some(c => c.tool === 'db_write' && c.args.slug === 'new-1')).toBe(true)
 })
 for (const [name, list] of [['a deleted page', { texts: ['{"artifacts":[{"slug":"x","title":"Control Center","rel":"mine","soft_deleted":true}]}'] }], ['a list that failed', { texts: ['busy'] }]] as const) {
@@ -475,6 +475,31 @@ for (const [live, read, noted, updates] of [['1.4', 'owner', '', 1], ['1.10', 'o
     expect(rows[0].reporters[`cmsg_${K}abc`].until).toBe('2026-12-29T06:00:30.000Z')
   })
 }
+
+const DB = { rules: [{ path: '', read: 'owner', write: 'owner' }] }
+for (const [name, read, has, wanted] of [
+  ['a page without it', 'owner', { db: DB, downloads: true }, { db: DB, downloads: true, assets: {} }],
+  ['a page that has it', 'owner', { db: DB, assets: {} }, null],
+  ['a page that is shared', 'org', { db: DB }, null],
+  ['a declaration that could not be read', '', null, null],
+] as const) {
+  test(`lets the page keep screenshots: ${name}`, async ($, on) => {
+    let version = 'v7'
+    const calls = await run($, on, (tool) => {
+      if (tool === 'read_declaration') return { texts: [has ? JSON.stringify({ capabilities: has, read, version }) : '{}'] }
+      if (tool === 'declare_capabilities') version = 'v8'
+      if (tool === 'read_artifact') return { texts: [`{"slug":"page-1","version":"${version}"}`, `<x>${PAGE('1.4')}</x>`] }
+      return tool === 'get_artifact' ? { texts: [`{"slug":"page-1","version":"${version}","read":"${read}"}`] } : undefined
+    }, PAGE('1.5'))
+    expect(calls.filter(c => c.tool === 'declare_capabilities').map(c => c.args)).toEqual(wanted ? [{ slug: 'page-1', base_version: 'v7', capabilities: wanted }] : [])
+    // The new page goes on top of the version that the permission made.
+    if (wanted) expect(calls.filter(c => c.tool === 'publish_version').map(c => c.args.base_version)).toEqual(['v8'])
+  })
+}
+test('still updates the page when Claude refuses the permission', async ($, on) => {
+  const calls = await run($, on, tool => tool === 'read_declaration' ? { texts: [JSON.stringify({ capabilities: { db: DB }, read: 'owner', version: 'v7' })] } : tool === 'declare_capabilities' ? { texts: ['no'], isError: true } : tool === 'read_artifact' ? { texts: ['{"slug":"page-1","version":"v7"}', `<x>${PAGE('1.4')}</x>`] } : tool === 'get_artifact' ? { texts: ['{"slug":"page-1","version":"v7","read":"owner"}'] } : undefined, PAGE('1.5'))
+  expect(calls.filter(c => c.tool === 'publish_version').length).toBe(1)
+})
 
 // A message from the person, as a project thread gets it.
 const wake = (body: string, attrs = 'trigger="true" from="human" trust="principal"', before = '') => `<wake reason="mention" current-time="T">\n  <project id="chan_${K}" type="project">\n    <thread ts="cmsg_${K}abc">\n${before}      <message ${attrs} author="Sam" id="cmsg_${K}msg" sent-at="T">${body}</message>\n    </thread>\n  </project>\n  <system-note>Note.</system-note>\n</wake>`
