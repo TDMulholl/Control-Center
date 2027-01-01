@@ -27,7 +27,7 @@ test('sees a thread as stopped only while nothing newer happened there', () => {
 
 // A project, its threads and the page's database, which refuses a write without the current version.
 let clock = Date.parse('2026-12-31T10:00:00Z')
-type Row = { x: string; state?: string; resolved?: number; on?: boolean; stopped?: number; asked?: number; wentOn?: boolean; archived?: boolean; running?: boolean }
+type Row = { x: string; state?: string; resolved?: number; on?: boolean; stopped?: number; asked?: number; wentOn?: boolean; archived?: boolean; running?: boolean; says?: Record<string, unknown> }
 // What the plugin calls, answered here.
 let $: any
 async function world(rows: Row[], { docs = {}, others = {}, refuses = '', lost = '', chatStopped = false }: any = {}) {
@@ -66,7 +66,7 @@ async function world(rows: Row[], { docs = {}, others = {}, refuses = '', lost =
       if (tool === 'list_threads') return [JSON.stringify({ sessions: rows.map(r => ({ thread_id: id(r.x), session_id: `cse_${r.x}`, title: r.x, state: r.state ?? 'done', resolved: r.resolved !== undefined, resolved_at: r.resolved === undefined ? '' : iso(r.resolved), last_activity_at: '2026-12-31T00:00:00Z', status: r.archived ? 'archived' : 'active' })) })]
       if (tool === 'read_thread') { const r = rows.find(r => id(r.x) === args.thread_id)!; return [JSON.stringify({ messages: r.stopped === undefined || r.wentOn ? [] : [{ id: 'e', created_at: error(r), author: 'agent', body: REFUSED }, ...(r.asked === undefined ? [] : [{ id: 'a', created_at: new Date(start - r.asked * MIN).toISOString(), author: 'user', body: 'Again?' }])] })] }
       if (tool === 'read_project_chat') return [JSON.stringify({ messages: chatStopped ? [{ id: 'e', created_at: new Date(start - 2 * MIN).toISOString(), author: 'agent', body: REFUSED }] : [] })]
-      if (tool === 'get_session') return [JSON.stringify({ ccr: row ? { id: `session_${row.x}`, session_status: row.archived ? 'SESSION_STATUS_ARCHIVED' : row.running ? 'SESSION_STATUS_RUNNING' : 'SESSION_STATUS_IDLE', ...(row.archived ? {} : { connection_status: row.on ? 'connected' : 'disconnected' }) } : { id: 'session_own' } })]
+      if (tool === 'get_session') return [JSON.stringify({ ccr: row ? { id: `session_${row.x}`, session_status: row.archived ? 'SESSION_STATUS_ARCHIVED' : row.running ? 'SESSION_STATUS_RUNNING' : 'SESSION_STATUS_IDLE', ...(row.archived ? {} : { connection_status: row.on ? 'connected' : 'disconnected' }), ...row.says } : { id: 'session_own' } })]
       if (tool === 'archive_session') { row!.archived = true; row!.on = false; return ['{}'] }
       if (tool === 'unarchive_session') { row!.archived = false; return ['{}'] }
       if (tool === 'db_get') { if (args.path === lost) return null; const d = db.get(args.path); return [JSON.stringify(d ? { exists: true, version: d.version } : { exists: false }), JSON.stringify(d?.data ?? {})] }
@@ -249,6 +249,35 @@ test('stops a working thread only when the person is sure', async () => {
   expect(w.doc('sync/released')[id('a')].state).toBe('busy')
   await sendReleases($, w.iso(0), wants(w, 'a', { at: 'R2', sure: true }))
   expect(w.named('archive_session').length).toBe(1)
+})
+// A thread at work is never turned off by itself, so anything but a clear "idle" keeps it on.
+const AT_WORK = [
+  ['gives no status', { session_status: undefined }],
+  ['gives a status that is not known', { session_status: 'SESSION_STATUS_STARTING' }],
+  ['is idle with work under way', { status_bucket: 'SESSION_STATUS_BUCKET_WORKING' }],
+  ['is idle with something in front', { foreground_active: true }],
+] as const
+for (const [name, says] of AT_WORK) test(`keeps a thread on that ${name}`, async () => {
+  const w = await world([own, { x: 'a', on: true, says }], released)
+  await sendReleases($, w.iso(0), wants(w, 'a'))
+  expect(w.named('archive_session')).toEqual([])
+  expect(w.doc('sync/released')[id('a')].state).toBe('busy')
+  const room = await world([own, { x: 'r', resolved: 40, on: true, says }, { x: 'c', state: 'working', stopped: 8 }], { docs: FULL })
+  await workQueue($)
+  expect(room.named('archive_session')).toEqual([])
+})
+test('keeps a thread on when Claude does not say what it is doing', async () => {
+  const w = await world([own, { x: 'a', on: true }], released)
+  w.failing.now = 'get_session'
+  await sendReleases($, w.iso(0), wants(w, 'a'))
+  expect(w.named('archive_session')).toEqual([])
+  expect(w.doc('sync/released')[id('a')].state).toBe('failed')
+})
+test('does not archive twice', async () => {
+  const w = await world([own, { x: 'a', archived: true }], released)
+  await sendReleases($, w.iso(0), wants(w, 'a'))
+  expect(w.named('archive_session')).toEqual([])
+  expect(w.doc('sync/released')[id('a')].state).toBe('done')
 })
 test('says so when Claude refuses a release', async () => {
   const w = await world([own, { x: 'a', on: true }], { ...released, refuses: 'archive_session' })

@@ -547,7 +547,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <div><div id="kinds" role="group" aria-label="Show"></div><div id="shelves"></div></div></div></main>
 <div id="drops" hidden></div><div id="toasts" role="status"></div><p id="placed" class="sr" role="status"></p>
 <dialog id="heavy" aria-labelledby="heh" aria-describedby="hep"><h2 id="heh"></h2><dl id="her" hidden></dl><p id="hep"></p><label id="hek" hidden><input type="checkbox"><span></span></label><div class="ends"><button type="button" class="quiet" id="hec">Cancel</button><button type="button" class="quiet" id="heo" hidden></button><button type="button" id="hey"></button></div></dialog>
-<dialog id="batch" aria-labelledby="bah"><h2 id="bah">Build a batch</h2><p class="meta">One new thread combines the ticked work, then tests and reviews it once. It stops before merging, so nothing goes live until you say so there.</p><div id="bap"></div><ul id="bal"></ul><form method="dialog"><div class="ends"><button class="quiet">Cancel</button><button type="button" id="bag"></button></div></form></dialog>
+<dialog id="batch" aria-labelledby="bah"><h2 id="bah">Build a batch</h2><p class="meta">One new thread combines the ticked work, then tests and reviews it once. It stops before merging, so nothing goes live until you say so there.</p><p class="meta">The ticked threads power off once the batch has started. Any that are working stay on.</p><div id="bap"></div><ul id="bal"></ul><form method="dialog"><div class="ends"><button class="quiet">Cancel</button><button type="button" id="bag"></button></div></form></dialog>
 <dialog id="jotter" aria-labelledby="joth"><form method="dialog"><h2 id="joth">Add a spark</h2><p class="meta">It waits in Sparks until you start it, and uses no tokens until then.</p><textarea id="jott" rows="3" maxlength="4000" aria-label="What to work on later" placeholder="An idea, a bug or other work"></textarea><div class="picline"><div class="pics" id="jotpics"></div></div><label>Project<select id="jotp"></select></label><div class="ends"><button type="button" class="quiet" id="jotc">Cancel</button><button id="jots">Add spark</button></div></form></dialog>
 <dialog id="using" aria-labelledby="ush"><h2 id="ush">Release agents</h2><div id="usb"></div><form method="dialog"><div class="ends"><p id="uss" role="status"></p><button id="usd">Done</button></div></form></dialog>
 <dialog id="doner" aria-labelledby="dnh"><h2 id="dnh">Already done?</h2><div id="dnb"></div><form method="dialog"><div class="ends"><p id="dos" role="status"></p><button class="quiet" id="doc">Close</button><button type="button" id="dogo"></button></div></form></dialog>
@@ -2419,12 +2419,14 @@ const askedText=()=>{
   if(n>1)return waits?done?`${done} of ${n} released…`:`Releasing ${n} threads…`:done===n?`${n} threads released.`:`${done} of ${n} released. The list says why.`;
   const back=letting.get(asked[0]).to==="on",name=projects.flatMap(p=>p.threads).find(t=>t.id===asked[0])?.title||"The thread";
   return{ask:`${back?"Bringing back":"Releasing"} ${name}…`,done:`${name} ${back?"is back":"was released"}.`,busy:`${name} started working just now.`,failed:`Claude refused: ${name}.`,none:`Nobody answered for ${name}.`}[all[0]]||""};
+// Released here and not brought back. An answer that was lost on its way stays "claimed", so the machine has the last word.
+const isLet=t=>{const a=released[t.id];return!!a&&(a.to==="off"?a.state==="done"||a.state==="claimed":a.state!=="done")};
 const drawRoom=()=>{
   askNext();
   const r=roomOf(),b=$("room"),text=roomText(r);b.hidden=!(projects||[]).length;const full=text.replace(/^(at least )?(\d+) on/,(_,a="",n)=>`${a}${n} agent${n==="1"?"":"s"} on`);if(b.dataset.say!==full){b.dataset.say=full;const[,at="",n,z]=/^(at least )?(\S+?)(,? .*)$/i.exec(full);b.children[1].textContent=n;b.children[2].replaceChildren(...z.split(/(?=,)/).map((x,i)=>x[0]===","?el("span",{className:"w",textContent:x}):x));b.ariaLabel=full;b.title=full[0].toUpperCase()+full.slice(1)+". Press for the list"}showLimits();b.classList.toggle("full",!!(r.waiting||r.max&&r.on>=r.max));
   if(!$("using").open)return;
   const tell=askedText();if($("uss").textContent!==tell)$("uss").textContent=tell;
-  const every=projects.flatMap(p=>p.threads),off=every.filter(t=>released[t.id]&&!isGone(t)&&(released[t.id].state==="done")===(released[t.id].to==="off")&&machineOf(t)==="off"&&Date.now()-new Date(released[t.id].at)<864e5).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
+  const every=projects.flatMap(p=>p.threads),off=every.filter(t=>isLet(t)&&!isGone(t)&&machineOf(t)==="off"&&(Date.now()-new Date(released[t.id].at)<864e5||batchOf(t))).sort((a,b)=>new Date(released[b.id].at)-new Date(released[a.id].at)),
     on=every.filter(t=>machineOf(t)==="on"&&!off.includes(t)).map(t=>[t,partOf(t)]).sort(([a,x],[b,y])=>LEAST.indexOf(x[2])-LEAST.indexOf(y[2])||new Date(a.lastActivity)-new Date(b.lastActivity)),
     of=part=>on.filter(([,x])=>x[0]===part).map(([t,x])=>useRow(t,false,x)),
     ready=on.filter(([t,x])=>x[0]==="safe"&&awake(t.p.id,ROOM_FROM)&&asking(t,"off")!=="ask").map(([t])=>t),
@@ -2435,7 +2437,7 @@ const drawRoom=()=>{
     ...safe,...!safe.length&&rest.length?[el("p",{className:"nosafe",textContent:"Nothing is safe to release right now."})]:[],
     ...list("Waiting for room",lined().map(([id])=>{const t=every.find(t=>t.id===id),p=projects.find(p=>p.id===(t?t.p.id:id));return el("li",{},el("div",{},t?el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}):el("b",{textContent:"Main chat"}),el("p",{textContent:`${p?.name||"Another project"} · ${placeText(id)} ${awake(p?.id,ROOM_FROM)?nextTry(id):"No thread there is awake to try again."}`})))})),
     ...rest,
-    ...list("Released in the last day",off.map(t=>useRow(t,true)),"gone")];
+    ...list("Released",off.map(t=>useRow(t,true)),"gone")];
   // Unchanged rows stay, so a button isn't replaced under the pointer.
   const box=$("usb"),html=body.map(x=>x.outerHTML).join("");if(box.dataset.sig===html)return;box.dataset.sig=html;
   const was=$("using").contains(document.activeElement)&&document.activeElement.dataset.f;box.replaceChildren(...body);if(was)(box.querySelector(`[data-f="${was}"]`)||$("usd")).focus({preventScroll:true})};
@@ -3992,12 +3994,20 @@ const closeBatch=(s,nums)=>{
     more={...more,moves,snooze,handoffs};if(ts.length||b&&moves[b.id]){saveMore();askSync().catch(()=>{})}
     const kept=out.length-ts.length,left=all.length-out.length;
     tellHand(`The batch is released. ${ts.length===1?"1 thread is":ts.length+" threads are"} resolved.`+(kept?` ${kept} ${kept===1?"has":"have"} something new, so ${kept===1?"it stays":"they stay"} open.`:"")+(left?` ${left} ${left===1?"was":"were"} left out and still ${left===1?"waits":"wait"}.`:""));draw()})};
+// The threads of a started batch power off, so that it has room to run. Claude has to have the batch first, because a thread that is awake passes it on.
+// One that works, was paused, has something new or was brought back since stays on. The plugin asks Claude again right before, and leaves one on that isn't idle.
+const LET_AGAIN=3e5,isOut=s=>s.state==="started"||phase(s)==="sent";
+const restful=s=>!isOut(s)?[]:s.batch.threads.flatMap(x=>{const t=threadBy(x.id),a=released[x.id],l=letting.get(x.id);
+  return t&&machineOf(t)==="on"&&t.state!=="working"&&!paused(t)&&group(t)==="release"&&untouched(t,x)&&!(a?.to==="on"&&newer(a.at,s.at))&&!(l&&Date.now()-new Date(l.at)<LET_AGAIN)?[t]:[]});
+// Somebody has to stay awake to pass on requests and to start a thread that the limit stopped, until the batch's own thread can.
+const hasOther=t=>projects.find(p=>p.id===t.p.id).threads.some(o=>o.id!==t.id&&reports(o)&&machineOf(o)==="on");
 // Runs with every redraw: closes a batch that went live. Then the machines of its threads are released, once Claude has resolved them too or 2 minutes have passed.
 tendBatches=list=>{
   if(!moreRead||!goneRead||!releasedRead||!docs)return;
   for(const s of batches()){const n=wentOut(s);if(n)setTimeout(()=>{const now=sparks().find(x=>x.id===s.id);if(now?.batch&&!now.batch.done)closeBatch(now,n)})}
   if([...letting.keys()].some(id=>letPhase(id)==="ask"))return;
   const ids=new Set(sparks().filter(s=>s.batch?.done&&Date.now()-new Date(s.batch.done)<36e5).flatMap(s=>s.batch.went)),ts=list.filter(t=>ids.has(t.id)&&group(t)==="resolved"&&machineOf(t)==="on"&&!letting.has(t.id)&&!keeper(t)&&awake(t.p.id,ROOM_FROM)&&(t.resolved||Date.now()-new Date(more.moves[t.id]?.at)>12e4));
+  if(!ts.length)ts.push(...batches().flatMap(restful).filter(t=>awake(t.p.id,ROOM_FROM)&&(!reports(t)||hasOther(t))));
   // The awake ones do the releasing, so they go last and one at a time.
   const quiet=ts.filter(t=>!reports(t)),go=quiet.length?quiet.slice(0,4):ts.slice(0,1);if(go.length)setTimeout(()=>askReleases(go.map(t=>[t,"off"])))};
 drawBatches=()=>{
