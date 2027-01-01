@@ -75,7 +75,8 @@ const LEVELS = {
 const GROUPS = { 'no-tokens': ['Without tokens, at a usage limit', 'What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.'] }
 const CAUSES = { ours: 'Control Center', Claude: 'Claude or the browser', choice: 'Made this way on purpose' }
 const INLINE = /(<script type="application\/json" id="limlist">)[^]*?(?=<\/script>)/
-const isLate = problem => problem.startsWith(`${LIST}: checked for`)
+const SUMMARIES = ['In short', 'What it does to your token use']
+const isLate = problem => problem.startsWith(`${LIST}: checked for`) || /^README\.md: "[^"]+" was checked for /.test(problem)
 
 /** The list as the page holds it: one item on each line, and nothing in it can end the script element. */
 function inline({ checked, items, fixed }) {
@@ -152,6 +153,18 @@ function installMistakes(read) {
   })
 }
 
+/** The summaries in the README that nobody looked through for this version of the page. */
+function summaryMistakes(read, page) {
+  return SUMMARIES.flatMap(title => {
+    const section = new RegExp(`^## ${title}\\n([^]*?)(?=^## |$(?![^]))`, 'm').exec(read('README.md'))?.[1]
+    if (!section) return [`README.md: has no "## ${title}" section`]
+    const checked = /^_Checked for version ([\d.]+)\._\n*$(?![^])/m.exec(section)?.[1]
+    if (!checked) return [`README.md: "${title}" should end with "_Checked for version ${page}._"`]
+    if (checked === page) return []
+    return [`README.md: "${title}" was checked for ${checked}, expected ${page}. Compare it with what is new in ${CHANGELOG}, correct it, then change its version`]
+  })
+}
+
 /** Everything wrong with the versions, changelog, descriptions and names. `read` gives a file's text. */
 function mistakes(read) {
   const problems = []
@@ -187,8 +200,41 @@ function mistakes(read) {
   const differ = file => problems.push(`${file}: the limitations differ from ${LIST}. Run: node scripts/release.mjs list`)
   if (INLINE.exec(read(PAGE))?.[0].replace(/^[^>]*>/, '') !== inline(limits)) differ(PAGE)
   if (!wrong.length && read(READABLE) !== readable(limits)) differ(READABLE)
-  problems.push(...installMistakes(read))
+  problems.push(...installMistakes(read), ...summaryMistakes(read, page))
   if ('icon' in manifest) problems.push(`${MANIFEST}: remove the icon, claude.ai rejects it`)
+  return problems
+}
+
+const UPKEEP = 'UPKEEP.md'
+/** Upkeep that nobody went through for this version of the page, or that the README sums up wrongly. */
+function upkeepMistakes(root) {
+  if (!existsSync(join(root, UPKEEP))) return [`${UPKEEP}: is missing`]
+  const read = reader(root)
+  const text = read(UPKEEP)
+  const page = PLACES.find(p => p.kind === 'page' && p.file === PAGE).pattern.exec(read(PAGE))?.[2]
+  const problems = []
+  const checked = /^_Checked for version ([\d.]+)\._$/m.exec(text)?.[1]
+  if (!checked) problems.push(`${UPKEEP}: should say "_Checked for version ${page}._"`)
+  else if (checked !== page) problems.push(`${UPKEEP}: checked for ${checked}, expected ${page}. Go through its jobs, then change it`)
+
+  const groups = text.split(/^## /m).slice(1).map(part => ({ title: part.split('\n')[0], rows: part.match(/^\| \*\*.*$/gm) })).filter(({ rows }) => rows)
+  if (!groups.length) problems.push(`${UPKEEP}: lists no jobs`)
+  const summary = /^## Upkeep\n([^]*?)(?=^## |$(?![^]))/m.exec(read('README.md'))?.[1]
+  if (!summary) problems.push('README.md: has no "## Upkeep" section')
+  for (const { title, rows } of groups) {
+    let sum = 0
+    for (const row of rows) {
+      // The last cell, such as "4,000" or "25,000, measured".
+      const tokens = /\| (\d[\d,]*)(?:, measured)? \|$/.exec(row)?.[1]
+      if (tokens) sum += Number(tokens.replaceAll(',', ''))
+      else problems.push(`${UPKEEP}: ${row.split('**')[1]}: has no number of tokens`)
+    }
+    const total = sum.toLocaleString('en-US')
+    const line = `| ${title} | ${total} |`
+    if (!text.includes(`\n${line}\n`)) problems.push(`${UPKEEP}: the token summary should say "${line}"`)
+    const words = `**${title}** (${rows.length} jobs, about ${total} tokens)`
+    if (summary && !summary.includes(words)) problems.push(`README.md: the upkeep summary should say "${words}", as in ${UPKEEP}. Correct what it says about them too`)
+  }
   return problems
 }
 
@@ -233,7 +279,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {
@@ -241,7 +287,7 @@ function main([command, ...args]) {
   if (command === 'bump') {
     if (args.length > 3) throw new Error('Put what is new in quotes')
     bump(root, ...args)
-    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, then run the check.`)
+    console.log(`Raised to page ${args[0]}, plugin ${args[1]}. Finish the changelog and both READMEs, look through ${LIST}, set its "checked" to ${args[0]} and run list, look through the two summaries at the top of README.md, then run the check.`)
     return
   }
   if (command === 'list') return list(root)
