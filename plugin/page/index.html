@@ -311,7 +311,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));pad
 .picks{display:flex;flex-wrap:wrap;gap:var(--g1) var(--g2);flex:1 0 100%;max-height:calc(3.5*(var(--ctl) + var(--g1)));margin:0;padding:0;list-style:none;overflow:auto;scrollbar-width:thin}.picks li{flex:none;max-width:240px}.bulk .pk{display:flex;align-items:center;gap:var(--g2);width:100%;height:var(--ctl);min-height:0;padding:0 10px 0 4px;font-size:var(--f2)}.pk i{flex:none;position:relative;width:50px;height:32px;overflow:hidden}.pk canvas{position:absolute;left:-4px;bottom:0;width:64px;height:64px;margin:0;image-rendering:pixelated}.pk span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pk svg{flex:none}.pk:focus-visible{outline-offset:-2px}
 @media(max-width:560px){.picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.picks~b{order:1;flex:none}.bulk>select{flex:1 1 0;min-width:110px}#sparks-view .bulk{row-gap:var(--g1);padding-block:var(--g2)}.bulk .grp{row-gap:var(--g1);padding-block:var(--g1)}}
 @media(max-height:500px){.bulk>.picks{order:1;flex-wrap:nowrap;max-height:none;overflow:visible;width:auto}.picks~b{order:0}#sparks-view .bulk{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px}#sparks-view .bulk>*{flex:none}.bulk .grp{flex:none;flex-wrap:nowrap;padding:0;border:0}.bulk .grp>span:first-child{display:none}}
-.kg .off .pet{opacity:.3}
+.kg .off .pet{opacity:.3}.pet.taken canvas{visibility:hidden}
 #fx{position:fixed;inset:0;z-index:8;pointer-events:none;image-rendering:pixelated}
 .toast.hd{--c:var(--hand);display:grid;gap:var(--g2);padding:12px 12px 8px 16px}.toast.hd p{font-size:var(--f3);color:inherit}.toast.hd input{width:100%;font-size:max(16px,var(--f2))}.toast.hd .text{font-size:var(--f2);font-weight:600}
 /* Reports: a shelf of small screens, one for each report, and the chosen report under it. The screens are dark in both themes, like those in the header. */
@@ -2523,7 +2523,7 @@ const canBegin=s=>Math.max(+new Date(s.startedAt),Date.parse(s.after)||0),linedU
 // When the last start was pressed here. Its message about the thread shows on the main page too. The page never opens the thread itself: Claude shows a link that no one pressed as a popup.
 let startedHere="";
 const begin=s=>{if(s.state==="starting")return copy(s,s.group||s.hand?pasteOf(mates(s)):undefined);
-  const next={...s,state:"starting",startedAt:new Date().toISOString(),after:undefined,...afterNow(),...twinsOf(s)};if(!s.hand)startedHere=next.startedAt;copy(next);shown="";put(s.id,next);grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
+  const next={...s,state:"starting",startedAt:new Date().toISOString(),after:undefined,...afterNow(),...twinsOf(s)};if(!s.hand)startedHere=next.startedAt;copy(next);shown="";put(s.id,next);if(!s.hand)grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id))};
 // Start without pasting: "starts/<project id>" asks the plugin in any awake thread of that project to send the sparks to its main chat.
 // For an hour after its thread's last turn ("until") such a plugin looks every 15 seconds and reports every 5 minutes.
 const starts=new Map(),queue=new Map(),filing=new Set(),saving=new Set(),WAIT=3e4,GONE=6e4,HOUR=36e5;
@@ -2554,7 +2554,7 @@ const file=async id=>{if(filing.has(id)||atWork(starts.get(id)))return;const wan
 const twinsOf=s=>{const twins=threadsOf(s.project).filter(t=>alike(t.real||t.title)===alike(s.title)).map(t=>t.id);return twins.length?{twins}:{}};
 // With "group", all of them share one thread, so they go together or not at all.
 const send=async(id,list,group,hand,many=list.length>1&&!group)=>{const at=new Date().toISOString();shown="";if(!hand)startedHere=many?"":at;
-  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,after:_a,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...afterNow(),...hand?{hand}:{},...group?{group}:twinsOf(s)});grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
+  const ok=await Promise.all(list.map(s=>{saving.add(s.id);const{sent,after:_a,group:_,hand:__,...x}=s,job=put(s.id,{...x,state:"starting",by:"plugin",startedAt:at,...afterNow(),...hand?{hand}:{},...group?{group}:twinsOf(s)});if(!hand)grow(s.id,kid(0,kindOf(s)[0],s.id),kid(1,kindOf(s)[0],s.id));return job}));
   if(group&&ok.includes(false)){await Promise.all(list.map((s,n)=>ok[n]&&put(s.id,s)));for(const s of list){saving.delete(s.id);lost.set(s.id,{doc:{...s,state:"starting",by:"plugin",group,...hand?{hand}:{}},was:s})}warn();draw();return}
   const q=queue.get(id)||new Set();queue.set(id,q);list.forEach((s,n)=>{saving.delete(s.id);if(ok[n])q.add(s.id)});await file(id);draw()};
 const MOST=6,combine=(list,hand,many)=>send(list[0].project,list,byWeight(byRank(list))[0].id,hand,many);
@@ -2571,7 +2571,7 @@ const handSparks=(list,one,from)=>{
   const ask=askNote({hint:bareOf(list)?"What should Claude know?":undefined,hold,yes:at?`Line ${n>1?"them":"it"} up`:why?"Hand off anyway":"Send now",no:"Cancel",undo:()=>{heist?.drop(ids);drop();draw()},go:note=>{
     const now=left(),to=new Set(now.map(s=>s.project));drop();if(!now.length)return draw();if(hold)march(now,one&&now.length>1);
     if(one&&now.length>1&&to.size===1)return void combine(now,{note});for(const id of to)send(id,now.filter(s=>s.project===id),undefined,{note})}});
-  ask.ids=ids;ask.show=()=>{const l=left(),n=l.length,bare=bareOf(l);if(!n)return;
+  ask.ids=ids;ask.hold=hold;ask.show=()=>{const l=left(),n=l.length,bare=bareOf(l);if(!n)return;
     ask.p.textContent=(why?why+" ":"")+`${at?"Line up":why?"Hand":"Handing"} ${n>1?`${n} sparks`:`"${l[0].title}"`} ${at?"for":"to"} Claude${n>1?one?" as one thread":", one thread each":""}${why?"?":"."}`+(at?` ${n>1&&!one?"They start":"It starts"} ${at}.`:"")+(!bare?"":n>1?` ${bare===n?"None of them has any":bare>1?`${bare} of them have no`:"1 of them has no"} details, so Claude makes every choice that you don't note here.`:" It has no details, so Claude makes every choice that you don't note here.")};ask.show();
   for(const s of list)leaving.set(s.id,ask);if(!hold)march(list,one);draw()};
 // Claude, masked, steals the sparks: a grabber pulls them into the workshop on a truck, and it drives off with them at work. In one thread they become one robot.
@@ -2636,8 +2636,10 @@ growUp=()=>{
 // ---- Cards. Kept while nothing on them changes, so what is open or typed stays.
 const F={q:"",kind:"",sort:"",only:new Set()};let shown="",editing="",picking=false,tab="wait",filters=false,order=null;const picked=new Set(),nodes=new Map();
 const note=s=>{const g=priorityOf(s),t=s.from.where==="thread"&&threadBy(s.from.thread);return[s.skill&&`Skill: ${s.skill}.`,s.from.where==="page"?"Added here.":s.from.where==="chat"?"From the project's chat.":t?`From ${t.title}.`:"From a thread.",g[1]&&`Priority suggested: ${g[1]}.`].filter(Boolean).join(" ")};
+// Claude has the robot of a spark that was handed off, so its pedestal stays empty until its thread is there. A robot stands there again only if Claude surely didn't get it.
+const isTaken=s=>leaving.has(s.id)?!leaving.get(s.id).hold:s.state==="starting"&&!!s.hand&&!["asleep","bad"].includes(phase(s));
 const pic=(s,stage,t)=>{const c=t?portrait(t.id):el("canvas",{width:32,height:32});if(!t){c.sheet=stage===2?sheet("hop",0,s.id):kid(stage,kindOf(s)[0],s.id);c.off=hash(s.id)%8;c.className="bot";paint(c,beat())}
-  const n=nameOf(t?t.id:s.id),p=el("span",{className:"pet",title:n},c,el("span",{className:"plate"},el("span",{textContent:n})));p.dataset.kid=s.id;p.dataset.stage=stage;p.style.setProperty("--skin",SKINS[hash(s.id)%8][0]);return p};
+  const n=nameOf(t?t.id:s.id),took=!t&&isTaken(s),p=el("span",{className:"pet"+(took?" taken":""),title:n+(took?" is with Claude":"")},c,el("span",{className:"plate"},el("span",{textContent:n})));p.dataset.kid=s.id;p.dataset.stage=stage;p.style.setProperty("--skin",SKINS[hash(s.id)%8][0]);return p};
 // The page suggests High at most. Critical is only ever set by hand.
 const barsOf=p=>el("span",{className:"bars",ariaHidden:"true"},...[1,2,3,4].map(n=>el("i",{className:n<=PRI[p][1]?"on":""})));
 // A priority button, also used for several sparks (p is empty when their levels differ) and in the form.
