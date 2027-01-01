@@ -2,6 +2,19 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.32
+
+Threads
+
+- "Waiting on testing" is a status of its own, right after Waiting for release. It has one card for each new version, with a checklist of what changed: what to do, what should happen, and what Claude chose that you haven't confirmed.
+- Answer each change with Works, Problem or Later. A problem becomes a bug spark with the version and the steps, and Later a low priority one. All can be undone.
+- Test in the test copy before the version goes live. What can only be tested live waits until then. After your last answer on a live version, its thread goes to Resolved unless it asks you something.
+- "Build a batch" asks the new thread to write the checklist. An answer is never an approval to release.
+
+Testing uses no tokens. Writing a checklist takes the thread that builds the version roughly 3,000 to 5,000.
+
+Plugin 0.40.0 ships this page.
+
 ## 2.31
 
 Threads

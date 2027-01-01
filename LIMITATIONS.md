@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.31. 115 in all: 0 critical, 4 high, 30 medium, 81 low.
+Checked for version 2.32. 118 in all: 0 critical, 4 high, 31 medium, 83 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -280,6 +280,14 @@ In Claude a thread can only resolve itself, and waking it would use tokens.
 An assessment whose title or last message does not start with a word such as assess, suggest or compare stays in Ready for review or Waiting on you. Only the newest reply counts.
 
 - **What you can do:** Move the card by hand, or tell your threads to start a line with "Analysis to go through".
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A test checklist is only as good as the thread that wrote it
+
+The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and "Works" is only your word. The first real list comes with this version; before that, only made-up ones were tried.
+
+- **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -891,6 +899,22 @@ The release check fails until someone says that the upkeep list was gone through
 - **What you can do:** Look at the dates in UPKEEP.md.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
+
+### Only "Build a batch" asks for a checklist by itself
+
+A version that was released another way gets no card, unless its thread was told to save a list.
+
+- **What you can do:** Ask the thread that built it to save the checklist.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Answers given on two devices at the same moment can replace each other
+
+The answers of one version are saved together. An answer is added to what is saved at that moment, so one can be lost only when two devices answer within about a second.
+
+- **What you can do:** Answer on one device at a time.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
 
 ## Without tokens, at a usage limit
 

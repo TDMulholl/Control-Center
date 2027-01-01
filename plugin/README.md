@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.39.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.40.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -48,7 +48,7 @@ Until then, several versions can run in one project at the same time. The footer
 
 ## How the page sorts threads
 
-The statuses are in this order, mostly by how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Analysis, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
+The statuses are in this order, mostly by how much they need you: Waiting on you, Failed or stopped, Ready for review, Working, Waiting for release, Waiting on testing, Analysis, Idle, Snoozed and Resolved. The sections, the numbers at the top, the bar for dragging and the Move to list all use this order. Sparks come before them.
 
 Failed is in the numbers at the top only while a thread in any project has failed, so the others have more room. It slides in when one fails, and out once its robot has left. A search or a project filter does not move the row, so with one on, Failed can show 0.
 
@@ -56,6 +56,7 @@ Failed is in the numbers at the top only while a thread in any project has faile
 - **Ready for review**: the last reply gives you something to check (a file, a link, finished work) or asks you for something.
 - **Waiting for release**: the last reply has a line that starts with "Waiting for build" or "Waiting for release", and asks you nothing. The number at the top shows only while a thread has this status.
 - **Working**: Claude is active, or the thread is waiting on a build. Build threads come after the active ones, in teal, with "Waiting on a build" and the time on the card. A thread counts as waiting on a build when the last reply says a job is running now, or a checklist step is still open. A promise such as "I'll merge it once the tests pass" is not enough by itself. A thread you [handed to Claude](#handing-off-to-claude) is here too.
+- **Waiting on testing**: a version has changes for you to test. [How it works](#waiting-on-testing). The number at the top shows only while there is one.
 - **Analysis**: an assessment or analysis came back with something for you to go through and decide on. [How it works](#analysis). The number at the top shows only while a thread has this status.
 - **Idle**: the last reply needs nothing from you. The header shows how many new replies arrived since you last opened it.
 - **Analysis, Idle and Resolved stay closed** until you open them, even when a thread moves there.
@@ -73,6 +74,7 @@ In every section the urgent threads come first, whether their cloud machine is o
 | Ready for review | Replies that ask you for something, files to install, then the rest, each with the longest wait first. Not started last |
 | Waiting for release | Threads that are in no batch yet, then the longest wait |
 | Working | Builds over 2 hours and handed-off threads that Claude has not started. Then active threads, the most progress first, and those without a checklist. Then other builds, longest first, then threads that wait for room. Not started last |
+| Waiting on testing | Versions that are not live yet, then the longest wait |
 | Analysis | The longest wait first |
 | Idle | New replies, then something outstanding, then the rest. Not started last |
 | Snoozed | The first to wake |
@@ -267,6 +269,24 @@ For projects where changes are released together. Tell your threads, for example
 - **A thread that is asleep** is resolved on this page only, because in Claude a thread can only resolve itself.
 - The page does this while it is open, or when you open it next. Machines are released only within an hour of the release.
 
+## Waiting on testing
+
+One card for each version, on the thread that built it, with a checklist of what changed. Testing on it uses no tokens.
+
+- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread roughly 3,000 to 5,000 tokens. If a batch goes live without a list, the page lists the names of its changes.
+- **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
+  - **Works** ticks it off.
+  - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
+  - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
+- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
+- **An answer is never an approval.** Nothing is released until you say so in the thread.
+- **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
+- **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
+
+Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
+
+For a release that wasn't started with "Build a batch", ask the thread that built it to save a document `tests/<its thread id>` on your page. The comment at the top of the page's script describes the fields.
+
 ## Handing off to Claude
 
 Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." menu), or hold its robot and drop it on that row, and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
@@ -386,11 +406,11 @@ Changing the model of a long thread first costs tokens, because the new model re
 
 ## Resource use
 
-As of plugin 0.39.0, for one thread:
+As of plugin 0.40.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread roughly 3,000 to 5,000. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
@@ -398,8 +418,8 @@ As of plugin 0.39.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, and 50 to 70 KB per busy day of token use, in your own page's database |
-| Page update | About 600 KB, once per new page version |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
+| Page update | About 620 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 
@@ -444,6 +464,7 @@ Everything goes to your own page's database.
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
+- The checklist of each version to test, which its thread writes, and your answers and notes on it.
 - Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
