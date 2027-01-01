@@ -41,6 +41,7 @@ _Checked for version 2.33._
 | **Animation library** | A robot animation or sound is added | Add it at the end of its list, because switched-off ones are saved by number, and name it in `SHELVES` | By eye | 1,500 |
 | **Statuses** | A status is added, renamed or moved | Change the numbers, sections, "Move to" list, options and both READMEs together | By eye | 10,000 |
 | **Word lists** | A status, category or group of alike sparks is often guessed wrong | Correct the words the page looks for, such as `GUESSES` and `SAME` | By eye | 3,000 |
+| **Hold finished work** | The words that the plugin gives to threads change | Change `HOLD_TEXT` in `register.ts` and `HOLD_SAYS` in the page together, because the page shows them | By eye | 1,000 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
 ## Every month
@@ -61,7 +62,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | When | Tokens |
 | --- | --- |
 | At each release | 38,700 |
-| When something changes | 32,000 |
+| When something changes | 33,000 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.
