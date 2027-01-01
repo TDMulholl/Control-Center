@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 142 in all: 0 critical, 3 high, 31 medium, 108 low.
+Checked for version 2.34. 146 in all: 0 critical, 3 high, 32 medium, 111 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -279,6 +279,14 @@ The thread that built a version writes the steps, so one can be wrong or missing
 - **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### "Hold finished work" is an instruction, not a lock
+
+The plugin tells Claude to wait for one release, but doesn't stop it. If the page can't be read when a thread starts, or the thread runs an older plugin, it isn't told at all.
+
+- **What you can do:** Protect the main branch on GitHub if nothing may go out without you.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Plugin
 
 ## Low
 
@@ -1089,6 +1097,30 @@ After your last answer the page resolves the thread unless it asks you something
 - **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### "Hold finished work" reaches new threads only
+
+A thread keeps the instructions it started with. One that was open before you switched it on still releases by itself, and one that was open when you switched it off still waits.
+
+- **What you can do:** Tell the open thread in a message, or say "build this now".
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### "Not set up" can't name everything that is missing
+
+It covers only what the page can read. It doesn't know whether the plugin updates by itself, or that a project has no plugin. A project without the plugin is not on the page at all.
+
+- **What you can do:** Turn on Sync automatically for the plugin in Claude, and install it in every project you want to see.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Backups on your computer can't be set up from a phone
+
+The backup app installs only from the Claude desktop app. Until then the page keeps counting it as not set up.
+
+- **What you can do:** Press Leave off, or do it once on a computer.
+- **Who can fix it:** Claude or the browser
+- **Area:** Data
 
 ### Some failed reports can't be shown
 

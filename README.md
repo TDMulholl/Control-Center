@@ -38,6 +38,7 @@ _Checked for version 2.34._
 | --- | --- |
 | Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
+| Switch on "Hold finished work" for a project | About 170 more tokens that Claude reads along in each of its new threads. Releasing together saves more than that |
 | Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
 | Start a spark after the main chat was quiet for over an hour | The same, but the first read is at a higher price: around 30% of a thread |
 | Have Claude write the test checklist of a new version | About 1,000 tokens for six changes, once for each version. Testing with it adds nothing |
@@ -148,7 +149,7 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
 - **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
-- **When something changes** (11 jobs, about 34,500 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation or kind of saved data, with a change of the backup page, and with a move of the repository.
+- **When something changes** (13 jobs, about 36,500 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation or kind of saved data, with a change of the backup page, with a setting that has to be answered, with the rule that holds finished work, and with a move of the repository.
 - **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.

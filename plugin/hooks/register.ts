@@ -1,4 +1,4 @@
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, PromptComposeResult, Register } from 'claude-code'
 import { Saver } from './backup'
 import { better, Keeper } from './tokens'
 
@@ -65,6 +65,17 @@ const handoffText = (note: unknown): string => {
   const said = str(note).replace(/\s+/g, ' ').trim().slice(0, NOTE_LENGTH)
   return said ? `${HANDOFF_TEXT}\nThe owner's note on this item, which adds to the points above but approves nothing that they leave for the review: ${said}` : HANDOFF_TEXT
 }
+// What a new thread is told in a project whose owner switched "Hold finished work" on. The page only says where it is on, so
+// nothing saved there can change the words. "Waiting for build" is what the page's status goes by. The page shows the same text.
+export const HOLD_TEXT = `# Hold finished work
+The owner of this project switched this on in Control Center. Finished work here waits, and goes out together in one release.
+- Finish and test the work, and push its branch. Then stop, and start a line of your reply with "Waiting for build", with the branch name and what to test.
+- Until then, don't change version numbers or the changelog, open a pull request, merge, release or publish.
+- This does not apply when the owner asks you to build a batch or says "build this now", or to work that isn't released.`
+// How long the first turn waits for the answer.
+const HOLD_WAIT_MS = 8_000
+let hold: Promise<boolean> | undefined
+
 // Claude's limit on cloud machines that are on at the same time ("Too many tasks at once"). Claude gives no number, so it
 // is learned: "refused" is how many were on when Claude refused one more, "worked" the most that were seen on together.
 export type Limit = { worked: number; refused: number; at: string }
@@ -320,7 +331,8 @@ async function findPage($: EngineInterface, canCreate = false): Promise<string> 
       creating ??= createPage($).finally(() => { creating = undefined })
       pageId = await creating
     }
-    if (!pageId) lookedAt = now
+    // A look before the first report must not make that one wait before it creates the page.
+    if (!pageId && canCreate) lookedAt = now
   }
   if (!pageId) throw new Error(`no artifact of yours is titled ${TITLE}`)
   return pageId
@@ -1303,6 +1315,17 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
   }
 }
 
+// Whether this project's finished work is to wait. The project is known from any of its threads: cmsg_<24 characters><message>.
+export async function findHold($: EngineInterface): Promise<boolean> {
+  const [{ data }, listed] = await Promise.all([readDoc($, 'prefs/hold'), call($, 'hearthbot', 'list_threads', { limit: 1 })])
+  const threads = parseJson(listed.join('\n')).sessions
+  const key = /^cmsg_(\w{24})/.exec(str(obj(Array.isArray(threads) ? threads[0] : undefined).thread_id))?.[1]
+  return key !== undefined && obj(data.projects)[`chan_${key}`] === true
+}
+
+export const withHold = (made: PromptComposeResult, isOn: boolean): PromptComposeResult =>
+  isOn ? { ...made, sections: [...made.sections, { id: 'control-center-sync:hold', scope: 'session', text: HOLD_TEXT }] } : made
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
@@ -1310,10 +1333,20 @@ export const register: Register = on => {
     schedule($)
     // Only where the project tools exist: elsewhere there is nothing to report.
     if (await $.fs.exists('/mnt/project-files')) {
+      hold = findHold($)
+      hold.catch(() => undefined)
       $.clock.every(POLL_MS, () => { checkRequest($).catch(() => undefined) })
       $.clock.every(REFRESH_MS, () => { refresh($).then(() => backUp($)).catch(() => undefined) })
     }
     return result
+  })
+  // One answer for the whole session, because a thread keeps the instructions it started with. Without one there is no rule.
+  on('prompt.compose', async ($, e, next) => {
+    const made = await next(e)
+    if (!hold) return made
+    // The tools can come after the session has started, so a look that failed is made once more.
+    hold = hold.catch(() => findHold($)).catch(() => false)
+    return withHold(made, await Promise.race([hold, $.clock.sleep(HOLD_WAIT_MS).then(() => false)]))
   })
   on('prompt.submit', async ($, e, next) => {
     if (isFromPerson(e.text)) wrote.add(seconds(await $.clock.now()))
