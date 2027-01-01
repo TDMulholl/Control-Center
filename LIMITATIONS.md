@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.33. 123 in all: 0 critical, 4 high, 32 medium, 87 low.
+Checked for version 2.33. 125 in all: 0 critical, 4 high, 33 medium, 88 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -298,6 +298,14 @@ The thread that built a version writes the steps, so one can be wrong or missing
 - **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### "Hold finished work" is an instruction, not a lock
+
+The plugin tells Claude to wait for one release, but doesn't stop it. If the page can't be read when a thread starts, or the thread runs an older plugin, it isn't told at all.
+
+- **What you can do:** Protect the main branch on GitHub if nothing may go out without you.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Plugin
 
 ## Low
 
@@ -955,6 +963,14 @@ The answers of one version are saved together. An answer is added to what is sav
 - **What you can do:** Answer on one device at a time.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### "Hold finished work" reaches new threads only
+
+A thread keeps the instructions it started with. One that was open before you switched it on still releases by itself, and one that was open when you switched it off still waits.
+
+- **What you can do:** Tell the open thread in a message, or say "build this now".
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
 
 ## Without tokens, at a usage limit
 

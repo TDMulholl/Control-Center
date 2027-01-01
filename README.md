@@ -37,6 +37,7 @@ _Checked for version 2.33._
 | --- | --- |
 | Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
+| Switch on "Hold finished work" for a project | About 170 more tokens that Claude reads along in each of its new threads. Releasing together saves more than that |
 | Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
 | Start a spark after the main chat was quiet for over an hour | The same, but the first read is at a higher price: around 30% of a thread |
 | Have Claude write the test checklist of a new version | About 1,000 tokens for six changes, once for each version. Testing with it adds nothing |

@@ -132,7 +132,7 @@ On a phone, the menu at the top right holds search, sync, Reports and the view b
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
 | Robots | Pause them all, whether they celebrate when a thread finishes, and a link to the animation library |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
-| Projects | Each project's icon, place in the header and alerts, and projects without the plugin |
+| Projects | Each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
 | Threads | How much of a long reply is read, when a morning snooze ends, and which sections open when a thread arrives |
 | Limits | How far back the pace is measured, and whether the plugin makes room by itself |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
@@ -265,7 +265,12 @@ It is worked out from English wording, so it can be wrong. Move the card by hand
 
 ## Waiting for release
 
-For projects where changes are released together. Tell your threads, for example in the project's instructions: "Finish and test the work, then stop and reply 'Waiting for build' with the branch name and what to test." Those threads then gather under Waiting for release.
+For projects where changes are released together. Switch on "Hold finished work" for a project, and its new threads finish and test their work, then stop under Waiting for release. The page asks about it once, the first time you use it. After that it is under Options > Projects, where a project you have not answered for is marked "Not set up".
+
+- **How it works:** the plugin adds the rule to Claude's instructions when a thread starts, so nothing has to go in the project's settings. "What threads are told" in the popup shows the exact words. It adds about 170 tokens that Claude reads along in each such thread, and nothing where it is off.
+- **It applies to new threads only.** A thread that is already open keeps the instructions it started with, also after you switch it off.
+- **Say "build this now"** in a thread to have it release as usual.
+- It is an instruction, not a lock. If you have your own rule in the project's instructions, you need only one of the two.
 
 - **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
 - **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
@@ -424,7 +429,7 @@ As of plugin 0.41.0, for one thread:
 
 | What | How much |
 | --- | --- |
-| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
+| Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. Where "Hold finished work" is on, its rule adds about 170 that Claude reads along in each thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
 | After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
@@ -479,12 +484,14 @@ Everything goes to your own page's database.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, project, where each came from, priority, level, the thread it became, which ones share a thread, and the words by which you said that it is not alike.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
-- Your options, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
+- Your options, where finished work is to wait, and the Claude plan you picked. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.
 
 ## What it changes
+
+Where you switched "Hold finished work" on, the plugin adds a fixed rule to the instructions of each new thread in that project: finish and test, then wait for one release. The page saves only for which projects it is on, never the words.
 
 When you rename a thread on the page, the plugin in that thread gives it the new name in Claude. Claude refuses this for a thread you named yourself in Claude. The page then shows that the new name applies only there.
 
