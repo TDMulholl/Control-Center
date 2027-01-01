@@ -69,7 +69,7 @@ nav.sliding{column-gap:0}nav.sliding a{margin-right:var(--g1)}
 @container strip (min-width:1340px){#all{--w:5.9em}#compact{--w:6.8em}#several{--w:7.1em}#only{--w:8.2em}#sync{--w:5.2em}#bell{--w:7em}#one .w{display:inline}}
 @container strip (min-width:1500px){#room{--w:14em}#one .x{display:inline}.least::after{content:none}}
 @container strip (min-width:529px) and (max-width:1059.9px){#one :is(button,a){flex-direction:column;gap:4px;min-height:54px;font-size:var(--f1);flex-basis:calc(var(--w,5em) + 8px)}#one :is(input,select){min-height:54px}#room i{margin:4px 0}}
-@container strip (max-width:699.9px){#one #find{display:flex}#one:has(#f:not([hidden]))>:not(#f,#v,#several),#one:has(#f:not([hidden])) #v>:not(#several){display:none}#f:not([hidden]){display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:2px;margin:0}#f[hidden]{display:none}#one #unfind{display:flex;flex:0 0 60px}#one:has(#f:not([hidden])) #several{flex:0 0 72px;flex-direction:column;gap:2px;font-size:var(--f1)}#one #f #q{flex:3 1 70px;padding:0 var(--g2)}#one #f #p{flex:2 1 60px;padding:0 var(--g1)}}
+@container strip (max-width:699.9px){#one #find{display:flex}#one.seek>:not(#f,#v,#several),#one.seek #v>:not(#several){display:none}#f:not([hidden]){display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:2px;margin:0}#f[hidden]{display:none}#one #unfind{display:flex;flex:0 0 60px}#one.seek #several{flex:0 0 72px;flex-direction:column;gap:2px;font-size:var(--f1)}#one #f #q{flex:3 1 70px;padding:0 var(--g2)}#one #f #p{flex:2 1 60px;padding:0 var(--g1)}}
 /* How many cloud machines are on, and the list behind it. */
 #room[hidden],#bell[hidden]{display:none!important}#room i{flex:none;width:10px;height:10px;background:#5bd68a;box-shadow:0 0 0 2px var(--k2)}#room.full i{background:#ffb400}
 /* Waiting for release: what is being built, and the button that builds the rest. */
@@ -3365,7 +3365,8 @@ const view=()=>{const sp=onSparks(),wasSp=!$("sparks-view").hidden;if(sp!==wasSp
 addEventListener("hashchange",e=>{if(location.hash==="#preferences"){const s=new URL(e.oldURL).hash==="#sparks";$("opback").href=s?"#sparks":"#threads";$("opback").textContent=s?"Back to sparks":"Back to threads"}});
 addEventListener("hashchange",view);view();
 $("f").addEventListener("submit",e=>e.preventDefault());
-const panel=(b,p,on)=>{$(p).hidden=!on;$(b).ariaExpanded=String(on)};
+// "seek" is a class because :has() made every redraw about 4 ms slower.
+const panel=(b,p,on)=>{$(p).hidden=!on;$(b).ariaExpanded=String(on);$("one").classList.toggle("seek",on)};
 // A closed search never hides threads: closing it clears it.
 const search=on=>{panel("find","f",on);if(on)return;$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}draw()};
 if($("q").value)panel("find","f",true);
