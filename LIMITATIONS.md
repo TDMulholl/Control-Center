@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 171 in all: 0 critical, 3 high, 35 medium, 133 low.
+Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -305,15 +305,6 @@ It compares titles, so it misses work that is named in other words, and shows sp
 - **Possible fix:** Letting Claude read the sparks and threads, which takes tokens each time.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
-
-### A released thread can show under Waiting for release again
-
-After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.
-
-- **What you can do:** Move them to Resolved by hand, and untick them in Build a batch.
-- **Possible fix:** Go by the released batches that the page keeps, and not only by the moved cards.
-- **Who can fix it:** Control Center
-- **Area:** Statuses
 
 ## Low
 
@@ -1330,6 +1321,22 @@ The button shows only on a touch screen where full screen is possible, so it may
 - **What you can do:** Open the page in Chrome, and press Full screen again when you are back.
 - **Who can fix it:** Claude or the browser
 - **Area:** Phone
+
+### The Sparks page shows all projects or one
+
+The list in the bar picks one project at a time, so two or three can't be shown without the others.
+
+- **What you can do:** Move the projects you use together next to each other, by the dots on their boxes.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Only a finger can swipe a message away
+
+A pen or a mouse can't swipe it. A swipe that starts at the very edge of the screen may be taken by the phone as its own back gesture.
+
+- **What you can do:** Press the X, or start the swipe in the middle of the message.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Alerts
 
 ### Your browser's own search finds only titles in a closed section
 

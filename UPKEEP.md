@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.36._
+_Checked for version 2.37._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 

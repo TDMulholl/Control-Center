@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.44: a Next line to the thread that needs you most, a Full screen button for phones, batch threads that power off, hand-offs that stop for your pick of a look, and when to celebrate.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.45: a faster page on phones, one button bar on the Sparks page, a full Add spark box on the main page, a testing card that leads to the release, 50 animations, and swiping messages.",
       "displayName": "Control Center Dashboard"
     }
   ]
