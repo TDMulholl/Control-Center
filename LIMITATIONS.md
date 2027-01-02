@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.40. 193 in all: 0 critical, 4 high, 33 medium, 156 low.
+Checked for version 2.40. 194 in all: 0 critical, 4 high, 33 medium, 157 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1264,6 +1264,14 @@ The page knows a phone, a computer and the browser by the name the browser gives
 With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that. The steps can stay folded if you close the keyboard and leave the cursor in the field.
 
 - **What you can do:** Hold the phone upright, or open the test copy in its own tab. The arrow brings the steps back.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### The width of the steps in Start testing is kept for one browser only
+
+Another device or browser starts at the usual width. In a window under about 725 pixels the steps can only get narrower, and on a phone they are always as wide as the screen.
+
+- **What you can do:** Drag the edge once on each device.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
