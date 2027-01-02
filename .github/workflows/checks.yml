@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/release.mjs check
-      - run: node --test scripts/release.test.mjs
+      - run: node --test scripts/release.test.mjs scripts/branches.test.mjs
         if: always()
 
   plugin:
