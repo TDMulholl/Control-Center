@@ -116,12 +116,13 @@ The status numbers, the usage limits, Next and the search line are one block und
 
 ### Next
 
-The line under the usage limits names one thread and what it wants from you. On a phone, which has no line of limits, it is under the numbers. It uses no tokens.
+The line under the usage limits names one thread, its status and what it wants from you. On a phone, which has no line of limits, it is under the numbers. It uses no tokens.
 
-- **Next**, or a press anywhere on the line, opens that thread in Claude. The line then holds the one after it. For a version to test it goes to the checklist on the page instead.
+- **Next** opens that thread in Claude. The line then holds the one after it. For a version to test it goes to the checklist on the page instead.
+- **A press anywhere else on the line** goes to the thread's card: the page glides there, the card stops right under the rows that stay in view, zooms and shakes for a moment, and has an outline for two seconds. "Card movement" under Options, in Robots and fun, makes that gentler or turns it off. The line keeps its thread. A closed section opens, and a search or filter that hides the card is cleared. With "Less motion", or while the robots are paused, the page jumps there at once.
 - **Skip** passes over a thread. One that you opened or skipped comes round again after the others, or as soon as something new happens in it. The page forgets this when you open it again.
 - The order is that of "While you wait", under [When a usage limit is reached](#when-a-usage-limit-is-reached): urgent first, then the quickest for you. Sparks, snoozed threads and threads that wait for release are left out. Search, the project filter and "Powered on only" don't change it.
-- Its button has the colour of the thread's status. While a usage limit is reached, "While you wait" takes its place.
+- The tag and the button have the colour of the thread's status. In a narrow window the tag shows the short name. While a usage limit is reached, "While you wait" takes its place.
 
 Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
@@ -207,7 +208,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
-| Robots and fun | Whether robots move, and stand still when your device asks for less motion. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like. There are none yet |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like. There are none yet |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
