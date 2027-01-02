@@ -3154,7 +3154,7 @@ setInterval(()=>{
 // Call shelf() when its figure or picture changed.
 const REPORTS={},SCREEN={wait:"#ffb400",fail:"#ff5a52",review:"#b48cff",analysis:"#e85cf5",work:"#5b95ff",done:"#2fc27c",idle:"#8d95a1",line:"#2b313b",ink:"#f1f3f6"};
 const ofReport=(at,what,...x)=>{try{return REPORTS[at]?.[what]?.(...x)}catch(e){console.error(e)}},onShelf=()=>[...document.querySelectorAll("main[data-report]")].filter(m=>ofReport(m.dataset.at,"ready")!==false);
-const reportAt=hash=>{const at=hash.slice(1),all=onShelf();return at==="reports"?all.find(m=>m.dataset.at===more.report)||all[0]:document.querySelector(`main[data-report][data-at="${CSS.escape(at)}"]`)};
+const reportAt=hash=>{const at=hash.slice(1),all=onShelf();return at==="reports"?all.find(m=>m.dataset.at===more.report)||all.find(m=>m.dataset.at==="activity")||all[0]:document.querySelector(`main[data-report][data-at="${CSS.escape(at)}"]`)};
 let wipe=96,wiping=0;// How far the pictures are drawn. They come on from left to right when Reports opens.
 const shelf=()=>{
   if($("reports").hidden)return;const box=$("shelf"),all=onShelf(),ids=all.map(m=>m.dataset.at).join();
