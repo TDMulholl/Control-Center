@@ -20,7 +20,7 @@ const TITLE = 'Control Center Backup'
 // done (sync, starts), which must not happen twice. A new collection of the page goes here, or it has no backup.
 const WHOLE = ['prefs', 'sparks', 'credits', 'limits', 'tests', 'tested']
 // Named by day. Older days seldom change, so they are read once a day.
-const DAILY = ['time', 'activity', 'usage', 'tokens']
+const DAILY = ['time', 'activity', 'usage', 'tokens', 'wins', 'weeks']
 const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
 // At most one save in this time in the whole account.
