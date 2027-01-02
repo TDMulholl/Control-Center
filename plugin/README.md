@@ -96,7 +96,7 @@ Put the threads of any status in your own order. It is saved for all your device
 
 ### The top of the page
 
-**Threads** and **Sparks** are two tabs in the header, and they stay there while you scroll. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
+**Sparks** and **Threads** are two tabs in the header, and they stay there while you scroll. Pressing the tab that is open goes to the top of its page. In a window up to 1,000 pixels wide, Reports, Guide and Options beside them are pictures only, to leave room for your projects. On a phone the tabs have a line of their own.
 
 The status numbers, the usage limits, Next and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
@@ -562,7 +562,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - Letting go anywhere else, or pressing Escape, deletes nothing. A swipe that starts on a card still scrolls.
   - A frame of alike sparks, held by its own dots, is deleted whole. The trash can says how many sparks that is.
   - **Delete**, in a spark's details, does the same without dragging. Use it for the spark you just added, while it is open under its box.
-- **The Sparks tab** in the header opens the Sparks page, and the Threads tab beside it leads back. The Sparks number, first in the row of numbers, does the same: pressed on the Sparks page it goes back to your threads. Leaving the page saves a spark that is open.
+- **The Sparks tab** in the header opens the Sparks page, and the Threads tab to its right leads back. The Sparks number, first in the row of numbers, does the same: pressed on the Sparks page it goes back to your threads. Leaving the page saves a spark that is open.
 
 ## Model and effort
 
