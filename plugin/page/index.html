@@ -836,7 +836,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "sync/request" also has runs:{thread id:{at, model, effort, sure:true when the person ticked Fable}}, kept in prefs/more as "runs" until it is answered in "sync/ran" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}}. "projects/<id>".contexts has each thread's model and effort (0.36)
 // "sync/backup" = {at: the last backup, checkedAt, sparks, docs: how many it holds, missed, url: of the backup page, error:""|"failed"|"shared", disk:{at, save, folder, error}: what the app wrote to the computer}: what became of the automatic backup (plugin/hooks/backup.ts). A new collection has to be named there and in MORE_KEPT, or it is not in a backup
 // "sync/limit" = {worked, refused, at, seen}: the most machines seen on together, and how many were on when Claude refused one more, 0 while not known. "sync/queue" = {thread id, or project id for its main chat:{since, tries, triedAt, project}}: what waits for room (0.34)
-// "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
+// "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6. "more":true says that the day goes on in "usage/<UTC date>-2" and so on: read a day with usageDay()
 // Such a row also has work:{"<start of a turn, in seconds>":its length so far} and you:{"<seconds>":1}, when the person wrote. A row without "work" is from an older plugin
 // "time/<local date>" = {v:1, projects:{project id:{a:[start,end,start,end...] active, y, c: the person's and Claude's time, all in seconds, g: guessed from older rows}}}: a finished day, saved here so that long ranges open fast
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
@@ -2841,12 +2841,14 @@ const measure=()=>{
 {const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
-let watched="";
+// The rows of a UTC day. A day that is nearly full goes on in "<date>-2" and so on. Undefined when there are none.
+const dayPart=(day,n)=>"usage/"+day+(n>1?"-"+n:""),usageDay=async(day,sure)=>{const out={};for(let n=1;;n++){const s=await db.doc(dayPart(day,n)).get();if(sure&&s.metadata?.fromCache)throw 0;if(!s.exists)return n>1?out:undefined;const d=s.data();Object.assign(out,d);if(d.more!==true)return out}};
+let watched="",usageOffs=[];
 const watchUsage=()=>{
-  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const last=watched;watched=today;watchUsage.off?.();
-  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{lostDays.add(today);gather()});
+  if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const last=watched;watched=today;for(const f of usageOffs)f?.();usageOffs=[];
+  const parts=[],follow=n=>{parts[n]={};usageOffs.push(db.doc(dayPart(today,n)).onSnapshot(s=>{if(watched!==today)return;parts[n]=s.exists?s.data():{};if(parts[n].more===true&&!parts[n+1])follow(n+1);useDays.set(today,Object.assign({},...parts));gather()},()=>{lostDays.add(today);gather()}))};follow(1);
   // A page that slept missed what was saved after it stopped listening, so the days since then are read again.
-  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);db.doc("usage/"+d).get().then(s=>{lostDays.delete(d);useDays.set(d,s.exists?s.data():{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
+  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);usageDay(d).then(x=>{lostDays.delete(d);useDays.set(d,x||{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
 setInterval(()=>{watchUsage();drawUsage();if(tkOpen){if(tkToday!==new Date().toISOString().slice(0,10))loadTokens(TIMES[TK.time][1]).catch(()=>{});drawTokens()}},6e4);
 
 // ---- Dragging a card to another status
@@ -3115,7 +3117,7 @@ const timeOn=day=>{
 const loadTime=async(day,from,to)=>{
   const read=async p=>{const s=await db.doc(p).get();if(s.metadata?.fromCache)throw 0;return s.exists?s.data():undefined},saved=await read("time/"+day),pairs=a=>a.reduce((l,x,i)=>(i%2?l.at(-1).push(x*1e3):l.push([x*1e3]),l),[]);
   if(saved?.v===1)return Object.fromEntries(Object.entries(saved.projects||{}).map(([p,o])=>[p,{a:pairs(o.a||[]),y:o.y*1e3,c:o.c*1e3,g:!!o.g}]));
-  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(k=>read("usage/"+k)))),s=ms=>Math.round(ms/1e3);
+  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(k=>usageDay(k,true)))),s=ms=>Math.round(ms/1e3);
   if(Object.keys(x).length)db.doc("time/"+day).set({v:1,projects:Object.fromEntries(Object.entries(x).map(([p,o])=>[p,{a:o.a.flat().map(s),y:s(o.y),c:s(o.c),...o.g?{g:true}:{}}]))}).catch(()=>{});return x};
 const lasted=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 // The clock time of a day in all projects. What ran at once counts once.
@@ -3183,7 +3185,7 @@ const loadTokens=async days=>{
   if(was!==today){tkOff.forEach(f=>f?.());tkOff=[];tkToday=today;for(const x of[...tkAsked])if(was&&x.startsWith(was))tkAsked.delete(x);await Promise.all([followDay(today),was&&readDay(was)])}
   const list=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>utcDay(a+i));
   await Promise.all(list(1,days+1).map(readDay));tkReady=true;drawTokens();
-  for(const d of list(8,15))if(!useDays.has(d)){useDays.set(d,{});db.doc("usage/"+d).get().then(s=>{if(s.exists){useDays.set(d,s.data());gather();tkVer++;tkSoon()}}).catch(()=>useDays.delete(d))}
+  for(const d of list(8,15))if(!useDays.has(d)){useDays.set(d,{});usageDay(d).then(x=>{if(x){useDays.set(d,x);gather();tkVer++;tkSoon()}}).catch(()=>useDays.delete(d))}
   await Promise.all(list(days+1,Math.max(days*2,14)+1).map(readDay))};
 const strOf=v=>typeof v==="string"?v:"",numOf=v=>typeof v==="number"&&v>0?v:0;
 // One item for each token type of each entry, so that every sum is a sum of items.
