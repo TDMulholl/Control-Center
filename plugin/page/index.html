@@ -385,15 +385,20 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));fon
 .nb{container-type:inline-size;overflow:auto;overscroll-behavior:contain;padding:var(--g3) var(--g2) var(--g2)}#jotter .wrap{max-width:none;margin:0 var(--g1)}#jotter .talk textarea{max-height:calc(var(--room)*.3)}#jotter [inert]>*{opacity:.5}@media(pointer:coarse){#jotter .talk textarea{max-height:max(68px,calc(var(--room)*.16))}}@media(pointer:coarse){.nb{padding-top:var(--g1)}}@media(max-width:420px){.nh label>span:first-child{display:none}.nb{padding:var(--g1)}#jotter .wrap{margin:0}#jotter .pin{gap:6px}}
 /* While you wait: what the person can do while a usage limit is reached, one at a time */
 /* Next: the thread that needs the person most, between the usage limits and the search line. It scrolls away with the page. Next opens the thread, Skip passes over it, and the rest leads to its card. */
-#nextup{--key:104px;--skip:56px;position:static;height:52px;overflow:hidden}#nextup[hidden]{display:none}#nx{height:100%;display:flex;align-items:center;background:var(--k0)}#nx>p{margin:0;padding:0 var(--g3);color:var(--dim);font-size:var(--f2)}
+#nextup{--key:104px;--skip:56px;position:relative;height:52px;overflow:hidden}#nextup[hidden]{display:none}#nx{height:100%;display:flex;align-items:center;background:var(--k0)}#nx>p{margin:0;padding:0 var(--g3);color:var(--dim);font-size:var(--f2)}
 #nx>:is(button,a){align-self:stretch;height:auto;min-height:0;margin:0;border:0;border-radius:0}#nx>.nxcard{flex:1;min-width:0;display:flex;align-items:center;gap:var(--g3);padding:0 var(--g3);background:none;color:inherit;font-weight:400;text-align:left}#nx>.nxcard:hover{background:var(--k3)}.nxcard .bot{flex:none;align-self:end;width:32px;height:32px;image-rendering:pixelated}.nxcard .badge{flex:none;margin:0}
 .nxst{flex:none;padding:2px var(--g2);border-radius:var(--r1);background:var(--c);color:var(--k2);font-size:var(--f1);font-weight:800;line-height:1.5;white-space:nowrap}.nxst>.brief{display:none}
 /* The reason gives way long before the title: a title that is a fraction of a pixel too narrow loses its last letters. */
 .nxs{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--g3)}.nxt,.nxw{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxt{flex:0 1 auto;font-size:var(--f3);font-weight:600}.nxcard:hover .nxt{text-decoration:underline;text-underline-offset:3px}.nxw{flex:0 99999 auto;min-width:min(5em,20%);color:var(--k6);font-size:var(--f2)}
 #nx>.nxskip{flex:none;width:var(--skip);padding:0;background:none;color:inherit;font-size:var(--f2);font-weight:600}#nx>.nxskip:hover{background:var(--k4)}
 .nxkey{flex:none;width:var(--key);display:flex;align-items:center;justify-content:center;gap:var(--g2);background:var(--c);color:var(--k2);font-size:var(--f3);font-weight:800;text-decoration:none}.nxkey:hover{background:color-mix(in srgb,var(--c) 82%,#fff)}
-@media(max-width:760px){.nxcard .badge,.nxst>.whole{display:none}.nxst>.brief{display:inline}}
-@media(max-width:560px){#nextup{--key:84px;--skip:48px;height:60px}#nx>.nxcard{display:grid;grid-template:1fr 1fr/32px auto minmax(0,1fr);gap:0 6px;padding:5px var(--g2)}.nxs{display:contents}.nxcard .bot{grid-row:1/3;margin-bottom:-5px}.nxt{grid-area:1/2/2/4}.nxst{grid-area:2/2;padding:0 6px}.nxw{min-width:0}}
+/* How many are left, and a strip with one piece for each: green for what was cleared today, the colour of its status for the rest */
+.nxleft{flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:52px;padding:0 var(--g2) 4px;background:var(--k3);font-size:var(--f1);font-weight:600;line-height:1.1}.nxleft b{font-size:22px;font-weight:800;line-height:1}
+#nxstrip{position:absolute;inset:auto 0 0;height:7px;display:flex;gap:2px;background:var(--k2);z-index:1;pointer-events:none}#nxstrip:empty{display:none}#nxstrip.thick{gap:0}#nxstrip i{flex:1;min-width:0;background:var(--c)}
+.nxdone{flex:none;display:flex;align-items:center;gap:6px;padding:0 var(--g2);font-size:var(--f2);font-weight:600;color:var(--done)}
+#nxfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}#nx>.nxclear{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:var(--g3);padding:0 var(--g3) 4px;position:relative;z-index:1}.nxclear .bot{flex:none;align-self:end;width:32px;height:32px;image-rendering:pixelated}.nxclear b{font-size:var(--f3);font-weight:800}.nxclear span{color:var(--k6);font-size:var(--f2)}
+@media(max-width:760px){.nxdone,.nxcard .badge,.nxst>.whole{display:none}.nxst>.brief{display:inline}}
+@media(max-width:560px){#nextup{--key:84px;--skip:48px;height:60px}#nx>.nxcard{display:grid;grid-template:1fr 1fr/32px auto minmax(0,1fr);gap:0 6px;padding:5px var(--g2)}.nxs{display:contents}.nxcard .bot{grid-row:1/3;margin-bottom:-5px}.nxt{grid-area:1/2/2/4}.nxst{grid-area:2/2;padding:0 6px}.nxw{min-width:0}.nxleft{min-width:34px;padding:0 2px 4px}}@media(max-width:350px){#nextup{--key:68px;--skip:44px}}
 #meanwhile{margin:var(--g3) 0;background:var(--k0);color:var(--on);border-radius:var(--r2);overflow:hidden}#meanwhile[hidden]{display:none}#meanwhile :focus-visible{outline-color:var(--on)}
 .mwbar{position:relative;background:var(--k2);color:#fff;font-size:var(--f2);font-weight:600}.mwbar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--k3) 0 10px,var(--k0) 10px 12px)}.mwbar p{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--g3);margin:0;padding:5px var(--g4,16px)}
 .mwdeck{display:flex;gap:20px;align-items:center;padding:16px}.mwdeck>div{flex:1;min-width:0}.mwdeck canvas{flex:none;width:96px;height:96px;image-rendering:pixelated}.mwdeck p{margin:0;font-size:var(--f2);color:var(--k6);overflow-wrap:anywhere}.mwn{display:flex;flex-wrap:wrap;gap:0 var(--g3)}.mwn b{color:var(--on)}
@@ -551,7 +556,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <main id="threads-view">
 <div class="edge"></div><nav id="counts" aria-label="Sections" hidden></nav>
 <div class="edge"></div><div id="limits" hidden><details id="usage" hidden><summary><h2 class="sr">Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details><button id="room" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 13 9" preserveAspectRatio="xMinYMid slice" width="26" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 4h2v1H0zM2 2h1v5H2zM3 1h2v7H3zM5 2h2v1H5zM5 6h2v1H5zM9 1h1v7H9zM10 2h1v5h-1zM11 4h2v1h-2z"/></svg><span class="word">Release agents</span><span class="num"><span></span><span class="wt"></span></span></button><a id="totokens" href="#tokens" hidden>Token use</a></div><div id="shade"></div>
-<section id="nextup" aria-label="Next" hidden><div id="nx"></div><p class="sr" role="status"></p></section>
+<section id="nextup" aria-label="Next" hidden><div id="nx"></div><div id="nxstrip" aria-hidden="true"></div><p class="sr" role="status"></p></section>
 <div id="one" hidden><form id="f"><label id="seek" class="seek"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"></label><select id="p" aria-label="Project"><option value="">All projects</option></select></form>
 <button id="only" type="button" title="Show only the threads whose agent is powered on" aria-label="Powered on only" aria-pressed="false"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v5H4zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v1H1zM7 2h1v1H7zM0 3h1v3H0zM8 3h1v3H8zM1 6h1v1H1zM7 6h1v1H7zM2 7h1v1H2zM6 7h1v1H6zM3 8h3v1H3z"/></svg><span>Powered on<span class="w"> only</span></span></button>
 <button id="compact" type="button" title="Compact view" aria-pressed="false" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v2H0zM3 0h6v2H3zM0 3h2v2H0zM3 3h6v2H3zM0 6h2v2H0zM3 6h6v2H3z"/></svg><span></span></button>
@@ -1507,7 +1512,7 @@ let autoSaved=null;
 // The options that came with the Options page. What is saved can be from another version, or edited in a backup, so each value is checked.
 const SORTS=[["own","My order"],["pri","Priority first"],["new","Newest first"],["old","Oldest first"]],isTime=x=>typeof x==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x),yes=(x,or)=>typeof x==="boolean"?x:or;
 const JUMPS=[["full","Full"],["gentle","Gentle"],["off","Off"]];
-const OPTS={calm:false,jump:"full",use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,release:false,testing:true,analysis:true,idle:false},sort:"own",room:true,aura:true,auras:{},backup:true,test:{bench:false,pick:true},ana:true,games:true,fun:{on:true,sound:true,build:true,live:true,ends:{fireworks:true,curtain:true,giant:true,boss:true,domino:true},lifts:{rocket:true,balloon:true,ship:true},when:"live"}};
+const OPTS={calm:false,jump:"full",use:{on:true,at:80},wake:"08:00",opens:{waiting:true,failed:true,review:true,working:true,release:false,testing:true,analysis:true,idle:false},sort:"own",room:true,aura:true,auras:{},backup:true,test:{bench:false,pick:true},ana:true,games:true,fun:{on:true,sound:true,build:true,live:true,bar:true,ends:{fireworks:true,curtain:true,giant:true,boss:true,domino:true},lifts:{rocket:true,balloon:true,ship:true},when:"live"}};
 const readYes=(or,v)=>Object.fromEntries(Object.entries(or).map(([k,x])=>[k,yes(v?.[k],x)]));
 const readOpts=v=>{v??={};const opens=v.ana?v.opens:{...v.opens,analysis:true};return{calm:yes(v.calm,OPTS.calm),jump:JUMPS.some(([k])=>k===v.jump)?v.jump:OPTS.jump,use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room),aura:yes(v.aura,OPTS.aura),auras:readAuras(v.auras),backup:yes(v.backup,OPTS.backup),test:readYes(OPTS.test,v.test),ana:true,games:yes(v.games,OPTS.games),fun:{...readYes(OPTS.fun,v.fun),ends:readYes(OPTS.fun.ends,v.fun?.ends),lifts:readYes(OPTS.fun.lifts,v.fun?.lifts),when:v.fun?.when==="tested"?"tested":"live"}}};
 // "opts" is what was last read or saved, with the changes that are still on their way.
@@ -1521,7 +1526,7 @@ const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push
 const funOn=k=>optsRead&&opts.fun.on&&(k==="ends"?Object.values(opts.fun.ends).some(Boolean):k==="live"?opts.fun.live&&Object.values(opts.fun.lifts).some(Boolean):opts.fun.ends[k]??opts.fun[k]);
 // ---- Game features: everything game-like goes through game(), so that one switch under Options turns all of it off. Celebrations and the robots' own looks are not game features.
 // To add one: name it here as ["key","Name"], and draw, play or save it only inside game("key",()=>…), with the key written out. The release check finds what goes around it.
-const GAMES=[];
+const GAMES=[["clear","Clear the board"]];
 // Until the options were read nothing is on, in case it was switched off.
 const gameOn=()=>optsRead&&opts.games;
 // Gives what draw gives, or null without calling it while the switch is off. An element is marked, so that it goes at once when the switch is turned off.
@@ -4825,19 +4830,38 @@ const deal=x=>{if(dealt.has(x.key))return;dealt.add(x.key);quick=isTurn||!isQuic
 const ARROW='<svg viewBox="0 0 5 9" width="10" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM1 1h2v1H1zM2 2h2v1H2zM3 3h2v1H3zM4 4h1v1H4zM3 5h2v1H3zM2 6h2v1H2zM1 7h2v1H1zM0 8h2v1H0z"/></svg>';
 // Its title, its reason and its status, whole and short. The status already says that it waits.
 const nameIn=x=>{const s=x.why.replace(/(^|, )waiting for /,"$1for "),st=S.find(s=>s[0]===group(x.t));return[x.act==="Go to the checklist"?x.head:x.t.title,s[0].toUpperCase()+s.slice(1),st[1],st[3]]};
+// What was cleared today, newest last. Nothing while the game features are off.
+const doneToday=()=>game("clear",()=>clears.today())||[];
+// The last one left: if the person cleared it, the finish plays, also when the record of that comes a moment later.
+const FINISH=3600;let ending=[],doneAt=0;
+const finished=list=>{if(list.length){ending=list;doneAt=0;return}const done=ending.length&&doneToday(),x=done&&ending.find(x=>done.some(([s,id])=>id===x.id&&s*1e3>x.at));if(!x)return;ending=[];boardDone(x)};
+const boardDone=()=>game("clear",()=>{doneAt=Date.now();line.querySelector("[role=status]").textContent=`All clear. ${doneToday().length} cleared today`});
+// Confetti jumps up from the strip, and a light runs along it.
+const CONFETTI=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];
+const confetti=()=>{$("nxfx")?.remove();if(!doneAt||!funOn("bar")||!funOn("on")||resting()||Date.now()-doneAt>FINISH)return;
+  game("clear",()=>{const c=el("canvas",{id:"nxfx",className:"apic",ariaHidden:"true"}),from=doneAt,w=c.width=Math.ceil(line.clientWidth/2),h=c.height=Math.ceil(line.clientHeight/2),g=c.getContext("2d"),bits=Array.from({length:Math.min(90,w>>2)},(_,i)=>({x:Math.random()*w,at:300+Math.random()*1500,high:.5+Math.random()*.5,k:CONFETTI[i%5],q:Math.random()*6}));
+    c.again=()=>{const t=Date.now()-from;if(t>FINISH||resting()||doneAt!==from){c.remove();if(doneAt===from)drawNext(false);return}g.clearRect(0,0,w,h);if(t<1800){g.fillStyle="#d8ffe6";g.fillRect(t%900/900*(w+40)-20|0,h-4,18,4)}
+      for(const b of bits){const u=(t-b.at)/1700;if(u<0||u>1)continue;g.fillStyle=b.k;g.fillRect(Math.round(b.x+Math.sin(u*7+b.q)*3),Math.round(h-3-Math.sin(Math.PI*u)*(h-4)*b.high),(t>>7)%2?2:1,2)}};
+    c.again();line.prepend(c);return c})};
+clears.follow(()=>{if(projects&&moreRead&&loaded)drawNext(!!fullTill())});
+const strip=(list,done)=>redo($("nxstrip"),[done.length,...list.map(x=>colourOf(x))],()=>{$("nxstrip").classList.toggle("thick",list.length+done.length>60);return[...done.map(()=>"done"),...list.map(colourOf)].map(k=>{const i=el("i");i.style.setProperty("--c",`var(--${k})`);return i})});
+const colourOf=x=>astray(x.t)?"hand":S.find(s=>s[0]===group(x.t))[2];
+const TICK='<svg viewBox="0 0 7 6" width="14" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM3 3h1v2H3zM2 4h1v2H2zM1 3h1v2H1zM0 2h1v2H0z"/></svg>';
 const drawNext=full=>{
   line.hidden=full||$("one").hidden;if(line.hidden)return;
-  const list=chores().filter(x=>x.t);if(list.every(x=>past.has(x.key)))past.clear();
+  const list=chores().filter(x=>x.t);finished(list);const done=doneToday(),n=done.length,plays=doneAt&&Date.now()-doneAt<FINISH&&!resting()&&funOn("bar")&&funOn("on");if(!plays)$("nxfx")?.remove();strip(list,done);if(list.every(x=>past.has(x.key)))past.clear();
   const free=(last&&!list.some(x=>x.id===last.id)&&projects.some(p=>p.threads.some(t=>t.id===last.id&&!isGone(t)))&&deal(last),list.filter(x=>!past.has(x.key))),used=points.matches&&line.matches(":hover")||!!line.querySelector(":focus-visible"),x=used&&free.find(x=>x.id===held)||nextOf(free);held=x?.id||"";last=x;
-  const k=x&&(astray(x.t)?"hand":S.find(s=>s[0]===group(x.t))[2]),names=x&&nameIn(x);if(x)line.style.setProperty("--c",`var(--${k})`);
-  redo($("nx"),x?[x.key,names,x.act,linkTo(x.t),x.t.p.name,lookOf(x.t.p.id),actOf(x.t.id),list.length>1]:[],()=>{
-    if(!x)return[el("p",{textContent:"Nothing needs you now"})];
+  const k=x&&colourOf(x),names=x&&nameIn(x);if(x)line.style.setProperty("--c",`var(--${k})`);
+  redo($("nx"),x?[x.key,names,x.act,linkTo(x.t),x.t.p.name,lookOf(x.t.p.id),actOf(x.t.id),list.length,n]:[n,plays],()=>{
+    if(!x)return n?[el("div",{className:"nxclear"},portrait(done[n-1][1],plays?{pose:"party",v:allowed("party")[0]}:{pose:"resolved",v:allowed("resolved")[0]}),el("b",{textContent:"All clear"}),el("span",{textContent:n+" cleared today"}))]:[el("p",{textContent:"Nothing needs you now"})];
     const[t,why,status,brief]=names,pass=isDone=>{if(isDone===true)deal(x);else if(isTurn)quick=0;past.add(x.key);held="";drawNext(false);line.querySelector("[role=status]").textContent="Next: "+(line.querySelector(".nxcard")?.ariaLabel.replace("Go to the card: ","")||"nothing needs you now")};
     const card=act("","nxcard",()=>goTo(x.id),"nxcard"),key=link(x,"nxkey","Next");key.insertAdjacentHTML("beforeend",ARROW);
     card.ariaLabel=`Go to the card: ${t}. ${status}. ${why}`;card.title=`Go to the card\n${t}\n${status}: ${why}`;
     card.append(portrait(x.id),el("span",{className:"nxst"},el("span",{className:"whole",textContent:status}),el("span",{className:"brief",textContent:brief})),el("span",{className:"nxs"},el("span",{className:"nxt",textContent:t}),el("span",{className:"nxw",textContent:why})),badge(x.t.p.id,x.t.p.name));
-    key.ariaLabel="Next: open "+t;key.title="Open this thread";key.addEventListener("click",()=>setTimeout(pass,0,true));// after the link was followed
-    if(list.length<2)return[card,key];const b=act("Skip","nxskip",pass,"nxskip");b.ariaLabel="Skip: "+t;return[card,b,key]})};
+    key.ariaLabel=`Next: open ${t}. ${list.length} left`;key.title="Open this thread";key.addEventListener("click",()=>setTimeout(pass,0,true));// after the link was followed
+    const left=el("span",{className:"nxleft"},el("b",{textContent:list.length}),"left"),ok=n&&el("span",{className:"nxdone",title:"Cleared today"});if(ok){ok.innerHTML=TICK;ok.append(n+" cleared")}
+    if(list.length<2)return[left,card,ok,key].filter(Boolean);const b=act("Skip","nxskip",pass,"nxskip");b.ariaLabel="Skip: "+t;return[left,card,ok,b,key].filter(Boolean)});
+  if(plays&&!$("nxfx"))confetti()};
 // "sure" draws the next one even while the panel is in use. Otherwise what is shown stays while it is pointed at or focused.
 drawWait=sure=>{
   if(!projects||!moreRead||!loaded)return;
