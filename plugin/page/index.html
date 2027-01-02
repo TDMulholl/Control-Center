@@ -19,6 +19,8 @@ main{max-width:1760px;margin:auto;padding:34px 16px 48px}
 #brand{flex:0 0 362px;position:relative}h1{position:absolute;left:-16px;top:0;width:398px;height:156px;margin:0;line-height:0;box-shadow:-3px 0 0 var(--k5)}#sign{display:block;width:100%;height:100%;image-rendering:pixelated}
 #news{position:absolute;margin:0;font-size:var(--f2);line-height:1.3}#news:not(.bad){width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#news.bad{left:-16px;right:-20px;bottom:0;padding:8px 16px;background:var(--k2);border-top:3px solid var(--wait);font-weight:600}
 #scene{flex:1;position:relative;overflow:hidden;border:solid var(--k5);border-width:0 3px}#crew{display:block;image-rendering:pixelated}
+#toy{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none;cursor:pointer;outline-offset:-3px}#toy:focus-visible{outline:3px solid var(--on)}
+#toyx{position:absolute;right:0;top:0;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:0 0 0 var(--r2);background:var(--k2);color:var(--on);display:grid;place-items:center}#toyx:hover{background:var(--k4)}#toyx:focus-visible{outline:3px solid var(--on);outline-offset:-3px}@media(pointer:coarse){#toyx{width:44px;height:44px}}
 /* The plan sign is drawn in the room, and the dish beside the title. These are the buttons over them. */
 :is(#plan,#sync){position:absolute;min-height:0;padding:0;border:0;border-radius:var(--r1);background:none}:is(#plan,#sync):disabled{opacity:1}:is(#plan,#sync):hover:not(:disabled,[aria-disabled=true]){box-shadow:inset 0 0 0 2px var(--on)}:is(#plan,#sync):focus-visible{outline:3px solid var(--on);outline-offset:-3px}
 #sync{width:36px;height:34px;transform:translate(-50%,-50%)}#sync[aria-disabled=true]{cursor:default}@media(pointer:coarse){#sync{width:44px;height:44px}}
@@ -390,6 +392,7 @@ nav a[aria-current]{background:color-mix(in srgb,var(--spark) 20%,var(--bg));fon
 .nxst{flex:none;padding:2px var(--g2);border-radius:var(--r1);background:var(--c);color:var(--k2);font-size:var(--f1);font-weight:800;line-height:1.5;white-space:nowrap}.nxst>.brief{display:none}
 /* The reason gives way long before the title: a title that is a fraction of a pixel too narrow loses its last letters. */
 .nxs{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--g3)}.nxt,.nxw{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxt{flex:0 1 auto;font-size:var(--f3);font-weight:600}.nxcard:hover .nxt{text-decoration:underline;text-underline-offset:3px}.nxw{flex:0 99999 auto;min-width:min(5em,20%);color:var(--k6);font-size:var(--f2)}
+#nx>.nxplay{flex:none;margin-left:auto;padding:0 var(--g4);background:none;color:var(--on);font-size:var(--f2);font-weight:600}#nx>.nxplay:hover{background:var(--k4)}#nx>p{min-width:0;line-height:1.3}#nextup:focus{outline:0}
 #nx>.nxskip{flex:none;width:var(--skip);padding:0;background:none;color:inherit;font-size:var(--f2);font-weight:600}#nx>.nxskip:hover{background:var(--k4)}
 .nxkey{flex:none;width:var(--key);display:flex;align-items:center;justify-content:center;gap:var(--g2);background:var(--c);color:var(--k2);font-size:var(--f3);font-weight:800;text-decoration:none}.nxkey:hover{background:color-mix(in srgb,var(--c) 82%,#fff)}
 @media(max-width:760px){.nxcard .badge,.nxst>.whole{display:none}.nxst>.brief{display:inline}}
@@ -551,7 +554,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <main id="threads-view">
 <div class="edge"></div><nav id="counts" aria-label="Sections" hidden></nav>
 <div class="edge"></div><div id="limits" hidden><details id="usage" hidden><summary><h2 class="sr">Usage limits</h2><span class="mini"></span></summary><div id="gauges"></div></details><button id="room" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 13 9" preserveAspectRatio="xMinYMid slice" width="26" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 4h2v1H0zM2 2h1v5H2zM3 1h2v7H3zM5 2h2v1H5zM5 6h2v1H5zM9 1h1v7H9zM10 2h1v5h-1zM11 4h2v1h-2z"/></svg><span class="word">Release agents</span><span class="num"><span></span><span class="wt"></span></span></button><a id="totokens" href="#tokens" hidden>Token use</a></div><div id="shade"></div>
-<section id="nextup" aria-label="Next" hidden><div id="nx"></div><p class="sr" role="status"></p></section>
+<section id="nextup" aria-label="Next" tabindex="-1" hidden><div id="nx"></div><p class="sr" role="status"></p></section>
 <div id="one" hidden><form id="f"><label id="seek" class="seek"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><input id="q" type="search" placeholder="Search threads" aria-label="Search threads"></label><select id="p" aria-label="Project"><option value="">All projects</option></select></form>
 <button id="only" type="button" title="Show only the threads whose agent is powered on" aria-label="Powered on only" aria-pressed="false"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v5H4zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v1H1zM7 2h1v1H7zM0 3h1v3H0zM8 3h1v3H8zM1 6h1v1H1zM7 6h1v1H7zM2 7h1v1H2zM6 7h1v1H6zM3 8h3v1H3z"/></svg><span>Powered on<span class="w"> only</span></span></button>
 <button id="compact" type="button" title="Compact view" aria-pressed="false" disabled><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v2H0zM3 0h6v2H3zM0 3h2v2H0zM3 3h6v2H3zM0 6h2v2H0zM3 6h6v2H3z"/></svg><span></span></button>
@@ -790,6 +793,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"find","in":"see","title":"Find one thread","why":"Search looks in all projects at once.","do":["Type a part of its name in **Search threads**.","To see one project only, pick it under **All projects**.","Press Escape or clear the box to get everything back."],"tip":"On a phone, type the project's name in the search box instead.","go":["threads","#seek"],"act":"idle","since":"1.0","words":"filter project look for"},
 {"id":"power","in":"see","title":"Show only the agents that are on","why":"A green pad and a plugged-in cable mean the thread's cloud machine is on.","do":["Press **Powered on only** in the search line.","Read the line above the cards: it says how many hidden threads need you.","Press **Show all threads** to bring the rest back."],"go":["threads","#only"],"act":"working","since":"2.31","words":"machine pad cable light agents"},
 {"id":"trips","in":"see","title":"Watch a robot carry its thread","why":"When a thread changes status, its robot walks, skates or flies along the top of the numbers to its new place.","do":["Keep the top of the page in view while your threads work.","Point at a robot in the header to see its name, thread and status. The label leads to its card.","Press the robot for a trick."],"tip":"At most three robots travel at a time. They stay home while robots are paused.","go":["threads","#scene"],"cool":"carry","since":"2.3","words":"animation move status header trick"},
+{"id":"play","in":"see","title":"Play while you wait","why":"Two small toys in the robots' room, for when your threads are busy and none needs you. Nothing is counted or saved.","do":["Press **Play**, at the right of \"Nothing needs you now\".","**Dominoes**: swipe along the floor to stand them up, higher for taller ones. Press the gold one, and the row falls and plays what you drew.","**Ball**: throw it, or press where it should go. The robots pass it on. The X or Escape closes either toy."],"tip":"The toy fades away by itself as soon as a thread needs you, and after a minute without a press. Its sounds follow your alert volume and quiet hours. To never see **Play**, turn off **Game features** under **Options**.","go":["threads","#nextup"],"missing":"While a usage limit is reached, **While you wait** takes the place of this line.","act":"working","since":"2.39","words":"game toy fun dominoes ball bored play domino run"},
 {"id":"sync","in":"see","title":"Get the latest statuses now","why":"The page updates by itself while threads are awake. The dish asks all of them at once, for when something looks old.","do":["Press the small dish beside the title, at the top of the page.","Wait while it sends, half a minute at most. A message then says how many projects answered."],"tip":"Only awake threads can answer. To update a quiet project, open one of its threads in Claude.","go":["threads","#sync"],"since":"2.35","words":"refresh update reload old statuses satellite dish button"},
 {"id":"report-age","in":"see","title":"See how fresh a project is","why":"A project reports only while one of its threads is awake. Its button says so when the last report is over 15 minutes old.","do":["Grey, such as 3 h: old, but nothing was running, so nothing should have changed.","Amber with a clock: old while a thread was working, so its status may be wrong. Press the button and open a thread there.","Red, **Failed**: the last reports did not get through. Start a new thread there if it stays."],"tip":"The list of projects at the very bottom of the page says it in full. The buttons are in order of last use. Under **Options**, in **Projects**, you can set your own.","go":["threads","#go"],"since":"2.35","words":"old stale report failed clock amber grey project button order last used updated"},
 {"id":"alerts","in":"see","title":"Hear when a thread needs you","why":"A sound and a message tell you when a thread waits, fails or has something to review.","do":["Press **Turn on sound** if you see it beside Reports.","Under **Options**, in **Alerts**, press **Play** to hear each sound and pick one.","Set **Quiet hours** for when it should be silent."],"tip":"The **X** closes a message and never cancels anything. By touch, swiping it sideways does the same. Alerts work only while the page is open.","go":["preferences","#op-alerts>div"],"act":"waiting","since":"1.3","words":"sound notification message quiet"},
@@ -1520,7 +1524,7 @@ const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push
 const funOn=k=>optsRead&&opts.fun.on&&(k==="ends"?Object.values(opts.fun.ends).some(Boolean):k==="live"?opts.fun.live&&Object.values(opts.fun.lifts).some(Boolean):opts.fun.ends[k]??opts.fun[k]);
 // ---- Game features: everything game-like goes through game(), so that one switch under Options turns all of it off. Celebrations and the robots' own looks are not game features.
 // To add one: name it here as ["key","Name"], and draw, play or save it only inside game("key",()=>…), with the key written out. The release check finds what goes around it.
-const GAMES=[];
+const GAMES=[["wait","Play while you wait"]];
 // Until the options were read nothing is on, in case it was switched off.
 const gameOn=()=>optsRead&&opts.games;
 // Gives what draw gives, or null without calling it while the switch is off. An element is marked, so that it goes at once when the switch is turned off.
@@ -1878,6 +1882,9 @@ const sight=new IntersectionObserver(l=>{for(const{target:e,isIntersecting:on}of
 const watchMoving=()=>{for(const l of MOVERS)for(const c of l){const e=c.closest("li")||c;if(!sighted.has(e)){sighted.add(e);sight.observe(e)}}};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
+// The toy of "Play while you wait" that is open, the one used last, what its line says, and the dominoes as they were left. A robot hops for it.
+const toy={on:false,which:"dominoes",hint:"",row:[]};let toyEnd=()=>{};
+const hopping=a=>{if(!a.leap)return 0;const u=(performance.now()-a.leap.at)/(160+a.leap.h*26);if(u>=1){a.leap=null;return 0}return Math.round(a.leap.h*Math.sin(Math.PI*u))};
 let crew=[],auraOn=new Map();const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
 const roam=(w,crewIds)=>{
   const t=Date.now(),spots=Math.max(1,Math.floor(w/34)),x=n=>Math.round((w-spots*34)/2)+n*34+1,first=!actors.size;
@@ -1901,7 +1908,7 @@ const roam=(w,crewIds)=>{
     a.x=to;if(a.via!=null){a.via=null;continue}
     if(a.spot<0){actors.delete(id);continue}
     if(a.walk||!a.until){a.walk=false;a.until=t+9e3+Math.random()*16e3}
-    else if(t>a.until&&a.pose!=="failed"&&a.pose!=="stopped"){const n=pick(free());if(n!==undefined&&Math.random()<.7){a.spot=n;a.to=x(n)}else a.via=Math.random()*(w-32)|0;a.until=0}
+    else if(!toy.on&&t>a.until&&a.pose!=="failed"&&a.pose!=="stopped"){const n=pick(free());if(n!==undefined&&Math.random()<.7){a.spot=n;a.to=x(n)}else a.via=Math.random()*(w-32)|0;a.until=0}
   }};
 // The usage screens on the wall are written in 5x7 letters.
 const TINY={0:"01110100011001110101110011000101110",1:"00100011000010000100001000010001110",2:"01110100010000100010001000100011111",3:"11111000100010000010000011000101110",4:"00010001100101010010111110001000010",5:"11111100001111000001000011000101110",6:"00110010001000011110100011000101110",7:"11111000010001000100010000100001000",8:"01110100011000101110100011000101110",9:"01110100011000101111000010001001100",
@@ -1963,7 +1970,8 @@ const lamps=(g,R,w,h,night,lit)=>{for(let x=310;x<w-20;x+=150){R(x+5,0,2,4,SHADE
 // Flags go up when no thread in any project is waiting or failed.
 let sceneW=0,sceneH=0,lineW=0,boardW=-1;// the sizes of the header's room, the packing line and the board, as the browser last told them
 let calm=false;const bunting=(R,w,top)=>{const C=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];for(let x=0;x<w;x++)R(x,top+Math.round(3*Math.sin(Math.PI*(x%48)/48)),1,1,"#f2fbf8");for(let x=4,i=0;x<w;x+=8,i++){const s=Math.round(3*Math.sin(Math.PI*((x+2)%48)/48));for(let r=0;r<4;r++)R(x+Math.ceil(r/2),top+1+s+r,Math.max(1,5-2*Math.ceil(r/2)),1,C[i%5])}};
-const room=()=>{
+// "walk" is false for a drawing between two beats, so that nobody walks faster by it.
+const room=(walk=true)=>{
   const c=$("crew"),z=2,w=Math.floor(sceneW/z),h=Math.floor(sceneH/z);
   if(w<24)return;
   if(c.width!==w||c.height!==h||c.dataset.z!==""+z){c.width=w;c.height=h;c.dataset.z=z;c.style.width=w*z+"px";c.style.height=h*z+"px"}
@@ -1971,10 +1979,10 @@ const room=()=>{
   g.clearRect(0,0,w,h);let lit=null;
   if(tall)lit=highWall(R,w,h,n);else lowWall(R,w,n);
   if(lit){lamps(g,R,w,h,lit.night,lit.on);if(calm)bunting(R,w,38)}
-  roam(w,crew.length?crew:["quiet"]);
+  if(walk)roam(w,crew.length?crew:["quiet"]);
   // In the tall room, a robot on the move steps to the front of the floor and passes the ones at work.
-  for(const a of actors.values()){const to=tall&&a.walk&&!resting()?7:0;a.dy=resting()?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
-  const feet=a=>h-32-(tall?8:0)+a.dy;for(const[id,a]of actors){const p=auraOn.get(id);if(p){const act=actOf(id),mid=a.walk||tricking(a)?16:sheet(act.pose,act.v,id).mid;g.drawImage(auraOf(...p),(pulse()+hash(id))%16*44,0,44,44,a.x+mid-22,feet(a)-11,44,44)}}
+  if(walk)for(const a of actors.values()){const to=tall&&a.walk&&!resting()?7:0;a.dy=resting()?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
+  const feet=a=>h-32-(tall?8:0)+a.dy-hopping(a);for(const[id,a]of actors){const p=auraOn.get(id);if(p){const act=actOf(id),mid=a.walk||tricking(a)?16:sheet(act.pose,act.v,id).mid;g.drawImage(auraOf(...p),(pulse()+hash(id))%16*44,0,44,44,a.x+mid-22,feet(a)-11,44,44)}}
   for(const[id,a]of[...actors].sort((p,q)=>(p[1].dy||0)-(q[1].dy||0)||!!p[1].walk-!!q[1].walk)){
     const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=feet(a);
     g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
@@ -4811,13 +4819,104 @@ const line=$("nextup"),past=new Set();let held="";
 const ARROW='<svg viewBox="0 0 5 9" width="10" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM1 1h2v1H1zM2 2h2v1H2zM3 3h2v1H3zM4 4h1v1H4zM3 5h2v1H3zM2 6h2v1H2zM1 7h2v1H1zM0 8h2v1H0z"/></svg>';
 // Its title, its reason and its status, whole and short. The status already says that it waits.
 const nameIn=x=>{const s=x.why.replace(/(^|, )waiting for /,"$1for "),st=S.find(s=>s[0]===group(x.t));return[x.act==="Go to the checklist"?x.head:x.t.title,s[0].toUpperCase()+s.slice(1),st[1],st[3]]};
+// ---- Play while you wait: a toy in the robot room, only while nothing needs you. Nothing of it is saved or counted. All of it lives as long as it is open: one canvas, one X and one loop of frames.
+const canToy=()=>!resting()&&(projects||[]).some(p=>p.threads.some(t=>group(t)==="working"));
+// Sounds follow the Alerts switch, its volume and the quiet hours. They go through one gain, which closes with the toy.
+let toyOut=null,hiss=null;
+const toySound=(make,len,k,late=0)=>{if(!toy.on||!more.alerts.on||hush()||audio?.state!=="running")return;if(!toyOut){toyOut=audio.createGain();toyOut.connect(audio.destination)}
+  const g=audio.createGain(),s=audio.currentTime+.005+late,n=make(s,g);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime((more.alerts.vol/100)**2*.5*k,s+.006);g.gain.exponentialRampToValueAtTime(1e-4,s+len);g.connect(toyOut);n.start(s);n.stop(s+len+.03)};
+const toyTone=(type,len,a,b=a,k=1)=>toySound((s,g)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+len);o.connect(g);return o},len,k);
+const toyClick=(len,hz,k)=>toySound((s,g)=>{if(!hiss){hiss=audio.createBuffer(1,audio.sampleRate/2,audio.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const n=audio.createBufferSource(),f=audio.createBiquadFilter();n.buffer=hiss;f.type="bandpass";f.frequency.value=hz;n.connect(f).connect(g);return n},len,k);
+const toySay=text=>{toy.hint=text;if(toy.on)drawNext(false)},toyTell=t=>{line.querySelector("[role=status]").textContent=t};
+// The robots in the room, with the middle of each. One that leaves doesn't join in.
+const players=()=>[...actors].filter(([,a])=>a.spot>=0).map(([id,a])=>({a,x:a.x+16,k:SKINS[hash(soul(id))%8]}));
+const hop=(a,h)=>{a.leap={at:performance.now(),h}};
+// A toy gets S, the size of the room in its big pixels, and gives: its name on the button, what a screen reader says, the first hint, what a press, a move, a release and a key do, and how to draw it. key() says whether it used the key.
+const TOYBOX={
+// Swipe to stand dominoes up, as high as the finger. Press the gold one: the row falls and plays what was drawn.
+dominoes:{name:"Dominoes",make:S=>{const GAP=7,X0=16,MIN=9,GOLD=["#ffcf5a","#c78f14","#ffe69a"],NOTES=[262,294,330,392,440,523,587,659,784,880,1047,1175,1319],say="Swipe to stand up dominoes, higher for taller ones. Then press the gold one.";
+  let n=0,d=toy.row,run=null,at=0,brush=null,after=false,tall=14,bell=-1e9,keys=false;
+  const size=()=>{n=Math.max(6,Math.floor((S.w-X0-26)/GAP));d[0]??=14},max=()=>S.h-(S.h>60?28:16),xOf=i=>X0+i*GAP,slot=x=>Math.round((x-X0)/GAP),high=i=>Math.min(d[i],max()),step=h=>Math.max(0,Math.min(12,Math.round((h-MIN)/(max()-MIN)*12)));
+  const put=(i,y)=>{if(i<1||i>=n)return;const h=Math.round(Math.max(MIN,Math.min(max(),y)));if(d[i]===h)return;if(!d[i])toyTone("square",.03,NOTES[step(h)]*2,undefined,.07);d[i]=h};
+  const fresh=()=>{if(!after)return;after=false;d=toy.row=[14];at=0;toySay(say)};
+  const push=()=>{if(run)return;after=false;brush=null;run={at:performance.now(),hit:0,step:S.w>260?85:110};toySay("")};
+  const told=()=>toyTell(`Domino ${at+1} of ${n}, height ${step(high(at))+1} of 13`);size();
+  return{say,label:"Domino run. Left and right arrows move along the floor and stand up dominoes, up and down change the height, Delete takes one away, Space pushes the first one.",
+    down(x,y){size();keys=false;if(run)return;if(x<X0+6)return push();fresh();brush=[x,y];put(slot(x),S.h-y)},
+    move(x,y){if(!brush||run)return;const a=slot(brush[0]),b=slot(x),s=Math.sign(b-a)||1;for(let i=a;;i+=s){put(i,S.h-(b===a?y:brush[1]+(y-brush[1])*(i-a)/(b-a)));if(i===b)break}brush=[x,y]},
+    up(){brush=null},
+    key(k){const way={ArrowRight:1,ArrowLeft:-1}[k],lift={ArrowUp:1,ArrowDown:-1}[k],gone=k==="Delete"||k==="Backspace";if(k!==" "&&k!=="Enter"&&!way&&!lift&&!gone)return false;size();if(run)return true;
+      if(k===" "||k==="Enter"){push();return true}fresh();keys=true;
+      if(way){at=Math.max(1,Math.min(n-1,at+way));if(!d[at])put(at,tall);told()}
+      else if(at&&lift){tall=Math.max(MIN,Math.min(max(),(d[at]?high(at):tall)+lift*Math.ceil((max()-MIN)/12)));put(at,tall);told()}
+      else if(at&&gone){d[at]=undefined;toyTell(`Domino ${at+1} is taken away`)}
+      return true},
+    draw(R,now){size();const b=S.h-3,bots=players();if(run?.up&&now-run.up>380)run=null;
+      if(run&&!run.up){const i=Math.floor((now-run.at)/run.step);
+        while(run.hit<=i&&!run.end){const q=run.hit;if(q<n&&d[q]){const f=NOTES[step(high(q))];toyTone("triangle",.28,f,f,.8);toyClick(.03,2400,.25);for(const o of bots)if(Math.abs(o.x-xOf(q))<=GAP/2)hop(o.a,7);run.hit++;continue}
+          run.end=now;run.won=q>=n;if(run.won){bell=now;toyTone("sine",1.4,1568,1568,.9);toyTone("sine",1,2349,2349,.35);for(const o of bots)hop(o.a,9)}}
+        if(run.end&&now-run.end>(run.won?2200:700)){after=run.won;const text=run.won?"The whole row fell. Swipe for a new one, or press the gold one.":"There is a gap. Fill it, then press the gold one.";run={up:now,hit:run.hit};toySay(text);toyTell(text)}}
+      // The bell at the end, on a post.
+      const t=now-bell,bx=xOf(n)+5,sw=t<1400?Math.round(2*Math.sin(t/60)*(1-t/1400)):0;R(bx-1,b-20,2,20,"#8c6a4a");R(bx-1,b-20,9,2,"#8c6a4a");R(bx+4+sw,b-18,4,2,GOLD[0]);R(bx+3+sw,b-16,6,4,GOLD[0]);R(bx+2+sw,b-12,8,2,GOLD[2]);R(bx+5+sw,b-10,2,2,GOLD[1]);
+      if(t<1400)for(const r of[0,1,2])R(bx+(r*5)%11-2,b-24-((now/40+r*7)%14),2,2,["#fff",GOLD[0],"#7be0c3"][r]);
+      for(let i=0;i<n;i++){const x=xOf(i);if(!d[i]){R(x,b,3,1,"#ffffff55");continue}
+        const h=high(i),c=i?SKINS[(i*5+(i>>3))%8]:GOLD,a=!run||i>=run.hit?0:run.up?Math.max(0,1-(now-run.up)/340):Math.min(1,(now-run.at-i*run.step)/170)**2;
+        if(a){const lean=a*(i<n-1&&d[i+1]?1.12:1.45),s=Math.sin(lean),k=Math.cos(lean);/* held up by the next one */for(let r=0;r<h;r+=.5)R(Math.round(x+s*r),Math.round(b-1-k*r),lean>.9?2:3,lean>.5?2:1,r<1?c[1]:r>h-2?c[2]:c[0])}
+        else{R(x,b-h,3,2,c[2]);R(x,b-h+2,3,h-2,c[0]);R(x,b-1,3,1,c[1])}
+        if(!i&&!run){R(x-7,b-9,3,3,GOLD[0]);R(x-5,b-10,2,5,GOLD[0]);R(x-11,b-9,4,3,GOLD[0])}}
+      if(keys&&!run)R(xOf(at)-1,b+1,5,2,"#fff")}}}},
+// A ball to throw. The robots pass it on.
+ball:{name:"Ball",make:S=>{const r=S.h>60?7:6,G=300;let x=S.w*.5,y=-8,vx=30,vy=0,turn=0,grab=null,last=0,rest=0,was=0,puffs=[];
+  const floor=()=>S.h-3-r,cap=(v,m)=>Math.max(-m,Math.min(m,v)),bump=k=>toyTone("sine",.12,190+180*k,120+90*k,Math.min(1.2,.3+k));
+  // To another robot, or almost straight up if there is none.
+  const kick=(o,now,bots)=>{last=now;vy=-(S.h>60?95+Math.random()*50:55+Math.random()*25);const far=bots.filter(b=>Math.abs(b.x-x)>20),near=far.filter(b=>Math.abs(b.x-x)<180),l=near.length?near:far,to=l[Math.floor(Math.random()*l.length)];vx=cap(((to?to.x-x:0)+Math.random()*16-8)*G/(-2*vy),240);hop(o.a,5);bump(.8);puffs.push({x,y,at:now,k:o.k[2]})};
+  return{say:"Throw the ball, or press where it should go. The robots pass it on.",label:"Ball. The arrow keys push the ball left, right, up and down.",
+    down(px,py,now){if(Math.hypot(px-x,py-y)<r+9){grab={x:px,y:py,path:[[px,py,now]]};return}const t=.55;vx=cap((px-x)/t,260);vy=Math.max(-190,Math.min(40,(py-y)/t-G*t/2));last=now;bump(.5)},
+    move(px,py,now){if(!grab)return;grab.x=px;grab.y=py;grab.path.push([px,py,now]);if(grab.path.length>5)grab.path.shift()},
+    up(now){if(!grab)return;const a=grab.path[0],b=grab.path.at(-1),t=Math.max(.02,(b[2]-a[2])/1e3),held=now-b[2]>90;vx=held?0:cap((b[0]-a[0])/t,420);vy=held?0:cap((b[1]-a[1])/t,260);grab=null;last=now},
+    key(k){const way={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-130]," ":[0,-130],ArrowDown:[0,160]}[k];if(!way)return false;vx=cap(vx+way[0],260);if(way[1])vy=way[1];bump(.5);last=performance.now();return true},
+    draw(R,now){const dt=Math.min(.04,(now-(was||now))/1e3),top=S.h-(S.h>60?37:28),bots=players();was=now;
+      if(grab){x=Math.max(r,Math.min(S.w-r,grab.x));y=Math.max(r,Math.min(floor(),grab.y));vx=vy=0}
+      else{const from=y;vy+=G*dt;x+=vx*dt;y+=vy*dt;turn+=vx*dt/r;
+        if(x<r||x>S.w-r){x=x<r?r:S.w-r;vx*=-.8;if(Math.abs(vx)>25)bump(.35)}if(y<r&&vy<0&&from>=r){y=r;vy*=-.4}
+        if(y>floor()){y=floor();if(vy>45)bump(Math.min(1,vy/220));if(vy>28){vy*=-.66;vx*=.97}else vy=0}if(!vy)vx*=1-2*dt;
+        if(now-last>260&&vy>0&&from+r<=top+4&&y+r>=top){const o=bots.find(o=>Math.abs(o.x-x)<13);if(o)kick(o,now,bots)}
+        else if(!vy&&now-last>700){const o=bots.find(o=>Math.abs(o.x-x)<9);if(o)kick(o,now,bots)}
+        // Lying still: the nearest robot kicks it back up.
+        rest=!vy&&Math.abs(vx)<22?rest+dt:0;if(rest>.35&&bots.length){rest=0;const o=bots.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);if(Math.abs(o.x-x)<24)kick(o,now,bots);else vx=(o.x-x)*2+Math.sign(o.x-x)*20/* slows down right at its feet */}}
+      const q=Math.round(x),p=Math.round(y),shade=Math.round(r*(1-(floor()-p)/S.h*.5));R(q-shade,S.h-2,2*shade,1,"#0007");
+      for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const e=i*i+j*j;if(e>r*r+r*.6)continue;const w=Math.floor((((Math.atan2(j,i)-turn)%(2*Math.PI)+2*Math.PI)%(2*Math.PI))/(Math.PI/3))%6;R(q+i,p+j,1,1,e<4?"#fff":(e>r*r-r*1.1&&j>1?["#b83a34","#c9d3df","#3569c0","#c9d3df","#c78f14","#c9d3df"]:["#ff5a52","#fff","#6aa8ff","#fff","#ffcf5a","#fff"])[w])}
+      R(q-3,p-r+2,2,2,"#fff");
+      puffs=puffs.filter(f=>now-f.at<350);for(const f of puffs){const u=(now-f.at)/350;for(const[a,b]of[[-1,-1],[1,-1],[-1,.4],[1,.4]])R(Math.round(f.x+a*(r+u*9)),Math.round(f.y+b*(r+u*6)),2,2,f.k)}}}}}};
+// Opens the toy that was used last, or swaps the one that is open for another.
+const openToy=(which=toy.which)=>{
+  toyEnd("swap");drop();wakeAudio();toy.on=true;toy.which=which;
+  const scene=$("scene"),c=el("canvas",{id:"toy",tabIndex:0}),x=game("wait",()=>el("button",{id:"toyx",type:"button",ariaLabel:"Close the toy",title:"Close"})),g=c.getContext("2d"),S={w:0,h:0};if(!x){toy.on=false;return null}
+  x.innerHTML='<svg viewBox="0 0 7 7" width="14" height="14" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM5 0h2v1H5zM1 1h2v1H1zM4 1h2v1H4zM2 2h3v1H2zM3 3h1v1H3zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM0 6h2v1H0zM5 6h2v1H5z"/></svg>';
+  const fit=()=>{const w=Math.floor(sceneW/2),h=Math.floor(sceneH/2);if(w===S.w&&h===S.h)return;S.w=c.width=w;S.h=c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px"};fit();
+  const T=TOYBOX[which].make(S),R=(a,b,w,h,k)=>{g.fillStyle=k;g.fillRect(a,b,w,h)};let frame=0,used=performance.now(),out=0;c.setAttribute("role","application");c.ariaLabel=T.label;toy.hint=T.say;
+  const end=()=>{cancelAnimationFrame(frame);c.remove();for(const a of actors.values())a.leap=null},
+    // It fades when a thread needs you or you close it. Otherwise it is gone at once.
+    close=why=>{if(out)return;out=performance.now();toy.on=false;toyEnd=()=>{};removeEventListener("keydown",esc);document.removeEventListener("visibilitychange",hide);
+      const had=c===document.activeElement||x===document.activeElement;x.remove();c.style.pointerEvents="none";if(toyOut){const o=toyOut;toyOut=null;o.gain.setTargetAtTime(0,audio.currentTime,.03);setTimeout(()=>o.disconnect(),300)}
+      if(!["me","needed","rest"].includes(why)||document.hidden)end();if(why==="swap")return;if(why!=="needed")drawNext(false);
+      if(why==="needed")toyTell("The toy closed, because a thread needs you");if(had)(why!=="needed"&&line.querySelector(".nxplay")||line).focus({preventScroll:true})},
+    esc=e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))close("me")},hide=()=>{if(document.hidden)close("hidden")};
+  const spot=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/2,(e.clientY-b.top)/2,performance.now()]};
+  c.addEventListener("pointerdown",e=>{if(e.button)return;used=performance.now();c.setPointerCapture(e.pointerId);T.down(...spot(e))});c.addEventListener("pointermove",e=>{const l=e.getCoalescedEvents?.();for(const q of l?.length?l:[e])T.move(...spot(q))});for(const k of["pointerup","pointercancel"])c.addEventListener(k,()=>T.up(performance.now()));
+  c.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!T.key(e.key))return;e.preventDefault();used=performance.now()});x.addEventListener("click",()=>close("me"));addEventListener("keydown",esc);document.addEventListener("visibilitychange",hide);toyEnd=close;
+  const turn=()=>{const now=performance.now();if(!out)if(!gameOn())close("off");else if(!line.offsetParent)close("gone");else if(resting())close("still");else if(now-used>6e4)close("rest");if(out&&(!c.isConnected||now-out>450)){end();return}
+    frame=requestAnimationFrame(turn);fit();g.clearRect(0,0,S.w,S.h);if(out)c.style.opacity=1-(now-out)/450;T.draw(R,now);if([...actors.values()].some(a=>a.leap))room(false)};
+  scene.append(c,x);frame=requestAnimationFrame(turn);c.focus({preventScroll:true});drawNext(false);return c};
 const drawNext=full=>{
-  line.hidden=full||$("one").hidden;if(line.hidden)return;
+  line.hidden=full||$("one").hidden;if(line.hidden){toyEnd("gone");return}
   const list=chores().filter(x=>x.t);if(list.every(x=>past.has(x.key)))past.clear();
   const free=list.filter(x=>!past.has(x.key)),used=points.matches&&line.matches(":hover")||!!line.querySelector(":focus-visible"),x=used&&free.find(x=>x.id===held)||free[0];held=x?.id||"";
   const k=x&&(astray(x.t)?"hand":S.find(s=>s[0]===group(x.t))[2]),names=x&&nameIn(x);if(x)line.style.setProperty("--c",`var(--${k})`);
-  redo($("nx"),x?[x.key,names,x.act,linkTo(x.t),x.t.p.name,lookOf(x.t.p.id),actOf(x.t.id),list.length>1]:[],()=>{
-    if(!x)return[el("p",{textContent:"Nothing needs you now"})];
+  if(x)toyEnd("needed");const play=!x&&(toy.on||canToy())&&gameOn();
+  redo($("nx"),x?[x.key,names,x.act,linkTo(x.t),x.t.p.name,lookOf(x.t.p.id),actOf(x.t.id),list.length>1]:[play,toy.on&&[toy.which,toy.hint]],()=>{
+    if(!x){const other=Object.keys(TOYBOX).find(k=>k!==toy.which),b=play&&game("wait",()=>toy.on?act(TOYBOX[other].name,"nxplay",()=>game("wait",()=>openToy(other)),"nxplay"):act("Play","nxplay",()=>game("wait",()=>openToy()),"nxplay"));
+      if(b&&toy.on)b.ariaLabel=b.title=`${TOYBOX[other].name}: play with this instead`;return[el("p",{textContent:toy.on&&toy.hint||"Nothing needs you now"}),...b?[b]:[]]}
     const[t,why,status,brief]=names,pass=()=>{past.add(x.key);held="";drawNext(false);line.querySelector("[role=status]").textContent="Next: "+(line.querySelector(".nxcard")?.ariaLabel.replace("Go to the card: ","")||"nothing needs you now")};
     const card=act("","nxcard",()=>goTo(x.id),"nxcard"),key=link(x,"nxkey","Next");key.insertAdjacentHTML("beforeend",ARROW);
     card.ariaLabel=`Go to the card: ${t}. ${status}. ${why}`;card.title=`Go to the card\n${t}\n${status}: ${why}`;
