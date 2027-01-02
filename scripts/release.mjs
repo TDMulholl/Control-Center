@@ -318,12 +318,12 @@ function statement(page, from) {
   throw new Error('has no end')
 }
 
-/** Robot animations and sounds that the page's library leaves out, names wrongly or no longer has. */
+/** Robot animations, room celebrations and sounds that the page's library leaves out, names wrongly or no longer has. */
 function animationMistakes(page) {
   const context = createContext({})
   const say = what => `${PAGE}: animation library: ${what}`
   const parts = {}
-  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'TOYS', 'PACKS', 'RIDES', 'AURAS', 'POWER', 'SHELVES']) {
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'TOYS', 'PACKS', 'RIDES', 'AURAS', 'POWER', 'ROOMS', 'OPTS', 'SHELVES']) {
     try {
       const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
       parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
@@ -331,8 +331,8 @@ function animationMistakes(page) {
       if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
     } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
   }
-  const { POSES, HOW, TUNES, SOUNDS, KIND, TOYS, PACKS, RIDES, AURAS, POWER, SHELVES } = parts
-  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, packed: 1 + PACKS.length, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, TOYS, PACKS, RIDES, AURAS, POWER, ROOMS, OPTS, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, packed: 1 + PACKS.length, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length, room: ROOMS.length }
   for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
   // The first toy, way to pack and ride of each are drawn apart from these lists.
   for (const kind of Object.keys(KIND)) counts[`toy-${kind}`] = 1 + (TOYS[kind]?.length ?? 0)
@@ -344,9 +344,14 @@ function animationMistakes(page) {
   }
   const shown = new Set([...SHELVES.map(shelf => shelf[4]), ...Object.values(HOW).map(how => how.pose)])
   for (const pose of Object.keys(counts)) if (!shown.has(pose)) problems.push(say(`has no shelf for the robot animations in "${pose}"`))
-  const sounds = Object.keys(TUNES).map(tune => SOUNDS[tune])
-  const shelf = SHELVES.find(s => s[4] === 'sound')
-  if (shelf?.[5].length === sounds.length && shelf[5].some((name, i) => name !== sounds[i])) problems.push(say(`"${shelf[1]}" should name ${sounds.map(name => `"${name}"`).join(', ')}, in this order`))
+  // These have a name of their own, which Options shows too.
+  for (const [pose, own] of [['sound', Object.keys(TUNES).map(tune => SOUNDS[tune])], ['room', ROOMS.map(room => room.name)]]) {
+    const shelf = SHELVES.find(s => s[4] === pose)
+    if (shelf?.[5].length === own.length && shelf[5].some((name, i) => name !== own[i])) problems.push(say(`"${shelf[1]}" should name ${own.map(name => `"${name}"`).join(', ')}, in this order`))
+  }
+  const switches = Object.keys(OPTS.fun.rooms)
+  for (const { key } of ROOMS) if (!switches.includes(key)) problems.push(say(`room celebration "${key}" has no switch in OPTS.fun.rooms`))
+  for (const key of switches) if (!ROOMS.some(room => room.key === key)) problems.push(say(`OPTS.fun.rooms has a switch "${key}" without a room celebration`))
   return problems.length ? [...problems, say(`see "Keeping the animation library up to date" in ${UPKEEP}`)] : []
 }
 
