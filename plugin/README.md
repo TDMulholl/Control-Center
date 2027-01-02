@@ -237,7 +237,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, and the count in the page title |
 | Projects | The order of the buttons (last used or your own), and for each project its icon, **Show** (its button is in the header), **Alerts** and **Hold** (finished work waits for one release). Also projects without the plugin |
 | Suggested project settings | Nothing is set here. It has texts that help any project, to [copy into its instructions](#suggested-project-settings) |
-| Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing**, off at first, and **Pick up the checklist**), whether the plugin makes room by itself, and how much of a long reply is read |
+| Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing**, off at first, and **Pick up the checklist**), whether the plugin makes room by itself, whether [code changes](#code-changes) show on the page, and how much of a long reply is read |
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
@@ -288,6 +288,18 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
+
+### Code changes
+
+A thread that has put its work on a branch on GitHub gets a line on its card: **See code**, the number of files and lines, and **Open branch**. A thread without one, such as a trip or a book, shows nothing new.
+
+- **See code** opens the changes one file at a time, in three groups: code, tests and texts. **Seen, next file** marks a file and goes on. A file that changes again later loses its mark.
+- On the card of a thread that builds a batch, **Show** picks the whole batch or one of its threads.
+- It compares the branch on GitHub with the main branch. Work that isn't pushed yet doesn't show.
+- Once a thread is resolved, its card keeps a link to the same changes on GitHub.
+- To keep code off the page, turn off **Show code changes here** under Options > Threads. What is there is deleted, and the cards link to GitHub instead.
+
+The plugin reads the changes with `git` in the thread's own cloud machine, after a turn that moved the branch. It changes nothing there and uses no tokens.
 
 ### Building site
 
@@ -746,6 +758,7 @@ To use fewer tokens:
 Everything goes to your own page's database, and the screenshots of sparks to Claude's storage for that page.
 
 - For each open thread: title, state, when it was made, last activity, whether its machine is on, how full its context is, its model and effort, and the newest checklist, open question, request and reply as written (cut to length), and the code of the spark it grew from.
+- The branch of each thread, and until an hour after it is resolved what that branch changed: the changed lines and a few around them, at most about 900 KB. Which files you marked seen. It is left out of the backups. See [Code changes](#code-changes).
 - The newest link to a file you can install or try, such as an APK.
 - For a working thread, what it is doing now. For a failed or stopped one, how its last turn ended. For one that a usage limit stopped, when the limit resets and whether Claude goes on by itself.
 - The size of each project's main chat, when it last answered and whether its model changed since.

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.41. 195 in all: 0 critical, 4 high, 33 medium, 158 low.
+Checked for version 2.41. 199 in all: 0 critical, 4 high, 33 medium, 162 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1532,6 +1532,38 @@ The page can't read or change a project's instructions. So you paste the text yo
 - **What you can do:** Look in the project's settings in Claude to see whether the text is there.
 - **Who can fix it:** Claude or the browser
 - **Area:** Layout
+
+### Code shows only once its thread has run
+
+A thread's own plugin reads its code from the branch on GitHub, after a turn. So a card has no code when its thread hasn't run since this came out, when nothing was pushed yet, or when the work is on the main branch.
+
+- **What you can do:** Write in the thread, or ask it to push its branch.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### Very large changes don't show whole
+
+The page keeps about 900 KB of changes and 400 files for each thread. Past that, a file is cut or only named. The code is deleted an hour after its thread is resolved.
+
+- **What you can do:** Press See on GitHub, which has all of it.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### A branch that builds on another shows both
+
+Code is compared with the main branch. So a thread that started from another thread's unreleased branch also shows that one's changes, as GitHub does.
+
+- **What you can do:** Once the other branch is released, the next push shows only its own.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### Links to a branch are for GitHub only
+
+Code from another host, such as GitLab, shows on the page, but without links.
+
+- **What you can do:** Copy the branch's name from the top of the code.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 

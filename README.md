@@ -18,6 +18,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps, and it says when you need your phone for one. Its card leads you up to the release.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
 - **Look back** in the reports: your wins of the week, the day, the time spent on each project, where your tokens went, what fills the page's storage, and whose idea each change was.
+- **Look through the code** of a thread or a batch on its card, one file at a time, with a link to its branch on GitHub.
 - **Find your way** with the how-to guide, which points at the real buttons.
 - **Enjoy it**, if you like: robots that celebrate when nothing needs you any more, and a building that grows with each finished step. One switch turns all of that off.
 - **Set it up** on one page of options, which shows what still needs an answer, with automatic backups of your sparks, settings and history.
@@ -32,7 +33,7 @@ _Checked for version 2.41._
 
 | What you do | What it adds |
 | --- | --- |
-| Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
+| Look at the page, read a thread's code, get alerts, sort, rename, close, add sparks on the page | Nothing |
 | Copy a suggested project setting into a project's instructions | About 170 tokens that Claude reads along in each of its new threads. The one for a quiet main chat is meant to save more than that |
 | Put a screenshot on a spark | Nothing until its thread opens it: about 1,000 to 5,000 tokens for each picture |
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
@@ -63,6 +64,7 @@ _Checked for version 2.41._
 - Has two small toys in the robots' room, a domino run and a ball, for when your threads are busy and none needs you. They close by themselves when one does. [Play while you wait](plugin/README.md#play-while-you-wait)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. On the main page they and the search line stay in view while the robot room above them scrolls away. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
+- Shows what a thread changed in its code, one file at a time, and links its card to the branch on GitHub. It uses no tokens, and it can be turned off. [Code changes](plugin/README.md#code-changes)
 - Builds something below a working robot: each finished step of its checklist adds a piece, and the last step shows what it is. It can be turned off. [Building site](plugin/README.md#building-site)
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.

@@ -1,5 +1,6 @@
 import type { EngineInterface, PromptComposeResult, Register } from 'claude-code'
 import { Saver } from './backup'
+import { Coder } from './code'
 import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
@@ -1409,9 +1410,53 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
         .then(() => { if (projectId) read($) })
         .then(() => checkRequest($))
         .catch(() => undefined)
+        .then(() => keepCode($))
+        .then(text => $.store.set('code', text))
+        .catch(error => $.store.set('code', `failed: ${String(error).slice(0, 400)}`))
+        .catch(() => undefined)
         .then(() => backUp($))
         .catch(() => undefined)
     })
+  }
+}
+
+// The code changes of this thread, for the page to show. Git runs in the thread's own container, so this uses no tokens. The
+// page keeps the switch in prefs/options, and without that answer nothing is saved.
+const GIT_MS = 20_000
+const TIDY_MS = 10 * 60_000
+let startedIn = ''
+let coder: Coder | undefined
+let isCoding = false
+let tidiedAt = 0
+export async function keepCode($: EngineInterface): Promise<string> {
+  if (!projectId || !ownThread || !startedIn || isCoding) return 'not now'
+  isCoding = true
+  try {
+    coder ??= new Coder({
+      now: () => $.clock.now(),
+      folders: async folder => (await $.fs.list(folder)).map(f => f.name),
+      isRepo: folder => $.fs.exists(`${folder}/.git`),
+      run: async (folder, args) => {
+        const r = await $.process.run(['git', '-C', folder, ...args], { timeoutMs: GIT_MS, env: { GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' } })
+        return { isOk: r.exitCode === 0, out: r.stdout, isCut: r.isStdoutTruncated === true }
+      },
+      read: async path => {
+        const { head, data } = await readDoc($, path)
+        return { isThere: head.exists === true, version: head.version, data }
+      },
+      write: async op => call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [op] }),
+    })
+    const isOn = (await readDoc($, 'prefs/options')).data.code !== false
+    const own = seen.threads.find(t => t.id === ownThread)
+    const text = own?.resolved === true ? 'resolved' : await coder.save({ project: projectId, thread: ownThread, cwd: startedIn, isOn })
+    const now = await $.clock.now()
+    if (seen.threads.length && now - tidiedAt >= TIDY_MS) {
+      tidiedAt = now
+      await coder.tidy({ project: projectId, threads: seen.threads, isOn })
+    }
+    return text
+  } finally {
+    isCoding = false
   }
 }
 
@@ -1430,6 +1475,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     isJustStarted = true
+    startedIn = e.cwd
     schedule($)
     // Only where the project tools exist: elsewhere there is nothing to report.
     if (await $.fs.exists('/mnt/project-files')) {

@@ -17,7 +17,8 @@ export type Save = { id: string; at: string; page: string; parts?: number; spark
 
 const TITLE = 'Control Center Backup'
 // Everything the page's database holds, except what the plugin makes again (projects) and what asks for something to be
-// done (sync, starts), which must not happen twice. A new collection of the page goes here, or it has no backup.
+// done (sync, starts), which must not happen twice. The code of threads (code, patches, codeseen) is left out too: it can be
+// large, and GitHub has it. A new collection of the page goes here, or it has no backup.
 const WHOLE = ['prefs', 'sparks', 'credits', 'limits', 'tests', 'tested']
 // Named by day. Older days seldom change, so they are read once a day.
 const DAILY = ['time', 'activity', 'usage', 'tokens', 'wins', 'weeks']
