@@ -63,6 +63,7 @@ function cloud() {
       for (const op of args.ops) op.op === 'delete' ? page.docs.delete(op.path) : put(args.slug, op.path, op.op === 'set' ? op.data : merged(page.docs.get(op.path)?.data ?? {}, op.data))
       return ['{}']
     }
+    if (tool === 'db_usage') return [JSON.stringify({ usage: { documents: page.docs.size, maxDocuments: 25_000, bytes: 1000 + page.docs.size, maxBytes: 100_000_000, full: false } })]
     throw new Error(`no tool ${tool}`)
   }
   const api = {
@@ -105,7 +106,14 @@ test('makes a private backup page and saves everything that can not be made agai
   expect(c.open()).toEqual(own(c.main()))
   expect(Object.keys(c.open()).some(k => /^(sync|projects)/.test(k))).toBe(false)
   expect(c.box().capabilities).toEqual({ db: { rules: [{ path: '', read: 'owner', write: 'owner' }] }, desktop: {}, downloads: true })
-  expect(said).toEqual({ at: new Date(START).toISOString(), checkedAt: new Date(START).toISOString(), sparks: 2, docs: 5, missed: 0, url: 'https://claude.ai/artifact/cccccccc-1', error: '' })
+  expect(said).toEqual({ at: new Date(START).toISOString(), checkedAt: new Date(START).toISOString(), sparks: 2, docs: 5, missed: 0, url: 'https://claude.ai/artifact/cccccccc-1', error: '', room: { page: { bytes: 1000 + c.main().size, docs: c.main().size }, backup: { bytes: 1000 + c.box().docs.size, docs: c.box().docs.size } } })
+})
+test('a backup stands when Claude does not say how full the pages are', async () => {
+  const c = cloud()
+  c.it.refuse = tool => tool === 'db_usage'
+  const said: any = await new Saver(c.api).run()
+  expect(said.error).toBe('')
+  expect('room' in said).toBe(false)
 })
 test('waits 15 minutes, also when another thread saved', async () => {
   const c = cloud()

@@ -17,7 +17,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
 - **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps. Its card leads you up to the release.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
-- **Look back** in the reports: the day, the time spent on each project, where your tokens went, and whose idea each change was.
+- **Look back** in the reports: the day, the time spent on each project, where your tokens went, what fills the page's storage, and whose idea each change was.
 - **Find your way** with the how-to guide, which points at the real buttons.
 - **Set it up** on one page of options, which shows what still needs an answer, with automatic backups of your sparks, settings and history.
 
@@ -88,7 +88,7 @@ _Checked for version 2.38._
 - Has every setting on one Options page, in eight sections that each say in one line what is set: alerts, projects, threads, sparks, limits, look, robots and fun, and backup. [What you can set](plugin/README.md#options)
 - Backs up your sparks, options and history by itself to a second private page, and to files on a Windows computer if you install that page as an app. Restoring one removes nothing. [How it works](plugin/README.md#backups)
 - Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
-- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, and the known limitations.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, the page's storage with a way to free up space, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here
