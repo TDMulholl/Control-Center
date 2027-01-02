@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
+Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -341,6 +341,14 @@ The plugin replaces the page only when a thread starts with the new version of t
 
 - **Who can fix it:** Claude or the browser
 - **Area:** Updates
+
+### Wins of the week can miss something
+
+Threads that you dealt with are known from January 1, 2027. Later ones are missed when their project's plugin is older than 0.37.0 or sent no reading, and threads that you only marked reviewed while Game features was off. A version counts only if it was built as a batch or had a testing checklist. A personal best that you undo after the message about it stays.
+
+- **What you can do:** Keep Game features on and the plugin up to date.
+- **Who can fix it:** Control Center
+- **Area:** Reports
 
 ### Daily records are never deleted
 
