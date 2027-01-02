@@ -230,8 +230,46 @@ function forgotten(reporters: Rec, own: string, now: number): Rec {
   const old = rows.filter(r => Math.max(r.at, r.until) < now - STALE_MS)
   const top = [...rows.filter(r => !old.includes(r)).map(r => r.v), ...(own ? [VERSION] : [])].reduce((a, v) => (isNewer(v, a) ? v : a), '')
   const [keeper] = old.filter(r => isNewer(r.v, top)).sort((a, b) => (isNewer(a.v, b.v) ? -1 : isNewer(b.v, a.v) ? 1 : b.at - a.at))
-  return Object.fromEntries(old.filter(r => r !== keeper).map(r => [r.id, { __delete__: true }]))
+  return Object.fromEntries(old.filter(r => r !== keeper).map(r => [r.id, REMOVED]))
 }
+
+// Threads that are asleep: their machine is off, and nothing was heard of them for a while. They are not in their project's
+// document, which holds 256 KB, but in asleep/<project id>, and on in <project id>-2 and so on, so that a project can have any
+// number of threads. As {thread id: {title, state, resolved?, lastActivity, resolvedAt, createdAt, off?, model?, effort?, full?, raw?}}:
+// "off" is when the machine was seen off, and "raw" is the row with the newest messages, of a thread that is not resolved.
+// Of a thread that is in both, what the project's document says is right.
+const ASLEEP_ROOM = 200_000
+// How long a session goes by what it read there. Another thread may have changed it since.
+const ASLEEP_MS = 10 * 60_000
+// A thread that is not resolved often goes on soon after it stopped.
+const REST_MS = 60 * 60_000
+// What is noted of a thread's machine, model and context, in bytes.
+const NOTES_SIZE = 300
+// One write holds 960 KB at most.
+const WRITE_ROOM = 600_000
+const ROW_KEYS = ['title', 'state', 'lastActivity', 'resolvedAt', 'createdAt']
+const REMOVED = { __delete__: true }
+const isSameThread = (row: unknown, t: Rec): boolean => ROW_KEYS.every(k => str(obj(row)[k]) === str(t[k])) && (obj(row).resolved === true) === (t.resolved === true)
+const isOff = (note: Rec, t: Rec): boolean => note.is === 'disconnected' && note.active === t.lastActivity
+// Which reply was read, and how. A row with another key is read again.
+const readKey = (t: Rec, keep: number): string => `${READER} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
+let asleep = { project: '', at: 0, canUse: false, rows: new Map<string, Rec>() }
+async function findAsleep($: EngineInterface, project: string, isNeeded: boolean): Promise<typeof asleep> {
+  const now = await $.clock.now()
+  if (!isNeeded && asleep.project === project && now - asleep.at < ASLEEP_MS) return asleep
+  const parts = await readDay($, `asleep/${project}`)
+  // An older page would not show them, so for that one they stay in the project's document, or go back there.
+  const canUse = (await readDoc($, 'sync/page')).data.readsAsleep === true
+  return (asleep = { project, at: now, canUse, rows: new Map(parts.flatMap(p => Object.entries(p.data)).filter(([key]) => key !== 'more').map(([key, row]) => [key, obj(row)])) })
+}
+// A thread with an older plugin, which doesn't look there, would read all of them again after each report of a newer one. So while
+// one listens, those with messages stay in the project's document.
+const listensOlder = (reporters: Rec, now: number): boolean => Object.entries(reporters).some(([id, r]) => id !== ownThread && obj(r).sleeps !== true && now < (Date.parse(str(obj(r).until)) || Date.parse(str(obj(r).at)) + POLL_FOR_MS))
+// What makes a saved row the same as this one in a merge, which by itself leaves what the new one doesn't have.
+const instead = (old: unknown, row: Rec): Rec => ({
+  ...Object.fromEntries(Object.keys(obj(old)).filter(k => !(k in row)).map(k => [k, REMOVED])),
+  ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v !== null && typeof v === 'object' && !Array.isArray(v) && !Array.isArray(obj(old)[k]) ? instead(obj(old)[k], obj(v)) : v])),
+})
 
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
 const FILE = /\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i
@@ -914,8 +952,8 @@ function fullness(meta: Rec): { full?: number } {
 // The model and effort a thread is set to.
 const runsOn = (context: Rec): Rec => ({ model: str(context.model) || null, effort: str(context.effort_level) || null })
 
-// Whether each thread's cloud machine is connected, as Claude says it. Only the newest threads are asked about, and a
-// machine that was off stays off until its thread does something. The answers have a field of their own, because threads
+// Whether each thread's cloud machine is connected, as Claude says it. Of those not known, the newest are asked
+// about: a machine that was off stays off until its thread does something. The answers have a field of their own, because threads
 // on an older plugin replace the whole list of threads. An archived thread has no machine, and needs no question.
 // The same answer says how full the thread's context is. That can't change while the machine is off, so one reading is kept.
 async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<string, string>, archived: Set<string>, before: Rec, read: Rec): Promise<{ doing: Map<string, string>; machines: Rec; contexts: Rec }> {
@@ -923,12 +961,13 @@ async function lookAtMachines($: EngineInterface, threads: Rec[], sessions: Map<
   const machines: Rec = {}
   const contexts: Rec = {}
   const at = new Date(await $.clock.now()).toISOString()
-  const isKnownOff = (t: Rec): boolean => obj(before[str(t.id)]).is === 'disconnected' && obj(before[str(t.id)]).active === t.lastActivity
+  const isKnownOff = (t: Rec): boolean => isOff(obj(before[str(t.id)]), t)
   for (const t of threads) if (archived.has(str(t.id)) && !isKnownOff(t)) machines[str(t.id)] = { is: 'disconnected', at, active: t.lastActivity }
-  await Promise.all(threads.filter(t => !archived.has(str(t.id))).slice(0, MAX_LOOKS).map(async t => {
+  // A reading from before 0.36 has no model.
+  const unknown = threads.filter(t => !archived.has(str(t.id)) && sessions.get(str(t.id)) && (t.state === 'working' || !isKnownOff(t) || !('model' in obj(read[str(t.id)]))))
+  await Promise.all(unknown.slice(0, MAX_LOOKS).map(async t => {
     const id = str(t.id)
     const session = sessions.get(id)
-    if (!session || (t.state !== 'working' && isKnownOff(t) && 'model' in obj(read[id]))) return // a reading from before 0.36 has no model
     const now = await call($, 'claude-code-remote', 'get_session', { session_id: session }).then(x => obj(parseJson(x.join('\n')).ccr), () => ({}) as Rec)
     if (str(now.connection_status)) machines[id] = { is: str(now.connection_status), at, active: t.lastActivity }
     if (now.id) contexts[id] = { at, full: null, ...fullness(obj(now.external_metadata)), ...runsOn(obj(now.session_context)) } // null clears an older value, because the write is a merge
@@ -947,12 +986,24 @@ async function projectName($: EngineInterface, id: string): Promise<string> {
   return ''
 }
 
-async function listThreads($: EngineInterface): Promise<{ threads: Rec[]; sessions: Map<string, string>; archived: Set<string> }> {
+// Every thread of the project. Claude lists the one that did something last first. So once a part of the list ends before
+// this session's last look, the rest is as it was then. What changes without the thread doing something, such as its name, shows
+// when the whole list is read again.
+const WHOLE_MS = 10 * 60_000
+const LIST_PARTS = 100
+// A machine's clock can be a little off.
+const CLOCK_MS = 5 * 60_000
+type Listed = { threads: Rec[]; sessions: Map<string, string>; archived: Set<string>; isWhole: boolean }
+let lastList: (Listed & { at: number; wholeAt: number }) | undefined
+async function listThreads($: EngineInterface): Promise<Listed> {
+  const now = await $.clock.now()
+  const last = lastList && now - lastList.wholeAt < WHOLE_MS ? lastList : undefined
   const threads: Rec[] = []
   const sessions = new Map<string, string>()
   const archived = new Set<string>()
   let cursor = ''
-  for (let page = 0; page < 10; page++) {
+  let isWhole = false
+  for (let part = 0; part < LIST_PARTS && !isWhole; part++) {
     const data = parseJson((await call($, 'hearthbot', 'list_threads', cursor ? { limit: 100, cursor } : { limit: 100 })).join('\n'))
     for (const row of Array.isArray(data.sessions) ? data.sessions.map(obj) : []) {
       sessions.set(str(row.thread_id), str(row.session_id).replace(/^cse_/, 'session_'))
@@ -960,14 +1011,24 @@ async function listThreads($: EngineInterface): Promise<{ threads: Rec[]; sessio
       threads.push({ id: str(row.thread_id), title: str(row.title) || 'Untitled', state: str(row.state), resolved: row.resolved === true, lastActivity: str(row.last_activity_at), resolvedAt: str(row.resolved_at), createdAt: str(row.created_at) })
     }
     cursor = str(data.next_cursor)
-    if (!cursor) break
+    isWhole = !cursor
+    const end = obj(threads.at(-1))
+    if (!isWhole && last && Math.max(Date.parse(str(end.lastActivity)), Date.parse(str(end.resolvedAt)) || 0) < last.at - CLOCK_MS) break
   }
-  return { threads, sessions, archived }
+  if (!isWhole && last) for (const t of last.threads) {
+    const id = str(t.id)
+    if (sessions.has(id)) continue
+    threads.push(t)
+    sessions.set(id, last.sessions.get(id) ?? '')
+    if (last.archived.has(id)) archived.add(id)
+  }
+  lastList = { threads, sessions, archived, isWhole, at: now, wholeAt: last && !isWhole ? last.wholeAt : now }
+  return lastList
 }
 
 export async function report($: EngineInterface): Promise<string> {
   const listedAt = new Date(await $.clock.now()).toISOString()
-  const { threads, sessions, archived } = await listThreads($)
+  const { threads, sessions, archived, isWhole } = await listThreads($)
   await findOwn($, sessions, threads).catch(() => undefined)
   // A thread id starts with its project's id: cmsg_<24 characters><message>.
   const key = /^cmsg_(\w{24})/.exec(str(threads[0]?.id))?.[1]
@@ -978,21 +1039,40 @@ export async function report($: EngineInterface): Promise<string> {
   const path = `projects/${id}`
   // Read messages only where something can have changed, and keep the rest from the last report.
   const known = new Map<string, Rec>()
-  const stored = (await readDoc($, path)).data
-  for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
-  // When a thread that is open now was resolved: what waited then is done with. Kept until the thread was read.
-  const ended = new Map([...(Array.isArray(stored.ended) ? stored.ended.map(obj) : []).map(t => [str(t.id), str(t.at)] as const), ...(Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)] as const)])
-  const { doing, machines, contexts } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines), obj(stored.contexts))
-  const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
-  const nowMs = await $.clock.now()
-  const raw: Rec[] = []
+  const { head: found, data: stored } = await readDoc($, path)
+  const inProject = new Set((Array.isArray(stored.threads) ? stored.threads.map(obj) : []).map(t => str(t.id)))
+  // One that is not in the project's document is new, or another thread found it asleep.
+  const put = await findAsleep($, id, found.exists !== true || threads.some(t => !inProject.has(str(t.id)) && !asleep.rows.has(str(t.id))))
   // When the setting can't be read, the last one still counts, so that no reply is read again for nothing.
   const wanted = await readDoc($, 'prefs/reading').then(x => x.data.keep ?? KEEP, () => stored.keep)
   const keep = KEEPS.find(n => n === wanted) ?? KEEP
-  // A character takes 3 bytes at most.
+  for (const [id, row] of put.rows) if (row.raw) known.set(id, obj(row.raw))
+  for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
+  // When a thread that is open now was resolved: what waited then is done with. Kept until the thread was read.
+  const ended = new Map([...(Array.isArray(stored.ended) ? stored.ended.map(obj) : []).map(t => [str(t.id), str(t.at)] as const), ...(Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)] as const)])
+  for (const t of threads) if (t.resolved !== true && put.rows.get(str(t.id))?.resolved === true && !ended.has(str(t.id))) ended.set(str(t.id), str(put.rows.get(str(t.id))?.resolvedAt))
+  const notes: Rec = { ...Object.fromEntries([...put.rows].filter(([, r]) => r.off).map(([id, r]) => [id, { is: 'disconnected', at: r.off, active: r.lastActivity }])), ...obj(stored.machines) }
+  const runs: Rec = { ...Object.fromEntries([...put.rows].filter(([, r]) => r.model).map(([id, r]) => [id, { model: r.model, effort: r.effort, full: r.full }])), ...obj(stored.contexts) }
+  const isRight = (t: Rec): boolean => isSameThread(put.rows.get(str(t.id)), t)
+  const hasOlder = listensOlder(obj(stored.reporters), Date.parse(listedAt))
+  // Too many for the project's document, even with every reply shortened, are kept apart also when that is not what an older page or plugin knows.
+  const isTight = (!put.canUse || hasOlder) && savedSize({ ...stored, threads, machines: {}, contexts: {}, raw: fit([...known.values()], 0) }) + threads.length * NOTES_SIZE > DOC_ROOM
+  const canSleep = (t: Rec): boolean => isTight || (put.canUse && (t.resolved === true || !hasOlder))
+  const isAsleep = (t: Rec): boolean => canSleep(t) && isRight(t)
+  const awake = threads.filter(t => !isAsleep(t))
+  const { doing, machines, contexts } = await lookAtMachines($, awake, sessions, archived, notes, runs)
+  const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
+  const nowMs = await $.clock.now()
+  const raw: Rec[] = []
   // What the document holds beside the rows of messages, as it will be saved.
-  const beside = (saved: Rec): Rec => ({ ...saved, threads, machines: { ...obj(saved.machines), ...machines }, contexts: { ...obj(saved.contexts), ...contexts }, chat: chat ?? saved.chat })
-  let room = roomBeside(beside(stored)) - savedSize([...known.values()])
+  let stay = awake
+  const beside = (saved: Rec): Rec => {
+    const ids = new Set(stay.map(t => str(t.id)))
+    const own = (rows: Rec): Rec => Object.fromEntries(Object.entries(rows).filter(([id]) => ids.has(id)))
+    return { ...saved, threads: stay, machines: own({ ...obj(saved.machines), ...machines }), contexts: own({ ...obj(saved.contexts), ...contexts }), chat: chat ?? saved.chat }
+  }
+  // A character takes 3 bytes at most.
+  let room = roomBeside(beside(stored)) - savedSize(awake.filter(t => t.resolved !== true).map(t => known.get(str(t.id)) ?? 0))
   let settled = 0
   let left = 0
   let reads = 0
@@ -1000,9 +1080,10 @@ export async function report($: EngineInterface): Promise<string> {
     if (t.resolved === true) continue
     const old = known.get(str(t.id))
     const isSettled = nowMs - Date.parse(str(t.lastActivity)) > 120_000
-    const key = `${READER} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
+    const key = readKey(t, keep)
     const hasRoom = old?.short === true && room >= keep * 3
     const isRead = t.state !== 'working' && isSettled && old?.key === key && !hasRoom
+    if (isRead && isAsleep(t)) continue
     if (reads >= MAX_READS || isRead) {
       if (!isRead && isSettled) left++
       if (old) raw.push(old)
@@ -1013,7 +1094,7 @@ export async function report($: EngineInterface): Promise<string> {
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const after = ended.get(str(t.id)) || str(old?.after)
+      const after = [ended.get(str(t.id)) ?? '', str(old?.after)].sort().at(-1)
       const row: Rec = { id: t.id, key: isSettled ? key : '', ...(after ? { after } : {}), ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep, obj(old?.waits), after) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
@@ -1026,33 +1107,84 @@ export async function report($: EngineInterface): Promise<string> {
       if (old) raw.push(old)
     }
   }
-  limitUntil = Math.max(limitUntil, pausedUntil(raw, nowMs))
+  const rows = new Map(raw.map(r => [str(r.id), r]))
+  const all = [...raw, ...threads.filter(t => t.resolved !== true && isAsleep(t) && !rows.has(str(t.id))).map(t => obj(put.rows.get(str(t.id))?.raw))]
+  limitUntil = Math.max(limitUntil, pausedUntil(all, nowMs))
   const unread = threads.filter(t => t.resolved !== true && ended.get(str(t.id))).map(t => ({ id: t.id, at: ended.get(str(t.id)) }))
   // When its tokens can't be saved, the last totals stay, so that the next report counts them.
   if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
+  // First they are saved there, then they leave the project's document, so that a thread is always in one of the two.
+  await putAsleep($, id, threads.filter(t => canSleep(t) && (t.resolved === true ? !isRight(t) : rows.has(str(t.id)) && !ended.get(str(t.id)))), { notes: { ...notes, ...machines }, runs: { ...runs, ...contexts }, sessions, rows, keep })
+  stay = awake.filter(t => !isAsleep(t))
+  const staying = new Set(stay.map(t => str(t.id)))
+  // The notes of threads that are asleep go too, also those that an older plugin wrote again. Those of one that is back come back.
+  const noted = (rows: Rec, before: Rec, old: unknown): Rec => Object.fromEntries(threads.map(t => str(t.id)).flatMap((id): [string, unknown][] => {
+    if (!staying.has(id)) return id in obj(old) ? [[id, REMOVED]] : []
+    const row = rows[id] ?? (id in obj(old) ? undefined : before[id])
+    return row ? [[id, row]] : []
+  }))
+  let isSaved = false
   await merge($, path, async (exists, now) => {
     const checkedAt = new Date(await $.clock.now()).toISOString()
     // Reading takes seconds. When another thread has saved a newer list meanwhile, this one would put threads back to what they were.
     const ahead = Date.parse(str(now.listedAt)) - Date.parse(listedAt)
     const isOlder = ahead > 0 && ahead < AHEAD_MS
     const gone = forgotten(obj(now.reporters), ownThread, Date.parse(checkedAt))
-    const kept = Object.fromEntries(Object.entries(obj(now.reporters)).filter(([id]) => !(id in gone)))
-    const data: Rec = isOlder ? {} : { threads, raw: fit(raw, roomBeside(beside({ ...now, reporters: kept }))), ended: unread, keep, machines, contexts, plugin: VERSION, listedAt, checkedAt, trouble: null }
+    isSaved = !isOlder
+    const listening = Object.fromEntries(Object.entries(obj(now.reporters)).filter(([id]) => !(id in gone)))
+    const data: Rec = isOlder ? {} : { threads: stay, raw: fit(raw.filter(r => staying.has(str(r.id))), roomBeside(beside({ ...now, reporters: listening }))), ended: unread, keep, machines: noted(machines, notes, now.machines), contexts: noted(contexts, runs, now.contexts), plugin: VERSION, listedAt, checkedAt, trouble: null }
     // Its tokens are counted by now, so the totals must be saved, unless the other thread did that.
     if (chat !== undefined && (!isOlder || (chat?.use && JSON.stringify(now.chat) === JSON.stringify(stored.chat)))) data.chat = chat
-    if (ownThread) data.reporters = { ...gone, [ownThread]: { v: VERSION, at: checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
+    if (ownThread) data.reporters = { ...gone, [ownThread]: { v: VERSION, at: checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString(), sleeps: true } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
   })
+  // What woke up is in the project's document by now. What Claude's whole list no longer has was deleted.
+  const inList = new Map(threads.map(t => [str(t.id), t]))
+  if (isSaved) await forget($, id, [...put.rows.keys()].filter(x => { const t = inList.get(x); return t ? !isRight(t) : isWhole })).catch(() => undefined)
   projectId = id
-  seen = { threads, sessions, archived, machines: { ...obj(stored.machines), ...machines } }
-  lastReport = raw
+  seen = { threads, sessions, archived, machines: { ...notes, ...machines } }
+  lastReport = all
   await lookAtLimit($).catch(() => undefined)
   await updatePage($).catch(() => undefined)
   // More threads than one report reads, such as after a new setting. Each round settles at least one, so this ends.
   if (left && settled) $.clock.after(MORE_MS, () => { report($).catch(() => undefined) })
   return `reported ${threads.length} threads`
+}
+
+// Saves the threads that are asleep now to the documents for those. One is when its machine is off, or there is none, or Claude said
+// nothing of it for a day. One that is not resolved also has to be quiet for a while, with its messages read. What can't be saved stays where it is.
+async function putAsleep($: EngineInterface, project: string, threads: Rec[], { notes, runs, sessions, rows, keep }: { notes: Rec; runs: Rec; sessions: Map<string, string>; rows: Map<string, Rec>; keep: number }): Promise<void> {
+  const now = await $.clock.now()
+  const found: [string, Rec][] = []
+  for (const t of threads) {
+    const id = str(t.id)
+    const [note, run, raw] = [obj(notes[id]), obj(runs[id]), rows.get(id)]
+    const quiet = now - Math.max(Date.parse(str(t.lastActivity)) || 0, Date.parse(str(t.resolvedAt)) || 0)
+    const isOn = note.is === 'connected' && now - Date.parse(str(note.at)) < COUNT_FOR_MS
+    if (!isOff(note, t) && sessions.get(id) && (isOn || quiet < 24 * 60 * 60_000)) continue
+    if (t.resolved !== true && (t.state === 'working' || quiet < REST_MS || raw?.key !== readKey(t, keep) || raw.short === true)) continue
+    const more: Rec = { resolved: t.resolved === true, off: isOff(note, t) && note.at, model: run.model, effort: run.effort, full: run.full, raw: t.resolved !== true && raw }
+    found.push([id, { ...Object.fromEntries(ROW_KEYS.map(k => [k, str(t[k])])), ...Object.fromEntries(Object.entries(more).filter(([, v]) => v)) }])
+  }
+  while (found.length) {
+    let size = 0
+    const count = found.findIndex(([, row]) => (size += savedSize(row)) > WRITE_ROOM)
+    const some = found.splice(0, count < 0 ? found.length : Math.max(1, count))
+    // Another thread may have done it meanwhile.
+    const isThere = (old: unknown, row: Rec): boolean => isSameThread(old, row) && !!obj(old).off === !!row.off && obj(obj(old).raw).key === obj(row.raw).key
+    if (!(await putRows($, `asleep/${project}`, ASLEEP_ROOM, saved => Object.fromEntries(some.filter(([id, row]) => !isThere(saved[id], row)).map(([id, row]) => [id, instead(saved[id], row)]))).then(() => true, () => false))) return
+    for (const [id, row] of some) asleep.rows.set(id, row)
+  }
+}
+
+// Takes threads out of there that are not asleep any more.
+async function forget($: EngineInterface, project: string, ids: string[]): Promise<void> {
+  if (!ids.length) return
+  // One that another thread has just found asleep again has a newer row.
+  await putRows($, `asleep/${project}`, ASLEEP_ROOM, saved => Object.fromEntries(ids.filter(id => saved[id] && isSameThread(saved[id], obj(asleep.rows.get(id)))).map(id => [id, REMOVED])))
+  for (const id of ids) asleep.rows.delete(id)
 }
 
 // Failed reports in a row, in this session.
@@ -1179,12 +1311,22 @@ async function putRows($: EngineInterface, day: string, room: number, make: (sav
     if (!Object.keys(rows).length) return rows
     const changes = new Map<string, Rec>()
     const change = (path: string, data: Rec): void => { changes.set(path, { ...changes.get(path), ...data }) }
-    const last = parts[parts.length - 1]!
-    const isFull = savedSize(last.data) > room
+    // Into the first part with room: what is taken out of one leaves some.
+    const sizes = parts.map(p => savedSize(p.data))
+    const pathOf = (n: number): string => `${day}${n ? `-${n + 1}` : ''}`
     for (const [key, row] of Object.entries(rows)) {
       const home = parts.find(p => key in p.data)
-      if (!home && isFull) change(last.path, { more: true })
-      change(home ? home.path : isFull ? `${day}-${parts.length + 1}` : last.path, { [key]: row })
+      if (home) {
+        change(home.path, { [key]: row })
+        continue
+      }
+      let n = sizes.findIndex(size => size <= room)
+      if (n < 0) {
+        n = sizes.push(0) - 1
+        change(pathOf(n - 1), { more: true })
+      }
+      sizes[n]! += savedSize({ [key]: row })
+      change(pathOf(n), { [key]: row })
     }
     const ops = [...changes].map(([path, data]) => {
       const head = parts.find(p => p.path === path)?.head

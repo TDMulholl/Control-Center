@@ -16,7 +16,7 @@ export type Api = {
 export type Save = { id: string; at: string; page: string; parts?: number; sparks?: number; isKept?: boolean }
 
 const TITLE = 'Control Center Backup'
-// Everything the page's database holds, except what the plugin makes again (projects) and what asks for something to be
+// Everything the page's database holds, except what the plugin makes again (projects, asleep) and what asks for something to be
 // done (sync, starts), which must not happen twice. A new collection of the page goes here, or it has no backup.
 const WHOLE = ['prefs', 'sparks', 'credits', 'limits', 'tests', 'tested']
 // Named by day. Older days seldom change, so they are read once a day.

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.40. 187 in all: 0 critical, 4 high, 33 medium, 150 low.
+Checked for version 2.40. 188 in all: 0 critical, 3 high, 34 medium, 151 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -34,14 +34,6 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 - **What you can do:** Hand over only threads whose permissions you are happy with.
 - **Who can fix it:** Claude or the browser
 - **Area:** Claude Handoff
-
-### A project with several hundred threads stops updating
-
-A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page may not say so.
-
-- **Possible fix:** Keep resolved threads in documents of their own.
-- **Who can fix it:** Control Center
-- **Area:** Data
 
 ## Medium
 
@@ -199,6 +191,14 @@ A thread stopped by the task limit is tried again, and Release and Bring back wo
 - **What you can do:** Release something in another project, or write in the thread again.
 - **Who can fix it:** Claude or the browser
 - **Area:** Task limit
+
+### Names, moves and handoffs stop being saved after about 1,500 threads
+
+Any project can have any number of threads, but what you choose for their cards, such as names, moves, snoozes and handoffs, is kept for all projects in one document of 256 KB, and old threads stay in it. It fills at about 1,500 threads in all. From then on new ones can't be saved.
+
+- **Possible fix:** Forget the choices for threads that were resolved long ago, or keep them in documents of their own.
+- **Who can fix it:** Control Center
+- **Area:** Data
 
 ### "Safe to release" goes by a thread's last report
 
@@ -414,7 +414,14 @@ Its threads stay on the page and in the numbers. A project deleted in Claude als
 
 ### Very large projects are not read in full
 
-One report covers up to 1,000 threads, reads the messages of 12, and asks about the machines of 30. Messages not read catch up in later reports.
+One report covers up to 10,000 threads, reads the messages of 12, and asks about the machines of 30. What is not read catches up in later reports.
+
+- **Who can fix it:** Made this way on purpose
+- **Area:** Plugin
+
+### A thread renamed in Claude can keep its old name here for 10 minutes
+
+In a project with more than 100 threads, a report reads only the newest ones again. A thread that did nothing for a while shows a new name from Claude when the whole list is read, every 10 minutes while a thread of its project is awake. Names you give on the page show at once.
 
 - **Who can fix it:** Made this way on purpose
 - **Area:** Plugin
@@ -687,9 +694,9 @@ Release works in real use. Bring back, the retry of a thread that the limit stop
 
 ### Many long replies in one project are shortened
 
-A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, or 300 in a project with hundreds of threads, so "Read long replies" doesn't apply to them until there is room.
+A project's data can't be larger than 256 KB. When the replies of its threads that are at work or stopped less than an hour ago need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, or 300 when there are hundreds of them, so "Read long replies" doesn't apply to them until there is room.
 
-- **What you can do:** Resolve threads you no longer need.
+- **What you can do:** None needed: a reply that was shortened is read in full again once there is room.
 - **Possible fix:** Save each thread's reply in a document of its own.
 - **Who can fix it:** Claude or the browser
 - **Area:** Data

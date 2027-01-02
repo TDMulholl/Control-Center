@@ -249,7 +249,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Options > Threads, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.
 
 - Awake threads use a new choice within about 15 seconds, and read their project's replies again.
-- A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, or 300 in a project with hundreds of threads, because a project's data can't be larger than 256 KB.
+- A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, or 300 with hundreds of them, because a project's data can't be larger than 256 KB. Threads that are asleep don't count: an hour after they stop they are kept apart, so a project can have any number of them.
 - Threads on a plugin older than 0.33.0 keep only the first 3,000 characters.
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts.
