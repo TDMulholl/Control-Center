@@ -3326,8 +3326,9 @@ const clears=(()=>{
   const days=new Map();
   const on=d=>game("wins",()=>{if(d===today()){tell();return Promise.resolve(list)}if(!days.has(d))days.set(d,load(d).catch(e=>{days.delete(d);throw e}));return days.get(d)})||Promise.resolve([]);
   const load=async d=>{
-    const v=await read("wins/"+d);if(Array.isArray(v?.all))return v.all;const utc=utcDays(d),usage=await Promise.all(utc.map(x=>read("usage/"+x))),log=await read("activity/"+d);await Promise.all(utc.map(tokensOf));
-    const g=gathered(usage,Array.isArray(log?.events)?log.events:[],known),all=within(d,of({...g,born:bornAt(),marks:mixed(v?.marks,d)}));
+    const v=await read("wins/"+d);if(Array.isArray(v?.all))return v.all;const utc=utcDays(d),usage=await Promise.all(utc.map(x=>read("usage/"+x))),log=await read("activity/"+d),get=()=>gathered(usage,Array.isArray(log?.events)?log.events:[],known);
+    // The token rows are large, so they are read only for a session that isn't known yet.
+    let g=get();if(g.lost){await Promise.all(utc.map(tokensOf));g=get()}const all=within(d,of({...g,born:bornAt(),marks:mixed(v?.marks,d)}));
     if(Date.now()<span(d)[1]*1e3+SETTLED){setTimeout(()=>days.delete(d),6e5);return all}
     if(v||log||usage.some(Boolean))await(saving=saving.then(async()=>{await db.doc("wins/"+d).set({marks:[],...await read("wins/"+d),v:1,all})}).catch(()=>{}));return all};
   return{of,sessions,mark,unmark,on,today:()=>gameOn()?list:[],follow:f=>{ears.add(f);return()=>ears.delete(f)},tend:()=>{if(pend.length&&gameOn())save();tell()},forget:()=>days.clear()}})();

@@ -516,12 +516,12 @@ function games(...edits) {
   for (const [from, to] of edits) edit(root, PAGE, from, to)
   return check(root).filter(p => p.startsWith(`${PAGE}: game features`)).join('\n')
 }
-const ONE = ['const GAMES=[];', 'const GAMES=[["daily","Clear the board"]];']
+const ONE = ['const GAMES=[', 'const GAMES=[["daily","Play of the day"],']
 const SHOWN = ['const draw=()=>{', 'const draw=()=>{game("daily",()=>1);']
 test('a page without game features passes', () => assert.equal(games(), ''))
 test('a game feature that goes through the switch passes', () => assert.equal(games(ONE, SHOWN), ''))
 test('finds a game feature that is listed but does not go through the switch', () => {
-  assert.match(games(ONE), /"Clear the board" is in GAMES, but nothing calls game\("daily", …\)/)
+  assert.match(games(ONE), /"Play of the day" is in GAMES, but nothing calls game\("daily", …\)/)
 })
 test('finds a game feature that is not listed', () => {
   assert.match(games(SHOWN), /game\("daily", …\) is called, but GAMES does not list "daily"/)
