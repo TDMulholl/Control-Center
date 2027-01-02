@@ -15,7 +15,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. Next opens the one that needs you most. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
 - **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
-- **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test, beside a copy of that version.
+- **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
 - **Look back** in the reports: the day, the time spent on each project, where your tokens went, and whose idea each change was.
 - **Find your way** with the how-to guide, which points at the real buttons.

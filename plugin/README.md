@@ -200,7 +200,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Game features | One switch for everything game-like, on at first. There are no game features yet |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
 | Projects | The order of the buttons (last used or your own), each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
-| Threads | How much of a long reply is read, when a morning snooze ends, which sections open when a thread arrives, and which ways to test a version you have: **Start testing** and **Pick up the checklist** |
+| Threads | How much of a long reply is read, when a morning snooze ends, which sections open when a thread arrives, and which ways to test a version you have: **Start testing** (off at first) and **Pick up the checklist** |
 | Limits | How far back the pace is measured, whether the plugin makes room by itself, and your Claude plan |
 | Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, a copy by hand, restoring one, and resetting everything |
@@ -364,7 +364,7 @@ For projects where changes are released together. Switch on "Hold finished work"
 
 One card for each version, on the thread that built it, with a checklist of what changed. Testing on it uses no tokens.
 
-- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes.
+- **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes. The thread is also asked to give each version a test copy of its own, if the project has those, and to try each check in it first, so that what a step names is there.
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
   - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
@@ -392,9 +392,14 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 ### Testing in the test copy
 
-**Start testing** on the card opens the test copy inside the page, with one check at a time beside it. It is there while the version has a test copy and a check that fits it.
+**Start testing** on the card opens the test copy inside the page, with one check at a time beside it. **It is off at first:** turn it on under Options > Threads.
 
-- **The copy opens on the page each check starts on**, if the list says which.
+- **Who it is for.** Claude shows only its own artifacts inside a page, so the test copy has to be one. For a website, a phone app or anything else, the card links the copy, and you go through the same checks on the card or with **Pick up**.
+- **When it shows.** While the version has such a copy and a check that fits it.
+
+- **Checks that fit the copy come first.** Once the version is live, those that need your own page come after them.
+- **The copy opens on the page each check starts on**, if the list says which and the copy listens for it. A copy of another project stays on its first page unless it was built for that.
+- **The thread that made a change** is linked under its steps.
 - **Steps** can be ticked off. That is for you only and isn't saved.
 - **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
 - **Hide the steps** with the arrow, and only the answers stay beside the copy.
@@ -405,7 +410,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - If the copy is of another version than the card, it says so.
 - The popup for settings that aren't set up yet never opens over this view. It waits until you close it.
 - On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
-- **To do without it**, turn off **Start testing** under Options > Threads. The card and the strip then link the test copy, which opens in a new tab.
+- **While it is off**, the card and the strip link the test copy, which opens in a new tab.
 - None of this uses tokens.
 
 ### Celebrations
