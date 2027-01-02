@@ -90,7 +90,7 @@ _Checked for version 2.40._
 - Has every setting on one Options page, in nine sections that each say in one line what is set: alerts, projects, suggested project settings (texts to copy into a project's instructions), threads, sparks, limits, look, robots and fun, and backup. [What you can set](plugin/README.md#options)
 - Backs up your sparks, options and history by itself to a second private page, and to files on a Windows computer if you install that page as an app. Restoring one removes nothing. [How it works](plugin/README.md#backups)
 - Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
-- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, the page's storage with a way to free up space, and the known limitations.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds your wins of the week with your personal bests, the day's activity, the development time per project, token use by thread, project, model, effort and skill, the page's storage with a way to free up space, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here

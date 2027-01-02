@@ -302,6 +302,20 @@ A card with a checklist has a small building site on its lower edge, below the r
 
 Known limit: how far each one is built is kept in your browser. On another device it goes by the steps done so far, so it can look a little different there.
 
+### Wins of the week
+
+"Wins of the week" in Reports shows what got finished between two weekly resets: threads, versions that went live, checks that worked, sparks that made it, and the day on which you cleared the most threads. Without a known reset, a week runs from Monday to Monday. "Earlier" and "Later" go to other weeks.
+
+- **Three looks:** "Team photo" has a robot for each finished thread, and pressing one opens its thread. "Seven days" has a crate for each thread you cleared, day by day. "Highlights" shows one win at a time. The page remembers the one you picked.
+- **Cleared** means that a thread waited for you and you dealt with it: you answered, marked it reviewed or done, gave the last answer of its checklist, or closed it. It counts once for each time Claude stopped.
+- **Personal bests** are the most threads cleared in a day, the most changes in one version and the most threads finished in a week. A message tells you of a new one, once.
+- **Only wins.** Tokens, speed and hours are not in it, and a smaller week is never pointed out.
+- **After a reset,** a line on the main page says that the wins are ready. It goes when you press it or its X, or after three days.
+- **Switch it off** with Game features, under Options > Robots and fun. What was saved stays.
+- **What it can miss:** see [Wins of the week can miss something](../LIMITATIONS.md#wins-of-the-week-can-miss-something).
+- **Tokens:** none. The page works it out from what is saved anyway.
+
+
 ### Development time
 
 "Development time" in Reports shows how long each project was worked on, for a day, 7 days or 30 days. "Earlier" and "Later" go to other days. "Day" shows at what times, in a strip under each project's name. Its screen on the shelf has a column for each of the last 7 days, and the time of today.
@@ -690,6 +704,7 @@ As of plugin 0.48.0, for one thread:
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
+| Wins of the week and personal bests | No tokens. The page works them out from the other records |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 to 250 KB per day of usage readings, about 1 KB per day of times per project, 50 to 80 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
@@ -745,6 +760,7 @@ Everything goes to your own page's database, and the screenshots of sparks to Cl
 - Your options, your own order of threads, which cards you marked reviewed, where finished work is to wait, the Claude plan you picked, and which settings the page asked you about. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.
 - At most once a minute, a usage reading: the account's 5-hour and weekly limits, the running thread's token totals, when its turns started and how long they took, and when you wrote in it (the time only).
+- While Game features is on: which threads you cleared each day, when and how, the wins of each week that is over with the titles of its finished threads, and your personal bests.
 - At most once a minute, token use by the hour for each thread and main chat: sums by model, effort, skill, plugin, connector and subagent, never any text.
 - A copy of all this on the second private page, except what the plugin can report again, and files on your computer if you install that page as an app. See [Backups](#backups).
 
