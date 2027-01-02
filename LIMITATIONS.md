@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.39. 186 in all: 0 critical, 4 high, 33 medium, 149 low.
+Checked for version 2.40. 187 in all: 0 critical, 4 high, 33 medium, 150 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -37,7 +37,7 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 
 ### A project with several hundred threads stops updating
 
-A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page says that the report could not be saved.
+A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page may not say so.
 
 - **Possible fix:** Keep resolved threads in documents of their own.
 - **Who can fix it:** Control Center
@@ -1449,6 +1449,15 @@ A card shows web links and files to install, but not pictures or documents that 
 
 - **What you can do:** Open the thread to see them.
 - **Possible fix:** Copy the newest pictures to the page. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### The options on a waiting card look like buttons but can't be pressed
+
+A card under Waiting on you shows the answers that Claude offers, but only as text. It also leaves out the links in Claude's last message, such as a mock-up or a test copy, which cards in other sections do show.
+
+- **What you can do:** Press the card's title. The links and the answers are at the end of the thread.
+- **Possible fix:** Show the links and what each answer leads to, and open the thread when an answer is pressed.
 - **Who can fix it:** Control Center
 - **Area:** Cards
 

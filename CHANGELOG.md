@@ -2,6 +2,24 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.40
+
+Speed
+
+- **The page answers about ten times faster** in projects with many threads and released versions. Each time something changed, it worked out again where every thread belongs, and looked through every released version for each of them. Now it does that once. On a phone the pauses were longest.
+- A card that gets taller no longer makes the page measure everything again.
+
+Data
+
+- **A busy project's cards no longer stop updating because its data is full.** A project's data can't be larger than 256 KB. The plugin now leaves room for the list of threads, shortens replies further when it has to, and forgets what threads that ended hours ago left behind. This holds for about 350 to 450 threads in one project.
+- Threads at work write less often: one report at a time, and one look less when another turn follows within seconds.
+
+Alerts
+
+- **Each alert comes once.** The same news about a thread could come several times, when several threads reported their project at the same moment.
+
+These changes use no tokens by themselves. Plugin 0.48.0 ships this page and has the changes to the data.
+
 ## 2.39
 
 Reports

@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.39._
+_Checked for version 2.40._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -48,6 +48,7 @@ _Checked for version 2.39._
 | **Guide** | A feature that the guide explains is added, renamed or works differently | Change its topic in `guide.json` in the same branch as the feature, then run `node scripts/release.mjs list` | Check, but not for an explanation that is wrong | 1,000 |
 | **Not set up** | A new setting holds something back until it is answered | Add an entry to `SETUP` in the page, and a line to "Not set up" in the plugin README | By eye | 1,000 |
 | **Hold finished work** | The words that the plugin gives to threads change | Change `HOLD_TEXT` in `register.ts` and `HOLD_SAYS` in the page together, because the page shows them | By eye | 1,000 |
+| **Replies read again** | What the plugin keeps of a reply changes, in `newest` or `ends` | Raise `READER` in `register.ts` to the plugin version that brings it, and at no other time, or threads on two versions read each other's replies again for as long as both run | By eye | 500 |
 | **Plugin tests** | The plugin reports or changes something new | Add a test in `plugin/tests` | By eye | 8,000 |
 
 ## Every month
@@ -105,7 +106,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | When | Tokens |
 | --- | --- |
 | At each release | 44,700 |
-| When something changes | 37,500 |
+| When something changes | 38,000 |
 | Every month | 87,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.
