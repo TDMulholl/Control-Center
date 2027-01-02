@@ -100,7 +100,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the toys of Play while you wait (`TOYBOX`) and the packing line. The celebrations of the robot room are in it, in a small room of their own (`roomScene`). They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the toys of Play while you wait (`TOYBOX`), the packing line and the building site on a card (`SITES`, with its own Play under Options). The celebrations of the robot room are in it, in a small room of their own (`roomScene`). They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 

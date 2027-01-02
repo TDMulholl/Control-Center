@@ -241,7 +241,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
-| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like: [Play while you wait](#play-while-you-wait), [Clear the board](#next), [Wins of the week and personal bests](#wins-of-the-week), the [building site](#building-site), and the surprises: after finished work, now and then, something new turns up. Surprises go by the calendar, so finishing more brings no more, and there is no list of what is still to come. Off keeps what you have. Building site: its own switch, what gets built, and whether it shows when the checklist is closed |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
@@ -277,6 +277,18 @@ A sign under the robot warns when the thread's context is 75% full, and turns re
 
 - The number is as old as the last report, and the plugin reads it for the 30 threads with the latest activity.
 - It needs a thread on plugin 0.28.0 or newer in that project. Until one has reported, and for a resolved thread, there is no warning.
+
+### Building site
+
+A card with a checklist has a small building site on its lower edge, below the robot. Each finished step adds a piece. After the last one the crane goes, and you see what it is: a rocket or a lighthouse. It uses no tokens.
+
+- **Only real steps count.** A piece is an equal share of what is left, so steps that are added later take nothing away. A new checklist starts a new building.
+- **Waiting or failed:** it stays as it was, with the light of the crane off.
+- **While you were away:** new pieces are added once the card comes into sight.
+- **No building site:** threads without a checklist, the compact view, tiles, and resolved or idle threads.
+- **Options,** in Robots and fun: turn it off, pick what gets built, leave it out while the checklist is closed (those cards are about 100 pixels taller with it), or play one. "Game features" turns it off too.
+
+Known limit: how far each one is built is kept in your browser. On another device it goes by the steps done so far, so it can look a little different there.
 
 ### Development time
 
