@@ -66,6 +66,7 @@ _Checked for version 2.38._
 - Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
 - Puts an aura around each robot at work on High effort or more. You can change its shape, colour and size for each model and effort.
 - Has an animation library, opened from the footer: view every robot animation, those of sparks and the auras included, and every alert sound, and switch off the ones you do not like.
+- Now and then, after finished work, something new turns up around the robots. It costs no tokens, asks nothing of you and only changes how things look. Turn it off with Game features, under Options.
 - Moves a card when you press and hold its robot, by touch or mouse: the other sections close to one row, and you drop the robot on the one you want.
 - Keeps the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch, and see where it lands before you let go.
 - With a pen, such as on a foldable phone: write sparks by hand on a notepad, one on each line, and draw around cards to hand off, snooze or move them together. [Using a pen](plugin/README.md#using-a-pen)

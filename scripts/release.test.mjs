@@ -506,6 +506,15 @@ test('finds a toy or a way to pack without a name', () => {
 test('finds a getaway driver without a ride', () => {
   assert.match(library(/^POSES\.getaway=\[/m, 'POSES.getaway=[({bot})=>bot({}),'), /has 4 drivers in POSES\.getaway, but 3 rides/)
 })
+test('finds a hat, a room piece or a rare celebration without a name', () => {
+  assert.match(library(/^const HATS=\{$/m, 'const HATS={\n  cone:()=>{},'), /"Hats" names (\d+) animations, but the page has (?!\1)\d+/)
+  assert.match(library(/^const PIECES=\{$/m, 'const PIECES={\n  sofa:[.2,()=>{}],'), /"In the robots' room" names (\d+) animations, but the page has (?!\1)\d+/)
+  assert.match(library(/^const RARES=\[$/m, 'const RARES=[\n  {key:"crew",size:"big"},'), /"Rare celebrations" names (\d+) animations, but the page has (?!\1)\d+/)
+})
+test('finds a rare celebration that nothing plays', () => {
+  assert.match(library(/^POSES\.rare=\[/m, 'POSES.rare=[({bot})=>bot({}),'), /has \d+ animations in POSES\.rare, but \d+ small ones in RARES/)
+  assert.match(library('{key:"whale",size:"big"', '{key:"shark",size:"big"'), /has no "shark" in SHOWS, which RARES names/)
+})
 test('finds an animation library that it cannot read', () => {
   assert.match(library('const SHELVES=[', 'const SHELFS=['), /could not read SHELVES/)
 })
@@ -516,9 +525,9 @@ function games(...edits) {
   for (const [from, to] of edits) edit(root, PAGE, from, to)
   return check(root).filter(p => p.startsWith(`${PAGE}: game features`)).join('\n')
 }
-const ONE = ['const GAMES=[];', 'const GAMES=[["daily","Clear the board"]];']
+const ONE = ['const GAMES=[', 'const GAMES=[["daily","Clear the board"],']
 const SHOWN = ['const draw=()=>{', 'const draw=()=>{game("daily",()=>1);']
-test('a page without game features passes', () => assert.equal(games(), ''))
+test('the page as it is passes', () => assert.equal(games(), ''))
 test('a game feature that goes through the switch passes', () => assert.equal(games(ONE, SHOWN), ''))
 test('finds a game feature that is listed but does not go through the switch', () => {
   assert.match(games(ONE), /"Clear the board" is in GAMES, but nothing calls game\("daily", …\)/)
