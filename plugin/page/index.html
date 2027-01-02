@@ -4902,7 +4902,7 @@ const nameIn=x=>{const s=x.why.replace(/(^|, )waiting for /,"$1for "),st=S.find(
 const doneToday=()=>game("clear",()=>clears.today())||[];
 // The last one left: if the person cleared it, the finish plays, also when the record of that comes a moment later.
 const FINISH=3600;let ending=[],doneAt=0;
-const finished=list=>{if(list.length){ending=list;doneAt=0;return}const done=ending.length&&doneToday(),x=done&&ending.find(x=>done.some(([s,id])=>id===x.id&&s*1e3>x.at));if(!x)return;ending=[];boardDone(x)};
+const finished=list=>{if(list.length){ending=list;doneAt=0;return}const done=ending.length&&doneToday(),x=done&&ending.find(x=>done.some(([s,id])=>id===x.id&&s*1e3>x.at-1e3));if(!x)return;ending=[];boardDone(x)};
 const boardDone=()=>game("clear",()=>{doneAt=Date.now();line.querySelector("[role=status]").textContent=`All clear. ${doneToday().length} cleared today`});
 // Confetti jumps up from the strip, and a light runs along it.
 const CONFETTI=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];
