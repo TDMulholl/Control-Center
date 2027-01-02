@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 164 in all: 0 critical, 3 high, 35 medium, 126 low.
+Checked for version 2.36. 165 in all: 0 critical, 3 high, 35 medium, 127 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -494,6 +494,14 @@ The page cannot read them, so its project order and icons are its own.
 - **What you can do:** Set them under Options, in Projects.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
+
+### The phone's keyboard can cover the lower part of Add spark
+
+The app may not tell the page that the keyboard is open. The popup is at the top of the screen for that reason, so the words, the category and the Add spark button show on an upright phone, but the priority, level and screenshot can be under the keyboard. On a phone held sideways only the words may show.
+
+- **What you can do:** Close the keyboard to see the rest, or scroll inside the popup.
+- **Who can fix it:** Claude or the browser
+- **Area:** Phone
 
 ### Android asks "Open this website?" at each link
 
