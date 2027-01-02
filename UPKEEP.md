@@ -79,8 +79,9 @@ The library shows every animation a robot has and every alert sound, so that you
    | A toy for a category of sparks | `TOYS`. The first toy of a category is in `TOY` and drawn in `kid` | `toy-` and the category |
    | A way to pack a spark that was started | `PACKS`. The first is drawn in `kid` | `packed` |
    | A getaway | Its driver in `POSES.getaway` and its ride in `RIDES`, in the same order. The truck, the first, is drawn in `march` | `getaway` |
-   | The aura of a family of models | `AURAS`, which has its colours and shape | `aura` |
-   | The strength of an effort | `POWER`, in order from weak to strong | `effort` |
+   | The aura of a family of models | `AURAS`, which has its shape and usual colour, and its name in `AURA_MODELS` | `aura` |
+   | A colour for auras | `INKS`. It is saved by its name | None |
+   | The usual strength of an effort | `POWER`, in order from weak to strong. Efforts below High stay out: they never have an aura | `effort` |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
@@ -97,7 +98,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 

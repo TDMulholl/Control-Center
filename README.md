@@ -64,7 +64,7 @@ _Checked for version 2.37._
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
-- Puts an aura around each robot at work: the model sets its look, the effort its strength.
+- Puts an aura around each robot at work on High effort or more. You can change its shape, colour and size for each model and effort.
 - Has an animation library, opened from the footer: view every robot animation, those of sparks and the auras included, and every alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: the other sections close to one row, and you drop the robot on the one you want.
 - Keeps the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch, and see where it lands before you let go.
@@ -85,7 +85,7 @@ _Checked for version 2.37._
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. The small dish beside the sign asks every awake thread for its latest status. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
-- Has every setting on one Options page, in sections: look, robots, celebrations, game features, alerts, projects, threads, limits, sparks and backup. [What you can set](plugin/README.md#options)
+- Has every setting on one Options page, in eight sections that each say in one line what is set: alerts, projects, threads, sparks, limits, look, robots and fun, and backup. [What you can set](plugin/README.md#options)
 - Backs up your sparks, options and history by itself to a second private page, and to files on a Windows computer if you install that page as an app. Restoring one removes nothing. [How it works](plugin/README.md#backups)
 - Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
 - Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, and the known limitations.

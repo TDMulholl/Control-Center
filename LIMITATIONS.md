@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.37. 173 in all: 0 critical, 3 high, 34 medium, 136 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -585,7 +585,7 @@ In a window wider than a phone, the speech bubble of the spark you just added li
 
 Handing off a spark plays the truck, saucer or train even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -601,23 +601,31 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
 
-- **What you can do:** Play the lift-offs and finishes under Options &gt; Celebrations. See the others where they happen, such as by handing off a spark.
+- **What you can do:** Play the lift-offs and finishes under Options &gt; Robots and fun &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### An aura can show an older model or effort, or none
 
-It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.
+It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, and a thread whose model or effort was never reported has none.
 
 - **What you can do:** Open the thread to see what it runs on.
 - **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### A wide aura is cut at the left of a card
+
+With a tool beside it, such as an easel, the robot stands near the left outline of its card. The aura has the robot in its middle, so its left edge has no room, most on a phone.
+
+- **What you can do:** Pick a smaller size for that aura under Options, in Robots and fun.
+- **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### The light on a card ignores a device's "less motion" setting at first
 
 The light that runs along the outline moves even when the device asks for less motion, like the robots.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
@@ -1151,7 +1159,7 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 
 The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
 
-- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **What you can do:** Press Play beside it under Options &gt; Robots and fun &gt; Celebrations.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
