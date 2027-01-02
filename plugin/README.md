@@ -230,7 +230,7 @@ Alerts close after 10 seconds, with a countdown that holds while you point at on
 
 Every message in the corner has an X that closes it at once. On a touch screen you can also swipe the message left or right: about halfway, or a quick flick. Let go sooner and it slides back. A mouse or a pen uses the X. Neither way cancels or discards anything:
 
-- A handoff goes on after its 8 seconds, and a closed thread stays closed. To a question, such as "Hand off anyway", it means no.
+- A handoff goes on 5 seconds later, and a closed thread stays closed. To a question, such as "Hand off anyway", it means no.
 - A message about something that could not be saved comes back after 5 minutes, until you press Try again or Discard.
 
 A build that has run for over 2 hours turns amber and alerts you, because it may be stuck.
@@ -443,7 +443,7 @@ The page notices a pen once it comes near the screen. Until then, and for a mous
 
 Choose "Hand off to Claude" under "Move to" (on a phone, in the card's "..." menu), or hold its robot and drop it on that row, and Claude finishes that thread without you, then asks for your review. It works for every thread that is not resolved.
 
-- **Undo** shows for 8 seconds. After that the request goes out. Closing or reloading the page before then also cancels it.
+- **Undo** shows for 5 seconds, with a bar that runs down along the bottom of the message. The time starts again after you use the note field, and waits while you point at the message. After that the request goes out, also while the page is out of sight. Closing or reloading the page before then also cancels it.
 - **A note** can go with it: type it in the message that has Undo, up to 300 characters. Once you begin one, nothing is sent until you press Send now or Enter. It adds to what Claude is told, but does not approve anything that can't be undone.
 - **When a usage limit is near**, nothing is sent until you press "Hand off anyway". That is when 80% of the 5-hour limit or 90% of the weekly limit is used, or when one runs out within the hour at the current pace. Once one is used up, the button says "Line it up" instead. The page goes by the last usage reading, so it can't warn you before the first one or after a reset.
 - **Several at once.** Press "Select several" above the cards, or on a phone "Hand off with others" in a card's "..." menu, tick up to 6 cards in any projects, then "Hand off". By touch, a tap anywhere on a card ticks it, also on its title. The same goes for sparks. One message has the undo and one note for all of them.
@@ -501,10 +501,10 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - With many ticked, the list scrolls: down on a computer, sideways on a phone. In a window up to 500 pixels high the list is at the end of the bar.
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review. Only a new look stops it first, so that you can pick.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects. "Hand off as 1" combines them in one thread, by the same rules as Combine below.
-  - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
+  - You have 5 seconds to cancel, with the same bar and the same rules as [above](#handing-off-to-claude), and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
   - A truck, a flying saucer or a steam train then takes the sparks' robots away, picked at random. Switch off the ones you don't like in the animation library, under Getaway. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
   - Their pedestals then stay empty until the thread is there, and then the card leaves the list. A robot comes back only if you cancel, press "Not started", or the spark could not be sent.
-  - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
+  - It is one message, sent as for Start, so you can close the page once the message is gone. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
   - It uses the tokens of a start plus those of the work, which nobody can tell in advance.
 - **Combine into 1** starts one thread that holds all the sparks you tick. It shows, as does **Hand off as 1**, when you tick 2 to 6 sparks of the same project. More would not fit in one message to the main chat.
   - With sparks of several projects they say "Combine into 2" and "Hand off as 2": one thread for each project, because a thread belongs to one project. A spark that is alone in its project gets its own thread. This takes up to 6 sparks for each project.
