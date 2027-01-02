@@ -76,7 +76,9 @@ The library shows every animation a robot has and every alert sound, so that you
    | A status, a trick or a celebration of one robot | `POSES` | The one with the same pose |
    | A trip between statuses | `HOW` | `trip` |
    | An alert sound | `TUNES`, and its name in `SOUNDS` | `sound`, with the same name |
-   | A baby robot for a spark category | `KIND` and `TOY`, drawn in `kid` | `baby` |
+   | A toy for a category of sparks | `TOYS`. The first toy of a category is in `TOY` and drawn in `kid` | `toy-` and the category |
+   | A way to pack a spark that was started | `PACKS`. The first is drawn in `kid` | `packed` |
+   | A getaway | Its driver in `POSES.getaway` and its ride in `RIDES`, in the same order. The truck, the first, is drawn in `march` | `getaway` |
    | The aura of a family of models | `AURAS`, which has its colours and shape | `aura` |
    | The strength of an effort | `POWER`, in order from weak to strong | `effort` |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
@@ -84,7 +86,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
 4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
-5. Anything that is not in `POSES`, `HOW`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
+5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
 
@@ -94,7 +96,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, the room and the packing line. They are not one robot, and are seen where they happen. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 

@@ -323,7 +323,7 @@ function animationMistakes(page) {
   const context = createContext({})
   const say = what => `${PAGE}: animation library: ${what}`
   const parts = {}
-  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'AURAS', 'POWER', 'SHELVES']) {
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'TOYS', 'PACKS', 'RIDES', 'AURAS', 'POWER', 'SHELVES']) {
     try {
       const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
       parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
@@ -331,10 +331,13 @@ function animationMistakes(page) {
       if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
     } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
   }
-  const { POSES, HOW, TUNES, SOUNDS, KIND, AURAS, POWER, SHELVES } = parts
-  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, TOYS, PACKS, RIDES, AURAS, POWER, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, packed: 1 + PACKS.length, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length }
   for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
+  // The first toy, way to pack and ride of each are drawn apart from these lists.
+  for (const kind of Object.keys(KIND)) counts[`toy-${kind}`] = 1 + (TOYS[kind]?.length ?? 0)
   const problems = []
+  if (POSES.getaway.length !== 1 + RIDES.length) problems.push(say(`has ${POSES.getaway.length} drivers in POSES.getaway, but ${1 + RIDES.length} rides`))
   for (const [, title, , , pose, names] of SHELVES) {
     if (!Object.hasOwn(counts, pose)) problems.push(say(`"${title}" shows "${pose}", which the page does not have`))
     else if (names.length !== counts[pose]) problems.push(say(`"${title}" names ${names.length} animations, but the page has ${counts[pose]}`))
