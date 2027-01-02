@@ -42,6 +42,17 @@ A spark is an idea, a bug or other work the user wants to keep for later. It wai
 - `kind` is `feature` or `bug` only when the text makes it plain. Otherwise it is `other`.
 - In a thread, `from` is `{"where": "thread", "thread": "<the thread's id>", "message": "cmsg_..."}`.
 - When the user named a skill for the work, add `"skill": "its name"`.
+- When the message holds pictures, save them first, as below.
+
+## Save pictures
+
+Each spark holds at most 5. A picture goes with the spark it was sent for. If that isn't plain, give it to the first one.
+
+1. Make a copy of any file over 1 MB or 2,000 pixels on its longest side that is within both, or the thread can't open it later.
+2. Call `upload_asset` on the claude-artifacts server with that slug and each file's `path`, a `name` that ends in its type, such as `shot.png`, and `"origin": "person"`.
+3. Add to the spark's data, with the width and height in pixels: `"shots": [{"id": "<opaque_id from the answer>", "w": 1280, "h": 720}]`.
+
+If a picture can't be saved, save the spark without it and say so.
 
 If the write is refused because a document exists, the message was saved before: say so, and do not write again. If it fails otherwise, say that nothing was saved.
 

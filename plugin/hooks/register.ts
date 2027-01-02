@@ -1,10 +1,10 @@
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, PromptComposeResult, Register } from 'claude-code'
 import { Saver } from './backup'
 import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.42.0'
+const VERSION = '0.44.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -54,7 +54,8 @@ const MAX_START_TEXT = 1_700
 const HANDOFF = 'Claude Handoff from Control Center:'
 export const HANDOFF_TEXT = `${HANDOFF} the owner of this project handed this thread to you on their Control Center page, and its plugin passes that on. It means: take over this thread's work and finish it without them.
 - Start from where the thread stands. If it was waiting for them to start or go on, this is the go-ahead for that.
-- Don't stop to ask. Where a choice is open, or you would wait for a plan or a look to be approved, take the option you recommend and note it.
+- Don't stop to ask. Where a choice is open, or you would wait for a plan to be approved, take the option you recommend and note it.
+- One exception: for a new or changed look they haven't approved, show mock-ups, ask with a decision card and stop, before you build it. Once they pick, finish the rest without them.
 - This approves nothing that can't be undone or that reaches other people: merging, releasing, publishing, deleting, paying, or sending messages. Get those ready and leave the last step for the review.
 - Check your work as you normally would.
 - End with one reply that says it is ready for review: what you did, what you chose for them, and what is left for them to do.
@@ -65,6 +66,17 @@ const handoffText = (note: unknown): string => {
   const said = str(note).replace(/\s+/g, ' ').trim().slice(0, NOTE_LENGTH)
   return said ? `${HANDOFF_TEXT}\nThe owner's note on this item, which adds to the points above but approves nothing that they leave for the review: ${said}` : HANDOFF_TEXT
 }
+// What a new thread is told in a project whose owner switched "Hold finished work" on. The page only says where it is on, so
+// nothing saved there can change the words. "Waiting for build" is what the page's status goes by. The page shows the same text.
+export const HOLD_TEXT = `# Hold finished work
+The owner of this project switched this on in Control Center. Finished work here waits, and goes out together in one release.
+- Finish and test the work, and push its branch. Then stop, and start a line of your reply with "Waiting for build", with the branch name and what to test.
+- Until then, don't change version numbers or the changelog, open a pull request, merge, release or publish.
+- This does not apply when the owner asks you to build a batch or says "build this now", or to work that isn't released.`
+// How long the first turn waits for the answer.
+const HOLD_WAIT_MS = 8_000
+let hold: Promise<boolean> | undefined
+
 // Claude's limit on cloud machines that are on at the same time ("Too many tasks at once"). Claude gives no number, so it
 // is learned: "refused" is how many were on when Claude refused one more, "worked" the most that were seen on together.
 export type Limit = { worked: number; refused: number; at: string }
@@ -206,12 +218,31 @@ function sparkCode(body: string): string {
   return code ? `Spark ${code[1]}` : ''
 }
 
+// Finished work that waits to go out with other work. A later answer in the thread leaves these words out, and the page sees
+// only the newest reply, so this is kept until new work starts, it went out, or the thread was resolved.
+// The words are the same as SHIP and shipLine in the page.
+const WAITS = /^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))/im
+const ownLine = (text: string): string => {
+  const first = text.split(/\n\s*\n/)[0] ?? ''
+  return first.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi, '$1\n') + text.slice(first.length)
+}
+const WENT_OUT = /(?:\b(?:is|are|was|were|been|I)|['’](?:s|ve))\s+(?:now |just |already )?(?:merged|released|live)\b(?! (?:page|data|copy|view))|^\W*(?:merged|released)\b/i
+const NOT_YET = /\b(?:not|nothing|none|never|no|if|when|once|until|before|after)\b|n['’]t\b/i
+const FOUND = /^[ \t>]*(?:#+ )?[*_]{0,3}analysis(?: ready)? to go through\b/im
+// Bringing its own branch up to date is no release.
+const CAUGHT_UP = /\bmerged\b(?: (?:in|with))?(?: the)?(?: (?:latest|newest|current|released|new))?(?: changes (?:from|of|on))? [`*'"]*(?:origin\/)?(?:main|master)\b|\bmerged\b[^.;]*\binto (?:the|this|its|my|that)(?: own| feature| work)? branch\b/i
+const isOver = (text: string): boolean =>
+  FOUND.test(text) || (text.split(/\n\s*\n/)[0] ?? '').split(/(?<=[.?!])\s+/).some(x => WENT_OUT.test(x.replace(CAUGHT_UP, '')) && !NOT_YET.test(x))
+const OPEN_STEP = /^\s*[✱○]/m
+
 // The newest message of each kind, as written (messages come newest first). The page works out
 // what they mean, so a change to what it shows needs no new version of this plugin.
 // "spark" is the code that the thread's first messages end with when it grew from a spark, by which the page finds it.
 // Later replies and the cut would hide it, so it is kept once it was seen (began).
-export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
+// "waits" is the reply that said the finished work waits, here or in an earlier report (waited), but not from before "after".
+export function newest(messages: Rec[], began = '', keep = KEEP, waited: Rec = {}, after = ''): Rec {
   const out: Rec = began ? { spark: began } : {}
+  let isDone = false
   const closed: string[] = []
   for (const m of messages) {
     const body = str(m.body)
@@ -221,8 +252,10 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       continue
     }
     const card = body.startsWith('{') ? parseJson(body) : {}
-    if (card.kind === 'status') out.status ??= { at, text: clip(str(card.text), 3000) }
-    else if (card.tool === 'decide') closed.push(str(card.decision_id))
+    if (card.kind === 'status') {
+      out.status ??= { at, text: clip(str(card.text), 3000) }
+      if (OPEN_STEP.test(str(card.text))) isDone = true
+    } else if (card.tool === 'decide') closed.push(str(card.decision_id))
     else if (card.tool === 'ask_decision') {
       if (!closed.includes(str(m.id))) out.card ??= { at, decision: card.decision ?? null }
     } else if (card.kind === 'activity') {
@@ -235,12 +268,17 @@ export function newest(messages: Rec[], began = '', keep = KEEP): Rec {
       out.event ??= { at, text: '' }
     } else if (card.kind === undefined && body && !body.startsWith(HANDOFF)) {
       out.reply ??= { at, text: ends(body, keep) }
+      if (!isDone && !out.waits && at > after) {
+        if (WAITS.test(ownLine(body))) out.waits = { at, text: clip(body, 300) }
+        else if (isOver(body)) isDone = true
+      }
       const code = began ? '' : sparkCode(body)
       if (code) out.spark = code
       const file = FILE.exec(body)
       if (file) out.file ??= { at, label: clip(file[1] ?? '', 80), url: file[2] }
     }
   }
+  if (!isDone && !out.waits && str(waited.at) > after) out.waits = waited
   return out
 }
 
@@ -263,7 +301,8 @@ async function call($: EngineInterface, server: string, tool: string, args: Rec)
   return texts
 }
 
-// First use: publishes the page this plugin ships, private to the person, with a database only they can read.
+// First use: publishes the page this plugin ships, private to the person, with a database only they can read and room
+// for the screenshots of their sparks.
 async function createPage($: EngineInterface): Promise<string> {
   const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
   const made = parseJson((await call($, 'claude-artifacts', 'publish_version', { title: TITLE, icon: 'dashboard', content })).join('\n'))
@@ -272,7 +311,7 @@ async function createPage($: EngineInterface): Promise<string> {
   for (let attempt = 0; ; attempt++) {
     try {
       const { version } = parseJson((await call($, 'claude-artifacts', 'read_declaration', { slug })).join('\n'))
-      await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] } } })
+      await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { db: { rules: [{ path: '', read: 'owner', write: 'owner' }] }, assets: {} } })
       return slug
     } catch (error) {
       if (attempt >= 2) throw error
@@ -296,7 +335,8 @@ async function findPage($: EngineInterface, canCreate = false): Promise<string> 
       creating ??= createPage($).finally(() => { creating = undefined })
       pageId = await creating
     }
-    if (!pageId) lookedAt = now
+    // A look before the first report must not make that one wait before it creates the page.
+    if (!pageId && canCreate) lookedAt = now
   }
   if (!pageId) throw new Error(`no artifact of yours is titled ${TITLE}`)
   return pageId
@@ -317,11 +357,21 @@ async function updatePage($: EngineInterface): Promise<void> {
   await comparePage($).then(() => { pageTries = 0 }).finally(() => { isUpdating = false })
 }
 
+// A page from before screenshots has no permission to keep them. What it may do already stays as it is.
+async function allowScreenshots($: EngineInterface, slug: string): Promise<void> {
+  const { read, version, capabilities } = parseJson((await call($, 'claude-artifacts', 'read_declaration', { slug })).join('\n'))
+  const has = obj(capabilities)
+  if (read !== 'owner' || !has.db || has.assets) return
+  await call($, 'claude-artifacts', 'declare_capabilities', { slug, base_version: version, capabilities: { ...has, assets: {} } })
+}
+
 async function comparePage($: EngineInterface): Promise<void> {
   const content = await $.fs.read(`${$.plugin.root}/page/index.html`)
   const shipped = PAGE_VERSION.exec(content)?.[1]
   if (shipped) {
     const slug = await findPage($)
+    // Before the page is read, because this makes a new version of it.
+    await allowScreenshots($, slug).catch(() => undefined)
     const noted = str((await readDoc($, 'sync/page')).data.version)
     if (!noted || isOlder(noted, shipped)) {
       await replacePage($, slug, content, text => {
@@ -486,7 +536,7 @@ async function handOver($: EngineInterface, id: string, text: string): Promise<v
   else await Promise.race([$.prompt.submit({ text }), new Promise<void>(resolve => { $.clock.after(TAKE_MS, () => resolve()) })])
 }
 
-// Threads the person released on the page, or brought back: {thread id: {at, project, to: "off" | "on", sure?}}. Releasing is
+// Threads the person released on the page, or brought back: {thread id: {at, project, to: "off" | "on", sure?, hand?}}. Releasing is
 // archiving, which turns the machine off. The session comes from Claude's own list, never from the page.
 export async function sendReleases($: EngineInterface, savedAt: string, wants: Rec): Promise<void> {
   const age = (await $.clock.now()) - Date.parse(savedAt)
@@ -503,7 +553,7 @@ export async function sendReleases($: EngineInterface, savedAt: string, wants: R
     const answer = (state: string): Promise<void> => merge($, 'sync/released', async () => ({ [id]: { at, state, to, by: ownThread } })).catch(() => undefined)
     // Nothing runs here once its own machine is off, so that answer goes first.
     if (isOwn) await answer('done')
-    const state = await (to === 'on' ? bringBack($, id, session) : putOff($, id, session, want.sure === true)).catch(() => 'failed')
+    const state = await (to === 'on' ? bringBack($, id, session) : putOff($, id, session, want.sure === true, want.hand === true)).catch(() => 'failed')
     if (!isOwn || state !== 'done') await answer(state)
   }
 }
@@ -514,11 +564,14 @@ async function bringBack($: EngineInterface, id: string, session: string): Promi
   return 'done'
 }
 
-async function putOff($: EngineInterface, id: string, session: string, isSure: boolean): Promise<string> {
+async function putOff($: EngineInterface, id: string, session: string, isSure = false, isByHand = false): Promise<string> {
   const now = obj(parseJson((await call($, 'claude-code-remote', 'get_session', { session_id: session })).join('\n')).ccr)
-  const isWorking = now.session_status === 'SESSION_STATUS_RUNNING' || now.status_bucket === 'SESSION_STATUS_BUCKET_WORKING'
-  if (isWorking && !isSure) return 'busy'
-  if (now.session_status !== 'SESSION_STATUS_ARCHIVED') await call($, 'claude-code-remote', 'archive_session', { session_id: session })
+  const isArchived = now.session_status === 'SESSION_STATUS_ARCHIVED'
+  const isWorking = now.session_status === 'SESSION_STATUS_RUNNING' || now.status_bucket === 'SESSION_STATUS_BUCKET_WORKING' || now.foreground_active === true
+  // By itself, only a clear "idle" will do: one that Claude says nothing clear about stays on. What the person pressed stops only at work.
+  const mayStop = !isWorking && (isByHand || now.session_status === 'SESSION_STATUS_IDLE')
+  if (!isArchived && !mayStop && !isSure) return 'busy'
+  if (!isArchived) await call($, 'claude-code-remote', 'archive_session', { session_id: session })
   seen.archived.add(id)
   const off = { is: 'disconnected', at: new Date(await $.clock.now()).toISOString(), active: obj(seen.threads.find(t => t.id === id)).lastActivity ?? '' }
   seen.machines[id] = off
@@ -673,7 +726,7 @@ const mayMakeRoom = ($: EngineInterface): Promise<boolean> => readDoc($, 'prefs/
 async function makeRoom($: EngineInterface, rested: Rec[], at: string): Promise<boolean> {
   for (const t of rested) {
     const id = str(t.id)
-    if ((await putOff($, id, seen.sessions.get(id) ?? '', false).catch(() => 'failed')) !== 'done') continue
+    if ((await putOff($, id, seen.sessions.get(id) ?? '').catch(() => 'failed')) !== 'done') continue
     await merge($, 'sync/released', async () => ({ [id]: { at, state: 'done', to: 'off', by: 'line' } })).catch(() => undefined)
     return true
   }
@@ -886,6 +939,8 @@ export async function report($: EngineInterface): Promise<string> {
   const known = new Map<string, Rec>()
   const stored = (await readDoc($, path)).data
   for (const r of Array.isArray(stored.raw) ? stored.raw.map(obj) : []) known.set(str(r.id), r)
+  // When a thread that is open now was resolved: what waited then is done with. Kept until the thread was read.
+  const ended = new Map([...(Array.isArray(stored.ended) ? stored.ended.map(obj) : []).map(t => [str(t.id), str(t.at)] as const), ...(Array.isArray(stored.threads) ? stored.threads.map(obj) : []).filter(t => t.resolved === true).map(t => [str(t.id), str(t.resolvedAt)] as const)])
   const { doing, machines, contexts } = await lookAtMachines($, threads, sessions, archived, obj(stored.machines), obj(stored.contexts))
   const chat = await mainChat($, threads, sessions, archived).catch(() => undefined)
   const nowMs = await $.clock.now()
@@ -915,11 +970,13 @@ export async function report($: EngineInterface): Promise<string> {
     try {
       const data = parseJson((await call($, 'hearthbot', 'read_thread', { thread_id: t.id, limit: 30 })).join('\n'))
       // Until the thread settles, a later report reads it again.
-      const row: Rec = { id: t.id, key: isSettled ? key : '', ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep) }
+      const after = ended.get(str(t.id)) || str(old?.after)
+      const row: Rec = { id: t.id, key: isSettled ? key : '', ...(after ? { after } : {}), ...newest(Array.isArray(data.messages) ? data.messages.map(obj) : [], str(old?.spark), keep, obj(old?.waits), after) }
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
       raw.push(row)
+      ended.delete(str(t.id))
       if (isSettled) settled++
     } catch {
       // The status alone is still worth reporting.
@@ -927,10 +984,11 @@ export async function report($: EngineInterface): Promise<string> {
     }
   }
   limitUntil = Math.max(limitUntil, pausedUntil(raw, nowMs))
+  const unread = threads.filter(t => t.resolved !== true && ended.get(str(t.id))).map(t => ({ id: t.id, at: ended.get(str(t.id)) }))
   // When its tokens can't be saved, the last totals stay, so that the next report counts them.
   if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
   await merge($, path, async exists => {
-    const data: Rec = { threads, raw: fit(raw), keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString() }
+    const data: Rec = { threads, raw: fit(raw), ended: unread, keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString(), trouble: null }
     if (chat !== undefined) data.chat = chat
     if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
@@ -945,6 +1003,32 @@ export async function report($: EngineInterface): Promise<string> {
   // More threads than one report reads, such as after a new setting. Each round settles at least one, so this ends.
   if (left && settled) $.clock.after(MORE_MS, () => { report($).catch(() => undefined) })
   return `reported ${threads.length} threads`
+}
+
+// Failed reports in a row, in this session.
+let misses = 0
+
+// Reports, and lets the page know when that keeps failing. One failure alone is often gone at the next try.
+// The page gets only the kind of failure: the error itself can hold anything.
+export async function tryReport($: EngineInterface): Promise<string> {
+  try {
+    const text = await report($)
+    misses = 0
+    return text
+  } catch (error) {
+    if (++misses > 1) await saveTrouble($, String(error)).catch(() => undefined)
+    throw error
+  }
+}
+
+async function saveTrouble($: EngineInterface, error: string): Promise<void> {
+  // The list of threads may be what failed, so the project comes from the session's own messages.
+  const rows = projectId ? [] : await $.session.messages()
+  const id = projectId || (Array.isArray(rows) ? rows : []).map(row => /<project id="(chan_\w{24})"/.exec(row.text)?.[1]).find(Boolean)
+  if (!id || (await readDoc($, `projects/${id}`)).head.exists !== true) return
+  const why = error.includes('list_threads: ') ? 'threads' : error.includes('db_write: ') ? 'save' : 'other'
+  const at = new Date(await $.clock.now()).toISOString()
+  await merge($, `projects/${id}`, async () => ({ trouble: { at, why } }))
 }
 
 // Another thread may write at the same moment: read the version and try again.
@@ -1230,14 +1314,14 @@ export async function refresh($: EngineInterface): Promise<void> {
   if (now > end) return
   // Work in another project can use up the limit, so what the other threads read counts too. A look near the end is enough.
   if (end - now <= 2 * REFRESH_MS) await learnFull($, now).catch(() => undefined)
-  await report($)
+  await tryReport($)
 }
 
 function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
   $.clock.now().then(now => { lastTurnAt = now }).catch(() => undefined)
   for (const ms of delays) {
     $.clock.after(ms, () => {
-      report($)
+      tryReport($)
         .then(text => $.store.set('last', text))
         .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
         .catch(() => undefined)
@@ -1250,6 +1334,17 @@ function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
   }
 }
 
+// Whether this project's finished work is to wait. The project is known from any of its threads: cmsg_<24 characters><message>.
+export async function findHold($: EngineInterface): Promise<boolean> {
+  const [{ data }, listed] = await Promise.all([readDoc($, 'prefs/hold'), call($, 'hearthbot', 'list_threads', { limit: 1 })])
+  const threads = parseJson(listed.join('\n')).sessions
+  const key = /^cmsg_(\w{24})/.exec(str(obj(Array.isArray(threads) ? threads[0] : undefined).thread_id))?.[1]
+  return key !== undefined && obj(data.projects)[`chan_${key}`] === true
+}
+
+export const withHold = (made: PromptComposeResult, isOn: boolean): PromptComposeResult =>
+  isOn ? { ...made, sections: [...made.sections, { id: 'control-center-sync:hold', scope: 'session', text: HOLD_TEXT }] } : made
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
@@ -1257,10 +1352,22 @@ export const register: Register = on => {
     schedule($)
     // Only where the project tools exist: elsewhere there is nothing to report.
     if (await $.fs.exists('/mnt/project-files')) {
+      hold = findHold($)
+      hold.catch(() => undefined)
       $.clock.every(POLL_MS, () => { checkRequest($).catch(() => undefined) })
       $.clock.every(REFRESH_MS, () => { refresh($).then(() => backUp($)).catch(() => undefined) })
     }
     return result
+  })
+  // One answer for the whole session, because a thread keeps the instructions it started with. Without one there is no rule.
+  on('prompt.compose', async ($, e, next) => {
+    const made = await next(e)
+    if (!hold) return made
+    // The tools can come after the session has started, so a look that failed is made once more.
+    hold = hold.catch(() => findHold($)).catch(() => false)
+    // What comes too late for the first turn doesn't count later either.
+    hold = Promise.race([hold, $.clock.sleep(HOLD_WAIT_MS).then(() => false)])
+    return withHold(made, await hold)
   })
   on('prompt.submit', async ($, e, next) => {
     if (isFromPerson(e.text)) wrote.add(seconds(await $.clock.now()))

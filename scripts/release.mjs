@@ -323,7 +323,7 @@ function animationMistakes(page) {
   const context = createContext({})
   const say = what => `${PAGE}: animation library: ${what}`
   const parts = {}
-  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'SHELVES']) {
+  for (const name of ['POSES', 'HOW', 'TUNES', 'SOUNDS', 'KIND', 'AURAS', 'POWER', 'SHELVES']) {
     try {
       const code = statement(page, new RegExp(`^const ${name}=[[{]`, 'm').exec(page).index)
       parts[name] = runInContext(`${code};${name}`, context, { timeout: 1000 })
@@ -331,8 +331,8 @@ function animationMistakes(page) {
       if (name === 'POSES') for (const { index } of page.matchAll(/^POSES\.\w+=/gm)) runInContext(statement(page, index), context, { timeout: 1000 })
     } catch { return [say(`could not read ${name}. Did its name or form change?`)] }
   }
-  const { POSES, HOW, TUNES, SOUNDS, KIND, SHELVES } = parts
-  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2 }
+  const { POSES, HOW, TUNES, SOUNDS, KIND, AURAS, POWER, SHELVES } = parts
+  const counts = { trip: Object.keys(HOW).length, sound: Object.keys(TUNES).length, baby: Object.keys(KIND).length, packed: 1, power: 2, aura: Object.keys(AURAS).length, effort: Object.keys(POWER).length }
   for (const pose of Object.keys(POSES)) counts[pose] = POSES[pose].length
   const problems = []
   for (const [, title, , , pose, names] of SHELVES) {
@@ -345,6 +345,26 @@ function animationMistakes(page) {
   const shelf = SHELVES.find(s => s[4] === 'sound')
   if (shelf?.[5].length === sounds.length && shelf[5].some((name, i) => name !== sounds[i])) problems.push(say(`"${shelf[1]}" should name ${sounds.map(name => `"${name}"`).join(', ')}, in this order`))
   return problems.length ? [...problems, say(`see "Keeping the animation library up to date" in ${UPKEEP}`)] : []
+}
+
+/** Game features that the Game features switch would not turn off. It can't see one that nobody calls a game feature. */
+function gameMistakes(page) {
+  const say = what => `${PAGE}: game features: ${what}`
+  let listed
+  try {
+    listed = runInContext(`${statement(page, /^const GAMES=\[/m.exec(page).index)};GAMES`, createContext({}), { timeout: 1000 })
+  } catch { return [say('could not read GAMES. Did its name or form change?')] }
+  // Without the lines that make the switch, comments, and the styles and texts the page holds.
+  const code = page.replace(/<script type="application\/json"[^]*?<\/script>/g, '').replace(/<style>[^]*?<\/style>/g, '')
+    .replace(/^(\/\/|const (GAMES|gameOn|game|clearGames|gameFeatures)=).*$/gm, '')
+  const problems = []
+  const used = new Set([...code.matchAll(/(?<![\w$.])game\("([^"]+)"/g)].map(([, key]) => key))
+  for (const [key, name] of listed) if (!used.has(key)) problems.push(say(`"${name}" is in GAMES, but nothing calls game("${key}", …)`))
+  for (const key of used) if (!listed.some(([k]) => k === key)) problems.push(say(`game("${key}", …) is called, but GAMES does not list "${key}"`))
+  if (/(?<![\w$.])game\((?!")/.test(code)) problems.push(say('game() is called without its key written out'))
+  if (/\bopts\.games\b/.test(code)) problems.push(say('only gameOn may read opts.games'))
+  if (/\bdataset\.game\b|data-game\b/.test(code)) problems.push(say('only game() may set data-game'))
+  return problems
 }
 
 function isNewer(a, b) {
@@ -388,7 +408,7 @@ export function bump(root, page, plugin, news = '') {
 
 /** One message for each problem, none when all is well. */
 export function check(root) {
-  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...privateDetails(root)]
+  return [...mistakes(reader(root)), ...upkeepMistakes(root), ...animationMistakes(reader(root)(PAGE)), ...gameMistakes(reader(root)(PAGE)), ...privateDetails(root)]
 }
 
 function main([command, ...args]) {

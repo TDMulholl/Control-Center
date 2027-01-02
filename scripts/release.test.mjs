@@ -489,6 +489,10 @@ test('finds a shelf for robot animations that are gone', () => {
 test('finds a trip between statuses without a name', () => {
   assert.match(library(/^const HOW=\{$/m, 'const HOW={\n  run:{pose:"walk",ms:1},'), /"Trips between statuses" names 6 animations, but the page has 7/)
 })
+test('finds an aura of a model or an effort without a name', () => {
+  assert.match(library(/^const AURAS=\{$/m, 'const AURAS={\n  ode:{ink:[],draw(){}},'), /"Auras by model" names 5 animations, but the page has 6/)
+  assert.match(library(/^const POWER=\{$/m, 'const POWER={\n  huge:{high:44,wide:22,parts:6},'), /"Aura strength by effort" names 5 animations, but the page has 6/)
+})
 test('finds an alert sound that the library calls something else', () => {
   assert.match(library('chime:"Chime"', 'chime:"Bell"'), /"Alert sounds" should name "Robot chatter", "Bell", "Alarm", "Power up", "Coin", in this order/)
 })
@@ -497,4 +501,34 @@ test('finds a category of sparks without its robot', () => {
 })
 test('finds an animation library that it cannot read', () => {
   assert.match(library('const SHELVES=[', 'const SHELFS=['), /could not read SHELVES/)
+})
+
+/** Changes the page, and gives what the check says about its game features. */
+function games(...edits) {
+  const root = copy()
+  for (const [from, to] of edits) edit(root, PAGE, from, to)
+  return check(root).filter(p => p.startsWith(`${PAGE}: game features`)).join('\n')
+}
+const ONE = ['const GAMES=[];', 'const GAMES=[["daily","Clear the board"]];']
+const SHOWN = ['const draw=()=>{', 'const draw=()=>{game("daily",()=>1);']
+test('a page without game features passes', () => assert.equal(games(), ''))
+test('a game feature that goes through the switch passes', () => assert.equal(games(ONE, SHOWN), ''))
+test('finds a game feature that is listed but does not go through the switch', () => {
+  assert.match(games(ONE), /"Clear the board" is in GAMES, but nothing calls game\("daily", …\)/)
+})
+test('finds a game feature that is not listed', () => {
+  assert.match(games(SHOWN), /game\("daily", …\) is called, but GAMES does not list "daily"/)
+})
+test('finds a game feature whose key is not written out', () => {
+  assert.match(games(ONE, SHOWN, ['const draw=()=>{', 'const draw=()=>{game(key,()=>1);']), /game\(\) is called without its key written out/)
+})
+test('finds something that reads the switch by itself', () => {
+  assert.match(games(['const draw=()=>{', 'const draw=()=>{if(opts.games)later();']), /only gameOn may read opts\.games/)
+})
+test('finds something that is marked as a game without the switch', () => {
+  assert.match(games(['const draw=()=>{', 'const draw=()=>{later.dataset.game="daily";']), /only game\(\) may set data-game/)
+  assert.match(games(['</header>', '<b data-game="daily"></b></header>']), /only game\(\) may set data-game/)
+})
+test('finds a list of game features that it cannot read', () => {
+  assert.match(games(['const GAMES=[', 'const GAMEZ=[']), /could not read GAMES/)
 })

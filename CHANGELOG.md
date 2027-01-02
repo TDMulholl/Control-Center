@@ -2,6 +2,80 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.36
+
+Threads
+
+- **Next**, a line under the usage limits, names the thread that needs you most and what it wants. Press it to open that thread, or Skip to pass over it. It scrolls away with the page.
+- **Hand off to Claude** now stops for your pick before it builds a new look: the thread shows mock-ups and asks. After that it finishes alone, as before. Sparks that you hand off do the same.
+
+Waiting for release
+
+- Starting a batch powers off its threads, once Claude says they are idle. One that is working, asks you something or has something new stays on.
+- Nothing is powered off by itself any more unless Claude clearly says that it is idle.
+- **Bring back** also shows for a thread when the answer of the plugin got lost.
+
+Testing a version
+
+- Pressing something in the checklist no longer moves the page to another card.
+- On a phone the checklist is as wide as the card, with its answers on one line.
+- **Start testing** and **Pick up the checklist** can each be switched off under Options > Threads.
+- **Celebrate a version when**, under Options > Celebrations: when it's tested, as before, or when it's released, for when you don't test.
+
+Phones and tablets
+
+- **Full screen**, at the end of the row of projects, hides the bars of the browser and the phone. It shows only by touch, in a browser that allows it, such as Chrome.
+
+Fixed
+
+- Handing off six sparks as one, with a long note, could fail to send because its message was too long.
+- An analysis without any text could stop the page from drawing its cards.
+- "While you wait" no longer offers an analysis that you marked reviewed.
+
+These changes use no tokens by themselves. The hand-off message is about 50 tokens longer. Plugin 0.44.0 ships this page, powers off only threads that are idle, and has handed-off threads stop for a new look.
+
+## 2.35
+
+Header
+
+- Two tabs, **Threads** and **Sparks**, switch between the pages. The Sparks section is gone from the list of threads. Its number stays at the top.
+- A small satellite dish beside the title asks every awake thread for its latest status, then says how many projects answered.
+
+Threads
+
+- **Auras**: a robot at work has flames (Opus), waves (Sonnet), a breeze (Haiku) or a star (Fable) around it, stronger with more effort. Switch them off under Options > Robots.
+- Put the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch. "Back to automatic order" undoes it.
+- A model and its effort are written one way everywhere, such as "Opus 5.6: High".
+- Project buttons show how old the last report is once it is over 15 minutes old, and "Failed" when reports don't get through. The project you used last comes first. Options > Projects has your own order back.
+
+Waiting for release
+
+- **Mark reviewed** folds a card to a small tile below the others, until the thread replies again. Threads in a batch are tiles too, under their batch. Analysis has the same button.
+- Finished work stays here when you ask something in its thread, until new work starts or it is released.
+- **Hold finished work**, a switch for each project: its new threads finish and test, then wait for one release together. It is off until you switch it on.
+
+Sparks
+
+- Paste, drop or pick up to 5 screenshots on a spark, and its thread opens them. They are deleted an hour after the thread is resolved.
+- **Already done?** finds sparks that look like work with a thread, and offers to delete them.
+
+Messages and popups
+
+- Every message has an X. It only closes the message, and never cancels anything.
+- The buttons of a popup stay in sight while you scroll in it.
+
+Options
+
+- A popup on first use, and a number on the Options button, show which settings still need an answer.
+- Pressing Options again closes them.
+- **Game features** has one switch for all of them. There are none yet.
+
+Reports
+
+- Development time: the closing text makes sense again, the Claude column fits on a phone, a day that failed to load is tried again, and each project is listed once.
+
+These changes use no tokens by themselves. A thread pays for each screenshot it opens, and "Hold finished work" adds about 170 tokens to each new thread of its project. Plugin 0.43.0 ships this page, gives it room for screenshots, remembers what waits for release, and says when its reports fail.
+
 ## 2.34
 
 Main page

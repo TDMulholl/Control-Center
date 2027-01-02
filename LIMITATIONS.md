@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.34. 141 in all: 0 critical, 4 high, 31 medium, 106 low.
+Checked for version 2.36. 162 in all: 0 critical, 3 high, 35 medium, 124 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -17,15 +17,6 @@ Sounds, messages and the count in the tab title come from the page itself. With 
 - **What you can do:** Keep the page open.
 - **Who can fix it:** Control Center
 - **Area:** Alerts
-
-### Statuses of a quiet project can be old, and the page does not say so
-
-A project reports only while one of its threads is awake. The page shows no time for the last report, so a project can be hours behind without a sign of it.
-
-- **What you can do:** Open a thread in the quiet project.
-- **Possible fix:** Show each project's own last report when it is old.
-- **Who can fix it:** Control Center
-- **Area:** Statuses
 
 ### Project main chats are not on the page
 
@@ -48,9 +39,17 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 
 Something is wrong or missing, but you can see it or work around it.
 
+### Statuses of a quiet project can be old
+
+A project reports only while one of its threads is awake. After 15 minutes its button says how old the last report is: amber when a thread was working then, grey when nothing was. The cards themselves don't say it, and a thread you resolve in Claude in a quiet project changes here only at its next report.
+
+- **What you can do:** Press the dish beside the title to sync, or open a thread in that project.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
 ### Most buttons need an awake thread in the project
 
-Start, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
+Start, the sync dish, Rename, moves to or from Resolved and Claude Handoff are carried out by the plugin in a thread that ran in about the last hour. Rename and Resolved need that very thread.
 
 - **What you can do:** Start and Claude Handoff offer text to paste. For the rest, open the thread in Claude.
 - **Who can fix it:** Claude or the browser
@@ -86,15 +85,6 @@ Finished work described in French or German went to Idle, not Ready for review. 
 
 - **Who can fix it:** Control Center
 - **Area:** Statuses
-
-### The page does not show when the plugin fails to report
-
-A failed report is noted only inside the thread. On the page the project just stops updating.
-
-- **What you can do:** If a project looks stuck, start a new thread there.
-- **Possible fix:** Save the last error with the project and show it.
-- **Who can fix it:** Control Center
-- **Area:** Plugin
 
 ### A change in Claude's own tools could stop the updates
 
@@ -176,6 +166,15 @@ The words can reach the thread as a message from another thread, and one that wa
 - **What you can do:** Answer the approval in the thread.
 - **Who can fix it:** Claude or the browser
 - **Area:** Claude Handoff
+
+### Screenshots are not in a backup
+
+They are in Claude's storage for your page, and go with it when the page is deleted. A backup holds the sparks, and which pictures each had, but not the pictures. In a new page they show as "Gone".
+
+- **What you can do:** Keep the files of screenshots that you can't make again.
+- **Possible fix:** Copy them to the backup page too.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
 
 ### The room left under the task limit is an estimate
 
@@ -260,9 +259,9 @@ With busy days all year, that and the usage readings fill Claude's 100 MB for a 
 
 ### "Waiting for release" goes by a thread's words
 
-It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review.
+It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review. Once it was seen it is remembered, also when you drop the work: only new work, a release, or a reply that says it was merged or released ends it. New work without a checklist is not noticed.
 
-- **What you can do:** Put the wording in the project's instructions, or move the card by hand.
+- **What you can do:** Put the wording in the project's instructions. Resolve a thread whose work you dropped, or move its card by hand.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -287,6 +286,32 @@ It needs the word "analyze" in the spark, the title or your last message, or one
 The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and "Works" is only your word. The first real list comes with this version; before that, only made-up ones were tried.
 
 - **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### "Hold finished work" is an instruction, not a lock
+
+The plugin tells Claude to wait for one release, but doesn't stop it. If the page can't be read when a thread starts, or the thread runs an older plugin, it isn't told at all.
+
+- **What you can do:** Protect the main branch on GitHub if nothing may go out without you.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Plugin
+
+### "Already done?" goes by words, and a resolved thread may not have done the work
+
+It compares titles, so it misses work that is named in other words, and shows sparks that only share words with a thread. It can't tell whether a resolved thread finished its work, and looks only in the spark's own project.
+
+- **What you can do:** Open the thread before you delete. Undo brings the sparks back for 10 seconds.
+- **Possible fix:** Letting Claude read the sparks and threads, which takes tokens each time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### A released thread can show under Waiting for release again
+
+After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.
+
+- **What you can do:** Move them to Resolved by hand, and untick them in Build a batch.
+- **Possible fix:** Go by the released batches that the page keeps, and not only by the moved cards.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -416,6 +441,37 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
+### A removed screenshot can stay in storage
+
+The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
+
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### A thread that you open again has no screenshots
+
+The screenshots of a spark are deleted an hour after its thread is resolved, also when you moved its card to Resolved by hand. This happens only while your page is open.
+
+- **What you can do:** Send the picture again in the thread.
+- **Who can fix it:** Control Center
+- **Area:** Sparks
+
+### Screenshots are made smaller, and a very long one can't be read
+
+A picture is saved with at most 2,000 pixels on its longest side and 1 MB, so that a thread can open it. Small text in a shot of a whole long page gets too small to read. A moving picture keeps its first frame.
+
+- **What you can do:** Cut out the part that matters. A spark holds 5 pictures.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
+### A new thread depends on the main chat to hear of its screenshots
+
+The main chat can't pass pictures on, so it passes on where they are. If it leaves that out, the thread doesn't open them.
+
+- **What you can do:** Tell the thread to open the screenshots of its spark on your Control Center page.
+- **Who can fix it:** Claude or the browser
+- **Area:** Sparks
+
 ### The main chat may ask before it starts a thread
 
 The request reaches it from a thread, not from you, so it may ask you first. Usually it doesn't.
@@ -452,6 +508,14 @@ The plugin finds the page by the name "Control Center". A renamed page is replac
 
 - **Who can fix it:** Made this way on purpose
 - **Area:** Updates
+
+### Claude judges what counts as a new look
+
+A handed-off thread is told to stop for your pick before it builds a new look. That is an instruction, so it may still pass over a small change. Threads handed off before this version were told to choose the look themselves.
+
+- **What you can do:** Say in the note which looks you want to see first, or write it in the thread.
+- **Who can fix it:** Claude or the browser
+- **Area:** Claude Handoff
 
 ### The usage guard goes by the last reading
 
@@ -542,6 +606,14 @@ It shows what one robot does. Scenes that fill the page or the header, such as t
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
+### An aura can show an older model or effort, or none
+
+It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.
+
+- **What you can do:** Open the thread to see what it runs on.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
 ### The light on a card ignores a device's "less motion" setting at first
 
 The light that runs along the outline moves even when the device asks for less motion, like the robots.
@@ -568,7 +640,7 @@ With the header, the status numbers and usage limits keep about 315 to 335 pixel
 
 ### The pinned spark controls take room, and scroll away in a low window
 
-On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 390 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page. On a phone that also happens while sparks are selected, because their bar at the bottom is tall.
+On the Sparks page the header, numbers, usage limits and spark controls keep about 450 pixels at the top of a computer window and about 440 on a phone. Where that would leave less than 200 pixels for sparks, the controls scroll away with the page, so on a phone they stay only in a window of about 700 pixels or more. On a phone they also scroll away while sparks are selected, because their bar at the bottom is tall.
 
 - **What you can do:** Use a taller window, or scroll up to the controls.
 - **Who can fix it:** Made this way on purpose
@@ -599,11 +671,27 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
+### In your own order, an urgent thread doesn't move up by itself
+
+A section you put in your own order keeps it. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
+
+- **What you can do:** Press "Back to automatic order" at the end of the section.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### A thread dropped on another status can't be given its place there at once
+
+The cards of other sections are closed or out of reach while you drag, so the thread goes where that section's order has it.
+
+- **What you can do:** Drag it again once it is there.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
 ### "Powered on only" can miss a thread that is still on
 
 It goes by the lit pad. A machine without a report in the last 15 minutes counts as off, so its thread is hidden although it may still be on. Main chats have no card, so they are only counted.
 
-- **What you can do:** Press Show all threads.
+- **What you can do:** Press the dish beside the title to sync, or press Show all threads.
 - **Who can fix it:** Claude or the browser
 - **Area:** Cards
 
@@ -616,11 +704,11 @@ Sparks are grouped when their titles share a telling word. Two that say the same
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### Alike sparks are framed only on the Sparks page
+### Alike sparks in two projects are not framed together
 
-The Sparks section of the main page shows them apart, and a group never spans two projects.
+A group never spans two projects.
 
-- **What you can do:** Open the Sparks page.
+- **What you can do:** Move one of them to the other project in its details.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -755,11 +843,11 @@ The low header for an unfolded phone goes by a touch screen held sideways that i
 - **Who can fix it:** Control Center
 - **Area:** Phone
 
-### "While you wait" can put a hard question before an easy one
+### "While you wait" and Next can put a hard question before an easy one
 
-What is quick is judged from the kind of question and the length of the reply. Its message that Claude is back comes only while the page is open.
+What is quick is judged from the kind of question and the length of the reply. Next forgets what you skipped when the page is opened again. The message that Claude is back comes only while the page is open.
 
-- **What you can do:** Press "Next one", or "Show all" to pick another.
+- **What you can do:** Press Skip, or in "While you wait" press "Next one" or "Show all" to pick another.
 - **Possible fix:** None planned: a better guess would use tokens.
 - **Who can fix it:** Control Center
 - **Area:** Usage limits
@@ -898,6 +986,14 @@ Groups are listed first in their project. A group moves only among groups, a sin
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
+### Any newer reply takes a Reviewed mark off
+
+On a Waiting for release card the mark belongs to the reply you looked over. The page can't tell a new version of the work from a short answer, so both take the mark off.
+
+- **What you can do:** Press Mark reviewed again.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
 ### Threads are resolved after a release only while the page is open
 
 If you open the page later, it resolves them then. Machines are released only within an hour of the release.
@@ -908,7 +1004,7 @@ If you open the page later, it resolves them then. Machines are released only wi
 
 ### Some sparks can't be dragged to the trash
 
-The spark you just added, while it is open under its box, sparks in the section on the main page, and sparks that are starting can't be held. While you select several, none can.
+The spark you just added, while it is open under its box, and sparks that are starting can't be held. While you select several, none can.
 
 - **What you can do:** Use Delete in the spark's details, or in the bar for selected sparks.
 - **Who can fix it:** Made this way on purpose
@@ -929,6 +1025,14 @@ Claude doesn't tell the page which plan you have, so the sign shows the one you 
 
 - **What you can do:** Press the sign and pick the new plan.
 - **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Reports, Guide and Options are pictures only in a window up to 1,000 pixels wide
+
+The Threads and Sparks tabs are in the same line, so the words go to leave room for your projects.
+
+- **What you can do:** Point at a picture to read its name, or make the window wider. Screen readers still read the names.
+- **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### On a phone some statuses lose their name when eight or more show
@@ -1006,7 +1110,7 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 
 ### Celebrations play only on the page that is open
 
-The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off plays when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
+The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
 
 - **What you can do:** Press Play beside it under Options &gt; Celebrations.
 - **Who can fix it:** Control Center
@@ -1100,6 +1204,70 @@ After your last answer the page resolves the thread unless it asks you something
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
+### Powering off a batch's threads needs the page open, and can miss work in the background
+
+The threads of a batch power off only while this page is open and a thread of their project is awake. Each is turned off only if Claude says it is idle right before. Claude may also say that while a command still runs in the background, and a thread that starts in the second after the check can be stopped. After the release, Claude lists such a thread as archived, not as resolved.
+
+- **What you can do:** Use Release agents for threads that stayed on, and Bring back for one you still need.
+- **Who can fix it:** Claude or the browser
+- **Area:** Task limit
+
+### A tile has no buttons, and panels fold again when the page is reloaded
+
+Threads in a batch, and threads you marked reviewed, show as tiles without Move to, Close and Undo review. "Show as cards" brings those back for one panel, and is not remembered after a reload or on another device.
+
+- **What you can do:** Press "Show as cards" on the panel, or hold a tile's robot to move the thread.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
+
+### "Hold finished work" reaches new threads only
+
+A thread keeps the instructions it started with. One that was open before you switched it on still releases by itself, and one that was open when you switched it off still waits.
+
+- **What you can do:** Tell the open thread in a message, or say "build this now".
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### "Not set up" can't name everything that is missing
+
+It covers only what the page can read. It doesn't know whether the plugin updates by itself, or that a project has no plugin. A project without the plugin is not on the page at all.
+
+- **What you can do:** Turn on Sync automatically for the plugin in Claude, and install it in every project you want to see.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Backups on your computer can't be set up from a phone
+
+The backup app installs only from the Claude desktop app. Until then the page keeps counting it as not set up.
+
+- **What you can do:** Press Leave off, or do it once on a computer.
+- **Who can fix it:** Claude or the browser
+- **Area:** Data
+
+### Some failed reports can't be shown
+
+The page says that a report failed only when the plugin could save that, after two failures in a row and 15 minutes without a good report. When the page's storage can't be reached, or the thread runs a plugin from before this, the button shows only how old the last report is.
+
+- **What you can do:** If a project looks stuck, start a new thread there.
+- **Who can fix it:** Claude or the browser
+- **Area:** Plugin
+
+### The order of last use misses your messages in a main chat
+
+Project buttons go by your messages in threads and by what you open from this page. What you write in a project's main chat, or open elsewhere in Claude, doesn't count.
+
+- **What you can do:** Under Options, in Projects, pick My own to set the order by hand.
+- **Who can fix it:** Claude or the browser
+- **Area:** What is shown
+
+### Full screen needs a browser that allows it, and can end by itself
+
+The button shows only on a touch screen where full screen is possible, so it may be missing in the Claude app. Opening another app or tab, or a new version of the page, can end full screen.
+
+- **What you can do:** Open the page in Chrome, and press Full screen again when you are back.
+- **Who can fix it:** Claude or the browser
+- **Area:** Phone
+
 ## Without tokens, at a usage limit
 
 What does not work, or misleads, while the 5-hour or weekly limit is used up. Everything else on the page works then too.
@@ -1124,7 +1292,7 @@ The plugin passes the request on without tokens, but only Claude in the main cha
 
 ### Hours into a limit the buttons may stop reaching Claude
 
-The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
+The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, the sync dish, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.
 
 - **Severity:** low
 - **What you can do:** Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.
