@@ -516,7 +516,7 @@ function games(...edits) {
   for (const [from, to] of edits) edit(root, PAGE, from, to)
   return check(root).filter(p => p.startsWith(`${PAGE}: game features`)).join('\n')
 }
-const ONE = ['const GAMES=[];', 'const GAMES=[["daily","Clear the board"]];']
+const ONE = ['const GAMES=[', 'const GAMES=[["daily","Clear the board"],']
 const SHOWN = ['const draw=()=>{', 'const draw=()=>{game("daily",()=>1);']
 test('a page without game features passes', () => assert.equal(games(), ''))
 test('a game feature that goes through the switch passes', () => assert.equal(games(ONE, SHOWN), ''))

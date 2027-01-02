@@ -128,6 +128,21 @@ The line under the usage limits names one thread, its status and what it wants f
 
 Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
+### Play while you wait
+
+Two small toys in the robots' room. **Play** is at the right of "Nothing needs you now", and shows only while no thread needs you, at least one works and robots may move. It never asks you to play.
+
+- **Dominoes:** swipe along the floor to stand them up, as high as your finger. Press the gold one. The row falls, and each domino plays its height as a note. At a gap it stops, and the row stands up again.
+- **Ball:** throw it, or press where it should go. The robots pass it on.
+- **Play** opens the toy you used last. While one is open, the line says what to do, and the button at its right swaps to the other.
+- **Closing:** the X, Escape, or a minute without a press. When a thread needs you, the toy fades away without a sound, and the line shows that thread. It also closes when you leave the page.
+- **Keyboard:** the arrow keys, Space and Delete play the dominoes, and the arrow keys push the ball.
+- **Sounds** follow the Alerts switch, its volume and your quiet hours.
+- Nothing is counted or saved, and it uses no tokens. The dominoes stay as you left them until you open the page again.
+- "Game features" under Options turns it off.
+
+Known limits: while a toy is open, pressing a robot or the plan sign does nothing. On a phone the X covers part of the plan sign.
+
 ### Only the threads that are powered on
 
 "Powered on only", in the search line, shows just the threads whose agent is powered on: the ones with a [lit pad](#whether-a-machine-is-on). It uses no tokens. Press it again, or "Show all threads", to bring the rest back.
@@ -218,7 +233,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
-| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like. There are none yet |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
