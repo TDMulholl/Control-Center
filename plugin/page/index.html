@@ -1288,8 +1288,9 @@ drawSign=()=>{const w=cv.clientWidth,h=cv.clientHeight,key=[w,h,...SHADE].join()
   for(const[x,y]of dots)R(X+x*z-1,Y+y*z-1,z+2,z+2,SHADE[2]);for(const[x,y,c]of dots)R(X+x*z,Y+y*z,z,z,c);
   if(tall)g.drawImage(sheet("idle",0,"title-b"),(b>>1)%8*32,0,32,32,165,43,32,32)}}
 // Redrawing asks the same things about the same replies hundreds of times, so an answer that depends on nothing but the text is kept. What comes back is shared: never change it.
-// One redraw asks many times where a thread belongs. While it runs, each answer is worked out once, until "forget" says that something it rests on has changed.
-let reusing=0,reuseAt=0;const forget=()=>{reuseAt++},perDraw=f=>{let at=-1,m=null;return t=>{if(!reusing)return f(t);if(at!==reuseAt){at=reuseAt;m=new Map()}if(m.has(t))return m.get(t);const was=reuseAt,v=f(t);if(was===reuseAt)m.set(t,v);return v}};
+// One redraw asks many times where a thread belongs. While it runs, each answer is worked out once, until something it rests on changes:
+// the saved choices, the closed threads and the sparks are seen by themselves, and "forget" says it for anything else that changes while the page is drawn.
+let reusing=0,reuseAt=0,reuseMore,reuseGone;const forget=()=>{reuseAt++},perDraw=f=>{let at=-1,m=null;return t=>{if(!reusing)return f(t);if(reuseMore!==more||reuseGone!==gone){reuseMore=more;reuseGone=gone;reuseAt++}if(at!==reuseAt){at=reuseAt;m=new Map()}if(m.has(t))return m.get(t);const was=reuseAt,v=f(t);if(was===reuseAt)m.set(t,v);return v}};
 const once=(f,most=2000)=>{const m=new Map();return t=>{if(typeof t!=="string")return f(t);let v=m.get(t);if(v===undefined){v=f(t);if(m.size>=most)m.clear();m.set(t,v)}return v}};
 const flat=once(t=>String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim());
 const plain=(t,max=1e9)=>{const f=flat(t);return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
@@ -2170,7 +2171,7 @@ const fillCards=(k,id)=>{if(!projects)return;const all=new Map(projects.flatMap(
 const drawNow=()=>{syncOptions();askSetup();
   if(!projects)return;
   tendTests();const typing=document.activeElement?.closest?.(".tk textarea"),every=projects.flatMap(p=>p.threads);
-  retitle(every);settle(every);tendGone(every);growUp();moves(every);cast(every);christen(every);
+  retitle(every);settle(every);tendGone(every);growUp();forget();moves(every);cast(every);christen(every);
   auraOn=new Map(every.map(t=>[t.id,auraFor(t)]));calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
@@ -2189,7 +2190,7 @@ const drawNow=()=>{syncOptions();askSetup();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
-  drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
+  drawSparks();tendBatches(every);tendOver();forget();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
   // The card in use stays where it is on the screen. Without this the browser holds on to another card while this one is made anew, and the page jumps.
   const used=cards.get(document.activeElement?.closest?.("li.t")?.dataset.id),usedAt=used?.node.getBoundingClientRect(),inSight=usedAt?.height&&usedAt.bottom>under()&&usedAt.top<innerHeight,usedId=inSight&&used.node.dataset.id;
@@ -3646,11 +3647,11 @@ let pinned="";// the id of the spark in the speech bubble. Its version that coul
 const sparks=()=>{const m=new Map((docs||[]).map(s=>[s.id,s])),l=lost.get(pinned)?.doc;if(l)m.set(pinned,{...l,id:pinned});for(const[id,{doc}]of held)doc?m.set(id,{...doc,id}):m.delete(id);return[...m.values()].map(known).filter(Boolean)};
 const put=async(id,doc)=>{
   if(draft?.id===id){draft={...doc,id};keepDraft();drawJot();return true}
-  const mark={doc},wait=busy.get(id),was=sparks().find(s=>s.id===id);held.set(id,mark);heldAt++;if(lost.delete(id))warn();draw();
-  const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]]})();
+  const mark={doc},wait=busy.get(id),was=sparks().find(s=>s.id===id);held.set(id,mark);heldAt++;forget();if(lost.delete(id))warn();draw();
+  const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]];forget()})();
   const done=job.catch(()=>{});busy.set(id,done);
   try{await job;return true}catch{if(held.get(id)===mark){lost.set(id,{doc,was});warn()}return false}
-  finally{if(held.get(id)===mark){held.delete(id);heldAt++}if(busy.get(id)===done)busy.delete(id);drawSoon()}};
+  finally{if(held.get(id)===mark){held.delete(id);heldAt++;forget()}if(busy.get(id)===done)busy.delete(id);drawSoon()}};
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;drawSoon()},()=>{refused=true;drawSoon()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
