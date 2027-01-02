@@ -400,7 +400,12 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Checks that fit the copy come first.** Once the version is live, those that need your own page come after them.
 - **The copy opens on the page each check starts on**, if the list says which and the copy listens for it. A copy of another project stays on its first page unless it was built for that.
 - **The thread that made a change** is linked under its steps.
-- **Steps** can be ticked off. That is for you only and isn't saved.
+- **Each check starts with a fresh copy**, so nothing you changed in one is left in the next. Only a check that goes on from the one before keeps its copy, if the list says so.
+- **Links in the copy stay in the copy.** They say what they would open on your own page. A check that has to open a real thread is for the live page.
+- **A button that a check needs**, such as one that makes a thread fail, shows under its steps.
+- **Steps** can be ticked off. That is for you only. The ticks and the check you were at are kept in this browser, so they are still there after a reload.
+- **A problem can have up to 5 screenshots.** Paste or drop them on the note, or press **Screenshot**. They go with the spark. The card has this too, but the picked-up strip doesn't.
+- **Your own alerts wait.** Messages and sounds about your threads and limits hold until you close the view. Then one message says what happened meanwhile. Messages about your answers still show.
 - **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
 - **Hide the steps** with the arrow, and only the answers stay beside the copy.
 - **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
