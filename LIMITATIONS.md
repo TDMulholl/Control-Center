@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
+Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1080,6 +1080,14 @@ Versions up to 2.36 shared one test copy, so their cards now link a newer versio
 
 - **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
 - **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The question to release can't be a single button
+
+Claude's question cards need at least two answers, so Release it stands above Fix the problems first and Not yet. The thread is asked to keep the card below its other messages, but the page can't check that it does. A batch that was started before this keeps the old order.
+
+- **What you can do:** Scroll up in the thread if the card is not at its end, or write "Release it" there.
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ### Release it opens the thread, and the yes is given there

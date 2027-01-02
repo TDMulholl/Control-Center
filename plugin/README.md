@@ -380,7 +380,7 @@ One card for each version, on the thread that built it, with a checklist of what
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
 - **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then.
 - **A track on the card** shows where the version is: Built, Test, Release and Done, with Update plugin when the version brings a new one. Under it is the next step.
-  - **All tested:** the card asks "Release version 3.1?". **Release it** opens the thread that built it, where your tap decides. Before that there is "Release without testing the rest".
+  - **All tested:** the card asks "Release version 3.1?". **Release it** opens the thread that built it, where your tap decides. "Build a batch" asks that thread to keep the question as the last thing in it, below its message about the version. Before that there is "Release without testing the rest".
   - **With something to fix:** the card asks for that first. **Fix it first** opens the same thread. What was fixed gets a new check.
   - **While Claude fixes or releases it**, the card stays here and says so, also when a build takes unusually long. You can go on testing.
   - **After the release**, a card with a new plugin shows how to update it. That step goes by itself once one of your threads runs the new plugin.
@@ -419,7 +419,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Steps** can be ticked off. That is for you only. The ticks and the check you were at are kept in this browser, so they are still there after a reload.
 - **A problem can have up to 5 screenshots.** Paste or drop them on the note, or press **Screenshot**. They go with the spark, or with the answer if you press **Fix before release**, where the thread that fixes it opens them. The card has this too, but the picked-up strip doesn't.
 - **Your own alerts wait.** Messages and sounds about your threads and limits hold until you close the view. Then one message says what happened meanwhile. Messages about your answers still show.
-- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up, and after the last one the question whether to release, as on the card. The numbers at the top lead to any check, also an answered one, with its Undo.
+- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up, and after the last one the question whether to release, as on the card. **Release it** opens the thread and closes this view, so that Lift-off is in sight. With Lift-off on, a version that goes live while its view is open closes it too, unless a check for the copy is left. The numbers at the top lead to any check, also an answered one, with its Undo.
 - **Hide the steps** with the arrow, and only the answers stay beside the copy.
 - **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
 - **My page** closes the copy, goes to the page of the check, and keeps the check in sight there.
