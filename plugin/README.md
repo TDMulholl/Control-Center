@@ -167,6 +167,14 @@ On a phone, the search line has the search box and four buttons without words. I
 - "Not tracked" is what the limit rose by beyond that, such as chats outside projects.
 - Prices are part of the page. A model that is newer than your page shows tokens, but no dollars, until the next release.
 
+"Page storage", in Reports, shows what fills the 100 MB that Claude gives this page, and when it is full at the pace of the last 7 days. Tick what can go and how old it has to be: usage readings, token use, activity, started sparks whose thread is resolved, checklists of versions that are live, screenshots no spark uses, and projects that no longer report. "Free up space" then lists what goes and what you lose, and deletes nothing before your yes.
+
+- Usage readings are safe to let go: each day's development time is saved first, and the forecast needs only the last 15 days.
+- Settings, waiting sparks, sparks of threads that aren't resolved, current projects and the last 15 days of readings are never offered.
+- There is no Undo on the page. Your [backups](#backups) keep what was deleted for about a month, except screenshots. Without a backup of the last 7 days it asks once more.
+- Nothing is deleted by itself. From 80% full, the main page shows a line that leads here.
+- It costs no tokens.
+
 "Known limitations", in Reports and in the footer, lists what the page can't do or gets wrong, most severe first, with what you can do about each. Search it, sort it by severity, date or area, or show one area. The same list is in [LIMITATIONS.md](../LIMITATIONS.md). A thread that works on Control Center itself can also save one to the page's data, where it shows at once as "New".
 
 "Originality Report", in Reports, shows whose idea each change in Control Center was, yours or Claude's, by version, with the reason and your own correction where you disagree. It also shows how many of Claude's suggestions you turned down. A thread that works on Control Center saves the entries to your page's private data. Without any, as after a normal install, the report isn't listed. Opening it and correcting it use no tokens.
@@ -622,7 +630,7 @@ As of plugin 0.45.0, for one thread:
 | After that | Nothing until the thread runs again |
 | Usage limits | At most 3 small requests a minute, only while a thread is active |
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
-| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
+| Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 to 250 KB per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
 | Page update | About 980 KB, once per new page version |
 

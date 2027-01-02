@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.37. 174 in all: 0 critical, 3 high, 33 medium, 138 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -248,15 +248,6 @@ For a project's main chat Claude gives only running totals. Its skills, plugins 
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
-### Token use adds 50 to 70 KB a day to the page's storage
-
-With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner. Nothing is condensed yet.
-
-- **What you can do:** None yet.
-- **Possible fix:** A clean-up page is a saved idea.
-- **Who can fix it:** Control Center
-- **Area:** What is shown
-
 ### "Waiting for release" goes by a thread's words
 
 It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review. Once it was seen it is remembered, also when you drop the work: only new work, a release, or a reply that says it was merged or released ends it. New work without a checklist is not noticed.
@@ -342,12 +333,28 @@ The plugin replaces the page only when a thread starts with the new version of t
 - **Who can fix it:** Claude or the browser
 - **Area:** Updates
 
-### Daily records are never deleted
+### Freeing up space has no Undo on the page
 
-A busy day of usage and activity takes about 150 KB. The page's data can hold 100 MB, so at that pace it is full in roughly 2 years, and then nothing new saves.
+What you free up under Page storage is deleted. Backups hold it for about a month, and screenshots are in no backup.
 
-- **Possible fix:** Delete records older than a set number of days.
+- **What you can do:** Under Options, in Backup, choose a backup file from before. It brings back everything that is missing, not one part.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Data
+
+### The warning that storage is nearly full needs the automatic backup
+
+The plugin reads how full the page is when it makes a backup. With Back up by itself off, only the Page storage report shows it, once you open it.
+
+- **What you can do:** Open Reports, then Page storage, now and then.
 - **Who can fix it:** Control Center
+- **Area:** Data
+
+### Daily records stay until you clean up
+
+A busy day adds 300 to 400 KB. The page's data can hold 100 MB, so after roughly a year of busy days it is full, and then nothing new saves. Nothing is deleted by itself.
+
+- **What you can do:** Open Reports, then Page storage, and free up space. From 80% full the main page reminds you.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Data
 
 ### The last save wins between two devices
@@ -436,6 +443,7 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 
 The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
 
+- **What you can do:** Open Reports, then Page storage, tick Unused screenshots and free up space.
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
@@ -966,6 +974,14 @@ Earlier use can't be added, and threads on an older plugin are missing.
 Prices are part of the page. A model released later counts in tokens, not in dollars or share, until a release adds it.
 
 - **What you can do:** Use Tokens until then.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### Token use adds 50 to 80 KB a day to the page's storage
+
+With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner.
+
+- **What you can do:** Open Reports, then Page storage, and free up the older days.
 - **Who can fix it:** Control Center
 - **Area:** What is shown
 
