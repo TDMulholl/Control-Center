@@ -3439,7 +3439,7 @@ REPORTS.tokens={open:on=>{tkOpen=on;$("tkhint").textContent="";if(on){tkSig="";d
 // What can go is a part in PARTS: its items() are what is old enough now, [{path or file, bytes, and what to do instead of deleting}]. What the page needs is in NEEDED, and is never offered.
 {const FULL=1e8,MOST_DOCS=25000,EACH=200,A_MB=1e6,bytesOf=x=>new TextEncoder().encode(JSON.stringify(x)).length+EACH,size=n=>n>=A_MB?(n/A_MB).toFixed(1)+" MB":n>0?Math.max(1,Math.round(n/1e3))+" KB":"0 KB",of100=n=>(n>=A_MB?(n/A_MB).toFixed(1):size(n))+" of 100 MB";
 const SMALL=["projects","sparks","prefs","sync","starts","credits","limits","tests","tested","time"],DAILY=["usage","tokens","activity"],NAMES={usage:"Usage readings",tokens:"Token use",activity:"Activity",projects:"Projects",sparks:"Sparks",prefs:"Settings",sync:"Messages",starts:"Messages",credits:"Whose idea each change was",limits:"Settings",tests:"Test checklists",tested:"Test checklists",time:"Development time",files:"Screenshots"};
-let held=null,lost=new Set(),files=null,first={},isOpen=false,going=null,busy="",cut=0,moving=0;
+let held=null,lost=new Set(),inAnswers=new Set(),files=null,first={},isOpen=false,going=null,busy="",cut=0,moving=0;
 const utc=n=>new Date(Date.now()-n*A_DAY).toISOString().slice(0,10),dayIn=path=>path.slice(path.indexOf("/")+1).slice(0,10),pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 const everyThread=()=>(projects||[]).flatMap(p=>p.threads),sumOf=l=>l.reduce((n,x)=>n+x.bytes,0),of=f=>[...held||[]].reduce((n,[k,b])=>n+(f(k)?b:0),0),isIn=(...c)=>k=>c.includes(k.slice(0,k.indexOf("/")));
 const byDay=(c,least)=>[...held].filter(([k])=>k.startsWith(c+"/")&&dayIn(k)<least).map(([path,bytes])=>({path,bytes}));
@@ -3452,9 +3452,9 @@ const PARTS=[
  {k:"old",n:"Started sparks",ages:[7,30,90],age:30,of:"resolved for",go:"Sparks whose thread is resolved. The thread itself stays in Claude.",mine:k=>k.startsWith("sparks/")&&started(k.slice(7)),
   items:d=>{const by=new Map(everyThread().map(t=>[t.id,t]));return(sparkOptions.all||[]).filter(s=>{const t=s.state==="started"&&!s.batch&&by.get(s.thread);return t&&(group(t)==="resolved"||t.resolved&&isGone(t))&&Date.now()-doneAt(t)>d*A_DAY&&held.has("sparks/"+s.id)}).map(s=>({path:"sparks/"+s.id,bytes:held.get("sparks/"+s.id)}))}},
  {k:"tests",n:"Test checklists",ages:[30,90,180],age:30,of:"live for",go:"Checks and answers of versions that are live. Their name and date stay.",mine:isIn("tests","tested"),
-  items:d=>doneLists().filter(x=>Date.now()-x.at>d*A_DAY&&held.has("tests/"+x.id)).flatMap(x=>[{path:"tests/"+x.id,bytes:Math.max(0,held.get("tests/"+x.id)-bytesOf(x.brief)),brief:x.brief},...held.has("tested/"+x.id)?[{path:"tested/"+x.id,bytes:held.get("tested/"+x.id)}]:[]])},
- // One that was just added may not be in its spark yet.
- {k:"shots",n:"Unused screenshots",go:"Pictures that no spark uses any more.",items:()=>{const used=sparkOptions.inUse?.();return!files||!sparkOptions.all||!used?[]:files.list.filter(f=>/^image\//.test(f.contentType)&&!used.has(f.id)&&Date.now()-new Date(f.createdAt)>36e5).map(f=>({file:f.id,bytes:f.sizeBytes}))}},
+  items:d=>doneLists().filter(x=>Date.now()-x.at>d*A_DAY&&held.has("tests/"+x.id)).flatMap(x=>[{path:"tests/"+x.id,bytes:Math.max(0,held.get("tests/"+x.id)-bytesOf(x.brief)),brief:x.brief},...held.has("tested/"+x.id)?[{path:"tested/"+x.id,bytes:held.get("tested/"+x.id),after:"tests/"+x.id}]:[]]).concat([...briefs.keys()].filter(id=>held.has("tested/"+id)).map(id=>({path:"tested/"+id,bytes:held.get("tested/"+id)})))},
+ // One that was just added may not be in its spark yet. Pictures in answers count only once the answers were read.
+ {k:"shots",n:"Unused screenshots",go:"Pictures that no spark uses any more.",items:()=>{const used=sparkOptions.inUse?.();return!files||!sparkOptions.all||!used||lost.has("tested")?[]:files.list.filter(f=>/^image\//.test(f.contentType)&&!used.has(f.id)&&!inAnswers.has(f.id)&&Date.now()-new Date(f.createdAt)>36e5).map(f=>({file:f.id,bytes:f.sizeBytes}))}},
  {k:"quiet",n:"Quiet projects",ages:[30,90],age:90,of:"no report for",go:"They come back by themselves when one of their threads runs.",mine:k=>k.startsWith("projects/")&&(projects||[]).some(p=>"projects/"+p.id===k&&isQuiet(p,30)),
   items:d=>(projects||[]).filter(p=>isQuiet(p,d)&&held.has("projects/"+p.id)).map(p=>({path:"projects/"+p.id,bytes:held.get("projects/"+p.id)}))}];
 const NEEDED=[["Projects and threads",k=>k.startsWith("projects/")&&!PARTS[6].mine(k)],["Whose idea each change was",isIn("credits")],["Settings, names and order",isIn("prefs","limits")],["Waiting sparks",k=>k.startsWith("sparks/")&&!started(k.slice(7))],["Messages between page and plugin",isIn("sync","starts")],["Development time",isIn("time")]];
@@ -3464,17 +3464,17 @@ const usedBytes=()=>held?of(()=>true):null,takes=p=>p.mine?of(p.mine):sumOf(p.it
 // ---- Reading. The sizes of days that are over are kept in "sync/sizes", so that each is read once.
 const measure=()=>going||=(async()=>{
   for(let n=0;n<50&&!(db&&projects&&sparkOptions.all);n++)await pause(200);if(!db)return;
-  const next=new Map(),bad=new Set(),days={},sure=s=>{if(s.metadata?.fromCache)throw Error("offline");return s};let kept={};
+  const next=new Map(),bad=new Set(),pics=new Set(),days={},sure=s=>{if(s.metadata?.fromCache)throw Error("offline");return s};let kept={};
   try{kept=sure(await db.doc("sync/sizes").get()).data()?.days||{}}catch{}
   const read=async(name,f)=>{try{await f()}catch{bad.add(name)}},began={};
-  await Promise.all([...SMALL.map(c=>read(c,async()=>{for(const d of sure(await db.collection(c).get()).docs)next.set(c+"/"+d.id,bytesOf(d.data()))})),
+  await Promise.all([...SMALL.map(c=>read(c,async()=>{for(const d of sure(await db.collection(c).get()).docs){next.set(c+"/"+d.id,bytesOf(d.data()));if(c==="tested")for(const a of Object.values(d.data().said||{}))for(const x of a?.shots||[])pics.add(x.id)}})),
     ...DAILY.map(c=>read(c,async()=>{
       const from=sure(await db.collection(c).limit(1).get()).docs[0]?.id.slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(from||""))return;began[c]=from;const list=[];for(let t=Date.parse(from);t<=Date.now()+A_DAY;t+=A_DAY)list.push(new Date(t).toISOString().slice(0,10));
       for(let i=0;i<list.length;i+=8)await Promise.all(list.slice(i,i+8).map(async day=>{for(let n=1,isMore=true;isMore;n++){const path=c+"/"+day+(n>1?"-"+n:""),was=day<utc(2)?kept[path]:undefined;
         if(typeof was==="number"){days[path]=was;if(was)next.set(path,was);isMore=typeof kept[c+"/"+day+"-"+(n+1)]==="number";continue}
         const s=sure(await db.doc(path).get()),b=s.exists?bytesOf(s.data()):0;if(b)next.set(path,b);if(day<utc(2))days[path]=b;isMore=s.exists&&s.data().more===true}}))})),
     read("files",async()=>{const store=await sparkOptions.files;if(!store?.list)return void(files=null);const{assets,usage}=await store.list();files={list:assets,bytes:usage.bytes,most:usage.maxBytes}})]);
-  held=next;lost=bad;first=began;if(!bad.size&&JSON.stringify(days)!==JSON.stringify(kept))await saveSizes(days)})().catch(()=>{}).finally(()=>{going=null;draw();sayFull();shelf()});
+  held=next;lost=bad;inAnswers=pics;first=began;if(!bad.size&&JSON.stringify(days)!==JSON.stringify(kept))await saveSizes(days)})().catch(()=>{}).finally(()=>{going=null;draw();sayFull();shelf()});
 const saveSizes=days=>{const all={at:new Date().toISOString(),days};held.set("sync/sizes",bytesOf(all));return db.doc("sync/sizes").set(all).catch(()=>{})};
 
 // ---- Deleting, one at a time, so that what fails is known. A call that Claude turned away for now is tried again.
@@ -3490,7 +3490,8 @@ const clean=async plan=>{
   for(const[p,list]of plan){
     // What changed since the question stays, such as a spark whose thread was opened again.
     const now=new Map(itemsOf(p).map(x=>[x.path||x.file,x])),go=list.filter(x=>now.has(x.path||x.file));done+=list.length-go.length;
-    if(p.k!=="usage"){for(let i=0;i<go.length;i+=4)await Promise.all(go.slice(i,i+4).map(x=>remove(x).then(()=>took(x,true),()=>took(x,false))));continue}
+    // The answers of a checklist go only once the checklist itself was shortened. Without them it would ask everything again.
+    if(p.k!=="usage"){const bad=new Set();for(const l of[go.filter(x=>!x.after),go.filter(x=>x.after)])for(let i=0;i<l.length;i+=4)await Promise.all(l.slice(i,i+4).map(async x=>{try{if(bad.has(x.after))throw 0;await remove(x);took(x,true)}catch{bad.add(x.path);took(x,false)}}));continue}
     // Oldest first, and the last part of a day first, because the first one leads to the others.
     const byDate=new Map();for(const x of go)byDate.set(dayIn(x.path),[...byDate.get(dayIn(x.path))||[],x]);
     for(const day of[...byDate.keys()].sort()){const l=byDate.get(day).sort((a,b)=>b.path.length-a.path.length||(a.path<b.path?1:-1));let later;try{later=await keepTime(day)}catch{for(const x of l)took(x,false);continue}
@@ -3503,11 +3504,11 @@ const run=async list=>{
   for(const p of list)if(p.k!=="usage")ticks.delete(p.k);draw();sayFull();shelf();$("stgo")?.focus({preventScroll:true});
   sparkOptions.say(r.failed?`Freed up ${size(r.freed)}. ${r.failed===1?"1 item":r.failed+" items"} could not be deleted, so try again.`:`Freed up ${size(r.freed)}. ${of100(usedBytes())} used.`)};
 const ask=()=>{
-  const list=chosen();if(!list.length||busy)return;const d=$("stask"),b=autoSaved||{},at=b.checkedAt||b.at,isSafe=opts.backup&&!b.error&&Date.now()-new Date(at||NaN)<7*A_DAY,shots=list.some(p=>p.k==="shots"),other=list.some(p=>p.k!=="shots"),t="Free up "+size(list.reduce((n,p)=>n+free(p),0));
+  const list=chosen();if(!list.length||busy)return;const d=$("stask"),b=autoSaved||{},at=b.checkedAt||b.at,isSafe=opts.backup&&!b.error&&Date.now()-new Date(at||NaN)<7*A_DAY,has=k=>list.some(p=>p.k===k),shots=has("shots"),quiet=has("quiet"),other=list.some(p=>p.k!=="shots"&&p.k!=="quiet"),t="Free up "+size(list.reduce((n,p)=>n+free(p),0));
   const no=el("button",{type:"button",className:"quiet",textContent:"Cancel"}),yes=el("button",{type:"button",id:"styes",textContent:t,disabled:other&&!isSafe}),box=el("input",{type:"checkbox"});
   no.onclick=()=>d.close();yes.onclick=()=>{d.close();run(list)};box.onchange=()=>{yes.disabled=!box.checked};
   d.replaceChildren(...[el("h2",{id:"sth",textContent:t+"?"}),el("p",{className:"meta",textContent:"This is deleted from the page:"}),el("ul",{},...list.map(p=>el("li",{},el("b",{textContent:`${p.n}, ${aged(p)}`}),el("b",{textContent:size(free(p))}),el("small",{textContent:p.go})))),
-    el("p",{textContent:[!other?"This can't be undone.":isSafe?`This can't be undone here. Your backup from ${ago(at)} has all of it${b.missed?" but what was too large to save":""}, and backups go back about a month. To get it back: Options, Backup, Restore.`:"This can't be undone, and there is no backup of the last 7 days that has it.",shots&&"Screenshots are not in a backup."].filter(Boolean).join(" ")}),
+    el("p",{textContent:["This can't be undone here.",shots&&"Screenshots are not in a backup.",quiet&&"Quiet projects are not in a backup, but come back by themselves.",other&&(isSafe?`Your backup from ${ago(at)} has ${shots||quiet?"the rest":"all of it"}${b.missed?" but what was too large to save":""}, and backups go back about a month. To get it back: Options, Backup, Restore.`:`There is no backup of the last 7 days that has ${shots||quiet?"the rest":"it"}.`)].filter(Boolean).join(" ")}),
     other&&!isSafe&&el("label",{className:"sttick"},box,"Delete it without a backup"),el("div",{className:"ends"},no,yes)].filter(Boolean));d.showModal();no.focus()};
 
 // ---- Drawing
@@ -4597,19 +4598,19 @@ const nextVersion=project=>{if(!testsKnown())return"";const mine=sparks().filter
 const batchText=(ts,project,version,bench=opts.test.bench)=>`Combine the finished work of these threads into one release and get it ready, but stop before merging: merging, releasing and going live wait for my yes.
 ${ts.map((t,n)=>`${n+1}. ${t.title} (thread ${t.id})`).join("\n")}
 
-- In each thread, the newest reply that says "Waiting for build" or "Waiting for release" names its branch and what to test. Read it and what came after it, but don't write in those threads: that makes them read their whole conversation again.
+- In each thread, the newest reply that says "Waiting for build" or "Waiting for release" names its branch and what to test. Read it and what came after it, but don't write in those threads: they would read their whole conversation again.
 - This thread is the build of the batch, so a rule to hold builds does not apply to it.
-- Combine the branches on one new branch. Raise the version and write the changelog once, and test and review the whole once, as this project does it.
+- Combine the branches on one new branch. Raise the version, write the changelog, test and review the whole once, as this project does it.
 - ${version?`${version} is this page's guess at the version. If the project's own files call for another version, use that and`:"Once you know the version,"} rename this thread to "Building Version <the version>".
 - If one change breaks the rest, leave it out and say so.
-- If this project has test copies, this version gets a test copy of its own. The test copy has to hold all that its steps use, such as an example of each kind of thing they name. Try each check in the test copy before you save the checklist, and change the copy or the step until it works. What can't be done there is "live", such as one that needs real data. Say in its "where" to do it on the live version.
+- If this project has test copies, this version gets its own. It has to hold all that the steps use, such as an example of each thing they name. Try each check there before you save the checklist, and change the copy or the step until it works. What can't be done there is "live", such as one that needs real data: say in its "where" to do it on the live version.
 - Open one pull request, and make a private test copy if this project has those.
 - Before you stop, save a checklist for me on my Control Center page with db_write, as the document tests/<the id of this thread>:
   {"project": "${project}", "version", "title", "copy": link of the test copy, "items": [{"name", "do": [steps], "see", "chose", "where", "live", ${bench?`"go", "size", "keep", "press", `:""}"thread"}], "none", "added"}
-  One item for each change that I can notice, at most 12, the one that would hurt most if broken first. "do": at most 3 short steps, from the page to open. "see": what should happen. "chose": what Claude decided there that I haven't confirmed. "with": a list of what I need in hand if my computer won't do: "phone", "android", "iphone", "fold", "pen", "chrome", "app" (Claude's) or other words. It becomes a stop sign. "where": only to add why. "live": true only if it can't be tested before it is live.${bench?` If the test copy is a Claude artifact, I may open it with Start testing, which also reads these. "go": the page it starts on, the word in its address after "#". "size": "phone" if it needs a phone's width. "keep": true only if it goes on from the item before it, because each check starts with a fresh test copy. "press": the names of the buttons in the test copy's own bar that its steps use, as a list, because Start testing hides that bar and shows these under the steps.`:""} "thread": the id of the thread that made it. "none": one line on what I can't see. "added": the ids of threads whose work joined later, in that order, numbered on from the list above. Only add at its end. Leave out what is empty.
-- Then stop. Post your message about the version first and a decision card below it as the last thing, never the card first: "Release version <version>?", with "Release it", "Fix the problems first" and "Not yet". Write nothing below the card. If you must, withdraw it and ask again below. Only my choice there, or my words in this thread, is a yes. My answers on the page are not my yes.
-- If I choose to fix first: read tested/<the id of this thread> there and fix the answers with "fix": true, all at once. Open each id in their "shots" with read_asset. Other problems became sparks, so leave them. Renew the test copy, give each item you fixed a new name so that I am asked again, and ask with the same card.
-- Once it is live, end that reply and each later one in the thread with this line by itself, that word and then the numbers of what went live, with commas: "Released: <numbers>"
+  One item for each change I can notice, at most 12, the most harmful if broken first. "do": at most 3 short steps, from the page to open. "see": what should happen. "chose": what Claude decided there that I haven't confirmed. "with": a list of what I need in hand if my computer won't do: "phone", "android", "iphone", "fold", "pen", "chrome", "app" (Claude's) or other words. It becomes a stop sign. "where": only to add why. "live": true only if it can't be tested before it is live.${bench?` If the test copy is a Claude artifact, I may open it with Start testing, which also reads these. "go": the page it starts on, as in its address after "#". "size": "phone" if it needs a phone's width. "keep": true only if it goes on from the item before it, because each check starts with a fresh test copy. "press": a list of the buttons in the test copy's own bar that its steps use, because Start testing hides that bar and shows these.`:""} "thread": the id of the thread that made it. "none": one line on what I can't see. "added": the ids of threads whose work joined later, numbered on from the list above. Only add at its end. Leave out what is empty.
+- Then stop. Post your message about the version first and a decision card below it as the last thing: "Release version <version>?", with "Release it", "Fix the problems first" and "Not yet". Write nothing below the card. If you must, withdraw it and ask again below. Only my choice there, or my words in this thread, is a yes. My answers on the page are not my yes.
+- If I choose to fix first: read tested/<the id of this thread> there and fix the answers with "fix": true. Open each id in their "shots" with read_asset. Leave other problems: they became sparks. Renew the test copy, give each item you fixed a new name so that I am asked again, and ask with the same card.
+- Once it is live, end that reply and each later one with this line by itself, with the numbers of what went live: "Released: <numbers>"
   My Control Center page reads that line and resolves their threads, so don't write it before.`;
 const makeBatch=(project,ts)=>{const now=Date.now(),version=nextVersion(project),s={id:"page-"+now.toString(36)+Math.random().toString(36).slice(2,8),title:"Building "+(version?"Version "+version:"the next version"),text:batchText(ts,project,version),kind:"feature",kindBy:"hand",project,from:{where:"page"},at:new Date(now).toISOString(),order:now,state:"waiting",batch:{list:true,threads:ts.map(t=>({id:t.id,title:t.title,at:t.info?.lastAt||""}))}};
   tellHand(`Asked ${nameFor(project)} to build ${ts.length===1?"1 thread":ts.length+" threads"} as one batch.`);send(project,[s],undefined,{note:""});draw()};
@@ -4855,7 +4856,8 @@ const benchBtn=(t,x)=>{const b=btn(x.done.length?"Go on testing":"Start testing"
 // Each check gets a fresh copy, so that nothing of the one before is left in it, and is told where to open. Only a check that goes on from the one before ("keep") stays in its copy. "bar: false" says that this page shows the buttons a check needs itself, so the copy leaves out its yellow bar. "state" is "live", or "none" where a page can't show another one: then its link is there instead.
 let bnCopy=null,bnTurn=0,bnTold="",bnState="",bnOdd="",bnRoom=false,bnFits=false,bnTypes=false,bnShrinks=false,bnTall=[0,0],bnRoomTold=false,bnPress=0;const bnNow=new Map();
 // ---- The stop screen: where a check needs something that isn't here, it takes the place of the copy, which isn't loaded then. "no": this device is the wrong one. "ask": the page can't tell, so it asks once. "bnOk" holds the checks that the person goes on with anyway.
-let bnHalt=false;const bnOk=new Set(),haltOf=(t,i)=>{if(!i.with.length||bnOk.has(t.id+"|"+i.name))return"";const l=i.with.map(gearHere);return l.includes(false)?"no":l.includes(undefined)?"ask":""};
+// An older checklist only says in words where to test, such as "on your phone or computer": then one of them is enough.
+const DEVICES=new Set(["phone","android","fold","tablet","computer"]);let bnHalt=false;const bnOk=new Set(),haltOf=(t,i)=>{if(!i.with.length||bnOk.has(t.id+"|"+i.name))return"";const all=i.with.map(k=>[k,gearHere(k)]),l=all.filter(([k])=>!i.hint||!DEVICES.has(k)||!all.some(([d,is])=>DEVICES.has(d)&&is)).map(x=>x[1]);return l.includes(false)?"no":l.includes(undefined)?"ask":""};
 // One character a pixel: # outline, o light part, c the colour of this view.
 const gearArt={android:["############","#oooo##oooo#","#oooooooooo#","#oocoooocoo#","#ooocoocooo#","#ooccccccoo#","#occcccccco#","#occ#cc#cco#","#occcccccco#","#occcccccco#","#oooooooooo#","#oooooooooo#","#oooooooooo#","#oooo##oooo#","############"],
   phone:["############","#oooo##oooo#",...Array(2).fill("#oooooooooo#"),...Array(6).fill("#occcccccco#"),...Array(3).fill("#oooooooooo#"),"#oooo##oooo#","############"],
@@ -5110,7 +5112,7 @@ const openToy=(which=toy.which)=>{
     frame=requestAnimationFrame(turn);fit();g.clearRect(0,0,S.w,S.h);if(out)c.style.opacity=1-(now-out)/450;T.draw(R,now);if([...actors.values()].some(a=>a.leap))room(false)};
   scene.append(c,x);frame=requestAnimationFrame(turn);c.focus({preventScroll:true});drawNext(false);return c};
 const drawNext=full=>{
-  line.hidden=full||$("one").hidden;if(line.hidden){toyEnd("gone");return}
+  line.hidden=full||$("one").hidden;if(line.hidden){toyEnd("gone");line.hidden=true;return}// closing a toy draws the line again
   const list=chores().filter(x=>x.t);if(list.every(x=>past.has(x.key)))past.clear();
   const free=list.filter(x=>!past.has(x.key)),used=points.matches&&line.matches(":hover")||!!line.querySelector(":focus-visible"),x=used&&free.find(x=>x.id===held)||free[0];held=x?.id||"";
   const k=x&&(astray(x.t)?"hand":S.find(s=>s[0]===group(x.t))[2]),names=x&&nameIn(x);if(x)line.style.setProperty("--c",`var(--${k})`);

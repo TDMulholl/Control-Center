@@ -189,7 +189,7 @@ On a phone, the search line has the search box and four buttons without words. I
 
 - Usage readings are safe to let go: each day's development time is saved first, and the forecast needs only the last 15 days.
 - Settings, waiting sparks, sparks of threads that aren't resolved, current projects and the last 15 days of readings are never offered.
-- There is no Undo on the page. Your [backups](#backups) keep what was deleted for about a month, except screenshots. Without a backup of the last 7 days it asks once more.
+- There is no Undo on the page. Your [backups](#backups) keep what was deleted for about a month, except screenshots. Quiet projects are not in it either, but come back by themselves. Without a backup of the last 7 days it asks once more.
 - Nothing is deleted by itself. From 80% full, the main page shows a line that leads here.
 - It costs no tokens.
 
