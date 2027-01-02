@@ -709,7 +709,7 @@ As of plugin 0.49.0, for one thread:
 | What | How much |
 | --- | --- |
 | Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. Where "Hold finished work" is on, its rule adds about 170 that Claude reads along in each thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
-| After a turn starts or ends | Two short reports each time, one when another turn follows within 25 seconds, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
+| After a turn starts or ends | Two short reports each time, one when another turn follows within 25 seconds, usually 8 to 14 small requests per report, and a few more when its branch moved, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
