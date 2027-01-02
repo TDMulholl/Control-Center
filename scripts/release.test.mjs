@@ -491,7 +491,7 @@ test('finds a trip between statuses without a name', () => {
 })
 test('finds an aura of a model or an effort without a name', () => {
   assert.match(library(/^const AURAS=\{$/m, 'const AURAS={\n  ode:{ink:[],draw(){}},'), /"Auras by model" names 5 animations, but the page has 6/)
-  assert.match(library(/^const POWER=\{$/m, 'const POWER={\n  huge:{size:5},'), /"Aura strength by effort" names 3 animations, but the page has 4/)
+  assert.match(library('"look",AURA_LOOKS.map(', '"aura",AURA_LOOKS.map('), /has no shelf for the robot animations in "look"/)
 })
 test('finds an alert sound that the library calls something else', () => {
   assert.match(library('chime:"Chime"', 'chime:"Bell"'), /"Alert sounds" should name "Robot chatter", "Bell", "Alarm", "Power up", "Coin", in this order/)

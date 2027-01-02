@@ -172,7 +172,7 @@ The Sparks page has the same line of limits, and its own bar joined to it: searc
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. A plug with the number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
-"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaways, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip, celebration, toy, getaway or the aura of a model off for every device. Each status, category of sparks and kind of getaway keeps at least one. A switch for a getaway driver is also the one for its ride. The power pad has no switch. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaways, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip, celebration, toy, getaway the aura of a model or one look of a level off for every device. Each status, category of sparks and kind of getaway keeps at least one. A switch for a getaway driver is also the one for its ride. The power pad has no switch. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 
@@ -233,7 +233,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
-| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or changed for each model and effort. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
@@ -348,7 +348,21 @@ Known limits:
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
 
-A robot has an aura while its thread is at work, waits for release or needs you, and runs on High or more. On Low or Medium, or when the effort was never reported, it has none. As they come, the model sets the shape and colour (orange flames for Opus, blue waves for Sonnet, a green breeze for Haiku, a violet star for Fable, a grey glow for any other) and the effort the size, with sparks from High, stones from Extra high and lightning at Max. Under Options > Robots and fun, Show beside Auras opens a grid of all 15, and pressing one changes its shape, colour, size and extras or takes its aura away. Only the changed ones are saved, as `auras` in `prefs/options`. The aura follows the last report of what the thread runs on. Robots in the header have it too. It uses no tokens.
+A robot has an aura while its thread is at work, waits for release or needs you, and its model and effort are not [Standard](#model-and-effort). On Standard, or when its model or effort was never reported, it has none. How strong it is goes by what one task takes at that model and effort compared to the project's Standard, so Sonnet on Medium is below Opus on Medium, and Fable on Low is above it:
+
+| Level | Looks |
+| --- | --- |
+| Two steps below Standard | Rain cloud, Weighed down |
+| One step below | Drip, Sinking rings |
+| Standard | None |
+| One step above | Embers, Footlight |
+| Two steps above | Flames, Updraft, Swirl |
+| Three steps above | Blaze, Storm, Shock waves, Starburst |
+| Four steps above | Inferno, Wings, Orbit, Supernova, Eclipse |
+
+Each robot keeps one look of its level. The model gives the colour: orange for Opus, blue for Sonnet, green for Haiku, violet for Fable, grey for any other. A debuff is dull blue for every model. Standard is what you set for the project, or else what most of its threads ran on, or else Opus: Medium. The steps come from [published measurements](https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-sonnet-5-6), not from your own threads. For a model that isn't in them, only the effort counts.
+
+Under Options > Robots and fun, Show beside Auras opens a grid of all 25 pairs, as they look against the Standard of your first project that has one. Pressing a pair picks where its aura comes from: its level, one fixed look, or your own shape, size and extras. You can also change the colour or take the aura away. Only the changed ones are saved, as `auras` in `prefs/options`, and a shape saved before there were levels stays as it was. A single look can be switched off in the animation library. The aura follows the last report of what the thread runs on. Robots in the header have it too. It uses no tokens.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
@@ -613,7 +627,7 @@ Each spark starts its thread at one of five levels. The page always writes a mod
   - Both are hints: the spark runs on Standard until you pick the level.
   - Thrifty also suggests Quick for short questions, and Light for all that is not a bug, a build or a design. Off leaves every spark at Standard.
   - Light and Quick are suggested only where they are less than what the project usually runs on, and Deep only where it is more.
-- **Anything above Standard asks first.** The list turns into a small question, with the next thing to press under your pointer. It shows the spark's robot with the aura its thread gets, what the level runs on instead of Standard and, when the model differs, how much more it costs per token. Nothing changes until you confirm, and a double-click doesn't count as a yes. Back opens the list again; Escape or a press outside closes it. The same goes for raising the model or effort of a running thread. Below High effort, or with auras turned off, it shows the robot alone.
+- **Anything above Standard asks first.** The list turns into a small question, with the next thing to press under your pointer. It shows the spark's robot with the aura its thread gets, what the level runs on instead of Standard and, when the model differs, how much more it costs per token. Nothing changes until you confirm, and a double-click doesn't count as a yes. Back opens the list again; Escape or a press outside closes it. The same goes for raising the model or effort of a running thread. When that model and effort have no aura, or with auras turned off, it shows the robot alone.
 - **Fable asks for more.** You have to tick a box each time before its button works, and "Use Deep" is beside it. It is never picked for you, it can't be the model of another level, and sparks that share a thread use it only if you picked it for all of them. On Max and Ultra it counts toward your weekly limit, up to half of it. On Pro it is paid with usage credits ([Fable on your plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan)).
 - **Versions.** "Newest" moves on by itself when Claude brings out a new version. Opus 5.5, Opus 5 and Sonnet 5.5 can be picked by hand, for a level or a running thread, and the page says what is newer and whether it costs less. It never suggests an older version: none costs less than the newest, and Opus 5 costs more.
 - **Change levels**, at the bottom of the list, opens Options > Sparks. There you set the model and effort of each level. It asks before one goes above Standard. A level that uses the project setting counts as above Standard when that is more than what Standard sets, or when the page can't tell.

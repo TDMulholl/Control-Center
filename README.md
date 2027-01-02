@@ -65,7 +65,7 @@ _Checked for version 2.40._
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
-- Puts an aura around each robot at work on High effort or more. You can change its shape, colour and size for each model and effort.
+- Shows how strong each thread runs by the aura around its robot: none on Standard, bigger for each step above it, and a rain cloud or another debuff below it. You can change it for each model and effort.
 - Has an animation library, opened from the footer: view every robot animation, those of sparks and the auras included, and every alert sound, and switch off the ones you do not like.
 - Moves a card when you press and hold its robot, by touch or mouse: the other sections close to one row, and you drop the robot on the one you want.
 - Keeps the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch, and see where it lands before you let go.
@@ -151,7 +151,7 @@ Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md
 
 - **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
 - **When something changes** (15 jobs, about 38,000 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation, game feature or kind of saved data, with a change of the backup page, with a setting that has to be answered, with the rule that holds finished work, with what the plugin keeps of a reply, and with a move of the repository.
-- **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
+- **Every month** (7 jobs, about 102,000 tokens): what depends on Claude, such as model prices, the models on offer, the strength of auras and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
 

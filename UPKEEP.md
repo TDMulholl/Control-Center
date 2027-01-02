@@ -59,6 +59,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | --- | --- | --- | --- | --- |
 | **Model prices** | Compare `PRICES` and `LONG_PRICES` in the page, and the prices in the plugin README, with [Claude's prices](https://platform.claude.com/docs/en/about-claude/pricing). A model without a price shows tokens but no dollars | By eye | 2027-01-01 | 23,000, measured |
 | **Models and efforts** | Compare the choices for sparks and threads, in the page (`FABLE`, `MODELS`, `NEWEST`) and in `register.ts` (`FABLE`, `MODELS`), with what Claude offers. A new Fable or an older version has to be added by hand | By eye | 2027-01-01 | 5,000 |
+| **Strength of auras** | Compare `LOADS` in the page, what one task takes at each model and effort with Opus: Medium as 1, with the comparisons at [Artificial Analysis](https://artificialanalysis.ai/models/comparisons/claude-opus-5-6-vs-claude-sonnet-5-6), for each family's newest model. Without it an aura shows the steps of older models | By eye | 2027-01-02 | 15,000 |
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
@@ -82,13 +83,14 @@ The library shows every animation a robot has and every alert sound, so that you
    | A getaway | Its driver in `POSES.getaway` and its ride in `RIDES`, in the same order. The truck, the first, is drawn in `march` | `getaway` |
    | The aura of a family of models | `AURAS`, which has its shape and usual colour, and its name in `AURA_MODELS` | `aura` |
    | A colour for auras | `INKS`. It is saved by its name | None |
-   | The usual strength of an effort | `POWER`, in order from weak to strong. Efforts below High stay out: they never have an aura | `effort` |
+   | A look for a level of auras | `AURA_LOOKS`: its name, its level (-2 to 4, without 0) and how it is drawn. Add it at the end, because one that is switched off is saved by its number | `look` takes the names from the list by itself |
+   | The start of an own shape, for each effort | `POWER`, in order from weak to strong | None |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
-4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
-5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
+4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models counts as "Other models", in grey, until it is in `AURAS` and `LOADS`.
+5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS` or `AURA_LOOKS` also needs a way to be drawn in `show`, and its size in `size`.
 6. Something new that moves on a card needs a class in `MOVING` and a line in `animate`, or it stands still. Don't give it a timer of its own: one clock moves everything, and only what is on the screen.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
@@ -107,7 +109,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | --- | --- |
 | At each release | 44,700 |
 | When something changes | 38,000 |
-| Every month | 87,000 |
+| Every month | 102,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.
 - **When something changes:** the total is for every job once. A release usually needs a few of them, or none.
