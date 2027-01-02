@@ -25,7 +25,7 @@ _Checked for version 2.40._
 | **Plugin description** | "New in ..." in `plugin.json` and `marketplace.json`, the same in both and at most 500 characters. `bump` writes it | Check | 200 |
 | **README** | Compare what it says about the app with the new changelog section, first in the two summaries at its top. Take what ships out of "Being worked on", then change their "Checked for version" lines | Check, but only that someone looked at the summaries | 4,000 |
 | **Plugin README** | The same, and its tables of options, sorting rules, what is saved and what is changed | By eye | 15,000 |
-| **Resource use** | Requests, storage and page size in both READMEs. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
+| **Resource use** | Requests, storage and page size in both READMEs, and the overall token figure, which stands in both. Work them out again if the plugin reports more or differently. The page size is that of `plugin/page/index.html` | By eye | 1,000 |
 | **Known limitations** | Add new ones to `limitations.json`, move fixed ones to `fixed`, then run `node scripts/release.mjs list` | Check, but only that someone looked | 12,000 |
 | **Guide** | Compare `guide.json` with the new changelog section: add and correct topics, give new ones the version in `since`, raise `checked`, then run `node scripts/release.mjs list` | Check for button names, "Show me", and a topic for each status, report and section of the options. Not for an explanation that is wrong | 6,000 |
 | **The live page** | After the merge, read the version in your page's footer. A page changes only when a thread starts with the new plugin | By eye | 2,000 |
@@ -61,7 +61,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | **Models and efforts** | Compare the choices for sparks and threads, in the page (`FABLE`, `MODELS`, `NEWEST`) and in `register.ts` (`FABLE`, `MODELS`), with what Claude offers. A new Fable or an older version has to be added by hand | By eye | 2027-01-01 | 5,000 |
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
-| **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README, then correct the overall figure at the top of "What it does to your token use" in the README | By eye | 2026-12-31 | 56,000, measured |
+| **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
 | **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
 
 ## Keeping the animation library up to date
