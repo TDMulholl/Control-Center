@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { reading, refresh, register, report } from '../hooks/register'
+import { register, report } from '../hooks/register'
 
 // What keeps the page's documents small and the writes few: every write of a project makes the page draw again.
 const K = '01AbCdEfGhJkMnPqRsTuVwXy'
@@ -132,43 +132,4 @@ test('makes one report at a time, and one more for all that was asked meanwhile'
   for (const t of w.timers.splice(0)) t.run()
   for (let i = 0; i < 200; i++) await new Promise(r => setTimeout(r, 1))
   expect(reportsOf(w)).toBe(2)
-})
-
-const LIMITS = [{ kind: 'five_hour', percentUsed: 41.5, resetsAt: '2030-03-01T15:00:00Z' }]
-const fullDay = () => Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`${i}_other`, { at: at(-HOUR), project: PROJECT, limits: [{ kind: 'five_hour', used: 12, resetsAt: '2030-03-01T15:00:00Z' }, { kind: 'seven_day', used: 40, resetsAt: '2030-03-05T15:00:00Z' }], tokens: { input_tokens: 123_456, output_tokens: 123_456, cache_write_tokens: 123_456, cache_read_tokens: 123_456 }, work: {} }]))
-test('goes on in another document when the readings of a day are nearly full', async () => {
-  const w = world({ limits: LIMITS })
-  await report(w.$)
-  w.set(`usage/${day()}`, fullDay())
-  expect(bytes(w.docs.get(`usage/${day()}`)) > 120_000).toBe(true)
-  expect(await reading(w.$)).toBe('read 1 limits')
-  const first = w.docs.get(`usage/${day()}`), second = w.docs.get(`usage/${day()}-2`)
-  expect(first.more).toBe(true)
-  expect(Object.keys(first).length).toBe(401)
-  expect(Object.values<any>(second).map(r => r.limits[0].used)).toEqual([41.5])
-  // The next reading of the same five minutes replaces that row where it is.
-  now += 61_000
-  await reading(w.$)
-  expect(Object.keys(w.docs.get(`usage/${day()}-2`)).length).toBe(1)
-  expect(w.docs.has(`usage/${day()}-3`)).toBe(false)
-})
-test('saves a reading in the first document while it has room', async () => {
-  const w = world({ limits: LIMITS })
-  await report(w.$)
-  await reading(w.$)
-  expect(Object.keys(w.docs.get(`usage/${day()}`)).length).toBe(1)
-  expect(w.docs.get(`usage/${day()}`).more).toBe(undefined)
-  expect(w.docs.has(`usage/${day()}-2`)).toBe(false)
-})
-test('reads every document of a day to learn when a used-up limit resets', async () => {
-  const w = world()
-  await w.handlers['turn.start'](w.$, {}, async () => undefined)
-  await report(w.$)
-  const reset = now + 3 * HOUR
-  w.set(`usage/${day()}`, { ...fullDay(), more: true })
-  w.set(`usage/${day()}-2`, { x_other: { at: at(0), limits: [{ kind: 'five_hour', used: 100, resetsAt: new Date(reset).toISOString() }] } })
-  now += 52 * MIN
-  await refresh(w.$)
-  // It listens until shortly after the reset, which only the second document tells.
-  expect(Date.parse(w.project().reporters[id('own')].until) > reset).toBe(true)
 })

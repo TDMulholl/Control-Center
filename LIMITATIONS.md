@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 180 in all: 0 critical, 4 high, 34 medium, 142 low.
+Checked for version 2.39. 186 in all: 0 critical, 4 high, 33 medium, 149 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -256,15 +256,6 @@ For a project's main chat Claude gives only running totals. Its skills, plugins 
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
-### Token use adds 50 to 70 KB a day to the page's storage
-
-With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner. Nothing is condensed yet.
-
-- **What you can do:** None yet.
-- **Possible fix:** A clean-up page is a saved idea.
-- **Who can fix it:** Control Center
-- **Area:** What is shown
-
 ### "Waiting for release" goes by a thread's words
 
 It needs "Waiting for build" or "Waiting for release" at the start of a line or of a sentence in the first paragraph, or an answer that says the work "still waits for release", in English. A thread that says it another way stays under Ready for review. Once it was seen it is remembered, also when you drop the work: only new work, a release, or a reply that says it was merged or released ends it. New work without a checklist is not noticed.
@@ -359,12 +350,28 @@ The plugin replaces the page only when a thread starts with the new version of t
 - **Who can fix it:** Claude or the browser
 - **Area:** Updates
 
-### Daily records are never deleted
+### Freeing up space has no Undo on the page
 
-A busy day of usage and activity takes about 150 KB. The page's data can hold 100 MB, so at that pace it is full in roughly 2 years, and then nothing new saves.
+What you free up under Page storage is deleted. Backups hold it for about a month. Screenshots are in no backup, and neither are quiet projects, which come back by themselves.
 
-- **Possible fix:** Delete records older than a set number of days.
+- **What you can do:** Under Options, in Backup, choose a backup file from before. It brings back everything that is missing, not one part.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Data
+
+### The warning that storage is nearly full needs the automatic backup
+
+The plugin reads how full the page is when it makes a backup. With Back up by itself off, only the Page storage report shows it, once you open it.
+
+- **What you can do:** Open Reports, then Page storage, now and then.
 - **Who can fix it:** Control Center
+- **Area:** Data
+
+### Daily records stay until you clean up
+
+A busy day adds 300 to 400 KB. The page's data can hold 100 MB, so after roughly a year of busy days it is full, and then nothing new saves. Nothing is deleted by itself.
+
+- **What you can do:** Open Reports, then Page storage, and free up space. From 80% full the main page reminds you.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Data
 
 ### The last save wins between two devices
@@ -453,6 +460,7 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 
 The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. The pictures of a problem that was fixed before a release stay too. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
 
+- **What you can do:** Open Reports, then Page storage, tick Unused screenshots and free up space.
 - **Who can fix it:** Control Center
 - **Area:** Sparks
 
@@ -697,7 +705,7 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 ### In your own order, an urgent thread doesn't move up by itself
 
-A section you put in your own order keeps it. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
+A section you put in your own order keeps it, except that a version that waits for your yes to release it is always first. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
 
 - **What you can do:** Press "Back to automatic order" at the end of the section.
 - **Who can fix it:** Made this way on purpose
@@ -994,6 +1002,14 @@ Prices are part of the page. A model released later counts in tokens, not in dol
 - **Who can fix it:** Control Center
 - **Area:** What is shown
 
+### Token use adds 50 to 80 KB a day to the page's storage
+
+With busy days all year, that and the usage readings fill Claude's 100 MB for a page sooner.
+
+- **What you can do:** Open Reports, then Page storage, and free up the older days.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
 ### Token use can miss part of an hour when a thread moves to a new machine
 
 If the new machine has a shorter record of the conversation, only the fuller of the two counts for the hour of the move.
@@ -1099,6 +1115,22 @@ Versions up to 2.36 shared one test copy, so their cards now link a newer versio
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
+### A request to release in other words may not come first
+
+A thread that did not build a version, and has no checklist here, counts as waiting for a release only if its question starts like "Release it?" or "May I release version 2.3?". In other words it keeps its normal place.
+
+- **What you can do:** Open it from its section. Threads started with "Build a batch" are recognised in any words about releasing.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The question to release can't be a single button
+
+Claude's question cards need at least two answers, so Release it stands above Fix the problems first and Not yet. The thread is asked to keep the card below its other messages, but the page can't check that it does. A batch that was started before this keeps the old order.
+
+- **What you can do:** Scroll up in the thread if the card is not at its end, or write "Release it" there.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
 ### Release it opens the thread, and the yes is given there
 
 The page can't release anything, and can't see which answer you tapped in the thread. Until the thread works or says that the version is live, the card keeps asking.
@@ -1183,15 +1215,23 @@ The finish of a testing card plays where you give the last answer, not on your o
 
 Claude shows one page inside another in some apps only. On an iPhone or iPad, in Safari and in the Claude app on Android, Start testing shows a link to the test copy instead. The checks and answers work all the same. It does open in the Windows app and in Chrome.
 
-- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card. On Android, open your page in Chrome.
+- **What you can do:** Press the link, and answer in Start testing or on the card. On Android, open your page in Chrome to see both. Whether the link opens from inside the Android app was not tried.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The stop screen of a check goes by what your browser says
+
+The page knows a phone, a computer and the browser by the name the browser gives itself. A phone that asks for desktop pages counts as a computer. A pen, a tablet and a foldable phone can't be seen, so the page asks. It only knows what a check needs if the thread that wrote the checklist says so.
+
+- **What you can do:** Press Test it here anyway, or I have it. Each is asked once for a check, and again after a reload.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### On a phone on its side, the field you type in can be hidden in the test copy
 
-With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that.
+With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that. The steps can stay folded if you close the keyboard and leave the cursor in the field.
 
-- **What you can do:** Hold the phone upright, or open the test copy in its own tab.
+- **What you can do:** Hold the phone upright, or open the test copy in its own tab. The arrow brings the steps back.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
@@ -1209,6 +1249,14 @@ Claude shows only its own artifacts inside a page, so for a website or a phone a
 
 - **What you can do:** Go through the checks on the card, or press Pick up. Both work for every project.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### Start testing itself can't be tested before a release
+
+Start testing is a part of your page, so it is always the version that is live, also around the test copy of a newer one. A fix to it works only once that version is live.
+
+- **What you can do:** Test such a change after the release. Until then, open the test copy in its own tab if Start testing gets in the way.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### W, P, L and Escape do nothing while you are in the test copy
@@ -1281,12 +1329,12 @@ A page can't tell that a device has a pen before it is used, so the button comes
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
-### A fully tested version can stay open instead of going to Resolved
+### A fully tested version can stay open once you write in its thread
 
-After your last answer the page resolves the thread unless it asks you something. It goes by the words of the last reply, so an explanation such as "this happens when you use the button" can be taken for a request. The thread then goes to Ready for review.
+After your last answer the page resolves the thread, unless Claude asks you something. If you wrote there after the release, Claude's next reply can hold new work. So when that reply is newer than your last answer and has something to look at, the thread goes to Ready for review instead.
 
 - **What you can do:** Move the card to Resolved.
-- **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
+- **Possible fix:** Tell a reply with new work from one that only answers you.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
