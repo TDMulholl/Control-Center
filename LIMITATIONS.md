@@ -1149,7 +1149,7 @@ Browsers allow sound only after you click or press a key on a page. If Lift-off 
 
 ### In a narrow window the agents are only a count
 
-Agents are a third limit beside the 5-hour and weekly ones only where the page is about 1,150 pixels wide or more. Below that the Release agents button shows the count, such as 11/16, or how many threads wait. Amber means that there is no room. A phone shows a plug with the count, in the row of projects.
+Agents are a third limit beside the 5-hour and weekly ones only where the page is about 1,150 pixels wide or more. Below that the Release agents button shows the count, such as 11/16, or how many threads wait. Amber means that there is no room. A phone shows a plug with the count, in the row of projects, and the smallest phones only how many are on.
 
 - **What you can do:** Point at the button, or press it: the popup says how much room is left.
 - **Who can fix it:** Made this way on purpose
