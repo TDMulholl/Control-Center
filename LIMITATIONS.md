@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 182 in all: 0 critical, 3 high, 33 medium, 146 low.
+Checked for version 2.38. 183 in all: 0 critical, 3 high, 33 medium, 147 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1103,6 +1103,14 @@ Versions up to 2.36 shared one test copy, so their cards now link a newer versio
 A thread that did not build a version, and has no checklist here, counts as waiting for a release only if its question starts like "Release it?" or "May I release version 2.3?". In other words it keeps its normal place.
 
 - **What you can do:** Open it from its section. Threads started with "Build a batch" are recognised in any words about releasing.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The question to release can't be a single button
+
+Claude's question cards need at least two answers, so Release it stands above Fix the problems first and Not yet. The thread is asked to keep the card below its other messages, but the page can't check that it does. A batch that was started before this keeps the old order.
+
+- **What you can do:** Scroll up in the thread if the card is not at its end, or write "Release it" there.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
