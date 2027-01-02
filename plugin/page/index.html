@@ -744,7 +744,8 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"done-by-words","severity":"medium","area":"Sparks","title":"\"Already done?\" goes by words, and a resolved thread may not have done the work","what":"It compares titles, so it misses work that is named in other words, and shows sparks that only share words with a thread. It can't tell whether a resolved thread finished its work, and looks only in the spark's own project.","around":"Open the thread before you delete. Undo brings the sparks back for 10 seconds.","fix":"Letting Claude read the sparks and threads, which takes tokens each time.","cause":"choice","found":"2027-01-01"},
 {"id":"last-use-main-chat","severity":"low","area":"What is shown","title":"The order of last use misses your messages in a main chat","what":"Project buttons go by your messages in threads and by what you open from this page. What you write in a project's main chat, or open elsewhere in Claude, doesn't count.","around":"Under Options, in Projects, pick My own to set the order by hand.","cause":"Claude","found":"2027-01-01"},
 {"id":"full-screen-browser","severity":"low","area":"Phone","title":"Full screen needs a browser that allows it, and can end by itself","what":"The button shows only on a touch screen where full screen is possible, so it may be missing in the Claude app. Opening another app or tab, or a new version of the page, can end full screen.","around":"Open the page in Chrome, and press Full screen again when you are back.","cause":"Claude","found":"2027-01-01"},
-{"id":"released-comes-back","severity":"medium","area":"Statuses","title":"A released thread can show under Waiting for release again","what":"After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.","around":"Move them to Resolved by hand, and untick them in Build a batch.","fix":"Go by the released batches that the page keeps, and not only by the moved cards.","cause":"ours","found":"2027-01-01"}
+{"id":"released-comes-back","severity":"medium","area":"Statuses","title":"A released thread can show under Waiting for release again","what":"After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.","around":"Move them to Resolved by hand, and untick them in Build a batch.","fix":"Go by the released batches that the page keeps, and not only by the moved cards.","cause":"ours","found":"2027-01-01"},
+{"id":"closed-titles-only","severity":"low","area":"Cards","title":"Your browser's own search finds only titles in a closed section","what":"To stay fast, the page makes the cards of a closed section when you open it. Until then your browser's own search finds only the titles of its threads, not their text.","around":"Open the section first, or use the search box, which looks at titles and projects in every section.","cause":"choice","found":"2027-01-01"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
 {"id":"limit-spark-looks-lost","title":"A spark started at the limit looks lost after 15 minutes","version":"2.28"},
@@ -1241,12 +1242,17 @@ drawSign=()=>{const w=cv.clientWidth,h=cv.clientHeight,key=[w,h,...SHADE].join()
   if(syncing)for(let i=0;i<(resting()?3:1+b%3);i++){const r=3+i*3;for(let d=0;d<=90;d+=3)dots.push([15+Math.round(r*Math.cos(d*Math.PI/180)),-Math.round(r*Math.sin(d*Math.PI/180)),"#ffcf5a"])}
   for(const[x,y]of dots)R(X+x*z-1,Y+y*z-1,z+2,z+2,SHADE[2]);for(const[x,y,c]of dots)R(X+x*z,Y+y*z,z,z,c);
   if(tall)g.drawImage(sheet("idle",0,"title-b"),(b>>1)%8*32,0,32,32,165,43,32,32)}}
-const plain=(t,max=1e9)=>{const f=String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim();return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
-const sentences=t=>plain(t).split(/(?<=[.?!])\s+(?=\S)/);
+// Redrawing asks the same things about the same replies hundreds of times, so an answer that depends on nothing but the text is kept. What comes back is shared: never change it.
+const once=(f,most=2000)=>{const m=new Map();return t=>{if(typeof t!=="string")return f(t);let v=m.get(t);if(v===undefined){v=f(t);if(m.size>=most)m.clear();m.set(t,v)}return v}};
+const flat=once(t=>String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim());
+const plain=(t,max=1e9)=>{const f=flat(t);return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
+// Words are put on the page only when they differ: writing the same ones again makes the browser work out the styles of the whole page once more.
+const putText=(e,v)=>{v=String(v);if(e.textContent!==v)e.textContent=v};
+const sentences=once(t=>flat(t).split(/(?<=[.?!])\s+(?=\S)/));
 // What the person has to do: a question, else a request, else the opening.
 const ASK=/^(?:please|pick|choose|approve|confirm|connect|install|save|send|add|open|review|reply)\b|\b(?:tell me|let me know|you need to|need you to|needs you|your (?:go-ahead|approval|answer|choice|ok)|once you|when you|waiting (?:on|for) you)\b/i;
 // The question or request in a reply. A list after "Tell me which:" belongs to that line; other list items stand alone.
-const asks=t=>{const b=String(t||"").replace(/```[\s\S]*?```/g," ").split(/\n(?=\s*(?:[-*]|\d+\.)\s)|\n\s*\n/),p=[],item=x=>/^\s*(?:[-*]|\d+\.)\s+(.*)/s.exec(x||"")?.[1].trim();for(let n=0;n<b.length;n++){const run=[];if(/:\W*$/.test(b[n]))while(item(b[n+1+run.length]))run.push(item(b[n+1+run.length]));if(run.length&&(ASK.test(sentences(b[n]).pop())||/^[a-z].*\?$/s.test(run.at(-1)))){p.push(...sentences(b[n]+" "+run.join("; ")));n+=run.length}else p.push(...sentences(b[n]))}const q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>ASK.test(x))||"",320)};
+const asks=t=>{const b=String(t||"").replace(/```[\s\S]*?```/g," ").split(/\n(?=\s*(?:[-*]|\d+\.)\s)|\n\s*\n/),p=[],item=x=>/^\s*(?:[-*]|\d+\.)\s+(.*)/s.exec(x||"")?.[1].trim();for(let n=0;n<b.length;n++){const run=[];if(/:\W*$/.test(b[n]))while(item(b[n+1+run.length]))run.push(item(b[n+1+run.length]));if(run.length&&(ASK.test(sentences(b[n]).at(-1))||/^[a-z].*\?$/s.test(run.at(-1)))){p.push(...sentences(b[n]+" "+run.join("; ")));n+=run.length}else p.push(...sentences(b[n]))}const q=p.filter(x=>x.endsWith("?")).slice(0,2).join(" ");return plain(q||p.find(x=>ASK.test(x))||"",320)};
 const need=t=>asks(t)||plain(sentences(t).slice(0,2).join(" "),320);
 // Something to install or try: a link the plugin kept (0.7), one in the last reply, or word that a file is attached in the thread.
 const FILE=/\[([^\]]+)\]\((https:\/\/[^\s)]+?(?:\.(?:apk|aab|ipa|exe|msi|dmg|pkg|deb|appimage|jar|zip|plugin|vsix|whl)(?:\?[^\s)]*)?|\/actions\/runs\/\d+\/artifacts\/\d+))\)/i;
@@ -1352,7 +1358,7 @@ const nth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const placeText=id=>{const n=lined().findIndex(([x])=>x===id);return n<0?"In line.":nth(n+1)+" in line."};
 const nextTry=id=>{const q=inQueue[id];if(!q)return"Next try in a few minutes.";const{on,max}=roomOf(),g=max&&on<max?ROOM_GAPS:FULL_GAPS,m=Math.round((+new Date(q.triedAt||q.since)+g[Math.min(q.tries||0,g.length-1)]*6e4-Date.now())/6e4);return m<2?"Next try in a minute or two.":`Next try in about ${m} min.`};
 // Whether a text asks something. A name that ends with a question mark, such as a button called **Done?**, is not a question: the sentence goes on after it.
-const questions=t=>sentences(String(t||"").replace(/(\*\*|`)([^*`\n]+)\?\1(?=,|[ \t]+[a-z])/g,"$2")).some(x=>x.endsWith("?"));
+const questions=once(t=>sentences(String(t||"").replace(/(\*\*|`)([^*`\n]+)\?\1(?=,|[ \t]+[a-z])/g,"$2")).some(x=>x.endsWith("?")));
 const lastQuestion=t=>plain(sentences(t).findLast(x=>x.endsWith("?"))?.replace(/^\d+[.)]\s+/,""),220);
 // Finished work that waits to go out with others: the newest reply says so on a line of its own, and asks nothing.
 const SHIP=/^[ \t>]*(?:#+ )?[*_]{0,3}(?:ready for (?:your )?review[.:,;]?\s+)?waiting for (?:the next )?(?:batch )?(?:build|release)(?=[*_]*(?:[.,:;!(]|\s*$|\s+(?:\(|and\b|on branch\b|in the next\b)))[*_]*[\s.:,;!]*/im;
@@ -1361,11 +1367,12 @@ const NEEDS=/^(?:please|pick|choose|approve|confirm)\b|\b(?:tell me|you need to|
 // The same words after the first sentence of the opening get a line of their own. A later answer in such a thread can say that its work still waits.
 const shipLine=x=>{const[p]=x.split(/\n\s*\n/);return p.replace(/([.!][*_]*)[ \t]+(?=[*_]*waiting for (?:the next )?(?:batch )?(?:build|release)\b)/gi,"$1\n")+x.slice(p.length)};
 const STILL=/\b(?:branch|it|this|work|changes?|fix|feature|rest)\b[^.?!]{0,40}\bstill (?:waits?|waiting) for (?:(?:the|a) )?(?:next build|(?:next )?(?:batch|release))(?=[.,;:!)]|\s*$|\s+(?:and|with|so)\b)/i,MAYBE=/\b(?:if|when|until|once|whether)\b/i;
+const saysShip=once(x=>SHIP.test(shipLine(x))),saysStill=once(x=>sentences(x).some(x=>STILL.test(x)&&!MAYBE.test(x)));
 // The plugin keeps which reply said that the work waits, because a later answer leaves it out. That ends with new work, or when its batch went out.
 // A question alone doesn't take the thread away then, unless Claude says that it can't go on.
 let outAt=()=>0,wentAt=()=>0,comeBack=()=>{};// the newest reply of a thread that went out with a batch, when a batch resolved it, and taking that back
 const stillWaits=t=>{const i=t.info;return!!i.waits&&!(outAt(t.id)>=Date.parse(i.waits.at))&&(base(t)!=="waiting"||!i.event&&!questions(i.text)&&!sentences(i.text).some(x=>(YES.test(x)||ASKS_FOR.test(x))&&!OFFER.test(x)))};
-const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(stillWaits(t)||(SHIP.test(shipLine(i.text))||sentences(i.text).some(x=>STILL.test(x)&&!MAYBE.test(x)))&&!questions(i.text))};
+const ships=t=>{const i=t.info;return!!i?.raw&&!t.resolved&&!i.question&&!!i.lastAt&&!(new Date(i.lastAt)<new Date(i.since||0))&&(stillWaits(t)||(saysShip(i.text)||saysStill(i.text))&&!questions(i.text))};
 // A spark tells what was asked better than its thread's title, which Claude writes. Set below: the words of the sparks a thread came from, and whether the sparks were read.
 let sparkSays=()=>[],sparksKnown=()=>false;
 // The word "analyze" anywhere in what was asked. As a noun it can be about something with that name, such as the status.
@@ -1377,7 +1384,7 @@ const analyzed=t=>sparkSays(t).some(x=>WORD.test(x)&&!MAKING.test(x))||WORD.test
 const TO_TEST=/^[\s#*_]*what to test\b/im;
 // Claude can't go on, or has nothing yet: it asks for something first thing, or a short answer without points holds a question.
 const ASKS_FOR=/\bI (?:still )?need\b[^.?!]{0,60}\byou(?:r)?\b|\bneeds? you\b|\b(?:tell|send|give|show) me\b|\bwaiting (?:on|for) you\b/i;
-const needsYou=i=>{const first=i.text.split(/\n\s*\n/)[0];return questions(first)||sentences(first).some(x=>ASKS_FOR.test(x)&&!OFFER.test(x)&&!/\bif\b/i.test(x))||i.text.length<600&&listed(i.text).length<3&&!PAPER.test(i.text)&&questions(i.text)};
+const needsYou=i=>needsIn(i.text),needsIn=once(text=>{const first=text.split(/\n\s*\n/)[0];return questions(first)||sentences(first).some(x=>ASKS_FOR.test(x)&&!OFFER.test(x)&&!/\bif\b/i.test(x))||text.length<600&&listed(text).length<3&&!PAPER.test(text)&&questions(text)});
 // Only the opening message of a thread that a spark started, which ends with the spark's code.
 const isGist=i=>!i.ask&&!i.byHand&&/\bSpark [0-9a-z]{6}[^0-9a-z]*$/.test(i.text);
 // Claude calls some finished threads blocked. One that opens with "ready for review" and asks nothing waits for a look, not for an answer.
@@ -1395,7 +1402,7 @@ const YES=/\b(?:your (?:approval|permission|go-ahead|okay|ok|yes)|approve|before
 const BUILT=/\b(?:is|are|it(?:'|’)s) (?:now )?(?:live|built|fixed|released|merged|published|pushed|implemented)\b|\bworks? (?:again|now)\b|\bnow works?\b|\bI(?:(?:'|’)ve| have)? (?:just |now )?(?:built|fixed|added|changed|released|merged|implemented|pushed|removed|updated|made the)\b|\bon branch\b|\/pull\/\d+/i,UNDONE=/\b(?:nothing|none|not|no|never)\b|n(?:'|’)t\b/i;
 const PAPER=/\]\((?:\/mnt\/project-files\/[^)]+\.(?:md|html?|pdf|csv|xlsx|docx)|https:\/\/claude\.ai\/[^)]*artifact\/[^)]+)\)/i;
 // The points of a reply: the names in its longest list or table. A numbered list goes on after text in between. Questions and notes about the work are left out.
-const listed=t=>{
+const listed=once(t=>{
   const runs=[];let run=null,head="";
   for(const l of String(t||"").replace(/```[\s\S]*?```/g," ").split("\n")){
     if(!l.trim()||/^\s{2,}\S/.test(l))continue;
@@ -1405,10 +1412,11 @@ const listed=t=>{
     if(run?.type!==type||num&&+num[1]!==run.last+1){run={type,names:[],skip:/\bquestions?\b|\bskills used\b|\bwhat to test\b/i.test(head)};runs.push(run)}
     const s=num?num[2]:dot?dot[1]:row[1];if(num)run.last=+num[1];
     run.names.push(plain(/^\*\*(.+?)\*\*/.exec(s)?.[1]||s,60).replace(/[:.*]+$/,""))}
-  return runs.filter(r=>!r.skip).reduce((a,r)=>r.names.length>a.length?r.names:a,[])};
+  return runs.filter(r=>!r.skip).reduce((a,r)=>r.names.length>a.length?r.names:a,[])});
+const saysBuilt=once(x=>sentences(x.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x)));
 const finds=t=>{const i=t.info;if(!i?.raw||t.resolved||i.question||!i.lastAt||new Date(i.lastAt)<new Date(i.since||0)||unstarted(t)||jobOf(t))return false;
-  if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i)||SHIP.test(shipLine(i.text))||TO_TEST.test(i.text))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
-  if(sentences(i.text.split(/\n\s*\n/)[0]).some(x=>BUILT.test(x)&&!UNDONE.test(x)))return false;if(sure)return true;
+  if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i)||saysShip(i.text)||TO_TEST.test(i.text))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
+  if(saysBuilt(i.text))return false;if(sure)return true;
   return(ASSESS.test(t.title)||ASSESS.test(i.ask||"")||own.length>0&&own.every(x=>ASSESS.test(x)||LOOK.test(x)))&&(listed(i.text).length>2||PAPER.test(i.text)||ASSESS.test(t.title)&&base(t)!=="waiting"&&(gives(i)||!!handBack(t)))};
 const kind=t=>{
   const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
@@ -1441,7 +1449,7 @@ const markIdle=list=>{
   const idle=list.filter(t=>group(t)==="idle"),open=secs.idle.s.open,now=new Date(Math.max(Date.now(),...idle.map(t=>+new Date(t.info?.lastAt||0)))).toISOString();// a reply can be ahead of this computer's clock
   if(!more.idleAt){more={...more,idleAt:now};saveMore()}
   if(!open)idleFrom="";else{idleFrom||=more.idleAt;if(!document.hidden&&idle.some(t=>isNew(t,more.idleAt))){more={...more,idleAt:now};saveMore()}}
-  const n=open?0:idle.filter(t=>isNew(t,more.idleAt)).length,m=secs.idle.s.querySelector(".tag");m.hidden=!n;m.textContent=n===1?"1 new reply":`${n} new replies`};
+  const n=open?0:idle.filter(t=>isNew(t,more.idleAt)).length,m=secs.idle.s.querySelector(".tag");m.hidden=!n;putText(m,n===1?"1 new reply":`${n} new replies`)};
 let reviewed={},looked={};
 // How many characters of a reply the plugin saves. The plugin knows the same three.
 const KEEPS=[[3e3,"Less (3,000 characters)"],[6e3,"Normal (6,000 characters)"],[12e3,"More (12,000 characters)"]];let kept=6e3;const KEEPSAY="If a reply is longer, only its start and end are read. A higher number catches more questions, but saves more data.";
@@ -1687,6 +1695,7 @@ const shut=new Set(),past=new Set(),whole=new Set();
 const moreText=(t,mid)=>{const b=el("button",{type:"button",className:"showall",hidden:true}),say=()=>{const on=whole.has(t.id);mid.classList.toggle("all",on);b.textContent=on?"Show less":"Show more";b.ariaExpanded=String(on);b.ariaLabel=`${b.textContent}: ${t.title}`};
   b.addEventListener("click",()=>{whole.has(t.id)?whole.delete(t.id):whole.add(t.id);say();findCuts()});say();return b};
 const findCuts=()=>{
+  if(document.querySelector(".meta>.own .mv:focus"))cutsDue=true;
   // Close loses its word where that keeps the buttons beside the time.
   // Move grows while it is reached by keyboard, so that row stays as it is until the focus leaves.
   const own=[...document.querySelectorAll(".meta>.own")].filter(o=>o.offsetHeight&&!o.querySelector(".mv:focus")),isLow=o=>o.offsetTop>=o.previousElementSibling.offsetTop+o.previousElementSibling.offsetHeight,set=(l,c,on)=>{for(const o of l)o.classList.toggle(c,on)};
@@ -1810,13 +1819,17 @@ const card=(t,shown)=>{
   return slim&&list?item(pet(t),el("div",{className:"card"+two},head,mid,foot),list):item(pet(t),el("div",{className:"card"+two},head,mid,foot,list))};
 const ring=()=>{const s=document.createElementNS(NS,"svg"),r=document.createElementNS(NS,"rect");s.setAttribute("class","ring");s.setAttribute("aria-hidden","true");r.setAttribute("pathLength",100);r.setAttribute("stroke-dashoffset",runAt());s.append(r);return s};
 const runAt=()=>-(Date.now()/83%100).toFixed(1);// once round in about 8 seconds
-setInterval(()=>{if(!document.hidden&&!resting())for(const r of document.querySelectorAll(".sec[open] .ring rect"))r.setAttribute("stroke-dashoffset",runAt())},100);
 
 // Frames are stepped by a timer, since Windows' "Animation effects" setting switches CSS animation off.
 let still=false;const calmer=matchMedia("(prefers-reduced-motion:reduce)");
 // Everything that moves by itself stands still: the robots were paused, or the device asks for less motion and that is to be followed.
 const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("change",()=>{room();packing()});
-const step=()=>{if(document.hidden||resting())return;const n=beat();for(const c of document.querySelectorAll(".sec[open] .bot,#sparks-view:not([hidden]) .bot,#nextup .bot,#meanwhile .bot,.toast .bot,dialog[open] .bot,#pad:not([hidden]) .bot,#picked .bot,#bench .bot"))paint(c,n);for(const c of document.querySelectorAll(".sec[open] .cue"))if(c.on)paintCue(c,n)};
+// Only what is on the screen moves. What comes into sight is brought up to date before it shows. The browser watches whole cards, which is less work for it than each robot on them.
+const PLACES=".sec,#sparks-view,#jotter,#nextup,#meanwhile,.toast,dialog,#pad,#picked,#bench",MOVING=["bot","cue","aura","ring","stagec"],MOVED=MOVING.map(c=>"."+c).join(),onScreen=new Set(),sighted=new WeakSet(),MOVERS=MOVING.map(c=>document.getElementsByClassName(c));
+const animate=(c,next)=>{const k=c.classList;if(k.contains("ring"))c.firstChild.setAttribute("stroke-dashoffset",runAt());else if(k.contains("aura"))paintAura(c,pulse());else if(!next)return;else if(k.contains("bot")){if(c.sheet&&c.closest(PLACES))paint(c,beat())}else if(k.contains("cue")){if(c.on)paintCue(c,beat())}else c.again?.()};
+const moveIn=(e,next)=>{if(e.localName!=="li")return animate(e,next);for(const c of e.querySelectorAll(MOVED))animate(c,next)};
+const sight=new IntersectionObserver(l=>{for(const{target:e,isIntersecting:on}of l){if(!on)onScreen.delete(e);else{onScreen.add(e);if(e!==$("line")&&!resting())moveIn(e,true)}}},{rootMargin:"120px"});sight.observe($("line"));
+const watchMoving=()=>{for(const l of MOVERS)for(const c of l){const e=c.closest("li")||c;if(!sighted.has(e)){sighted.add(e);sight.observe(e)}}};
 // The header's control room: the creatures of every active thread, in their current pose.
 // Each robot walks to a spot, does its status animation there, and now and then strolls to another. Broken ones stay put.
 let crew=[],auraOn=new Map();const actors=new Map(),tricking=a=>a.trick&&Date.now()<a.trick.end;
@@ -1902,9 +1915,10 @@ const highWall=(R,w,h,n)=>{
 const lamps=(g,R,w,h,night,lit)=>{for(let x=310;x<w-20;x+=150){R(x+5,0,2,4,SHADE[5]);R(x,4,12,3,SHADE[6]);R(x+3,7,6,2,night>.3?"#ffe9a0":SHADE[4])}
   if(night<=0)return;g.save();g.globalAlpha=.34*night;g.fillStyle="#05060f";g.beginPath();g.rect(0,0,w,h);for(const x of lit)g.rect(x[0],3,x[1],33);g.fill("evenodd");g.globalAlpha=.13*night;g.fillStyle="#ffe9a0";for(let x=310;x<w-20;x+=150){g.beginPath();g.moveTo(x+2,9);g.lineTo(x+10,9);g.lineTo(x+44,h);g.lineTo(x-32,h);g.fill()}g.restore()};
 // Flags go up when no thread in any project is waiting or failed.
+let sceneW=0,sceneH=0,lineW=0,boardW=-1;// the sizes of the header's room, the packing line and the board, as the browser last told them
 let calm=false;const bunting=(R,w,top)=>{const C=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];for(let x=0;x<w;x++)R(x,top+Math.round(3*Math.sin(Math.PI*(x%48)/48)),1,1,"#f2fbf8");for(let x=4,i=0;x<w;x+=8,i++){const s=Math.round(3*Math.sin(Math.PI*((x+2)%48)/48));for(let r=0;r<4;r++)R(x+Math.ceil(r/2),top+1+s+r,Math.max(1,5-2*Math.ceil(r/2)),1,C[i%5])}};
 const room=()=>{
-  const c=$("crew"),box=$("scene"),z=2,w=Math.floor(box.clientWidth/z),h=Math.floor(box.clientHeight/z);
+  const c=$("crew"),z=2,w=Math.floor(sceneW/z),h=Math.floor(sceneH/z);
   if(w<24)return;
   if(c.width!==w||c.height!==h||c.dataset.z!==""+z){c.width=w;c.height=h;c.dataset.z=z;c.style.width=w*z+"px";c.style.height=h*z+"px"}
   const g=c.getContext("2d"),n=beat(),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b)},tall=h>60;
@@ -1922,7 +1936,7 @@ const room=()=>{
 // The footer's packing line: one box on the belt for each thread finished in the last 7 days, as many as fit, and a sign with the number.
 let packed=null,belt=0;
 const packing=()=>{
-  const c=$("line").lastChild,w=Math.ceil($("line").clientWidth/2),h=42;if(!packed||!w)return;
+  const c=$("line").lastChild,w=Math.ceil(lineW/2),h=42;if(!packed||!w)return;
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px"}
   const g=c.getContext("2d"),n=beat(),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,a|0,b|0)},top=30,from=30,count=String(packed.length);
   R(0,0,w,h,blend(SHADE[0],SHADE[1],.45));for(let x=22;x<w;x+=44)R(x,0,1,h-3,SHADE[1]);R(0,h-3,w,3,SHADE[1]);R(0,h-3,w,1,SHADE[4]);
@@ -1932,11 +1946,9 @@ const packing=()=>{
   for(let i=0;i<fits;i++){const x=from+4+(i*gap+belt)%lap,k=SKINS[hash(soul(packed[i]))%8];R(x,top-14,16,14,"#c9a06f");R(x,top-14,16,1,"#e4c08c");R(x+7,top-14,2,14,"#8c6a4a");R(x+2,top-9,4,5,k[0]);R(x+2,top-9,4,1,k[2])}
   R(w-20,top-16,20,16,SHADE[2]);R(w-20,top-16,20,2,SHADE[5]);R(w-20,top-16,2,16,SHADE[5]);R(w-13,top-13,8,2,n%6<3?"#5bd68a":SHADE[4]);
   const can=allowed("working"),p=sheet("working",can.includes(2)?2:can[0],"cmsg_packer");g.drawImage(p,(p.slow?n>>1:n)%8*32,0,32,32,0,h-34,32,32)};
-setInterval(()=>{if(document.hidden||resting()||!packed||$("line").getBoundingClientRect().top>innerHeight)return;belt=(belt+1)%1e6;packing()},100);
-new ResizeObserver(packing).observe($("line"));
+new ResizeObserver(()=>{lineW=$("line").clientWidth;packing()}).observe($("line"));
 $("plug").addEventListener("click",()=>{const on=$("vers").hidden;$("vers").hidden=!on;$("plug").ariaExpanded=String(on);if(on)$("vers").scrollIntoView({block:"nearest"})});
 $("up").addEventListener("click",()=>scrollTo({top:0,behavior:still||calmer.matches?"auto":"smooth"}));
-setInterval(()=>{if(!document.hidden&&(!resting()||[...actors.values()].some(a=>a.trick)))room()},100);
 const robotAt=e=>{const b=$("crew").getBoundingClientRect(),x=(e.clientX-b.left)/2,y=(b.bottom-e.clientY)/2;if(y>42)return;return[...actors].map(([id,a])=>Object.assign(a,{id})).filter(a=>x>=a.x+2&&x<a.x+30).sort((p,q)=>(q.dy||0)-(p.dy||0)||!!q.walk-!!p.walk||Math.abs(x-p.x-16)-Math.abs(x-q.x-16))[0]};
 // Clicking a robot in the header makes it do one of its tricks, never the same one twice running.
 const trickOf=a=>{const can=onesOn("trick"),other=can.filter(v=>v!==a.trick?.v),all=other.length?other:can;if(!all.length)return;a.trick={v:all[Math.floor(Math.random()*all.length)],at:Date.now(),end:Date.now()+2720};room()};
@@ -1945,7 +1957,7 @@ let held=null,bye=0;const tip=el("a",{id:"tip",href:"#threads",hidden:true,dragg
 const hang=()=>{if(!held)return;const a=actors.get(held);if(!a||a.spot<0)return drop();const s=$("scene").getBoundingClientRect(),top=$("top").getBoundingClientRect(),mid=s.left+a.x*2+32,w=tip.offsetWidth,x=Math.max(8,Math.min(innerWidth-w-8,mid-w/2));tip.style.left=x+"px";tip.style.top=s.bottom-top.top-(s.height>120?12:0)+"px";tip.style.setProperty("--at",mid-x+"px")};
 const drop=()=>{held=null;tip.hidden=true};
 const fillLabel=()=>{const t=(projects||[]).flatMap(p=>p.threads).find(t=>t.id===held);if(!t||isGone(t))return drop();
-  const s=S.find(s=>s[0]===group(t)),when=document.querySelector(`li.t[data-id="${CSS.escape(t.id)}"] .meta span:not(.who)`)?.textContent||"";
+  const s=S.find(s=>s[0]===group(t));fillCards(s[0],t.id);const when=document.querySelector(`li.t[data-id="${CSS.escape(t.id)}"] .meta span:not(.who)`)?.textContent||"";
   tip.style.setProperty("--skin",SKINS[hash(soul(t.id))%8][0]);tip.style.setProperty("--c",`var(--${s[2]})`);
   tip.replaceChildren(el("b",{textContent:nameOf(t.id)}),el("span",{className:"th",textContent:t.title}),el("span",{className:"st"},el("i"),s[1]+(when?" · "+when.replace(/^(waiting|working for|stopped|failed|active) /,""):"")),el("span",{className:"to",textContent:"Go to card"}));tip.hidden=false;hang()};
 const showLabel=a=>{clearTimeout(bye);if(held===a.id)return;held=a.id;fillLabel()};
@@ -1957,15 +1969,19 @@ $("crew").addEventListener("pointerleave",e=>{unwait();if(e.pointerType!=="touch
 $("crew").addEventListener("click",e=>{const a=robotAt(e);if(!a)return drop();unwait();trickOf(a);showLabel(a)});
 document.addEventListener("pointerdown",e=>{if(held&&!e.target.closest("#tip,#crew"))drop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&held)drop()});
-goTo=id=>{if($("threads-view").hidden||onSparks()){location.hash="#threads";view();columns()}
+goTo=id=>{if($("threads-view").hidden||onSparks()){location.hash="#threads";view();boardW=-1;columns()}
   const find=()=>document.querySelector(`li.t[data-id="${CSS.escape(id)}"]`);let li=find();
   // A search, a project or "Powered on only" can hide the card, so they give way.
-  if(!li){$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}if(litOnly)showLit(false);else draw();li=find()}if(!li)return;setOpen(li.closest(".sec").id,true);peek=false;measure();
+  if(!li){$("q").value=$("p").value="";try{sessionStorage.q=""}catch{}if(litOnly)showLit(false);else draw();li=find()}if(!li)return;setOpen(li.closest(".sec").id,true);li=find();peek=false;measure();
   scrollTo(0,li.getBoundingClientRect().top+scrollY-under()-16);li.classList.add("found");setTimeout(()=>li.classList.remove("found"),2200)};
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();goTo(id)});
-const seat=new ResizeObserver(()=>{document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
-setInterval(step,200);
-setInterval(()=>{if(document.hidden||resting())return;const n=pulse();for(const c of document.querySelectorAll(".sec[open] .aura"))paintAura(c,n)},100);
+const seat=new ResizeObserver(()=>{sceneW=$("scene").clientWidth;sceneH=$("scene").clientHeight;document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
+// One clock for all that moves, ten times a second, so that the browser makes one new picture for it and not one for each. Robots and signs change every second time.
+let beaten=-1;setInterval(()=>{if(document.hidden)return;const n=beat(),next=n!==beaten;beaten=n;
+  if(!resting()||[...actors.values()].some(a=>a.trick))room();
+  if(next||resting())drawSign();if(resting())return;
+  if(next)watchMoving();for(const e of onScreen)if(e.isConnected&&e!==$("line"))moveIn(e,next);
+  if(packed&&onScreen.has($("line"))){belt=(belt+1)%1e6;packing()}},100);
 let projects=null,db=null,closed=new Set(["analysis","idle","resolved","snoozed"]);
 const cards=new Map(),secs={};
 try{$("q").value=sessionStorage.q||""}catch{}
@@ -1988,6 +2004,7 @@ for(const[k,n,c]of S){
   const a=el("a",{href:"#"+k},el("b"),S.find(s=>s[0]===k)[3]);a.title=n;
   a.addEventListener("click",()=>setOpen(k,true));
   const s=el("details",{id:k,className:"sec",open:!closed.has(k)},el("summary",{},el("h2",{textContent:n}),el("em",{className:"tag",hidden:true}),el("span")),el("div"));
+  s.addEventListener("toggle",()=>{if(s.open)fillCards(k)});// the browser opens one by itself when its own search finds something in it
   s.querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(sizes[k])setOpen(k,!s.open)});
   for(const e of[a,s])e.style.setProperty("--c",`var(--${c})`);
   if(k!=="snoozed")$("counts").append(a);$("board").append(s);secs[k]={a,s};
@@ -2002,14 +2019,15 @@ const dock=el("section",{className:"dock",ariaLabel:"Batches"});secs.release.s.l
 const packs=el("div"),batchBox=new Map(),loose={},seenBox={};
 for(const k of TILED){const x={head:el("div",{className:"dock"}),box:el("div")};x.pack=el("section",{className:"inbatch kept",hidden:true,ariaLabel:"Reviewed"},x.head,x.box);seenBox[k]=x;secs[k].s.lastElementChild.append(loose[k]=el("div"),x.pack)}secs.release.s.lastElementChild.append(packs);
 // Equal columns, as many as fit, preferring a number that fills the last row. A card on its own is no wider than one of them.
-const columns=()=>{const w=$("board").clientWidth,most=more.compact?1:Math.max(1,Math.floor((w+28)/368));$("board").classList.toggle("row",more.compact);
+// Asked for again while nothing changed, it does nothing ("cutsDue" says that a card, its place or the width did).
+let cutsDue=true;const columns=()=>{cutsDue=false;const w=boardW<0?$("board").clientWidth:boardW,most=more.compact?1:Math.max(1,Math.floor((w+28)/368));$("board").classList.toggle("row",more.compact);
   for(const u of document.querySelectorAll(".sec>div>ul,.sec>div>div>ul,.inbatch>div>ul")){
     const c=u.children.length,max=u.closest("#testing")?Math.max(1,Math.min(most,Math.floor((w+28)/628))):most,fill=n=>(c%n||n)/n;let n=Math.min(max,c);
     if(c>max&&max>2&&fill(max-1)>fill(max))n=max-1;if(c===1)n=max;if(u.matches(".lean"))n=1;
     u.style.setProperty("--n",n||1)}findCuts()};
-const wide=new ResizeObserver(columns);wide.observe($("board"));
+const wide=new ResizeObserver(()=>{boardW=$("board").clientWidth;columns()});wide.observe($("board"));document.fonts?.addEventListener("loadingdone",()=>{cutsDue=true;columns()});
 const sizes={};
-const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];s.open=!!sizes[k]&&!shutNow().has(k)}$("still").textContent=still?"Animate robots":"Pause robots"};
+const apply=()=>{for(const[k]of S){const s=secs[k].s;s.classList.toggle("empty",!sizes[k]);if(k==="snoozed")s.hidden=!sizes[k];const open=!!sizes[k]&&!shutNow().has(k);if(open&&!s.open&&!drawing)fillCards(k);s.open=open}putText($("still"),still?"Animate robots":"Pause robots")};
 // Nothing is saved until the stored choices have been read, so an early click can't wipe them.
 let saving=Promise.resolve(),loaded=false,early=false,viewSaved=null,viewBusy=0,viewMissed=false,readView=()=>{};
 // True when it was saved. "still" and the order of the projects go back when they could not be.
@@ -2074,7 +2092,15 @@ const arrivals=()=>{
   const open=seen?S.map(([k])=>k).filter(k=>opts.opens[k]&&closed.has(k)&&now[k].some(id=>!(seen[k]||[]).includes(id))):[];
   seen=now;db.doc("prefs/seen").set(now).catch(()=>{});
   if(open.length){for(const k of open)closed.delete(k);save()}};
-const draw=()=>{syncOptions();askSetup();
+// What comes in from the saved data is drawn at once, and what follows closely is drawn together: many things arrive in a row, above all when the page opens. A slow device waits a little longer, so that it stays free for the finger.
+let drawDue=0,drawTook=0,drawnAt=-1e3,drawing=false;const drawSoon=()=>{if(drawDue)return;const left=Math.min(300,Math.max(30,drawTook*2))-(performance.now()-drawnAt);if(left<=0)draw();else drawDue=setTimeout(draw,left)};
+const draw=()=>{clearTimeout(drawDue);drawDue=0;const from=performance.now();drawing=true;try{drawNow()}finally{drawing=false}drawnAt=performance.now();drawTook=drawnAt-from};
+// Everything that a card shows, as text. While it is the same the card is kept.
+const sigOf=(t,k)=>{const tiled=TILED.includes(k);return JSON.stringify([k,testSig(t),tiled&&[folded(t,k),afterBatch(t),looked[t.id],projects.length>1],building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),auraFor(t),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)])};
+// Makes the cards of a section that was closed when the page was drawn, or one of them.
+const fillCards=(k,id)=>{if(!projects)return;const all=new Map(projects.flatMap(p=>p.threads).map(t=>[t.id,t]));
+  for(const[x,c]of cards)if(c.blank&&c.k===k&&(!id||x===id)&&all.has(x)){const t=all.get(x),node=card(t,k);c.node.replaceWith(node);cards.set(x,{sig:sigOf(t,k),node,k});cutsDue=true}};
+const drawNow=()=>{syncOptions();askSetup();
   if(!projects)return;
   tendTests();const typing=document.activeElement?.closest?.(".tk textarea"),every=projects.flatMap(p=>p.threads);
   retitle(every);settle(every);tendGone(every);growUp();moves(every);cast(every);christen(every);
@@ -2086,12 +2112,13 @@ const draw=()=>{syncOptions();askSetup();
   const found=shown.flatMap(p=>p.threads).filter(t=>!q||(t.title+" "+(testOf(t)?.title||"")+" "+t.p.name).toLowerCase().includes(q)).sort((a,b)=>new Date(b.lastActivity)-new Date(a.lastActivity)),all=litOf(found);
   const newest=shown.length?shown.reduce((a,p)=>new Date(p.checkedAt)>new Date(a)?p.checkedAt:a,shown[0].checkedAt):null;
   const count=k=>all.filter(t=>group(t)===k).length,say=[["waiting","waiting on you"],["failed","failed"],["review","to review"],["working","working"],["testing","to test"],["analysis","to go through"]].map(([k,w])=>[found.filter(t=>group(t)===k).length,w]).filter(([n])=>n).slice(0,3).map(([n,w])=>`${n} ${w}`).join(", ");
-  $("news").className=newest?"":"bad";$("fresh").textContent=newest?cheer()||say||"All quiet. Nothing needs you.":"No threads have been loaded yet.";
+  $("news").className=newest?"":"bad";putText($("fresh"),newest?cheer()||say||"All quiet. Nothing needs you.":"No threads have been loaded yet.");
   crew=["waiting","failed","working","review","testing","analysis"].flatMap(k=>all.filter(t=>group(t)===k).map(t=>t.id));for(const id of partying.keys())if(party(id)&&!crew.includes(id))crew.unshift(id);room();$("one").hidden=$("counts").hidden=!newest;
-  $("fu").textContent=newest?"updated "+ago(newest):"";
+  putText($("fu"),newest?"updated "+ago(newest):"");
   const lists=projects.map(versions),late=lists.filter(v=>v.late).length;
-  $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);$("plug").lastChild.textContent=late?`${late} project${late>1?"s":""} behind`:"All projects up to date";$("vers").firstChild.replaceChildren(...projects.map((p,n)=>el("li",{},el("b",{textContent:p.name}),el("span",{textContent:lists[n].best}),el("span",{textContent:(r=>r?r.text+(r.more||""):p.checkedAt?`Last report ${ago(p.checkedAt)}.`:"No report yet.")(reportOf(p))+" "+lists[n].text}))));
-  packed=every.filter(t=>group(t)==="resolved"||t.resolved&&isGone(t)).map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);$("packed").textContent=`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`;packing();
+  $("plug").hidden=!projects.length;$("plug").classList.toggle("late",!!late);putText($("plug").lastChild,late?`${late} project${late>1?"s":""} behind`:"All projects up to date");
+  {const l=projects.map((p,n)=>[p.name,lists[n].best,(r=>r?r.text+(r.more||""):p.checkedAt?`Last report ${ago(p.checkedAt)}.`:"No report yet.")(reportOf(p))+" "+lists[n].text]),sig=JSON.stringify(l),ul=$("vers").firstChild;if(ul.sig!==sig){ul.sig=sig;ul.replaceChildren(...l.map(([a,b,c])=>el("li",{},el("b",{textContent:a}),el("span",{textContent:b}),el("span",{textContent:c}))))}}
+  packed=every.filter(t=>group(t)==="resolved"||t.resolved&&isGone(t)).map(t=>[doneAt(t),t.id]).filter(([at])=>Date.now()-at<6048e5).sort((a,b)=>b[0]-a[0]).map(([,id])=>id);putText($("packed"),`${packed.length} thread${packed.length===1?"":"s"} finished in the last 7 days`);packing();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
@@ -2100,30 +2127,33 @@ const draw=()=>{syncOptions();askSetup();
   // The card in use stays where it is on the screen. Without this the browser holds on to another card while this one is made anew, and the page jumps.
   const used=cards.get(document.activeElement?.closest?.("li.t")?.dataset.id),usedAt=used?.node.getBoundingClientRect(),inSight=usedAt?.height&&usedAt.bottom>under()&&usedAt.top<innerHeight,usedId=inSight&&used.node.dataset.id;
   for(const[k]of S){
-    const {s}=secs[k],every=ranked(all.filter(t=>group(t)===k),k);s.querySelector("summary span").textContent=every.length;
+    const {s}=secs[k],every=ranked(all.filter(t=>group(t)===k),k);putText(s.querySelector("summary span"),every.length);
     const tiled=TILED.includes(k),marked=tiled?every.filter(t=>inPack(t,k)==="seen:"+k):[];if(tiled)drawSeen(k,marked.length);
     for(const[box,mine]of tiled?[[loose[k],every.filter(t=>!inPack(t,k))],[seenBox[k].box,marked],...k==="release"?[...batchBox].map(([id,x])=>[x.box,every.filter(t=>inPack(t,k)===id)]):[]]:[[s.lastElementChild,every]]){
     const list=steady(mine,box.querySelector("ul"));
     // Keep unchanged cards in place, so animations and open step lists carry on.
     const nodes=list.map(t=>{
-      live.add(t.id);const sig=JSON.stringify([k,testSig(t),tiled&&[folded(t,k),afterBatch(t),looked[t.id],projects.length>1],building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),auraFor(t),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)]),old=cards.get(t.id);
+      live.add(t.id);const old=cards.get(t.id);if(!s.open&&old?.blank&&old.k===k&&old.node.textContent===t.title)return old.node;
+      const sig=sigOf(t,k);
       // A card is not made anew while a note is typed on it.
       if(old?.sig===sig||typing&&old?.k===k&&old.node.contains(typing))return old.node;
-      const node=card(t,k);
+      // In a closed section only its title is there, for the browser's own search. The rest is made when the section opens.
+      if(!s.open){const node=el("li",{className:"t",textContent:t.title});node.dataset.id=t.id;cards.set(t.id,{sig:"",node,k,blank:true});return node}
+      const node=card(t,k);cutsDue=true;
       cards.set(t.id,{sig,node,k});return node});
     // "None" is only for a section with nothing at all.
     if(!nodes.length&&tiled&&(every.length||box!==loose[k])){box.replaceChildren();continue}
     if(!nodes.length){if(!box.querySelector(".none"))box.replaceChildren(el("p",{className:"none",textContent:"None"}));continue}
     let ul=box.querySelector("ul");if(!ul){ul=el("ul");box.replaceChildren(ul)}
     // Only the cards that changed are swapped, so a note that is typed on another card keeps the focus.
-    nodes.forEach((n,i)=>{const c=ul.children[i];if(c!==n)c&&!nodes.includes(c)?c.replaceWith(n):ul.insertBefore(n,c||null)});while(ul.children.length>nodes.length)ul.lastChild.remove();
-    if(tiled)ul.className=folded(list[0],k)?"row lean":"";
+    if(nodes.length!==ul.children.length||nodes.some((n,i)=>ul.children[i]!==n))cutsDue=true;nodes.forEach((n,i)=>{const c=ul.children[i];if(c!==n)c&&!nodes.includes(c)?c.replaceWith(n):ul.insertBefore(n,c||null)});while(ul.children.length>nodes.length)ul.lastChild.remove();
+    if(tiled){const c=folded(list[0],k)?"row lean":"";if(ul.className!==c){ul.className=c;cutsDue=true}}
   }}
   // Only threads that the search and the filter leave in view travel.
   for(const id of trips.keys())if(!all.some(t=>t.id===id))trips.delete(id);
   for(const k of RARE)some[k]=every.some(t=>group(t)===k);fitRow();sayPlaced();
   if(trips.size)depart();else for(const[k]of S)if(k!=="snoozed")tell(k);
-  markCaught();followList();columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
+  markCaught();followList();if(cutsDue&&boardW)columns();titleCount();keepLog(every);drawDay();drawTime();drawTokens();if(held)fillLabel();if(typing?.isConnected&&document.activeElement!==typing)typing.focus({preventScroll:true});
   if(inSight){const c=cards.get(usedId),r=c.k===used.k&&live.has(usedId)&&c.node.getBoundingClientRect(),by=r&&r.height?r.top-usedAt.top:0;if(Math.abs(by)>1)scrollBy({top:by,behavior:"instant"})}
   for(const id of cards.keys())if(!live.has(id))cards.delete(id);
   drawUp();drawBench();
@@ -2404,9 +2434,9 @@ const STAGES={
     const last=s.done.at(-1);if(last)bot("hop",0,last.id,Math.max(16,x0-14),floor,n)}};
 const paint=c=>{const s=c.show,w=c.width,h=c.height,floor=h-3,n=beat(),g=c.getContext("2d"),R=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(a)),Math.round(b))};c.n=n;g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;R(0,floor,w,1,STEEL);
   STAGES[c.kind]({R,s,w,floor,n,N:s.items.length,bot:(pose,v,id,x,y,f)=>g.drawImage(pet(pose,v,id),f%8*32,0,32,32,Math.round(x-16),Math.round(y-32),32,32)})};
-const stage=(kind,show)=>{const width=Math.min(300,Math.max(120,Math.floor((Math.min(innerWidth,1240)-(innerWidth<561?60:150))/2))),c=el("canvas",{className:"stagec",width,height:TALL[kind]||40,ariaHidden:"true"});c.style.width=width*2+"px";c.kind=kind;c.show=show;paint(c);return el("div",{className:"stage"},c)};
-// Drawn often only while the newest answer lands.
-setInterval(()=>{if(!document.hidden)for(const c of document.querySelectorAll(".sec[open] .stagec")){const last=c.show.done.at(-1);if(last&&age(c.show,last)<800||c.n!==beat())paint(c)}},60);
+const stage=(kind,show)=>{const width=Math.min(300,Math.max(120,Math.floor((Math.min(innerWidth,1240)-(innerWidth<561?60:150))/2))),c=el("canvas",{className:"stagec",width,height:TALL[kind]||40,ariaHidden:"true"});c.style.width=width*2+"px";c.kind=kind;c.show=show;c.again=()=>paint(c);paint(c);return el("div",{className:"stage"},c)};
+// Drawn often only while the newest answer lands. After that the one clock moves it.
+const stages=document.getElementsByClassName("stagec");setInterval(()=>{if(!document.hidden)for(const c of stages){const last=c.show.done.at(-1);if(last&&age(c.show,last)<860&&c.closest(".sec[open]"))paint(c)}},60);
 const fill=(id,names)=>{for(const n of names)filled.set(id+"|"+n,performance.now())};
 // ---- The finishes, on one canvas over the page that takes no clicks. Any click or key ends one, and so does leaving or resizing the page.
 let turn=0,busy=0,stop=()=>{};
@@ -2667,7 +2697,7 @@ const tendGone=list=>{
   const ts=list.filter(t=>{const g=gone[t.id],x=letting.get(t.id);return g&&!g.open&&!isPutAway(t)&&awake(t.p.id,ROOM_FROM)&&!(x&&Date.now()-new Date(x.at)<(isSure(g)?12e4:CLOSE_AGAIN)&&!(new Date(x.at)<new Date(g.at)))});
   if(ts.length)askReleases(ts.map(t=>[t,"off",isSure(gone[t.id])||undefined,true]))};
 const drawGone=list=>{
-  const ts=list.filter(t=>gone[t.id]).sort((a,b)=>new Date(gone[b.id].at)-new Date(gone[a.id].at)),b=$("shutgo");b.hidden=!ts.length;b.textContent=`${ts.length} closed thread${ts.length===1?"":"s"}`;
+  const ts=list.filter(t=>gone[t.id]).sort((a,b)=>new Date(gone[b.id].at)-new Date(gone[a.id].at)),b=$("shutgo");b.hidden=!ts.length;putText(b,`${ts.length} closed thread${ts.length===1?"":"s"}`);
   if(!$("shut").open)return;if(!ts.length)return $("shut").close();
   const rows=ts.map(t=>{const x=letting.get(t.id),b=el("button",{type:"button",className:"quiet mark",textContent:"Bring back",ariaLabel:"Bring back: "+t.title});b.dataset.f=t.id;b.addEventListener("click",()=>reopen(t));
     return el("li",{},el("div",{},el("a",{href:linkTo(t),target:"_blank",rel:"noopener",textContent:t.title}),el("p",{textContent:`${t.p.name} · closed ${ago(gone[t.id].at)} · ${isPutAway(t)?"archived in Claude":x&&letPhase(t.id)==="failed"?"Claude refused to archive it":x&&letPhase(t.id)==="ask"?"archiving in Claude…":"not archived in Claude yet"}`})),b)});
@@ -2758,6 +2788,7 @@ const setPace=(k,n,unit)=>{const saved=setMore({pace:{...more.pace,[k]:Math.min(
 const paceOf=k=>{const n=more.pace[k];return n>=24&&n%24===0?[n/24,"d"]:[n,"h"]};
 // The line of limits also holds the number of agents that are on, except where there is no such line.
 const showLimits=()=>{const was=$("limits").hidden,off=$("usage").hidden&&($("room").hidden||!$("limits").contains($("room")));if(off===was)return;$("limits").hidden=off;measure()};
+let usageRoom="",usageAt=0;// how the limits looked when they were last measured, and when that was
 const drawUsage=()=>{
   gaugeAt=0;room();tellUsage();
   const box=$("gauges"),got=Object.keys(LIMITS).map(k=>[k,forecast(k)]).filter(([,f])=>f);$("usage").hidden=!got.length;showLimits();$("totokens").hidden=!$("tokens-view");if(!got.length)return measure();const minis=[];
@@ -2776,13 +2807,14 @@ const drawUsage=()=>{
     g.querySelector(".st").textContent=st;g.querySelector(".sum").textContent=`Pace from the last ${many===1?"":many+" "}${d?"day":"hour"}${many===1?"":"s"}${st?":":""}`;
     g.title=`${read} The token count covers threads on plugin 0.6 or later.`}
   const line=$("usage").querySelector(".mini"),sig=minis.map(m=>m.outerHTML).join("");if(line.dataset.sig!==sig){line.dataset.sig=sig;line.replaceChildren(...minis)}
-  measure();
+  // A reading comes with every turn of a thread, and measuring lays the whole page out several times. Other digits alone take no other room; once a minute it is measured anyway.
+  const looks=JSON.stringify([$("usage").textContent.replace(/\d/g,"0"),usageOpen(),innerWidth,onSparks(),[...$("usage").querySelectorAll(".runsdry,.nearly,.edit")].map(e=>e.className)]);if(looks===usageRoom&&Date.now()-usageAt<55e3)return;usageRoom=looks;usageAt=Date.now();measure();
 };
 // ---- What stays in view
 // The numbers and the line of limits stay under the header. There a click opens the forecast over the cards. A margin keeps the place it has in the page, so no card moves.
 let pinned=false,peek=false,fullH=0,lineH=0;
 const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").hidden&&!$("threads-view").hidden;
-drawSign();setInterval(()=>{if(!document.hidden)drawSign()},200);
+drawSign();
 let barH=0,fitBar=()=>{};// the bar of the sparks, set with their page
 const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0)+barH;
 // The margin is set together with the change that it makes good. A layout in between would let the browser scroll along, and the page jumps back.
@@ -2887,7 +2919,7 @@ tapPicks($("board"),()=>choosing);
 const choose=on=>{choosing=on;chosen.clear();draw();if(!on)$("several").focus({preventScroll:true})};
 $("several").addEventListener("click",()=>choose(!choosing));$("handstop").addEventListener("click",()=>choose(false));
 $("handgo").addEventListener("click",()=>{const ts=projects.flatMap(p=>p.threads).filter(t=>chosen.has(t.id));choose(false);handOff(...ts)});
-drawChoosing=()=>{const n=chosen.size;$("handbar").hidden=!choosing;$("several").ariaPressed=String(choosing);words($("several"),choosing?"Stop( selecting)":"Select( several)");$("handbar").firstChild.textContent=n?`${n} selected${n===HAND_MOST?", the most at once":""}`:`Select up to ${HAND_MOST} threads to hand to Claude together.`;$("handgo").hidden=!n;$("handgo").textContent=`Hand off ${n} to Claude`};
+drawChoosing=()=>{const n=chosen.size;$("handbar").hidden=!choosing;$("several").ariaPressed=String(choosing);words($("several"),choosing?"Stop( selecting)":"Select( several)");putText($("handbar").firstChild,n?`${n} selected${n===HAND_MOST?", the most at once":""}`:`Select up to ${HAND_MOST} threads to hand to Claude together.`);$("handgo").hidden=!n;putText($("handgo"),`Hand off ${n} to Claude`)};
 // ---- The pen. Its parts come once one has been near the page, so a mouse or a finger never meets them. A pen's drag draws a line around cards, and a finger's still scrolls.
 let drawPad=()=>{},markCaught=()=>{};const penMet=()=>document.body.classList.contains("haspen");
 {const box=$("threads-view"),ring=el("div",{id:"ring",hidden:true,role:"dialog"});ring.setAttribute("aria-label","Circled threads");document.body.append(ring);let pts=null,had=[],ink=null,frame=0,fade=0;
@@ -3494,7 +3526,9 @@ const warn=()=>{clearTimeout(nag);trouble?.remove();trouble=null;if(!lost.size)r
   trouble=el("div",{className:"toast sp"},el("p",{textContent:lost.size>1?`${lost.size} changes could not be saved.`:`"${(doc||was)?.title}" could not be ${doc?"saved":"deleted"}.`}),btn("Try again","text",()=>{const all=[...lost],sets=new Map();lost.clear();warn();for(const[id,x]of all)if(x.was?.state==="waiting"&&x.doc?.by==="plugin"){const k=x.doc.group||id;sets.set(k,[...sets.get(k)||[],{...x.was,id,hand:x.doc.hand}])}else put(id,x.doc);for(const set of sets.values())again(set,set[0].hand,sets.size>1)}),btn("Discard","text",()=>{if(lost.has(pinned))pinned="";lost.clear();warn();draw()}));$("toasts").append(trouble);
   addX(trouble,"what could not be saved",()=>{nag=setTimeout(warn,3e5)},"Close this message. It comes back in 5 minutes while this is not saved.")};
 const SHOTS=5,shotsIn=l=>{const g=(Array.isArray(l)?l:[]).filter(x=>typeof x?.id==="string"&&/^[\w-]{8,64}$/.test(x.id)).slice(0,SHOTS).map(x=>({id:x.id,w:+x.w||0,h:+x.h||0}));return g.length?g:undefined};
-const known=s=>s&&typeof s.title==="string"&&s.title.trim()&&ID.test(s.id)?{...s,text:typeof s.text==="string"?s.text:"",kind:KIND[s.kind]?s.kind:"other",project:String(s.project||""),from:s.from||{},priority:PRI[s.priority]?s.priority:undefined,run:RUNS[s.run]?s.run:undefined,sure:s.run==="fable"&&s.sure===true||undefined,shots:shotsIn(s.shots),apart:Array.isArray(s.apart)&&s.apart.some(k=>typeof k==="string")?s.apart.filter(k=>typeof k==="string"):undefined,differs:Array.isArray(s.differs)&&s.differs.some(k=>typeof k==="string")?s.differs.filter(k=>typeof k==="string"):undefined,group:typeof s.group==="string"&&ID.test(s.group)?s.group:undefined,batch:Array.isArray(s.batch?.threads)?{...s.batch,threads:s.batch.threads.filter(x=>typeof x?.id==="string"),went:Array.isArray(s.batch.went)?s.batch.went:[]}:undefined,hand:s.hand&&typeof s.hand==="object"?{note:String(s.hand.note||"").slice(0,HAND_NOTE)}:undefined,state:s.state==="starting"&&s.startedAt||s.state==="started"&&s.thread?s.state:"waiting"}:null;
+const check=s=>s&&typeof s.title==="string"&&s.title.trim()&&ID.test(s.id)?{...s,text:typeof s.text==="string"?s.text:"",kind:KIND[s.kind]?s.kind:"other",project:String(s.project||""),from:s.from||{},priority:PRI[s.priority]?s.priority:undefined,run:RUNS[s.run]?s.run:undefined,sure:s.run==="fable"&&s.sure===true||undefined,shots:shotsIn(s.shots),apart:Array.isArray(s.apart)&&s.apart.some(k=>typeof k==="string")?s.apart.filter(k=>typeof k==="string"):undefined,differs:Array.isArray(s.differs)&&s.differs.some(k=>typeof k==="string")?s.differs.filter(k=>typeof k==="string"):undefined,group:typeof s.group==="string"&&ID.test(s.group)?s.group:undefined,batch:Array.isArray(s.batch?.threads)?{...s.batch,threads:s.batch.threads.filter(x=>typeof x?.id==="string"),went:Array.isArray(s.batch.went)?s.batch.went:[]}:undefined,hand:s.hand&&typeof s.hand==="object"?{note:String(s.hand.note||"").slice(0,HAND_NOTE)}:undefined,state:s.state==="starting"&&s.startedAt||s.state==="started"&&s.thread?s.state:"waiting"}:null;
+// A saved spark is checked once: it is never changed in place, only put back as a new one.
+const checked=new WeakMap(),known=s=>{if(!s||typeof s!=="object")return null;let v=checked.get(s);if(v===undefined)checked.set(s,v=check(s)||null);return v};
 // The spark that is being written on the main page. It has everything a spark has, but is kept on this device until it is added, so it is not in the list.
 let draft=null,drawJot=()=>{};const keepDraft=()=>{try{if(draft&&(draft.text||draft.shots))localStorage.ccSpark=JSON.stringify(draft);else delete localStorage.ccSpark}catch{}};
 let inList=false;// whether the bubble is a spark of the list that was opened to change it, and not the one added last
@@ -3506,8 +3540,8 @@ const put=async(id,doc)=>{
   const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]]})();
   const done=job.catch(()=>{});busy.set(id,done);
   try{await job;return true}catch{if(held.get(id)===mark){lost.set(id,{doc,was});warn()}return false}
-  finally{if(held.get(id)===mark)held.delete(id);if(busy.get(id)===done)busy.delete(id);draw()}};
-readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;draw()},()=>{refused=true;draw()})};
+  finally{if(held.get(id)===mark)held.delete(id);if(busy.get(id)===done)busy.delete(id);drawSoon()}};
+readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;drawSoon()},()=>{refused=true;drawSoon()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
 let wentDocs=null,wentBy=[];wentAt=id=>{if(docs!==wentDocs){wentDocs=docs;wentBy=(docs||[]).filter(s=>s.batch?.done).map(s=>s.id)}
@@ -3576,7 +3610,7 @@ const heads=()=>{const list=ids();if(!list.includes(to))to=[$("p").value,sparks(
 const close=()=>{showPad(false);tab.focus({preventScroll:true})};
 pad.append(el("div",{className:"tabs2"},tabs,(()=>{const b=btn("✕","x",close);b.ariaLabel="Close the notepad";return b})()),lines,el("div",{className:"end"},btn("Clear","clear",()=>{const was=rows();if(!was.length)return;fill();keep();say("Cleared the notepad.",()=>{const now=rows();fill([...was,...now]);keep()})}),go));document.body.append(pad,tab);
 // Beside the cards on a wide window, and under them on a tall one.
-const fit=()=>{const here=!$("threads-view").hidden,use=here&&on,body=document.body,bar=[...document.querySelectorAll("#threads-view .bulk:not([hidden])")].some(b=>b.offsetParent);pad.hidden=!use;tab.hidden=!here||on||!docs||bar||!penMet();const side=innerWidth>=760&&innerWidth>innerHeight&&innerHeight>500;body.classList.toggle("padside",use&&side);body.classList.toggle("padlow",use&&!side);if(!use)return;
+const fit=()=>{const here=!$("threads-view").hidden,use=here&&on,body=document.body,bar=()=>[...document.querySelectorAll("#threads-view .bulk:not([hidden])")].some(b=>b.offsetParent);pad.hidden=!use;tab.hidden=!here||on||!docs||!penMet()||bar();const side=innerWidth>=760&&innerWidth>innerHeight&&innerHeight>500;body.classList.toggle("padside",use&&side);body.classList.toggle("padlow",use&&!side);if(!use)return;
   const c=$("counts").getBoundingClientRect(),low=Math.max(under(),...[onSparks()?"limits":"one","counts"].map(id=>$(id).getBoundingClientRect()).filter(r=>r.height&&r.bottom>under()).map(r=>r.bottom+8)),w=Math.round(c.width*.48),h=Math.round(Math.min(innerHeight*(innerHeight>500?.46:.55),340));body.style.setProperty("--padw",w+14+"px");body.style.setProperty("--padh",h+"px");pad.style.cssText=side?`top:${low}px;right:${document.documentElement.clientWidth-c.right}px;width:${w}px;bottom:0`:`left:0;right:0;bottom:0;height:${h}px`};
 drawPad=()=>{if(on)heads();fit()};
 showPad=yes=>{if(yes&&!docs)return false;if(yes&&!lines.children.length){let d={};try{d=JSON.parse(localStorage.ccPad||"{}")||{}}catch{}to=typeof d.to==="string"?d.to:"";fill((Array.isArray(d.rows)?d.rows:[]).filter(r=>typeof r?.text==="string"&&ID.test(r.id)&&!sparks().some(s=>s.id===r.id)))}on=yes;drawn="";drawPad();return true};
@@ -3917,7 +3951,7 @@ sparkOptions={get all(){return docs&&sparks()},fromBackup,goodLayout,get layout(
 // Puts a project before or after another one. Projects that are not shown, or not there now, keep their places.
 const moved=(id,ref,after)=>{const o=[...new Set([...layout.order,...ids()])].filter(x=>x!==id);o.splice(o.indexOf(ref)+(after?1:0),0,id);return o};
 const widen=(id,w)=>{const wide={...layout.wide};if(w===1)delete wide[id];else wide[id]=w;return{...layout,wide}};
-const WIDE=320,GAP=16,fits=()=>Math.max(1,Math.floor((grid.clientWidth+GAP)/(WIDE+GAP))),unitsOf=(id,n)=>layout.wide[id]==="full"?n:Math.min(n,layout.wide[id]||1),widthName=(w,n)=>w>=n?"Whole width":w===1?"1 column":`${w} columns`;
+let gridW=0;const WIDE=320,GAP=16,fits=()=>Math.max(1,Math.floor(((gridW||grid.clientWidth)+GAP)/(WIDE+GAP))),unitsOf=(id,n)=>layout.wide[id]==="full"?n:Math.min(n,layout.wide[id]||1),widthName=(w,n)=>w>=n?"Whole width":w===1?"1 column":`${w} columns`;
 let visible=[];
 // As many columns as the fullest row needs, so a few projects still fill the page.
 const arrange=()=>{const n=fits(),us=visible.map(id=>unitsOf(id,n));let most=1,row=0;for(const u of us){if(u===n&&n>1){row=0;continue}row=row+u>n?u:row+u;most=Math.max(most,row)}
@@ -4144,7 +4178,7 @@ const drawBar=(has,here)=>{const wait=tab==="wait";redo(projs,here.map(id=>[id,n
   for(const x of[q,projs,kinds,sorts,several,asks])x.disabled=!wait||!has;together.disabled=!wait||!docs;if(picking)asks.disabled=true};
 q.addEventListener("input",()=>{F.q=q.value;draw()});
 const ctrls=el("div",{className:"ctrls"},ctl),barEdge=el("div",{className:"edge"});
-pg.append(name,heard,barEdge,ctrls,line,none,grid,bulk,done,rest);new ResizeObserver(()=>arrange()).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
+pg.append(name,heard,barEdge,ctrls,line,none,grid,bulk,done,rest);new ResizeObserver(()=>{gridW=grid.clientWidth;arrange()}).observe(grid);pg.style.setProperty("--c","var(--spark)");$("board").before(pg);
 // ---- The bar of the Sparks page stays in view
 // It stops under the usage limits. It scrolls away where too little room would be left for sparks.
 const ROOM=200,topOf=e=>e.getBoundingClientRect().top;
@@ -4187,7 +4221,7 @@ const showPicks=ks=>{const l=[...picked].map(id=>ks.find(s=>s.id===id)).filter(B
   redo(picks,l.map(s=>[s.id,s.title,kindOf(s)[0],nameFor(s.project)]),()=>l.map(s=>{const b=btn("","quiet pk",()=>unpick(s.id),"un"+s.id);b.append(el("i",{},pic(s,0).firstChild),el("span",{className:"nm"},el("i",{textContent:s.title})),cross());b.dataset.id=s.id;b.ariaLabel="Unselect "+s.title;b.title=`${s.title} (${nameFor(s.project)}). Press to unselect.`;return el("li",{},b)}))};
 // The boxes fill the whole bar: rows with as even a number in each as can be. Measured here, so that the glide below doesn't have to.
 const gliding=new Map();// spark id to its name's {box, text, over: how many pixels don't fit, from: when it began}
-const fitPicks=()=>{const w=picks.clientWidth,lis=[...picks.children];if(!w)return;const rows=Math.ceil(lis.length/Math.max(1,Math.floor((w+6)/236))),base=Math.floor(lis.length/rows),more=lis.length%rows;
+const fitPicks=()=>{const lis=[...picks.children],w=lis.length&&picks.clientWidth;if(!w)return gliding.clear();const rows=Math.ceil(lis.length/Math.max(1,Math.floor((w+6)/236))),base=Math.floor(lis.length/rows),more=lis.length%rows;
   lis.forEach((li,i)=>{const k=i<more*(base+1)?base+1:base;li.style.setProperty("--w",`calc(${100/k}% - ${6*(k-1)/k+.02}px)`)});
   const was=new Map(gliding);gliding.clear();for(const li of lis){const box=li.querySelector(".nm"),text=box.firstChild,over=text.offsetWidth-box.clientWidth;box.classList.toggle("long",over>1);if(over>1)gliding.set(li.firstChild.dataset.id,{box,text,over,from:was.get(li.firstChild.dataset.id)?.from??Date.now()});else text.style.transform=""}glideNames()};
 // A name that doesn't fit waits, glides to its end, waits and starts again. "Pause robots" stops it, as it does the robots.
@@ -4197,10 +4231,10 @@ const page=()=>{
   const bubbled=docs&&tab==="wait"?pinNow():null,pin=inList?null:bubbled,all=waiting().map(asOpened),begun=started().sort((a,b)=>new Date(b.startedAt)-new Date(a.startedAt)).filter((s,n,l)=>!s.group||l.findIndex(x=>isMate(x,s))===n),wait=tab==="wait",words=F.q.trim().toLowerCase(),some=words||F.kind;
   const list=byRank(all).filter(s=>(!F.kind||kindOf(s)[0]===F.kind)&&(!words||`${s.title} ${s.text} ${nameFor(s.project)}`.toLowerCase().includes(words))),here=ids();for(const id of F.only)if(!here.includes(id))F.only.delete(id);
   const show=here.filter(id=>bubbled?.project===id||(!F.only.size||F.only.has(id))&&(!some||list.some(s=>s.project===id)));
-  drawBar(!!all.length,here);grid.hidden=!wait||!docs;done.hidden=wait;rest.hidden=wait||begun.length<=many;rest.textContent=`Show ${Math.min(30,begun.length-many)} more`;
+  drawBar(!!all.length,here);grid.hidden=!wait||!docs;done.hidden=wait;rest.hidden=wait||begun.length<=many;putText(rest,`Show ${Math.min(30,begun.length-many)} more`);
   for(const id of picked)if(!all.some(s=>s.id===id))picked.delete(id);
   const ks=waiting().filter(s=>picked.has(s.id)&&s.state==="waiting"&&!leaving.has(s.id)),isOne=ks.length>1&&ks.every(s=>s.project===ks[0].project),leave=()=>{picking=false;picked.clear()};bulk.hidden=!wait||!picking;
-  const seen=[picks.scrollLeft,picks.scrollTop];showPicks(ks);
+  const seen=picks.firstChild?[picks.scrollLeft,picks.scrollTop]:[0,0];showPicks(ks);
   const ended=()=>several.focus({preventScroll:true}),n=ks.length,way=(name,cls,...b)=>el("div",{className:"way"+cls,role:"group",ariaLabel:name},el("span",{textContent:name,ariaHidden:"true"}),...b.filter(Boolean));
   // For each project: what is selected there. Combined, its sparks share one thread; one that is alone there just starts.
   const startAll=one=>{leave();const ids=new Set(ks.map(s=>s.project));for(const id of ids){const l=ks.filter(s=>s.project===id);one&&l.length>1?combine(l,undefined,ids.size>1):send(id,l,undefined,undefined,n>1)}ended()};
@@ -4212,7 +4246,7 @@ const page=()=>{
       way("Claude finishes"," h",...handsOf(ks,one=>{leave();handSparks(ks,one);ended()})))]);
   fitPicks();
   // A new one comes into sight. Anything else leaves the list where it was scrolled to.
-  const isMore=ks.length>pickSeen;pickSeen=ks.length;[picks.scrollLeft,picks.scrollTop]=isMore?[picks.scrollWidth,picks.scrollHeight]:seen;
+  const isMore=ks.length>pickSeen;pickSeen=ks.length;if(ks.length)[picks.scrollLeft,picks.scrollTop]=isMore?[picks.scrollWidth,picks.scrollHeight]:seen;
   const text=refused&&!docs?"Sparks could not be loaded. Reopen this page to try again.":!docs?"Loading sparks…":!wait?begun.length?"":"Nothing started yet. Press Start on a spark to turn it into a thread.":!all.length?EMPTY:!show.length?"No sparks match.":"";line.hidden=!text;if(line.textContent!==text)line.textContent=text;none.hidden=!wait||!docs||!all.length||!!show.length;
   if(!docs)return;
   if(!wait){place(done,begun.slice(0,many).map(s=>keep(s,"done")));return}
@@ -4594,7 +4628,7 @@ drawBench=()=>{if(!bn)return;const t=threadBy(bn.id),x=t&&testOf(t);if(!x)return
 addEventListener("keydown",e=>{if(!bn||document.querySelector("dialog[open]"))return;e.stopPropagation();if(e.isComposing)return;const isText=e.target.matches?.("textarea");if(e.key==="Escape"){if(isText)bnView.querySelector("[data-k=save]").focus();else shutBench(true);return}
   if(isText||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const b=bnView.querySelector({w:".q-dock .q-works",p:".q-dock .q-problem",l:".q-dock .q-later"}[e.key.toLowerCase()]||"#none");if(b){e.preventDefault();b.click()}},true);
 addEventListener("hashchange",()=>shutBench());addEventListener("resize",()=>{if(bn){if(bnPhone())bn.size="copy";drawBench();reachMid()}});
-const readTests=()=>{const hear=(name,take)=>{let first=true;const known=()=>{if(first){first=false;heardTests++}draw()};db.collection(name).onSnapshot(s=>{take(s.docs.map(d=>[d.id,d.data()]));known()},known)};
+const readTests=()=>{const hear=(name,take)=>{let first=true;const known=()=>{if(first){first=false;heardTests++}drawSoon()};db.collection(name).onSnapshot(s=>{take(s.docs.map(d=>[d.id,d.data()]));known()},known)};
   hear("tests",all=>{lists.clear();for(const[id,v]of all){const x=aThread(id)&&readList(v);if(x)lists.set(id,x)}});
   hear("tested",all=>{answers.clear();played.clear();for(const[id,v]of all){if(v?.over)overs.add(id);if(isMap(v?.played))played.set(id,{...v.played,at:typeof v.at==="string"?v.at:""});if(v?.said&&typeof v.said==="object")answers.set(id,Object.fromEntries(Object.entries(v.said).filter(([,a])=>a&&typeof a==="object")))}})};
 const readAll=readSparks;readSparks=()=>{readAll();readTests()}}
@@ -5206,31 +5240,31 @@ else{
     if(v&&!early){if(Array.isArray(v.closed)){closed=new Set(v.closed);if(!v.snz)closed.add("snoozed");if(!v.calm){closed.add("idle");closed.add("resolved")}if(!v.ana)closed.add("analysis")}still=v.still===true}
     if(v?.bar)bar={order:v.bar.order||[],hidden:v.bar.hidden||[],extra:v.bar.extra||[],...v.bar.by==="own"&&{by:"own"}};
     reviewed=loaded?{...v?.reviewed}:{...v?.reviewed,...reviewed};looked=loaded?{...v?.looked}:{...v?.looked,...looked};
-    const late=early;loaded=true;early=false;viewSaved=structuredClone({still:late&&v?v.still===true:still,bar});late?save():apply();draw()},()=>{});
+    const late=early;loaded=true;early=false;viewSaved=structuredClone({still:late&&v?v.still===true:still,bar});late?save():apply();drawSoon()},()=>{});
   db.doc("prefs/more").onSnapshot(readMore=s=>{
     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved){missed=true;return}
     const v=s.exists&&s.data()||{};
     more={alerts:{...ALERTS,...v.alerts,sound:{...ALERTS.sound,...v.alerts?.sound}},snooze:{...v.snooze},names:{...v.names},icons:{...v.icons},moves:{...v.moves},pace:{five_hour:1,seven_day:24,...v.pace},compact:v.compact===true,titles:{...v.titles},handoffs:{...v.handoffs},runs:{...v.runs},idleAt:v.idleAt||"",liftFrom:+new Date(v.liftFrom)>0?v.liftFrom:"",usage:{...v.usage},theme:{mode:"auto",accent:"",...v.theme},report:typeof v.report==="string"?v.report:"",tokens:v.tokens,off:{...v.off}};moreRead=true;moreSaved=structuredClone(more);dress();
-    $("compact").disabled=$("several").disabled=false;lookMore();draw();drawUsage();restage()},()=>{});
+    $("compact").disabled=$("several").disabled=false;lookMore();drawSoon();drawUsage();restage()},()=>{});
   db.doc("prefs/used").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;const v=s.exists&&s.data()||{},all={...v};for(const k in used)if(!(Date.parse(v[k])>=Date.parse(used[k])))all[k]=used[k];
     // Another window may have saved at the same moment, or a press came before this was read.
-    used=all;usedRead=true;if(JSON.stringify(all)!==JSON.stringify(v))db.doc("prefs/used").set(all).catch(()=>{});draw()},()=>{usedLost=true;draw()});
+    used=all;usedRead=true;if(JSON.stringify(all)!==JSON.stringify(v))db.doc("prefs/used").set(all).catch(()=>{});drawSoon()},()=>{usedLost=true;drawSoon()});
   db.doc("prefs/order").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;takePlaced(s)},()=>{});
   db.doc("prefs/plan").onSnapshot(s=>{if(s.metadata?.hasPendingWrites||s.metadata?.fromCache&&!s.exists)return;planKey=s.exists?s.data().plan:"";planRead=true;room();syncOptions();askSetup()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;syncOptions()},()=>{});
-  db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};draw()},()=>{});
-  db.doc("prefs/closed").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;takeGone(s)},()=>{goneLost=true;draw()});
-  db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};draw()},()=>{});
-  db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};draw()},()=>{});
-  db.doc("sync/handed").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;handed=s.exists&&s.data()||{};handLost=false;draw()},()=>{handLost=true;draw()});
-  for(const[path,take]of[["limit",v=>{limit=v}],["queue",v=>{inQueue=v}],["released",v=>{released=v;releasedRead=true}],["backup",v=>{autoSaved=v;syncOptions()}]])db.doc("sync/"+path).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;take(s.exists&&s.data()||{});draw()},()=>{});
+  db.doc("prefs/runs").onSnapshot(takeRuns,()=>{});db.doc("sync/ran").onSnapshot(s=>{ran=s.exists&&s.data()||{};drawSoon()},()=>{});
+  db.doc("prefs/closed").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;takeGone(s)},()=>{goneLost=true;drawSoon()});
+  db.doc("sync/moved").onSnapshot(s=>{movedAnswers=s.exists&&s.data()||{};drawSoon()},()=>{});
+  db.doc("sync/named").onSnapshot(s=>{named=s.exists&&s.data()||{};drawSoon()},()=>{});
+  db.doc("sync/handed").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;handed=s.exists&&s.data()||{};handLost=false;drawSoon()},()=>{handLost=true;drawSoon()});
+  for(const[path,take]of[["limit",v=>{limit=v}],["queue",v=>{inQueue=v}],["released",v=>{released=v;releasedRead=true}],["backup",v=>{autoSaved=v;syncOptions()}]])db.doc("sync/"+path).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;take(s.exists&&s.data()||{});drawSoon()},()=>{});
   watchUsage();if(tkOpen)loadTokens(TIMES[TK.time][1]).catch(()=>{});
   const VER=$("ver").textContent.replace("Version ","");db.doc("sync/page").get().then(s=>{if(s.metadata?.fromCache||s.exists&&s.data().version===VER)return;return db.doc("sync/page").set({version:VER})}).catch(()=>{});
-  const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;if(seen?.build){seen={...seen,working:[...seen.working||[],...seen.build]};delete seen.build}if(seen?.handoff){seen={...seen,working:[...seen.working||[],...seen.handoff]};delete seen.handoff}/* a status in 2.12 to 2.17 */seenRead=true;draw()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
+  const readSeen=(tries=3)=>db.doc("prefs/seen").get().then(s=>{seen=s.exists?s.data():null;if(seen?.build){seen={...seen,working:[...seen.working||[],...seen.build]};delete seen.build}if(seen?.handoff){seen={...seen,working:[...seen.working||[],...seen.handoff]};delete seen.handoff}/* a status in 2.12 to 2.17 */seenRead=true;drawSoon()}).catch(()=>{if(tries)setTimeout(()=>readSeen(tries-1),4e3)});
   readSeen();
   readSparks();readStarts();
   hearLimits();readIdeas();
   db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
-    const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));draw()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
+    const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));drawSoon()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
 }</script></body></html>

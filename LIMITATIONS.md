@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 170 in all: 0 critical, 3 high, 35 medium, 132 low.
+Checked for version 2.36. 171 in all: 0 critical, 3 high, 35 medium, 133 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1330,6 +1330,14 @@ The button shows only on a touch screen where full screen is possible, so it may
 - **What you can do:** Open the page in Chrome, and press Full screen again when you are back.
 - **Who can fix it:** Claude or the browser
 - **Area:** Phone
+
+### Your browser's own search finds only titles in a closed section
+
+To stay fast, the page makes the cards of a closed section when you open it. Until then your browser's own search finds only the titles of its threads, not their text.
+
+- **What you can do:** Open the section first, or use the search box, which looks at titles and projects in every section.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 
