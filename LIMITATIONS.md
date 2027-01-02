@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.37. 173 in all: 0 critical, 3 high, 34 medium, 136 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1165,9 +1165,9 @@ Claude shows one page inside another in some apps only. On an iPhone or iPad, in
 
 ### On a phone on its side, the field you type in can be hidden in the test copy
 
-With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that.
+With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that. The steps can stay folded if you close the keyboard and leave the cursor in the field.
 
-- **What you can do:** Hold the phone upright, or open the test copy in its own tab.
+- **What you can do:** Hold the phone upright, or open the test copy in its own tab. The arrow brings the steps back.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
@@ -1176,6 +1176,14 @@ With the keyboard open there is almost no room left. Held upright, the steps fol
 It has made-up data. Inside Start testing it can't paste from the clipboard or use the microphone or camera. Phone size is only the width of a phone, without its touch sizes, keyboard or browser. While the steps show, the copy is narrower than your page.
 
 - **What you can do:** Hide the steps for more room. Press My page to test with your own data, and use a real phone for what depends on one.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### Start testing itself can't be tested before a release
+
+Start testing is a part of your page, so it is always the version that is live, also around the test copy of a newer one. A fix to it works only once that version is live.
+
+- **What you can do:** Test such a change after the release. Until then, open the test copy in its own tab if Start testing gets in the way.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
