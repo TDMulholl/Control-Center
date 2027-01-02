@@ -207,7 +207,7 @@ On a phone, the search line has the search box and four buttons without words. I
 
 ### The guide
 
-"Guide", left of Options, explains how to use the page: 49 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
+"Guide", left of Options, explains how to use the page: 50 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
 
 - **Show me** goes to the real button, puts a ring around it and keeps the steps beside it. You can use the page meanwhile. Escape, or "Back to guide", returns to the topic you were reading.
 - It never opens a closed section for you. It points at the section, then at the button once you open it. If nothing on your page has the button at the moment, it says so.
@@ -231,12 +231,13 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 
 ### Options
 
-"Options", at the end of the row of projects, opens one page with eight sections. Each is one line that says what is set, and opens when you press it. Details, such as the sounds and the celebrations, fold inside their section behind Show. A change is saved at once, for all your devices.
+"Options", at the end of the row of projects, opens one page with nine sections. Each is one line that says what is set, and opens when you press it. Details, such as the sounds and the celebrations, fold inside their section behind Show. A change is saved at once, for all your devices.
 
 | Section | What you can set |
 | --- | --- |
 | Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, and the count in the page title |
 | Projects | The order of the buttons (last used or your own), and for each project its icon, **Show** (its button is in the header), **Alerts** and **Hold** (finished work waits for one release). Also projects without the plugin |
+| Suggested project settings | Nothing is set here. It has texts that help any project, to [copy into its instructions](#suggested-project-settings) |
 | Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing**, off at first, and **Pick up the checklist**), whether the plugin makes room by itself, and how much of a long reply is read |
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
@@ -244,6 +245,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like: [Play while you wait](#play-while-you-wait), [Clear the board](#next), [Wins of the week and personal bests](#wins-of-the-week), the [building site](#building-site), and the surprises: after finished work, now and then, something new turns up. Surprises go by the calendar, so finishing more brings no more, and there is no list of what is still to come. Off keeps what you have. Building site: its own switch, what gets built, and whether it shows when the checklist is closed |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
+- **Reset** is not in Suggested project settings, because nothing is saved there.
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
 - **The usage alert** comes once for each limit until it resets, on each device, and only while the page is open.
 - **Reset** at the end of a section sets only that section back. **Reset all options** is at the end of the page. Undo shows for 10 seconds. Added projects and sparks stay.
@@ -251,6 +253,16 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 - **Copy backup** copies your options and sparks as text to keep in a file. It holds everything you wrote in your sparks, so keep it private.
 - **Restoring** takes a saved backup file or the copied text, and first shows what will change. Your options and robot names are replaced. What is missing comes back, and with a saved file that includes snoozes, titles, checklists and the readings behind the reports. What is here stays as it is, and nothing is removed. Handoffs under way and moved cards don't come back, because Claude would act on them again.
 - None of this uses tokens.
+
+### Suggested project settings
+
+A section of Options with texts that help any project. Press **Copy text**, press the project to open it in Claude, then paste the text in its main chat and send it. Claude adds it to the project's instructions. The page can't read or change those instructions, so it can't do this by itself or show which projects have it.
+
+| Text | What it does | Good to know |
+| --- | --- | --- |
+| Quiet main chat | Claude posts in the main chat only when it has to. Progress, finished work and questions stay in their threads, which saves tokens | The main chat no longer tells you when a thread needs you, but this page does. It saves part of the main chat's use, not all: Claude still reads along when a thread posts |
+
+The section uses no tokens. Once it is in a project's instructions, Claude reads the text along in each new thread: about 170 tokens.
 
 ### Long replies
 
