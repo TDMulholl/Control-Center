@@ -607,7 +607,7 @@ It shows what one robot does. Scenes that fill the page or the header, such as a
 
 ### An aura can show an older model or effort, or none
 
-It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.
+It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, and a thread whose model or effort was never reported has none.
 
 - **What you can do:** Open the thread to see what it runs on.
 - **Who can fix it:** Control Center

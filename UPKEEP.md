@@ -79,8 +79,9 @@ The library shows every animation a robot has and every alert sound, so that you
    | A toy for a category of sparks | `TOYS`. The first toy of a category is in `TOY` and drawn in `kid` | `toy-` and the category |
    | A way to pack a spark that was started | `PACKS`. The first is drawn in `kid` | `packed` |
    | A getaway | Its driver in `POSES.getaway` and its ride in `RIDES`, in the same order. The truck, the first, is drawn in `march` | `getaway` |
-   | The aura of a family of models | `AURAS`, which has its colours and shape | `aura` |
-   | The strength of an effort | `POWER`, in order from weak to strong | `effort` |
+   | The aura of a family of models | `AURAS`, which has its shape and usual colour, and its name in `AURA_MODELS` | `aura` |
+   | A colour for auras | `INKS`. It is saved by its name | None |
+   | The usual strength of an effort | `POWER`, in order from weak to strong. Efforts below High stay out: they never have an aura | `effort` |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.

@@ -202,7 +202,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Section | What you can set |
 | --- | --- |
 | Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
-| Robots | Pause them all, turn the auras off, and a link to the animation library |
+| Robots | Pause them all, turn the auras off or change each one, and a link to the animation library |
 | Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch, and whether a version celebrates once it's tested or once it's released |
 | Game features | One switch for everything game-like, on at first. There are no game features yet |
 | Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
@@ -323,7 +323,7 @@ Known limits:
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
 
-A robot has an aura while its thread is at work, waits for release or needs you. The model sets how it looks: flames for Opus, waves for Sonnet, a breeze for Haiku, a star for Fable, and a plain glow for any other. The effort sets how strong it is, from Low at the feet to Max with lightning. It goes by the last report of what the thread runs on, and a thread without a reported effort shows Medium. Robots in the header have it too. It uses no tokens.
+A robot has an aura while its thread is at work, waits for release or needs you, and runs on High or more. On Low or Medium, or when the effort was never reported, it has none. As they come, the model sets the shape and colour (orange flames for Opus, blue waves for Sonnet, a green breeze for Haiku, a violet star for Fable, a grey glow for any other) and the effort the size, with sparks from High, stones from Extra high and lightning at Max. Under Options > Robots, Show beside Auras opens a grid of all 15, and pressing one changes its shape, colour, size and extras or takes its aura away. Only the changed ones are saved, as `auras` in `prefs/options`. The aura follows the last report of what the thread runs on. Robots in the header have it too. It uses no tokens.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
