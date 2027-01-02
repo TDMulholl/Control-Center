@@ -314,6 +314,7 @@ dialog{scroll-padding-bottom:84px}dialog form{display:contents}dialog .ends{posi
 .shelf .off canvas{opacity:.3;filter:grayscale(1)}.shelf .off::after{content:"Off";position:absolute;top:6px;right:6px;background:var(--bg);font-size:var(--f1);border:1px solid var(--idle);border-radius:var(--r1);padding:0 6px}
 #dressup{font-size:var(--f2)}#dressup summary{display:flex;align-items:center;min-height:var(--ctl);font-weight:600}#skins{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--g1);margin:4px 0 8px}#skins button{padding:0;border:2px solid #0000}#skins button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 #kinds{display:flex;gap:var(--g2);overflow-x:auto;padding:3px}#kinds button{flex:none;font-size:var(--f2);padding:0 14px}#kinds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lnew{padding:1px 6px;border-radius:var(--r1);background:var(--k0);color:#fff;font-size:var(--f1);font-weight:600}
 .shelf h3{display:flex;margin:0 0 8px;font-size:var(--f4);font-weight:800;border-bottom:4px solid var(--c);padding:6px 0}.shelf h3 span{margin-left:auto}
 .shelf ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:var(--g2)}.shelf li button{position:relative;scroll-margin:calc(var(--h,84px) + 200px) 0 20px;width:100%;height:100%;padding:8px 4px 10px;display:grid;justify-items:center;align-content:start;gap:6px;background:none;color:inherit;border:2px solid var(--line);font-size:var(--f2);line-height:1.25}.shelf li button:hover{background:var(--hover)}.shelf li button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
 .shelf canvas{display:block;image-rendering:pixelated;height:80px;max-width:100%;object-fit:contain}
@@ -1051,7 +1052,7 @@ const afterGift=(s,key,by,now,random=Math.random)=>{const n={...s,got:{...s.got,
 // The rare celebration that is due, of the ones that are on. By the date and not by chance, so that two open pages pick the same.
 const dueRare=(s,size,now,on)=>{const{at,last}=s.rare[size],can=on.length>1?on.filter(k=>k!==last):on;return now>=Date.parse(at)&&can[hash(at)%can.length]||""};
 const afterRare=(s,size,key,now,random=Math.random)=>({...s,got:{...s.got,["rare-"+key]:s.got["rare-"+key]||{at:new Date(now).toISOString()}},rare:{...s.rare,[size]:{at:inDays(PACE[size],now,random),last:key}}});
-let surprises=readSurprises(),surprisesRead=false,surpriseJob=Promise.resolve(),beginning=false,arriving=null,bigRare=false;const rares=new Map();
+let surprises=readSurprises(),surprisesRead=false,surpriseJob=Promise.resolve(),beginning=false,arriving=null,bigRare=false;const rares=new Map(),smallNo=key=>RARES.filter(r=>r.size==="small").findIndex(r=>r.key===key);
 const takeSurprises=s=>{surprises=readSurprises(s.exists&&s.data());surprisesRead=true;drawSoon();restage()};
 // Another page can be open, so the saved ones are read again first. change gives the next state, or null when the other page was first. True when it was saved: nothing comes that could not be.
 const keepSurprise=change=>surpriseJob=surpriseJob.then(async()=>{try{const d=db.doc("prefs/surprises"),s=await d.get(),now=readSurprises(s.exists&&s.data()),next=change(now);if(!next){surprises=now;return false}await d.set(next);surprises=next;return true}catch{return false}});
@@ -1065,7 +1066,7 @@ const tookRare=(size,key)=>{surprises=afterRare(surprises,size,key,Date.now());k
 // A thread finished. party: its robot celebrates on the page.
 const newHat=(id,party)=>{const now=Date.now();if(!surprisesRead)return;
   if(dueGift(surprises,now,"thread"))return void keepSurprise(s=>{const k=gameOn()&&dueGift(s,Date.now(),"thread");return k?afterGift(s,k,id,Date.now()):null}).then(()=>drawSoon());
-  const k=party&&!document.hidden&&dueRare(surprises,"small",now,raresOn("small"));if(k){rares.set(id,RARES.filter(r=>r.size==="small").findIndex(r=>r.key===k));tookRare("small",k)}};
+  const k=party&&!document.hidden&&dueRare(surprises,"small",now,raresOn("small"));if(k){rares.set(id,smallNo(k));tookRare("small",k)}};
 // A version went live. Its piece waits until the person looks at the robots and nothing else plays.
 const wentLive=new Map(),newPiece=()=>{if(!surprisesRead||!testsKnown())return;const now=Date.now();
   for(const[id,x]of listsNow)if(!x.live)wentLive.set(id,0);else if(!wentLive.get(id))wentLive.set(id,Date.parse(typeof x.live==="string"?x.live:"")||(wentLive.has(id)?now:1));
@@ -1084,8 +1085,8 @@ const carried=(g,R,a,x,y,w,now,id)=>{const ms=now-a,from=x<w/2?-30:w+30,walk=Mat
 const standing=(g,R,w,h,n,tall)=>game("surprises",()=>{Object.entries(PIECES).forEach(([k,[at,draw]],v)=>{if(!Object.hasOwn(surprises.got,k)||isOff("piece",v))return;const x=Math.round(w*at),y=at?tall?h-10:h-1:tall?h-12:h-1;
   if(arriving?.key===k&&!resting()){if(!carried(g,R,arriving.at,x,y,w,Date.now(),arriving.by))return;if(Date.now()-arriving.at>2e4)arriving=null}draw({R,x,y,n,w})})});
 const sheets=new Map();
-const sheet=(pose,v,id,golden=pose==="rare"&&v===0)=>{
-  const h=hash(soul(id)),look=[h%8,(h>>>5)%4,(h>>>9)%3],on=pose==="rare"?"":hatOf(id),key=[pose,v,...look,on,golden].join();
+const sheet=(pose,v,id,golden=pose==="rare"&&v===0,on=pose==="rare"?"":hatOf(id))=>{
+  const h=hash(soul(id)),look=[h%8,(h>>>5)%4,(h>>>9)%3],key=[pose,v,...look,on,golden].join();
   if(sheets.has(key))return sheets.get(key);
   const c=document.createElement("canvas"),g=c.getContext("2d"),[base,shade,light]=golden?["#f7b81c","#a3640a","#fff6c9"]:SKINS[look[0]],K="#16202c",STEEL=golden?"#ffe69a":"#c9d3df",DARK=golden?"#8a5a12":"#4a5464",draw=POSES[pose][v];
   c.width=256;c.height=32;
@@ -1595,7 +1596,7 @@ const readYes=(or,v)=>Object.fromEntries(Object.entries(or).map(([k,x])=>[k,yes(
 const readOpts=v=>{v??={};const opens=v.ana?v.opens:{...v.opens,analysis:true};return{calm:yes(v.calm,OPTS.calm),jump:JUMPS.some(([k])=>k===v.jump)?v.jump:OPTS.jump,use:{on:yes(v.use?.on,true),at:Number.isFinite(v.use?.at)?Math.min(100,Math.max(1,Math.round(v.use.at))):OPTS.use.at},wake:isTime(v.wake)?v.wake:OPTS.wake,opens:Object.fromEntries(Object.entries(OPTS.opens).map(([k,or])=>[k,yes(opens?.[k],or)])),sort:SORTS.some(([k])=>k===v.sort)?v.sort:OPTS.sort,room:yes(v.room,OPTS.room),aura:yes(v.aura,OPTS.aura),auras:readAuras(v.auras),backup:yes(v.backup,OPTS.backup),test:readYes(OPTS.test,v.test),ana:true,games:yes(v.games,OPTS.games),fun:{...readYes(OPTS.fun,v.fun),ends:readYes(OPTS.fun.ends,v.fun?.ends),lifts:readYes(OPTS.fun.lifts,v.fun?.lifts),when:v.fun?.when==="tested"?"tested":"live"}}};
 // "opts" is what was last read or saved, with the changes that are still on their way.
 let optsSaved=readOpts(),opts=optsSaved,optsRead=false,optsLost=false,savingOpts=Promise.resolve();const optsAhead=[];
-const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved);clearGames()};
+const mixOpts=()=>{opts=optsAhead.reduce((o,c)=>({...o,...c}),optsSaved);clearGames();restage()};
 const takeOpts=s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;optsSaved=readOpts(s.exists&&s.data());optsRead=true;mixOpts();draw();tellUsage()};
 // True when it was saved. Until the saved ones were read nothing is written, so that they are not lost.
 const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push(change);mixOpts();syncOptions();
@@ -5016,7 +5017,9 @@ const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Tri
 const ITEMS=SHELVES.flatMap(([part,title,c,when,pose,names])=>names.map((name,v)=>({part,title,c,when,pose,v,name,how:pose==="trip"&&Object.keys(HOW)[v],tune:pose==="sound"&&Object.keys(TUNES)[v]})));
 let shelf="all",at=0,running=true,slow=false,touring=0,wear=[2,0,0],libT=0,libLast=0,sung=0;
 const wearer=()=>{for(let n=0;;n++){const h=hash("w"+n);if(h%8===wear[0]&&(h>>>5)%4===wear[1]&&(h>>>9)%3===wear[2])return"w"+n}};let who=wearer();
-const shown=()=>ITEMS.filter(i=>shelf==="all"||i.part===shelf);
+// A surprise is listed once it has come, and never announced: not by a name and not by a number. key: as in "prefs/surprises".
+const keyOf=i=>i.pose==="hat"?Object.keys(HATS)[i.v]:i.pose==="piece"?Object.keys(PIECES)[i.v]:"rare-"+RARES[i.v].key,came=i=>!!game("surprises",()=>Object.hasOwn(surprises.got,keyOf(i))),isHere=i=>i.part!=="gift"||came(i);
+const shown=()=>ITEMS.filter(i=>(shelf==="all"||i.part===shelf)&&isHere(i));
 // ms is the library's own clock, so that it can pause and run slowly.
 const show=(c,i,ms)=>{
   const g=c.getContext("2d");g.imageSmoothingEnabled=false;
@@ -5030,22 +5033,25 @@ const show=(c,i,ms)=>{
     for(const[,s,l,a,b]of T){const x0=4+s/end*(W-8),w=l/end*(W-8);for(let k=0;k<w-1;k+=3){const q=k/w,here=on&&p>=s+l*q;g.fillStyle=here?"#5b95ff":"#ffb400";const v=y(a+(b-a)*q);g.fillRect(Math.round(x0+k),Math.round(v),2,Math.round(H-2-v))}}return}
   // As on a card: the robot on its pad, with the cable under it.
   if(i.pose==="power"){const n=Math.floor(ms/200);g.clearRect(0,0,c.width,c.height);g.drawImage(sheet("idle",0,who),n%8*32,0,32,32,2,0,32,32);for(const[k,y]of[["pad",32],["plug",38]])CUES[k][1]((x,t,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y+t,w,h)},!i.v,n);return}
+  if(i.part==="gift"){const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},n=Math.floor(ms/200),f=n%8,bot=(pose,v,f,...o)=>g.drawImage(sheet(pose,v,who,...o),f*32,0,32,32,0,0,32,32),k=keyOf(i);g.clearRect(0,0,c.width,c.height);
+    if(i.pose==="hat")bot("idle",allowed("idle")[0],f,false,k);else if(i.pose==="piece")PIECES[k][1]({R,x:22,y:43,n:n+18,w:44});else{const r=RARES[i.v];r.pic?r.pic({R,bot,n,f}):bot("rare",smallNo(r.key),f)}return}
   if(i.part==="aura"){const p=sheet("idle",0,who),by=i.pose==="aura"?[Object.keys(AURAS)[i.v],"high"]:["opus",Object.keys(POWER)[i.v]];g.clearRect(0,0,44,44);g.drawImage(auraOf(...by),Math.floor(ms/100)%16*44,0,44,44,0,0,44,44);g.drawImage(p,Math.floor(ms/200)%8*32,0,32,32,22-p.mid,11,32,32);return}
   g.clearRect(0,0,32,32);const s=i.pose.startsWith("toy-")?sparkBots.kid(0,i.pose.slice(4),who,i.v):i.pose==="packed"?sparkBots.kid(1,"other",who,i.v):sheet(i.pose,i.v,i.pose==="getaway"?sparkBots.thief:who),f=Math.floor(ms/(i.pose==="trick"?170:i.pose==="getaway"?120:i.pose==="toil"?110:s.slow?400:200))%8;g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 let singing="";
 const sing=i=>{wakeAudio();singing=i.tune;setTimeout(()=>{sung=performance.now();play(i.tune)},audio?.state==="running"?0:150)};
-const size=(c,i,big)=>{c.width=i.how?big?112:110:i.tune?96:i.pose==="power"?36:i.part==="aura"?44:32;c.height=i.how?56:i.tune?48:i.pose==="power"?51:i.part==="aura"?44:32};
-const uses=i=>!["status","trick","trip","spark","aura"].includes(i.part)||i.pose==="effort"?null:i.part==="aura"?Object.keys(POWER).some(e=>auraAt(Object.keys(AURAS)[i.v],e).on):!isOff(i.pose,i.v);
-const stage=()=>{const i=ITEMS[at],l=shown();$("stage").style.setProperty("--c",`var(--${i.c})`);size($("big"),i,true);$("tname").textContent=i.name;$("twhen").textContent=i.when;$("tof").textContent=`${l.indexOf(i)+1} of ${l.length}`;
+const size=(c,i,big)=>{const wide=i.part==="aura"||i.pose==="piece";c.width=i.how?big?112:110:i.tune?96:i.pose==="power"?36:wide?44:32;c.height=i.how?56:i.tune?48:i.pose==="power"?51:wide?44:32};
+const uses=i=>!["status","trick","trip","spark","aura","gift"].includes(i.part)||i.pose==="effort"?null:i.part==="aura"?Object.keys(POWER).some(e=>auraAt(Object.keys(AURAS)[i.v],e).on):!isOff(i.pose,i.v);
+const stage=()=>{if(!isHere(ITEMS[at])){if(!shown().length)shelf="all";at=ITEMS.indexOf(shown()[0]);libT=0}const i=ITEMS[at],l=shown();$("stage").style.setProperty("--c",`var(--${i.c})`);size($("big"),i,true);$("tname").textContent=i.name;$("twhen").textContent=i.when;$("tof").textContent=`${l.indexOf(i)+1} of ${l.length}`;
   $("lplay").textContent=i.tune?"Play":running?"Pause":"Play";$("lslow").disabled=!!i.tune;$("lslow").ariaPressed=String(slow);
   const u=uses(i),last=(["status","spark"].includes(i.part)||i.pose==="party")&&u&&onesOn(i.pose).length<2;$("uses").hidden=u===null;$("use").ariaChecked=String(u);$("use").disabled=!moreRead||last||i.part==="aura"&&!optsRead;$("usenote").textContent=last?i.part==="status"?"Each status keeps at least one.":"At least one of these stays on.":"";
   for(const b of $("shelves").querySelectorAll("button")){b.ariaPressed=String(+b.dataset.n===at);b.classList.toggle("off",uses(ITEMS[b.dataset.n])===false)}show($("big"),i,libT)};
 const choose=(n,auto)=>{at=n;libT=0;if(!auto)stopTour();stage();if(ITEMS[n].tune)sing(ITEMS[n]);if(auto||auto===0)$("shelves").querySelector(`[data-n="${n}"]`)?.scrollIntoView({block:"nearest"})};
 const go=(by,auto)=>{const l=shown(),n=(l.indexOf(ITEMS[at])+by+l.length)%l.length;choose(ITEMS.indexOf(l[n]),auto??0)};
 const stopTour=()=>{clearInterval(touring);touring=0;$("tour").textContent="Play all";$("tour").ariaPressed="false"};
-const shelves=()=>{
-  $("kinds").replaceChildren(...PARTS.map(([k,n])=>{const b=el("button",{type:"button",className:"quiet",textContent:`${n} ${k==="all"?ITEMS.length:ITEMS.filter(i=>i.part===k).length}`,ariaPressed:String(k===shelf)});b.addEventListener("click",()=>{stopTour();shelf=k;if(!shown().includes(ITEMS[at])){at=ITEMS.indexOf(shown()[0]);libT=0}shelves();stage()});return b}));
-  $("shelves").replaceChildren(...SHELVES.filter(s=>shelf==="all"||s[0]===shelf).map(([part,title,c])=>{const mine=ITEMS.filter(i=>i.title===title),s=el("section",{className:"shelf "+part+"s"},el("h3",{},title,el("span",{textContent:mine.length})),el("ul",{},...mine.map(i=>{const cv=el("canvas"),b=el("button",{type:"button"},cv,i.name);size(cv,i);cv.item=i;b.dataset.n=ITEMS.indexOf(i);b.addEventListener("click",()=>choose(ITEMS.indexOf(i)));return el("li",{},b)})));s.style.setProperty("--c",`var(--${c})`);return s}))};
+let listed="";
+const shelves=()=>{const here=ITEMS.filter(isHere);listed=here.length+"";if(shelf==="gift"&&!here.some(i=>i.part==="gift"))shelf="all";
+  $("kinds").replaceChildren(...PARTS.filter(([k])=>k==="all"||here.some(i=>i.part===k)).map(([k,n])=>{const b=el("button",{type:"button",className:"quiet",textContent:`${n} ${k==="all"?here.length:here.filter(i=>i.part===k).length}`,ariaPressed:String(k===shelf)});b.addEventListener("click",()=>{stopTour();shelf=k;if(!shown().includes(ITEMS[at])){at=ITEMS.indexOf(shown()[0]);libT=0}shelves();stage()});return b}));
+  $("shelves").replaceChildren(...SHELVES.filter(s=>shelf==="all"||s[0]===shelf).map(([part,title,c])=>[part,title,c,here.filter(i=>i.title===title)]).filter(([,,,mine])=>mine.length).map(([part,title,c,mine])=>{const s=el("section",{className:"shelf "+part+"s"},el("h3",{},title,el("span",{textContent:mine.length})),el("ul",{},...mine.map(i=>{const cv=el("canvas"),b=el("button",{type:"button"},cv,i.name,i.part==="gift"&&Date.now()-cameAt(keyOf(i))<6048e5&&el("span",{className:"lnew",textContent:"New"}));size(cv,i);cv.item=i;b.dataset.n=ITEMS.indexOf(i);b.addEventListener("click",()=>choose(ITEMS.indexOf(i)));return el("li",{},b)})));s.style.setProperty("--c",`var(--${c})`);return s}))};
 $("lprev").addEventListener("click",()=>{stopTour();go(-1)});$("lnext").addEventListener("click",()=>{stopTour();go(1)});
 $("lplay").addEventListener("click",()=>{if(ITEMS[at].tune)return sing(ITEMS[at]);running=!running;stage()});$("lslow").addEventListener("click",()=>{slow=!slow;stage()});
 $("tour").addEventListener("click",()=>{if(touring)return stopTour();running=true;touring=setInterval(()=>go(1,true),3200);$("tour").textContent="Stop";$("tour").ariaPressed="true";stage()});
@@ -5056,7 +5062,7 @@ setInterval(()=>{const n=performance.now(),d=n-libLast;libLast=n;if(document.hid
 const wide=matchMedia("(min-width:900px)"),place=()=>{$("dressup").open=wide.matches;wide.matches?$("stage").append($("dressup")):$("kinds").before($("dressup"))};wide.addEventListener("change",place);place();
 shelves();dressing();
 $("use").addEventListener("click",()=>{const i=ITEMS[at];if(i.part==="aura"){const m=Object.keys(AURAS)[i.v],on=!uses(i);setOpts({auras:{...opts.auras,...Object.fromEntries(Object.keys(POWER).map(e=>[m+" "+e,{...auraAt(m,e),on}]))}});draw();return stage()}const k=offKey(i.pose),o=(more.off[k]||[]).filter(v=>v!==i.v);if(uses(i))o.push(i.v);more={...more,off:{...more.off,[k]:o}};saveMore();draw();stage()});
-restage=stage;library=on=>{if(on){shelves();stage();$("libname").focus({preventScroll:true})}else stopTour()}}
+restage=()=>{if($("library-view").hidden)return;if(listed!==ITEMS.filter(isHere).length+"")shelves();stage()};library=on=>{if(on){shelves();stage();$("libname").focus({preventScroll:true})}else stopTour()}}
 // ---- Known limitations. The list ships with the page (limlist, made from the repository's limitations.json). Threads save new ones to
 // "limits/<id>", in the same form, and they show at once with "New". A shipped one with the same id wins, also when it is fixed.
 let limits=()=>{},hearLimits=()=>{};{
