@@ -849,6 +849,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "prefs/credits" = {upto: the last version with all its entries, since: the day from which ideas that were turned down are saved}. The Originality Report is on the shelf only when it exists
 // "limits/<id>" = a limitation that a thread found after this version: {severity, area, title, what, cause, found, around?, fix?, group?}, as in limitations.json
 // "prefs/closed" = {thread id:{at, last:the same or its lastActivity then, open:it can still be undone, res:it was resolved then, sure:it was working and is to be stopped}}: threads the person closed (2.28). By itself, for the same reason
+// "prefs/surprises" = {v:1, got:{name in HATS or PIECES, or "rare-" and the key in RARES:{at, by: the thread whose robot got it or carried it in}}, next:{at: the next hat or piece may come from then, key}, rare:{small, big:{at: the next rare celebration may come from then, last: key of the one before}}}: what has turned up by itself. By itself, for the same reason as "prefs/closed"
 // "prefs/order" = {section key:[thread ids]}: the sections the person put in an own order, and threads that were in them (2.35). By itself, for the same reason
 // "prefs/options" = {calm: robots stand still while the device asks for less motion, jump: what a card does when the page jumps to it, "full", "gentle" or "off", use:{on, at: percent}: say when a usage limit passes it, wake:"HH:MM", when a morning snooze ends, opens:{section key: opens for a new thread}, ana: saved since Analysis opens by itself, sort: of the sparks, aura: robots have auras, room: the plugin may archive a resolved thread when Claude is full, test:{bench: Start testing, off at first, pick: Pick up the checklist}: which ways to test a version there are, fun:{on, sound, build, live, ends:{fireworks, curtain, giant, boss, domino}, when: "tested" or "live", the moment a finish plays}: which celebrations play, games: game features show, backup: the plugin saves all of this to the backup page}. By itself, for the same reason. The plugin reads "room"
 // "tests/<building thread's id>" = {project, title, version, copy: link of the test copy, live: when it went live, none: what can't be seen, items:[{name, do:[steps], see, chose: what Claude decided, where, live: true when it can only be tested live, go: the page it starts on in the test copy, such as sparks, size: "phone" when it needs that width, keep: true when it goes on from the check before it in the same test copy, press:[names of buttons that the test copy offers for it], thread: the one that made it}], added: [thread ids] whose work joined the batch after it was asked for, plugin: the version of this plugin that the release brings, if it does, which the person updates to}: what to test of a release. Threads save it, and the page never writes it
@@ -1002,11 +1003,91 @@ POSES.release=[
     ({f,R,bot})=>{R(1,31,30,1,"#8886");R(17,29,15,2,"#4a5464");for(let i=0;i<5;i++)R(24-(i>>1)-1,3+i,2+(i>>1)*2+1,1,"#3cc6d4");R(21,8,8,18,"#eef2f7");R(21,8,2,18,"#fff");R(27,8,2,18,"#b9c4d2");R(23,11,4,4,"#16202c");R(24,12,2,2,"#7ff0ff");R(21,18,8,2,"#3cc6d4");R(19,21,2,6,"#3cc6d4");R(29,21,2,6,"#1f8c99");R(23,26,4,2,"#4a5464");for(let n=0;n<4;n++){const t=(f+n*2)%8;R((n%2?29+(t>>2):18-(t>>2)),28-(t>>1),t>4?1:2,t>4?1:2,"#9fb0bf99")}bot({x:0,face:f===5?"blink":f<3?"up":"side",l:[3,24],r:[18,f%4<2?20:21]})},
     ({f,R,bot})=>{R(1,31,30,1,"#8886");R(16,1,16,15,"#16202c");R(16,1,16,1,"#4a5464");R(20,0,1,1,"#8d99a8");R(28,0,1,1,"#8d99a8");const rows=[[6,3],[4,4],[7,2],[5,4]],o=f>>2;for(let n=0;n<3;n++){const[a,b]=rows[(n+o)%4],flip=f%4===0&&n<3;const y=3+n*4;if(flip){R(18,y+1,12,1,"#4a5464");continue}R(18,y,a,2,n?"#c9d3df":"#3cc6d4");R(27,y,b>3?3:b,2,n?"#ffcf5a":"#3cc6d4")}if(f%2)R(30,3,1,2,"#fff");bot({x:0,hy:f%4===0?-1:0,face:f===6?"blink":"up",mouth:f===1?"o":"smile",l:[3,25],r:[17,24]});R(20,23,9,8,"#3cc6d4");R(20,23,9,1,"#a5eef5");R(22,21,5,2,"#4a5464");R(24,25,1,4,"#1f8c99")},
     ({f,R,bot})=>{const s=[0,0,1,1,0,0,-1,-1][f];R(1,31,30,1,"#8886");bot({x:8,hx:s,face:f===4?"blink":"open",l:[6,24],r:[24,24],feet:[f===2?1:0,f===6?1:0]});for(const x of[2,27]){R(x,15,3,15,"#ffcf5a");R(x,15,1,15,"#fff2c4");R(x-1,13,5,3,"#ffcf5a");R(x-2,30,7,1,"#c78f14")}for(let x=5;x<27;x++){const y=17+Math.round(6*Math.sin(Math.PI*(x-4)/23))+(f%4===1&&x>10&&x<21?1:0);R(x,y,1,3,"#3cc6d4");R(x,y,1,1,"#a5eef5");if(x%4===0)R(x,y+1,1,2,"#1f8c99")}}];
+// ---- Surprises (a game feature): now and then, after finished work, something new turns up: a hat, a piece for the robots' room or a rare way to celebrate. They go by the calendar, so finishing more brings no more, and nothing says what is still to come.
+// New ones go at the END of HATS, PIECES and RARES, because what is switched off is saved by its number. How to add one is in UPKEEP.md.
+// A hat is drawn from the upper left corner of the head, which is 16 wide, and is at most 7 high.
+const HATS={
+  crown:({R,f})=>{R(3,-2,10,2,"#ffcf5a");for(const[x,h]of[[3,5],[7,6],[11,5]]){R(x,-h,2,h-1,"#ffcf5a");R(x,-h,1,1,"#fff6c9")}R(3,-1,10,1,"#c78f14");R(4,-2,1,1,"#ff5a52");R(7,-2,2,1,f%4<2?"#6aa8ff":"#dff0ff");R(11,-2,1,1,"#ff5a52")},
+  wizard:({R,f})=>{const P="#7a5cf0",D="#4a33a8";R(-1,-1,18,2,D);R(-1,-1,18,1,P);R(3,-3,10,2,P);R(4,-4,8,1,P);R(6,-5,5,1,P);R(8,-6,4,1,P);R(11,-7,3,1,P);R(3,-2,10,1,"#ffcf5a");R(11,-4,1,2,D);if(f%4<2){R(6,-4,1,1,"#fff");R(13,-7,1,1,"#fff")}else R(8,-4,1,1,"#ffcf5a")},
+  propeller:({R,f})=>{R(2,-2,12,2,"#ff5a52");R(3,-3,10,1,"#ff5a52");R(5,-4,6,1,"#ff5a52");R(6,-4,4,4,"#ffcf5a");R(11,-3,2,3,"#6aa8ff");R(2,-1,1,1,"#ffb3ad");R(0,0,6,1,"#c9352d");R(7,-6,2,2,"#8d99a8");const w=[12,8,2,8][f%4];R(8-w/2,-7,w,1,f%4<2?"#5bd68a":"#a5ead6")},
+  tophat:({R})=>{R(0,-1,16,2,"#39465e");R(0,-1,16,1,"#7f90ad");R(3,-7,10,6,"#39465e");R(3,-7,10,1,"#7f90ad");R(3,-7,1,6,"#566580");R(3,-2,10,1,"#ff5a8a")},
+  pirate:({R})=>{const B="#39465e";R(-1,-2,18,2,B);R(1,-4,14,2,B);R(4,-6,8,2,B);R(-1,-1,18,1,"#ffcf5a");R(1,-4,2,1,"#ffcf5a");R(13,-4,2,1,"#ffcf5a");R(4,-6,8,1,"#7f90ad");R(6,-5,4,2,"#fff");R(7,-3,2,1,"#fff");R(7,-5,1,1,B);R(9,-5,1,1,B)},
+  duck:({R,f})=>{const b=f%4===1?-1:0;R(3,-3,9,3,"#ffe04f");R(2,-4,2,2,"#ffe04f");R(4,-1,7,1,"#d9a400");R(5,-3,4,1,"#fff3ad");R(8,-7-b,5,4+b,"#ffe04f");R(9,-7-b,3,1,"#fff3ad");R(13,-5-b,2,1,"#ff8a3c");R(11,-6-b,1,1,"#16202c")},
+  cloud:({R,f})=>{R(4,-7,7,1,"#fff");R(2,-6,12,2,"#eef2f7");R(1,-4,14,1,"#9fb0bf");if(f===5){R(9,-3,2,1,"#ffcf5a");R(8,-2,2,1,"#ffcf5a");R(7,-1,1,1,"#ffcf5a")}else for(let i=0;i<4;i++)R(3+i*3,-3+(f+i*3)%4,1,1,"#6aa8ff")}};
+// [where it stands, as a share of the room's width, and how it is drawn]. (x,y) is the middle of its foot and n counts beats of 0.2 seconds. Robots walk in front of it. The train has the whole floor.
+const PIECES={
+  cat:[.09,({R,x,y,n})=>{R(x-12,y-4,24,4,"#a3274a");R(x-12,y-4,24,1,"#ff7c9c");R(x-10,y-1,20,1,"#6a142c");const b=n%16<8?0:1;R(x-8,y-10-b,15,6+b,"#ff9d4f");R(x-6,y-11-b,11,1,"#ff9d4f");for(const s of[-4,0,4])R(x+s,y-11-b,1,4,"#c9692a");R(x+4,y-9,7,5,"#ffb06e");R(x+4,y-11,2,2,"#ffb06e");R(x+9,y-11,2,2,"#ffb06e");R(x+5,y-7,2,1,"#6b3a16");R(x+8,y-7,2,1,"#6b3a16");R(x+7,y-6,1,1,"#ff5a8a");const t=n%40<4?2:0;R(x-11,y-6-t,4,2,"#c9692a");R(x-12,y-8-t,2,3,"#c9692a");const z=n%24;if(z<18){const q=z>>1;R(x+10+(q>>2),y-15-q,3,1,"#8fc0ff");R(x+11+(q>>2),y-14-q,1,1,"#8fc0ff");R(x+10+(q>>2),y-13-q,3,1,"#8fc0ff")}}],
+  tank:[.91,({R,x,y,n})=>{R(x-12,y-8,24,8,"#6b4e34");R(x-13,y-9,26,2,"#a9825c");R(x-8,y-6,16,1,"#4a3422");R(x-13,y-26,26,17,"#bfe4ff");R(x-12,y-25,24,16,"#2f7be0");R(x-12,y-25,24,2,"#8fd3ff");R(x-12,y-11,24,2,"#ffe69a");for(const[q,h]of[[-9,8],[-7,5],[7,9],[9,6]])R(x+q+(n>>2)%2,y-11-h,1,h,"#5bd68a");
+    for(const[v,yy,k,o]of[[1,-20,"#ff8a3c",0],[-1,-16,"#ffcf5a",9],[1,-14,"#ff7cc4",20]]){const q=(n*.5+o)%34,l=q<17?q:34-q,dir=(q<17?1:-1),fx=Math.round(x-9+l);R(fx,y+yy,4,2,k);R(dir>0?fx-1:fx+4,y+yy-(n%2),1,3,k);R(dir>0?fx+3:fx,y+yy,1,1,"#16202c")}const u=n%12;R(x+2,y-12-u,1,1,"#dff0ff")}],
+  arcade:[.52,({R,x,y,n})=>{R(x-9,y-30,18,30,"#5b3fc4");R(x-9,y-30,2,30,"#8f78ec");R(x+7,y-30,2,30,"#3b2a7a");R(x-7,y-30,14,3,n%6<3?"#ffcf5a":"#ff7cc4");R(x-7,y-27,14,11,"#0d1420");for(let i=0;i<4;i++)R(x-5+i*3+(n>>2)%2,y-25,2,2,i%2?"#5bd68a":"#ff5a52");R(x-6+(n*2)%11,y-18,2,1,"#fff");if(n%5<3)R(x-5+(n*2)%11,y-21,1,2,"#ffcf5a");R(x-9,y-15,20,3,"#8f78ec");R(x-4,y-18+(n>>2)%2,2,3,"#ff5a52");R(x+2,y-15,2,1,"#ffcf5a");R(x+5,y-15,2,1,"#5bd68a");R(x-3,y-9,6,5,"#3b2a7a");R(x-1,y-8,2,1,"#ffcf5a")}],
+  jukebox:[.3,({R,x,y,n})=>{const K=["#ff5a8a","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"];for(let r=0;r<4;r++){const w=11-r*2,k=r%2?"#8c4a24":K[((n>>1)+r)%5];for(let j=0;j<w;j++){const h=Math.round(Math.sqrt(w*w-(w-j)**2));R(x-h,y-28+r*2+j-3,h*2,1,k)}R(x-w,y-20,w*2,20-r*3,k)}R(x-5,y-18,10,6,"#16202c");const d=n%4;R(x-4,y-17,8,4,"#39465e");R(x-4+d*2,y-16,2,1,"#fff");for(let i=0;i<4;i++)R(x-5+i*3,y-9,2,6,"#ffe69a");R(x-11,y-1,22,1,"#4a2412");const u=n%14;R(x+12+(u>>2)%2,y-20-u,1,4,"#8fc0ff");R(x+11+(u>>2)%2,y-17-u,2,1,"#8fc0ff")}],
+  train:[0,({R,y,n,w})=>{for(let q=0;q<w;q+=5)R(q,y,3,1,"#8c6a4a");R(0,y-1,w,1,"#8d99a8");const X=Math.round((n*3)%(w+110))-50,j=n%2;const wheel=q=>{R(q,y-4,3,3,"#16202c");R(q+1,y-3,1,1,"#c9d3df")};[["#5bd68a",-20],["#ffcf5a",-38],["#6aa8ff",-56]].forEach(([k,o],i)=>{const q=X+o;R(q,y-9,15,5,k);R(q,y-9,15,1,"#fff8");R(q-3,y-5,3,1,"#4a5464");R(q+3,y-12-(i+j)%2,9,3,["#ff8a5c","#c48bff","#a5ead6"][i]);wheel(q+1);wheel(q+10)});R(X,y-10,20,6,"#ff5a52");R(X,y-16,8,7,"#c9352d");R(X-1,y-17,10,2,"#ffcf5a");R(X+2,y-14,4,3,"#bfe4ff");R(X+14,y-15,4,5,"#39465e");R(X+13,y-16,6,2,"#566580");R(X+20,y-6,2,2,"#ffcf5a");wheel(X+2);wheel(X+8);wheel(X+15);for(let i=0;i<4;i++){const t=(n+i*3)%12;R(X+14-t*3,y-19-t,2+(t>>2),2+(t>>2),"#e4d5efaa")}}],
+  clock:[.72,({R,x,y,n})=>{const d=new Date(),m=d.getMinutes()/60,h=(d.getHours()%12+m)/12,B="#8c4a24",D="#5a2c12",hand=(u,l,k)=>{for(let i=0;i<=l;i++)R(Math.round(x-.5+Math.sin(u*6.283)*i),Math.round(y-19.5-Math.cos(u*6.283)*i),1,1,k)};
+    R(x-8,y-2,16,2,D);R(x-6,y-14,12,12,B);R(x-6,y-14,1,12,"#b9683a");R(x-4,y-13,8,10,"#16202c");const q=[-2,-1,0,1,2,1,0,-1][n%8];for(let i=0;i<7;i++)R(Math.round(x-.5+q*i/7),y-13+i,1,1,"#c9d3df");R(x-1+q,y-7,3,3,"#ffcf5a");
+    R(x-7,y-27,14,13,B);R(x-7,y-27,1,13,"#b9683a");for(let i=0;i<4;i++)R(x-8+i*2,y-28-i,16-i*4,1,D);R(x-5,y-24,9,9,"#f4f8fb");R(x-5,y-24,1,1,B);R(x+3,y-24,1,1,B);R(x-5,y-16,1,1,B);R(x+3,y-16,1,1,B);hand(m,3,"#16202c");hand(h,2,"#ff5a52");
+    if(m===0){const o=n%8<4?1:0;R(x+7,y-26,3+o*2,1,"#c9d3df");R(x+8+o*2,y-30,5,4,"#6aa8ff");R(x+9+o*2,y-31,3,1,"#6aa8ff");R(x+11+o*2,y-30,1,1,"#16202c");R(x+13+o*2,y-29+(n%2),2,1,"#ffb400")}}]};
+// Rare celebrations. "small" is one robot's, in place of the confetti, and is the next of POSES.rare. "big" goes over the page in place of a finish or a lift-off, and is in SHOWS. "crew" is the usual finish, with every robot in gold. pic is its picture in the library.
+const RARES=[
+  {key:"robot",size:"small"},{key:"disco",size:"small"},
+  {key:"crew",size:"big",pic:({bot,f})=>bot("party",1,f,true)},
+  {key:"parade",size:"big",pic:({R,bot,n,f})=>{R(0,0,32,32,"#150d2a");for(let q=0;q<32;q+=4)R(q,2+(q%16>7?1:0),2,2,["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff"][(q/4+n)%4]);bot("trick",8,f)}},
+  {key:"whale",size:"big",pic:({R,f})=>{R(0,0,32,32,"#0b1030");for(let q=0;q<12;q++)R(speck(q)*32,speck(q+50)*32,1,1,"#8fc0ff");const y=18+(f<4?0:1);R(7,y-5,19,9,"#3f63e0");R(9,y-7,14,2,"#86a5ff");R(10,y+2,15,3,"#e6edff");R(26,y-3,2,6,"#3f63e0");R(22,y-2,2,2,"#0b1030");R(4,y-3,4,3,"#3f63e0");R(1,y-6+(f%4<2?1:0),4,3,"#86a5ff");R(1,y-1,3,2,"#3f63e0");R(18,y-11,1,4,"#dff0ff");R(16,y-12,2,1,"#dff0ff");R(19,y-12,2,1,"#dff0ff")}},
+  {key:"surfer",size:"small"},
+  {key:"lanterns",size:"big",pic:({R,n})=>{R(0,0,32,32,"#141238");R(0,23,32,9,"#1f2a63");for(let i=0;i<7;i++){const x=2+i*4.3,y=20-(n+i*5)%24;R(x,y,3,4,"#ffb84d");R(x+1,y+1,1,2,"#fff2c4");if(y>0)R(x,45-y,3,1,"#ffb84d66")}R(0,22,13,2,"#4a2c20")}}];
+POSES.rare=[({f,R,bot})=>{const a=[0,1,3,4,3,1,0,0][f];for(let i=0;i<8;i++){const q=i*.785+f*.098,l=f%2?15:13;for(let r=10;r<l;r++)R(Math.round(16+Math.cos(q)*r),Math.round(16+Math.sin(q)*r),1,1,r>12?"#ffcf5a":"#fff6c9")}R(9,31,14,1,"#8886");bot({x:8,air:a,face:"happy",mouth:"open",l:[4,13-a],r:[27,13-a]});for(const[x,y,o]of[[3,6,0],[28,8,3],[5,25,5],[27,24,2]])if((f+o)%8<3){R(x,y-1,1,3,"#fff");R(x-1,y,3,1,"#fff")}},
+  ({f,R,bot})=>{const K=["#ff5a8a","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"],s=f<4?-1:1;for(let b=0;b<5;b++){const e=b*8-2+((f*2)%8);for(let y=6;y<29;y++)R(Math.round(16+(e-16)*(y-5)/24),y,1+(y>>4),1,K[(b+(f>>1))%5]+"88")}R(15,0,2,1,"#8d99a8");disc(R,16,4,3,"#c9d3df");for(let j=0;j<7;j++)for(let i=0;i<7;i++)if((i+j+f)%3===0&&(i-3)**2+(j-3)**2<11)R(13+i,1+j,1,1,(i+j)%2?"#fff":"#7f90ad");for(let i=0;i<8;i++)R(i*4,29,4,3,K[(i+f)%5]);bot({x:8,y:-2+f%2,hy:3,hx:s*2,face:"shades",hat:false,l:s<0?[4,14]:[6,23],r:s<0?[24,23]:[27,14],feet:s<0?[0,2]:[2,0]})},
+  ({f,R,bot})=>{const K=["#ff5a52","#ffcf5a","#5bd68a","#6aa8ff","#c48bff"],at=x=>26+Math.round(1.6*Math.sin((x+f*4)/32*6.283));for(let x=0;x<32;x++){const y=at(x);R(x,y,1,1,"#fff");K.forEach((k,i)=>R(x,y+1+i,1,1,k))}const y=at(16);for(const[x,d]of[[1,0],[28,4],[4,6]])R(x,8+(f*2+d*3)%14,1,1,"#fff");bot({x:8,hx:f<4?1:-1,air:32-y,face:"happy",mouth:"open",hat:false,l:[2,22-(32-y)-(f%4<2?1:0)],r:[29,20-(32-y)+(f%4<2?1:0)]});R(3,y-1,26,2,"#ff5a8a");R(3,y-1,26,1,"#ffb3cf");for(let i=0;i<4;i++)R(1-(f+i)%2,y-3-i*2+(f*3+i)%4,1,1,"#dff0ff")}];
+
+const readSurprises=data=>{const map=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{},text=v=>typeof v==="string"?v:"",date=v=>Date.parse(text(v))?v:"",d=map(data),r=map(d.rare),of=k=>({...map(r[k]),at:date(map(r[k]).at),last:text(map(r[k]).last)});
+  return{...d,v:1,got:{...map(d.got)},next:{...map(d.next),at:date(map(d.next).at),key:text(map(d.next).key)},rare:{...r,small:of("small"),big:of("big")}}};
+// Days from now to the next one: [fewest, most].
+const PACE={first:[1,3],gift:[4,9],small:[2,5],big:[3,7]},inDays=([a,b],now,random)=>new Date(now+(a+(b-a)*random())*864e5).toISOString();
+const isHat=k=>Object.hasOwn(HATS,k),giftsLeft=s=>[...Object.keys(HATS),...Object.keys(PIECES)].filter(k=>!Object.hasOwn(s.got,k)),anyOf=(l,random)=>l[Math.floor(random()*l.length)]||"";
+// Sets the dates that are not there yet.
+const startSurprises=(s,now,random=Math.random)=>{const r={...s.rare};for(const k of["small","big"])if(!r[k].at)r[k]={...r[k],at:inDays(PACE[k],now,random)};return{...s,next:s.next.at?s.next:{at:inDays(PACE.first,now,random),key:anyOf(giftsLeft(s),random)},rare:r}};
+// What comes when a "thread" finishes or a "version" goes live, or "". A hat needs a thread and a piece a version. After a week without the right one something else comes, so that a project without versions isn't left out.
+const dueGift=(s,now,moment)=>{const at=Date.parse(s.next.at),left=giftsLeft(s),fits=left.filter(k=>isHat(k)===(moment==="thread"));if(!(now>=at)||!fits.length)return"";return fits.includes(s.next.key)?s.next.key:left.includes(s.next.key)&&now-at<7*864e5?"":fits[hash(s.next.at)%fits.length]};
+const afterGift=(s,key,by,now,random=Math.random)=>{const n={...s,got:{...s.got,[key]:{at:new Date(now).toISOString(),by}}};return{...n,next:{at:inDays(PACE.gift,now,random),key:anyOf(giftsLeft(n),random)}}};
+// The rare celebration that is due, of the ones that are on. By the date and not by chance, so that two open pages pick the same.
+const dueRare=(s,size,now,on)=>{const{at,last}=s.rare[size],can=on.length>1?on.filter(k=>k!==last):on;return now>=Date.parse(at)&&can[hash(at)%can.length]||""};
+const afterRare=(s,size,key,now,random=Math.random)=>({...s,got:{...s.got,["rare-"+key]:s.got["rare-"+key]||{at:new Date(now).toISOString()}},rare:{...s.rare,[size]:{at:inDays(PACE[size],now,random),last:key}}});
+let surprises=readSurprises(),surprisesRead=false,surpriseJob=Promise.resolve(),beginning=false,arriving=null,bigRare=false;const rares=new Map();
+const takeSurprises=s=>{surprises=readSurprises(s.exists&&s.data());surprisesRead=true;drawSoon();restage()};
+// Another page can be open, so the saved ones are read again first. change gives the next state, or null when the other page was first. True when it was saved: nothing comes that could not be.
+const keepSurprise=change=>surpriseJob=surpriseJob.then(async()=>{try{const d=db.doc("prefs/surprises"),s=await d.get(),now=readSurprises(s.exists&&s.data()),next=change(now);if(!next){surprises=now;return false}await d.set(next);surprises=next;return true}catch{return false}});
+const beginSurprises=()=>{const s=surprises;if(!surprisesRead||beginning||s.next.at&&s.rare.small.at&&s.rare.big.at)return;beginning=true;keepSurprise(s=>startSurprises(s,Date.now())).then(ok=>{beginning=!ok&&!!setTimeout(()=>{beginning=false},6e4)})};
+const hatNo=k=>Object.keys(HATS).indexOf(k),cameAt=k=>Date.parse(surprises.got[k]?.at)||0;
+// The robot of the thread that brought a hat keeps it on. Of the others, one in five wears one that has come. It goes on when the confetti is over.
+const hatOf=id=>id.startsWith("cmsg_")&&game("surprises",()=>{const on=Object.keys(HATS).filter(k=>Object.hasOwn(surprises.got,k)&&!isOff("hat",hatNo(k)));if(!on.length)return"";const me=soul(id),own=on.filter(k=>{const by=surprises.got[k]?.by;return typeof by==="string"&&soul(by)===me&&!(party(id)&&Date.now()-cameAt(k)<1e4)}).sort((a,b)=>cameAt(b)-cameAt(a))[0];
+  return own||(hash(me+"hat")%5||on.length===1&&Date.now()-cameAt(on[0])<1e4?"":on.reduce((a,b)=>hash(me+b)>hash(me+a)?b:a))})||"";
+const raresOn=size=>RARES.filter((r,v)=>r.size===size&&!isOff("rare",v)).map(r=>r.key),rareAct=id=>rares.has(id)?game("surprises",()=>({pose:"rare",v:rares.get(id)})):null;
+const tookRare=(size,key)=>{surprises=afterRare(surprises,size,key,Date.now());keepSurprise(s=>dueRare(s,size,Date.now(),[key])?afterRare(s,size,key,Date.now()):null)};
+// A thread finished. party: its robot celebrates on the page.
+const newHat=(id,party)=>{const now=Date.now();if(!surprisesRead)return;
+  if(dueGift(surprises,now,"thread"))return void keepSurprise(s=>{const k=gameOn()&&dueGift(s,Date.now(),"thread");return k?afterGift(s,k,id,Date.now()):null}).then(()=>drawSoon());
+  const k=party&&!document.hidden&&dueRare(surprises,"small",now,raresOn("small"));if(k){rares.set(id,RARES.filter(r=>r.size==="small").findIndex(r=>r.key===k));tookRare("small",k)}};
+// A version went live. Its piece waits until the person looks at the robots and nothing else plays.
+const wentLive=new Map(),newPiece=()=>{if(!surprisesRead||!testsKnown())return;const now=Date.now();
+  for(const[id,x]of listsNow)if(!x.live)wentLive.set(id,0);else if(!wentLive.get(id))wentLive.set(id,Date.parse(typeof x.live==="string"?x.live:"")||(wentLive.has(id)?now:1));
+  if(resting()||document.hidden||arriving||gala.isBusy()||$("fx")||$("threads-view").hidden||!dueGift(surprises,now,"version")||document.querySelector("dialog[open]"))return;
+  const due=Date.parse(surprises.next.at),by=[...wentLive].find(([,at])=>at>=due&&now-at<864e5)?.[0];if(!by)return;
+  keepSurprise(s=>{const k=gameOn()&&dueGift(s,Date.now(),"version");arriving=k?{key:k,by,at:Date.now()}:null;return k?afterGift(s,k,by,Date.now()):null}).then(ok=>{if(!ok)arriving=null;room()})};
+// Plays a finish or a lift-off, or a rare one in its place. At a lift-off the crew is not there yet, so it does not turn to gold.
+const finale=(name,show,from)=>{const up=LIFTS.includes(name),key=show.items.length&&!resting()&&!document.hidden&&game("surprises",()=>surprisesRead&&dueRare(surprises,"big",Date.now(),raresOn("big").filter(k=>!up||k!=="crew")));if(!key)return gala.play(name,show,from);
+  tookRare("big",key);bigRare=true;return gala.play(key==="crew"?name:key,{...show,...up?{live:true}:{},golden:key==="crew"},from).finally(()=>{bigRare=false})};
+// Game features went off: what plays stops at once, and counts as come.
+const endSurprise=()=>{arriving=null;if(bigRare)gala.stop()};
+// A new piece is carried in by a robot, in a crate that falls open. a: when it began.
+const carried=(g,R,a,x,y,w,now,id)=>{const ms=now-a,from=x<w/2?-30:w+30,walk=Math.abs(x-from)/34*1000;if(ms<walk){const q=from+(x-from)*ms/walk,s=sheet("walk",0,id),f=Math.floor(now/110)%8;g.save();g.translate(Math.round(q),0);if(x<from)g.scale(-1,1);g.drawImage(s,f*32,0,32,32,-16,y-30,32,32);g.restore();R(Math.round(q)-9,y-38-(f%4<2?1:0),18,13,"#d9a05b");R(Math.round(q)-9,y-38-(f%4<2?1:0),18,2,"#f0c586");R(Math.round(q)-2,y-38-(f%4<2?1:0),4,13,"#b57e3c");return false}
+  const t=ms-walk;if(t<700){const k=t<250?-Math.round((250-t)/250*24):0;R(x-11,y-16+k,22,16,"#d9a05b");R(x-11,y-16+k,22,2,"#f0c586");R(x-2,y-16+k,4,16,"#b57e3c");return false}
+  if(t<1500){const q=(t-700)/800;for(let i=0;i<14;i++){const v=i*.449;R(Math.round(x+Math.cos(v)*(6+q*22)),Math.round(y-12+Math.sin(v)*(4+q*16)),q<.6?2:1,q<.6?2:1,["#ffcf5a","#fff6c9","#d9a05b"][i%3])}}return true};
+const standing=(g,R,w,h,n,tall)=>game("surprises",()=>{Object.entries(PIECES).forEach(([k,[at,draw]],v)=>{if(!Object.hasOwn(surprises.got,k)||isOff("piece",v))return;const x=Math.round(w*at),y=at?tall?h-10:h-1:tall?h-12:h-1;
+  if(arriving?.key===k&&!resting()){if(!carried(g,R,arriving.at,x,y,w,Date.now(),arriving.by))return;if(Date.now()-arriving.at>2e4)arriving=null}draw({R,x,y,n,w})})});
 const sheets=new Map();
-const sheet=(pose,v,id)=>{
-  const h=hash(soul(id)),look=[h%8,(h>>>5)%4,(h>>>9)%3],key=[pose,v,...look].join();
+const sheet=(pose,v,id,golden=pose==="rare"&&v===0)=>{
+  const h=hash(soul(id)),look=[h%8,(h>>>5)%4,(h>>>9)%3],on=pose==="rare"?"":hatOf(id),key=[pose,v,...look,on,golden].join();
   if(sheets.has(key))return sheets.get(key);
-  const c=document.createElement("canvas"),g=c.getContext("2d"),[base,shade,light]=SKINS[look[0]],K="#16202c",STEEL="#c9d3df",DARK="#4a5464",draw=POSES[pose][v];
+  const c=document.createElement("canvas"),g=c.getContext("2d"),[base,shade,light]=golden?["#f7b81c","#a3640a","#fff6c9"]:SKINS[look[0]],K="#16202c",STEEL=golden?"#ffe69a":"#c9d3df",DARK=golden?"#8a5a12":"#4a5464",draw=POSES[pose][v];
   c.width=256;c.height=32;
   for(let f=0;f<8;f++){
     g.save();g.beginPath();g.rect(f*32,0,32,32);g.clip();g.translate(f*32,0);
@@ -1017,6 +1098,7 @@ const sheet=(pose,v,id)=>{
     const limb=(x,y,[hx,hy])=>{const n=Math.max(Math.abs(hx-x),Math.abs(hy-y),1);for(let i=0;i<=n;i++)R(Math.round(x+(hx-x)*i/n),Math.round(y+(hy-y)*i/n),2,2,shade);R(hx-1,hy-1,4,3,STEEL);R(hx,hy+1,2,1,DARK)};
     const bot=({x=8,y=0,air=0,hx=0,hy=0,face="open",mouth="smile",eye="#7ff0ff",l=[x,23],r=[x+15,23],feet=[0,0],legs=true,hat=true,neck=false,dim=false,stride=0,roll=0,lift=0})=>{
       if(c.mid===undefined){const m=g.getTransform();c.mid=Math.round(m.a*(x+8)+m.c*20+m.e-f*32)}
+      if(on)air=Math.min(air,2);// so that the hat stays in the picture
       const by=18+y-air,floor=31-air,b=look[2];
       if(legs){
         if(b===0){R(x+5+stride/2,by+6,2,floor-by-7-feet[0],DARK);R(x+9-stride/2,by+6,2,floor-by-7-feet[1],DARK);R(x+3+stride,floor-2-feet[0],5,2,shade);R(x+8-stride,floor-2-feet[1],5,2,shade);R(x+3+stride,floor-2-feet[0],4,1,base);R(x+8-stride,floor-2-feet[1],4,1,base)}
@@ -1029,7 +1111,7 @@ const sheet=(pose,v,id)=>{
       const X0=x+hx,Y=7+y+hy-air-lift;
       if(neck){R(x+6,by-2,4,2,DARK);R(x+7,by-4,1,2,"#ff5a52");R(x+9,by-5,1,3,"#6aa8ff")}
       // head
-      if(hat){
+      if(hat&&!on){
         const bulb=dim?"#6b7788":f%4<2?"#ffef9a":eye;
         if(look[1]===0){R(X0+7,Y-3,2,3,DARK);R(X0+6,Y-6,4,3,bulb);R(X0+7,Y-7,2,1,bulb)}
         if(look[1]===1){R(X0+2,Y-3,1,3,DARK);R(X0+13,Y-3,1,3,DARK);R(X0+1,Y-5,3,2,bulb);R(X0+12,Y-5,3,2,bulb)}
@@ -1065,10 +1147,12 @@ const sheet=(pose,v,id)=>{
         if(mouth==="wavy")m([-1,0],[0,-1],[1,0],[2,-1]);
         if(!dim&&face!=="x"){R(X0+3,Y+7,2,1,"#ff8fb0");R(X0+11,Y+7,2,1,"#ff8fb0")}
       }
+      if(hat&&on)HATS[on]({f,R:(a,d,w,h,k)=>R(X0+a,Y+d,w,h,k)});
       limb(x+2,by+1,l);limb(x+12,by+1,r)};
     const turn=fn=>{g.save();g.translate(32,30);g.rotate(Math.PI/2);g.translate(-31,0);fn();g.restore()};
     const mirror=fn=>{g.save();g.translate(32,0);g.scale(-1,1);fn();g.restore()};
-    draw({f,R,bot,G,Z,X,turn,mirror});g.restore()}
+    draw({f,R,bot,G,Z,X,turn,mirror});
+    if(golden){g.globalCompositeOperation="source-atop";g.fillStyle="#ffffffa0";for(let y=0;y<32;y++)g.fillRect((f*6-y+40)%48-6,y,3,1)}g.restore()}
   c.mid??=16;c.slow=!!draw.slow;c.pv=pose+v;sheets.set(key,c);return c};
 
 // Auras: power around a robot, by what its thread runs on. They are a layer of their own behind the robot, so the robots above and the auras here can each be changed without touching the other.
@@ -1152,10 +1236,10 @@ const cast=list=>{
 };
 const party=id=>(partying.get(id)||0)>Date.now();
 // One celebration keeps its animation, and the next can have another.
-const actOf=id=>party(id)?{pose:"party",v:variant("party",hash(id)+partying.get(id))}:acts.get(id)||{pose:"idle",v:allowed("idle")[0]};
+const isParty=pose=>pose==="party"||pose==="rare",actOf=id=>party(id)?rareAct(id)||{pose:"party",v:variant("party",hash(id)+partying.get(id))}:acts.get(id)||{pose:"idle",v:allowed("idle")[0]};
 const paint=(c,n)=>{const g=c.getContext("2d"),s=c.sheet,f=((s.slow?n>>1:n)+c.off)%8;g.clearRect(0,0,32,32);g.drawImage(s,f*32,0,32,32,0,0,32,32)};
 const beat=()=>resting()?0:Math.floor(Date.now()/200);
-const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=a.pose==="party"?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
+const portrait=(id,a=actOf(id))=>{const c=el("canvas",{width:32,height:32});c.sheet=sheet(a.pose,a.v,id);c.off=isParty(a.pose)?0:hash(id)%8;c.className="bot";paint(c,beat());return c};
 // A thread's machine, "on" or "off", and whether that is known. One that was off stays off until its thread runs, which reports it.
 // One that was on can stop without a word, so that is believed for 15 minutes. With no report to go by, it is off unless Claude is working there now.
 const fresh=at=>Date.now()-new Date(at)<15*6e4;
@@ -1520,12 +1604,12 @@ const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push
 const funOn=k=>optsRead&&opts.fun.on&&(k==="ends"?Object.values(opts.fun.ends).some(Boolean):k==="live"?opts.fun.live&&Object.values(opts.fun.lifts).some(Boolean):opts.fun.ends[k]??opts.fun[k]);
 // ---- Game features: everything game-like goes through game(), so that one switch under Options turns all of it off. Celebrations and the robots' own looks are not game features.
 // To add one: name it here as ["key","Name"], and draw, play or save it only inside game("key",()=>…), with the key written out. The release check finds what goes around it.
-const GAMES=[];
+const GAMES=[["surprises","Surprises"]];
 // Until the options were read nothing is on, in case it was switched off.
 const gameOn=()=>optsRead&&opts.games;
 // Gives what draw gives, or null without calling it while the switch is off. An element is marked, so that it goes at once when the switch is turned off.
 const game=(key,draw)=>{if(!gameOn())return null;const e=draw();if(e instanceof Element)e.dataset.game=key;return e};
-const clearGames=()=>{if(!gameOn())for(const e of document.querySelectorAll("[data-game]"))e.remove()};
+const clearGames=()=>{if(!gameOn()){for(const e of document.querySelectorAll("[data-game]"))e.remove();endSurprise()}};
 let askSetup=()=>{},syncOptions=()=>{},notSaved=()=>{},openOptions=()=>{},showOptions=()=>{};// set below: shows changed options, and says that one could not be saved
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
@@ -1888,7 +1972,7 @@ const roam=(w,crewIds)=>{
     let a=actors.get(id);const pose=actOf(id).pose;
     if(!a){a={x:first?Math.random()*(w-32)|0:-32,pose};actors.set(id,a);a.spot=-1}
     if(a.spot<0||a.spot>=spots){a.spot=-1;a.spot=pick(free())??0;a.to=x(a.spot);a.until=0}
-    if(a.pose!==pose){a.pose=pose;if(pose!=="party"){const n=pick(free());if(n!==undefined)a.spot=n;a.to=x(a.spot);a.via=n===undefined?Math.random()*(w-32)|0:null;a.until=0}}
+    if(a.pose!==pose){a.pose=pose;if(!isParty(pose)){const n=pick(free());if(n!==undefined)a.spot=n;a.to=x(a.spot);a.via=n===undefined?Math.random()*(w-32)|0:null;a.until=0}}
   }
   if(resting()){for(const a of actors.values())if(a.trick&&!tricking(a))a.trick=null;for(const[id,a]of actors)a.spot<0?actors.delete(id):a.x=a.to=x(a.spot);return}
   for(const[id,a]of actors){
@@ -1971,12 +2055,12 @@ const room=()=>{
   g.clearRect(0,0,w,h);let lit=null;
   if(tall)lit=highWall(R,w,h,n);else lowWall(R,w,n);
   if(lit){lamps(g,R,w,h,lit.night,lit.on);if(calm)bunting(R,w,38)}
-  roam(w,crew.length?crew:["quiet"]);
+  standing(g,R,w,h,n,tall);roam(w,crew.length?crew:["quiet"]);
   // In the tall room, a robot on the move steps to the front of the floor and passes the ones at work.
   for(const a of actors.values()){const to=tall&&a.walk&&!resting()?7:0;a.dy=resting()?0:(a.dy||0)+Math.sign(to-(a.dy||0))}
   const feet=a=>h-32-(tall?8:0)+a.dy;for(const[id,a]of actors){const p=auraOn.get(id);if(p){const act=actOf(id),mid=a.walk||tricking(a)?16:sheet(act.pose,act.v,id).mid;g.drawImage(auraOf(...p),(pulse()+hash(id))%16*44,0,44,44,a.x+mid-22,feet(a)-11,44,44)}}
   for(const[id,a]of[...actors].sort((p,q)=>(p[1].dy||0)-(q[1].dy||0)||!!p[1].walk-!!q[1].walk)){
-    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||act.pose==="party"?0:hash(id)%8))%8,y=feet(a);
+    const fun=tricking(a),act=fun?{pose:"trick",v:a.trick.v}:a.walk?{pose:"walk",v:0}:actOf(id),p=sheet(act.pose,act.v,id),f=fun?Math.floor((Date.now()-a.trick.at)/170)%8:((p.slow?n>>1:n)+(a.walk||isParty(act.pose)?0:hash(id)%8))%8,y=feet(a);
     g.save();if(a.walk&&a.dir<0&&!fun){g.translate(2*a.x+32,0);g.scale(-1,1)}g.drawImage(p,f*32,0,32,32,a.x,y,32,32);g.restore()}
   hang()};
 // The footer's packing line: one box on the belt for each thread finished in the last 7 days, as many as fit, and a sign with the number.
@@ -2155,7 +2239,7 @@ const arrivals=()=>{
 let drawDue=0,drawTook=0,drawnAt=-1e3,drawing=false;const drawSoon=()=>{if(drawDue)return;const left=Math.min(300,Math.max(30,drawTook*2))-(performance.now()-drawnAt);if(left<=0)draw();else drawDue=setTimeout(draw,left)};
 const draw=()=>{clearTimeout(drawDue);drawDue=0;const from=performance.now();drawing=true;try{drawNow()}finally{drawing=false}drawnAt=performance.now();drawTook=drawnAt-from};
 // Everything that a card shows, as text. While it is the same the card is kept.
-const sigOf=(t,k)=>{const tiled=TILED.includes(k);return JSON.stringify([k,testSig(t),tiled&&[folded(t,k),afterBatch(t),looked[t.id],projects.length>1],building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),auraFor(t),auraFor(t)&&auraAt(...auraFor(t)),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)])};
+const sigOf=(t,k)=>{const tiled=TILED.includes(k);return JSON.stringify([k,testSig(t),tiled&&[folded(t,k),afterBatch(t),looked[t.id],projects.length>1],building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),hatOf(t.id),auraFor(t),auraFor(t)&&auraAt(...auraFor(t)),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)])};
 // Makes the cards of a section that was closed when the page was drawn, or one of them.
 const fillCards=(k,id)=>{if(!projects)return;const all=new Map(projects.flatMap(p=>p.threads).map(t=>[t.id,t]));
   for(const[x,c]of cards)if(c.blank&&c.k===k&&(!id||x===id)&&all.has(x)){const t=all.get(x),node=card(t,k);c.node.replaceWith(node);cards.set(x,{sig:sigOf(t,k),node,k});cutsDue=true}};
@@ -2238,18 +2322,20 @@ let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
 const moves=list=>{
   if(!loaded||!moreRead||!seenRead||!handKnown()||!testsKnown()||!sparksKnown())return;
-  const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
+  game("surprises",beginSurprises);const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
     const k=stuck(t)?"stuck":atRelease(t)?"atwork":group(t),from=was.get(t.id);now.set(t.id,k);
     if(from===k)continue;
     if(!first&&from){const flat=x=>x==="stuck"?"working":x==="atwork"?"testing":x;if(flat(from)!==flat(k))trips.set(t.id,[trips.get(t.id)?.[0]||flat(from),flat(k)])}
     const own=mine.delete(t.id);if(own)continue;
-    if(from&&from!=="snoozed"&&(k==="resolved"||["review","analysis","release","testing"].includes(k)&&!["resolved","review","analysis","release","testing"].includes(from))&&more.alerts.party&&funOn("on")&&!resting()){partying.set(t.id,Date.now()+7e3);cheered=t}
+    if(from&&from!=="snoozed"&&(k==="resolved"||["review","analysis","release","testing"].includes(k)&&!["resolved","review","analysis","release","testing"].includes(from))){
+      const shown=more.alerts.party&&funOn("on")&&!resting();if(shown){partying.set(t.id,Date.now()+7e3);rares.delete(t.id);cheered=t}
+      game("surprises",()=>{newHat(t.id,shown)})}
     if(!first)news.push([t,k])}
   was=now;
   if(cheered&&party(cheered.id)){clearTimeout(moves.t);moves.t=setTimeout(draw,7100)}
-  for(const[id,e]of partying)if(e<Date.now())partying.delete(id);
+  for(const[id,e]of partying)if(e<Date.now()){partying.delete(id);rares.delete(id)}
   announce(news)};
 
 // ---- A thread that changes status is carried there by its robot, along the top of the numbers
@@ -2451,7 +2537,7 @@ const ENDS=Object.keys(OPTS.fun.ends),LIFTS=Object.keys(OPTS.fun.lifts);
 const gala=(()=>{
 // Each answer is the next note of a scale, so the last one is the one the ear waits for.
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760,2093,2349],STEEL="#4a5464",GOLD="#ffcf5a",RED="#ff5a52",CONFETTI=[RED,GOLD,"#5bd68a","#6aa8ff","#c48bff"],BARE=["#262e3a","#1f2630","#2e3846"];
-const skin=id=>SKINS[hash(soul(id))%SKINS.length],pet=(pose,v,id)=>sheet(pose,pose==="toil"?variant(pose,v):v%POSES[pose].length,id);
+const skin=id=>SKINS[hash(soul(id))%SKINS.length],pet=(pose,v,id,golden)=>sheet(pose,pose==="toil"?variant(pose,v):v%POSES[pose].length,id,golden);
 const loud=()=>funOn("sound")&&more.alerts.on&&!hush(),power=()=>(more.alerts.vol/100)**2*.5;
 // A finish plays through "bus", so that it can be cut short.
 let bus=null;const into=()=>bus||audio.destination;
@@ -2527,7 +2613,7 @@ const perform=async(mine,name,show,from)=>{
   // Runs fn(t from 0 to 1, ms, seconds since the last frame) for so long. Nothing once it is over.
   const run=(ms,fn)=>over?0:new Promise(done=>{const t0=performance.now();let p=t0;const f=()=>{if(resting())end();if(over)return done();const now=performance.now(),t=Math.min(1,(now-t0)/ms),dt=Math.min(.05,(now-p)/1e3);p=now;g.clearRect(0,0,W,H);fn(t,Math.min(ms,now-t0),dt);t<1?requestAnimationFrame(f):done()};f()}),sound=fn=>{if(!over)when(()=>{if(!over)fn()})};
   const inView=from&&from.width&&from.bottom>0&&from.top<H,r=inView?from:{left:W/2-100,top:H/2,width:200,height:80,bottom:H/2+80};
-  const bot=(id,pose,x,y,z=2,f=frame())=>{const s=pet(pose,0,id);g.drawImage(s,(s.slow?f>>1:f)%8*32,0,32,32,Math.round(x-16*z),Math.round(y-32*z),32*z,32*z)},dim=a=>{g.globalAlpha=1;g.fillStyle=`rgba(10,7,24,${a})`;g.fillRect(0,0,W,H)};
+  const bot=(id,pose,x,y,z=2,f=frame())=>{const s=pet(pose,0,id,show.golden);g.drawImage(s,(s.slow?f>>1:f)%8*32,0,32,32,Math.round(x-16*z),Math.round(y-32*z),32*z,32*z)},dim=a=>{g.globalAlpha=1;g.fillStyle=`rgba(10,7,24,${a})`;g.fillRect(0,0,W,H)};
   // Sparks that fly apart and shrink away. They never blink.
   const parts=[],burst=(x,y,k,n,v=230)=>{for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.2,s=v*(.45+Math.random()*.65);parts.push({x,y,a:Math.cos(a)*s,b:Math.sin(a)*s,k:k[i%k.length],life:1.1+Math.random()*.5,at:0,s:i%3?6:8})}},left=(u,from=.7)=>u<from?1:Math.max(0,(1-u)/(1-from));
   const sparks=dt=>{for(const p of parts){p.at+=dt;p.a*=1-1.5*dt;p.b=p.b*(1-1.5*dt)+170*dt;p.x+=p.a*dt;p.y+=p.b*dt}for(let i=parts.length;i--;)if(parts[i].at>parts[i].life)parts.splice(i,1);for(const p of parts){const s=p.s*left(p.at/p.life);if(s>=1)px(p.x-s/2,p.y-s/2,s,s,p.k)}};
@@ -2543,6 +2629,55 @@ const perform=async(mine,name,show,from)=>{
 const noise=(at,len,hz,k=1,to=hz)=>{const n=audio.sampleRate*len|0,b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime+.01+at;f.type="lowpass";f.frequency.setValueAtTime(hz,t);f.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.value=power()*1.8*k;s.buffer=b;s.connect(f).connect(g).connect(into());s.start(t)};
 const between=(a,v,b)=>Math.min(b,Math.max(a,v)),part=(ms,from,len)=>between(0,(ms-from)/len,1);
 const SHOWS={
+  // Rare: the crew on the back of a whale that swims past between the stars, and blows the version into the sky.
+  whale:async({g,W,H,px,frame,run,sound,bot,dim,burst,sparks,items,N,tall,main,title,chord})=>{const L=Math.min(W*.95,900),z=Math.max(2.5,L/130),stars=Array.from({length:90},(_,i)=>[speck(i)*W,speck(i+200)*H,speck(i+400)]),drops=[];let done=false,last=0;
+    sound(()=>{tone("sine",.1,1.6,110,220,.9);tone("sine",1.5,1.3,220,140,.9);tone("sine",.1,1.6,165,330,.35);tone("triangle",3,1.1,131,262,.6);noise(3.3,1,1800,1,500);for(let i=0;i<7;i++)tone("sine",.4+i*.42,.5,SCALE[(i*3)%8],SCALE[(i*3)%8],.25)});
+    await run(7400,(t,ms,dt)=>{const fade=Math.min(1,ms/500)*(1-part(ms,6900,500));g.globalAlpha=fade;g.fillStyle="#0b1030f2";g.fillRect(0,0,W,H);for(const[x,y,s]of stars){const q=(x+W*2-ms*.02*(1+s*3))%W,k=s>.8?4:s>.4?3:2;px(q,y,k,k,s>.7?"#fff":s>.35?"#8fc0ff":"#5a6fb8")}
+      const e=ms<3000?out(ms/3000)*.5:ms<5200?.5+.04*((ms-3000)/2200):.54+Math.pow((ms-5200)/2200,2)*.9,cx=mix(-70*z,W+70*z+W*.0,e),cy=Math.max(H*.66,H*.2+tall/2+34*z+10)+Math.sin(ms/620)*z*2.4,B="#3f63e0",D="#2743a8",U="#86a5ff",Y="#e6edff",p=(x,y,w,h,k)=>px(cx+x*z,cy+y*z,w*z+.6,h*z+.6,k),flap=Math.sin(ms/330)*6;
+      // tail
+      for(let i=0;i<22;i++){const u=i/21,e1=u*u*(3-2*u),y=-5+flap*(1-u)*.9-e1*8.2,h=4+e1*19.5;p(-62+i,y,1,h,B);p(-62+i,y,1,1.4,U)}
+      for(const s of[-1,1])for(let i=0;i<13;i++)p(-62-i*.9+(s<0?0:1),-3+flap-3+s*(i*.75)-i*.15,4-i*.15,2.6,s<0?U:B);
+      // body, one column at a time, with the head at the right
+      for(let x=-41;x<=46;x++){const u=(x+41)/87,top=-9-11*Math.sin(Math.PI*Math.min(1,u*.82+.12)),r=u>.86?Math.sqrt(1-((u-.86)/.145)**2):1,lo=8+10*Math.sin(Math.PI*Math.min(1,u*.9+.08)),T=mix(0,top,r),b=mix(0,lo,r),m=mix(3,1,u);p(x,T,1,b-T,B);p(x,T,1,1.6,U);p(x,Math.min(b,m+3),1,Math.max(0,b-m-3),x%5===0?"#b4c5f5":Y);if(b>m+2)p(x,m+1.5,1,1.5,D)}
+      for(const[x,y]of[[-28,-9],[-20,-14],[-8,-10],[4,-15],[12,-8],[22,-13],[-14,-5]])p(x,y,1.6,1.6,frame(260)%3===((x+40)|0)%3?"#fff":U);
+      p(33,-4,4,4,"#0b1030");p(35,-4,1.6,1.6,"#fff");for(let i=0;i<9;i++)p(37+i*.8,4-i*.25,1.2,1.2,D);
+      for(let i=0;i<15;i++)p(8-i*.7,9+i*.75+Math.sin(ms/330)*i*.14,7-i*.25,1.6,D);
+      const gap=Math.min(11,46/N),s=Math.max(1,Math.min(z*.42,gap*z/17));items.forEach((i,k)=>{const x=-27+k*gap,u=(x+41)/87,y=-9-11*Math.sin(Math.PI*Math.min(1,u*.82+.12));bot(i.id,i.is==="later"?"idle":"party",cx+x*z,cy+(y+1)*z,s,(frame()+k*3)%8)});
+      const hx=cx+25*z,hy=cy-20*z;if(ms>3100&&ms<6000&&ms-last>24){last=ms;for(let i=0;i<4;i++)drops.push({x:hx,y:hy,a:(Math.random()-.5)*z*46,b:-H*(.55+Math.random()*.35),l:0,k:["#dff0ff","#8fc0ff","#fff"][i%3]})}for(const q of drops){q.l+=dt;q.b+=H*.85*dt;q.x+=q.a*dt;q.y+=q.b*dt;if(q.l<1.5)px(q.x,q.y,z*1.1,z*1.1,q.k)}
+      if(ms>3500){if(!done){done=true;chord();burst(W/2,H*.2,["#8fc0ff","#fff","#c48bff","#ffcf5a"],80,Math.min(420,W*.6))}sparks(dt);if(ms<6900)title(H*.2,(ms-3500)/350)}g.globalAlpha=1})},
+  // Rare: the crew marches past with the version on a banner, under a balloon as high as a house.
+  parade:async({g,W,H,px,frame,run,sound,dim,items,N,show,main,big,tall,title,chord})=>{const base=H*.8,z=W<560?2:3,skinOf=k=>skin(items[k%N].id),snow=Array.from({length:80},(_,i)=>[speck(i)*W,speck(i+90)*H,speck(i+300),CONFETTI[i%5]]),z2=Math.max(1.5,Math.min(8,(base-z*34-tall-110)/66)),pet=(k,pose,v,x,y,f,s=z)=>{const q=sheet(pose,v,items[k].id);g.drawImage(q,f%8*32,0,32,32,Math.round(x-16*s),Math.round(y-32*s),32*s,32*s)};let done=false;
+    const beatAt=.36;sound(()=>{for(let i=0;i<14;i++){noise(.2+i*beatAt,.09,i%2?2600:240,i%2?.5:1.5,i%2?1200:60);if(i%2)noise(.2+i*beatAt+.18,.05,3200,.35)}[523,523,659,784,659,784,1047,784,880,784,659,587,523].forEach((f,i)=>tone("square",.2+i*beatAt,.2,f,f,.55))});
+    const step=Math.min(z*26,W*.15),wide=Math.min(W*.86,Math.max(main.w+40,260)),walkers=items.map((_,k)=>k),spread=(N-1)*step;
+    await run(7200,(t,ms,dt)=>{const fade=Math.min(1,ms/300)*(1-part(ms,6700,500));g.globalAlpha=fade;g.fillStyle="#150d2a";g.fillRect(0,0,W,H);
+      // houses with lit windows, and lamps on a line
+      for(let i=0;i<12;i++){const bw=W/9,x=i*bw-((ms*.012)%bw),hh=H*(.24+.26*speck(i+3));px(x,base-hh,bw-4,hh,i%2?"#2a1a4c":"#22153f");for(let a=0;a<4;a++)for(let b=0;b<Math.floor(hh/34);b++)if(speck(i*31+a*7+b)>.45)px(x+bw*(.14+a*.21),base-hh+14+b*34,Math.max(5,bw*.08),12,"#ffcf5a99")}
+      for(let q=0;q<W;q+=8){const y=H*.06+Math.sin((q%160)/160*Math.PI)*22;px(q,y,8,2,"#5a4a8a");if(q%32===0)px(q,y+2,7,9,CONFETTI[((q/32)+frame(260))%5])}
+      px(0,base,W,H-base,"#3a2b60");px(0,base,W,5,"#8070a3");for(let q=-((ms*.03)%90);q<W;q+=90)px(q,base+(H-base)*.55,44,6,"#8070a3");
+      const go=out(part(ms,200,4300)),stopped=ms>4500,X=mix(W+spread*.5+wide,W/2,go),f=frame(stopped?100:90);
+      // the balloon
+      const bx=X+Math.sin(ms/700)*16,by=base-z*34-(H>620?H*.06:10)-Math.abs(Math.sin(ms/900))*10;if(!stopped||ms<4700||true){const a=at(bx,by,z2,px);if(W>=480){g.globalAlpha=fade*(stopped?1-part(ms,4500,500)*.0:1);}
+        for(const s of[-1,1]){for(let i=0;i<22;i++)px(mix(bx+s*14*z2,X+s*step*1.2,i/21),mix(by,base-z*20,i/21),2,Math.max(3,(base-z*20-by)/20),"#c9d3df")}
+        for(let p=0;p<12;p++)partOf(a,p,skinOf(p),{eyes:1,glad:true,up:.5+.4*Math.sin(ms/400)});g.globalAlpha=fade}
+      // the crew
+      walkers.forEach(k=>{const x=X-spread/2+k*step,bob=stopped?0:Math.abs(Math.sin(ms/130+k))*4,act=stopped?["party",k%3]:k%3===1?["trick",8]:k%3===2?["trick",3]:["walk",0];g.save();if(!stopped&&act[0]==="walk"){g.translate(2*x,0);g.scale(-1,1)}pet(k,...act,x,base+8-bob,(f+k*3)%8);g.restore()});
+      for(const q of snow){q[1]+=dt*(70+q[2]*90);if(q[1]>H)q[1]=-10;px(q[0]+Math.sin(ms/400+q[2]*9)*14,q[1],6,frame(90)%2?6:3,q[3])}
+      // the version, on a banner that unrolls
+      if(ms>4300){if(!done){done=true;chord()}const u=out(part(ms,4300,420)),bw=(main.w+big*6)*u,top=Math.max(18,H*.17-tall/2-20);for(const s of[-1,1])px(W/2+s*bw/2-5,top-10,10,tall+60,GOLD);px(W/2-bw/2,top,bw,tall+40,"#8a1f3c");px(W/2-bw/2,top,bw,5,GOLD);px(W/2-bw/2,top+tall+35,bw,5,GOLD);if(u===1)title(top+20+main.h/2,(ms-4750)/350)}
+      g.globalAlpha=1})},
+  // Rare: lanterns rise from a lake at night, and the ones in the middle make the version.
+  lanterns:async({W,H,px,g,run,sound,bot,items,N,main,big,title,chord})=>{const lake=H*.74,top=H*.3,z=Math.max(1.5,Math.min(3,W*.5/(N*22))),light=(x,y,s,a=1)=>{g.globalAlpha=a*.16;px(x-s,y-s,s*3,s*3.2,"#ffb84d");g.globalAlpha=a;px(x,y,s,s*1.2,"#ffb84d");px(x+s*.28,y+s*.35,s*.44,s*.6,"#fff2c4")};
+    const own=main.l.map(([a,b],i)=>({x:W/2-main.w/2+a,y:top-main.h/2+b,from:W*(.12+.76*speck(i+7)),at:300+2300*speck(i+40),way:(speck(i+90)-.5)*60})),wild=Array.from({length:Math.round(W/26)},(_,i)=>({x:W*speck(i+300),at:-5000+9500*speck(i+500),v:H*(.07+.07*speck(i+700)),s:5+9*speck(i+900)}));let done=false;
+    sound(()=>{[262,330,392,494,587,494,659,587].forEach((f,i)=>{tone("sine",.1+i*.5,1.5,f,f,.6);tone("sine",.1+i*.5,.7,f*2,f*2,.18)});tone("triangle",.1,3.6,131,131,.5)});
+    await run(7300,(t,ms)=>{const fade=Math.min(1,ms/500)*(1-part(ms,6750,550)),both=(x,y,s,a=1)=>{light(x,y,s,a*fade);if(y<lake){const q=lake+(lake-y)*.34;if(q<H)for(let i=0;i<3;i++){g.globalAlpha=.3*a*fade;px(x+Math.sin(ms/300+q*.1+i)*3,q+i*3,s,2,"#ffb84d")}}};
+      g.globalAlpha=fade;for(let i=0;i<12;i++)px(0,lake*i/12,W,lake/12+1,blend("#0c0a26","#3a2468",i/11));for(let i=0;i<60;i++)px(W*speck(i+20),lake*.8*speck(i+120),i%4?2:3,i%4?2:3,i%3?"#8f8fd0":"#fff");
+      for(let i=0;i<=40;i++){const a=.5+.5*Math.sin(i*.55+1),b=.5+.5*Math.sin(i*.31+4),h=H*(.05+.1*a*b+.05*a);px(W*i/40-2,lake-h,W/40+4,h,"#1a1440")}px(0,lake,W,H-lake,"#171b4a");for(let i=0;i<26;i++)px((W*speck(i+60)+ms*.01*(1+i%3))%W,lake+6+(H-lake-10)*speck(i+160),26+30*speck(i),2,"#2b3278");
+      for(const q of wild){const y=lake-(ms-q.at)*q.v/1e3;if(ms>q.at&&y>-20)both(q.x+Math.sin(ms/900+q.at)*10,y,q.s,.85)}
+      for(const q of own){const u=part(ms,q.at,2300);if(!u)continue;const e=u*u*(3-2*u);both(mix(q.from,q.x,e)+Math.sin(u*6)*q.way*(1-u),mix(lake-6,q.y,e),Math.max(3,mix(6,big-1,e)))}
+      // The crew looks on from a landing.
+      g.globalAlpha=fade;const step=Math.min(z*24,W*.9/N),wide=step*N+40,floor=Math.min(H-30,lake+(H-lake)*.52+z*10);px(W/2-wide/2,floor,wide,7,"#6b3a24");px(W/2-wide/2,floor,wide,2,"#a3603c");for(let x=W/2-wide/2+8;x<W/2+wide/2;x+=46)px(x,floor+7,6,H-floor,"#4a2618");
+      items.forEach((i,k)=>bot(i.id,ms>4900&&i.is!=="later"?"party":"idle",W/2+(k-(N-1)/2)*step,floor+z,z,(Math.floor(ms/(ms>4900?110:220))+k*3)%8));
+      if(ms>4950){if(!done){done=true;chord()}g.globalAlpha=fade*part(ms,4950,350);title(top+(main.h>0?0:0),(ms-5200)/350)}g.globalAlpha=1})},
   // Three ways for a version to leave. The rocket goes through the top of the page.
   rocket:async({W,H,px,frame,run,sound,r,dim,burst,left,sparks,big,title,chord})=>{const z=Math.min(3,H/200),x0=r.left+r.width/2,y0=r.bottom-8,smoke=[],puff=(x,y,n)=>{for(let i=0;i<n;i++)smoke.push({x:x+(Math.random()-.5)*20,y,a:(Math.random()-.5)*420,b:-Math.random()*40,at:0,s:10+Math.random()*12})},fog=(dt,k=1)=>{for(const s of smoke){s.at+=dt*k;s.a*=1-2*dt;s.x+=s.a*dt;s.y+=s.b*dt;s.s+=26*dt}for(let i=smoke.length;i--;)if(smoke[i].at>1.5)smoke.splice(i,1);for(const s of smoke){const q=s.s*left(s.at/1.5,.6);if(q>=1)px(s.x-q/2,s.y-q/2,q,q,s.at<.15?"#ffe69a":s.at<.5?"#eef2f7":s.at<1?"#c9d3df":"#8d99a8")}},flame=(x,y,l)=>{const f=frame(50);px(x-12,y,24,l*.5+f*2,"#ff8a5c");px(x-8,y,16,l*.8+f*3,GOLD);px(x-4,y,8,l+f*2,"#fff")};
     sound(()=>{[0,.32,.64].forEach(a=>tone("square",a,.12,660,660,.8));tone("square",.96,.4,1320,1320,.8);noise(.9,2.4,300,1.6,1600)});
@@ -4494,12 +4629,12 @@ const isMap=v=>!!v&&typeof v==="object"&&!Array.isArray(v),keep=async(id,change,
   for(const k in change)change[k]?said[k]=change[k]:delete said[k];await d.set({...was,...more,...play?{played:{...isMap(was.played)?was.played:{},...play}}:{},at:new Date().toISOString(),said});return said};
 overNow=id=>{if(overs.has(id))return;overs.add(id);const job=(saves.get(id)||Promise.resolve()).then(()=>keep(id,{},{over:new Date().toISOString()})).catch(()=>{});saves.set(id,job)};
 // Lift-off, and the finish when it waits for the release, once for each version that goes live: one that this page saw waiting, or one from the last day that went live while nobody looked. What was live before this page first ran stays down, by "liftFrom" in prefs/more.
-const grounded=new Set(),flown=new Set(),lift=()=>{if(!optsRead||!moreRead||!testsKnown())return;if(!more.liftFrom){more={...more,liftFrom:new Date().toISOString()};saveMore()}
+const grounded=new Set(),flown=new Set(),lift=()=>{liftOff();game("surprises",newPiece)},liftOff=()=>{if(!optsRead||!moreRead||!testsKnown())return;if(!more.liftFrom){more={...more,liftFrom:new Date().toISOString()};saveMore()}
   for(const[id,x]of listsNow)if(!x.live)grounded.add(id);
   // It waits until the person looks at this page and types nothing.
   const ends=atLive()&&funOn("ends");if(!funOn("live")&&!ends||resting()||document.hidden||gala.isBusy()||$("fx")||$("threads-view").hidden||bn||document.querySelector("dialog[open]")||document.activeElement?.matches("input,textarea,select"))return;
   for(const[id,x]of listsNow){const at=typeof x.live==="string"?+new Date(x.live):0;if(!x.live||played.get(id)?.live||flown.has(id)||!askedIn(x).length||!(grounded.has(id)||at>+new Date(more.liftFrom)&&Date.now()-at<864e5))continue;
-    flown.add(id);const live=new Date().toISOString();saves.set(id,(saves.get(id)||Promise.resolve()).then(()=>keep(id,{},{},{live})).catch(()=>{}));const on=LIFTS.filter(k=>opts.fun.lifts[k]),spot=spotOf(id),show=showOf({id},x),end=ends&&!played.get(id)?.n&&endOf(id),finish=()=>gala.play(end,{...show,live:true},spot);(funOn("live")?gala.play(on[Math.floor(Math.random()*on.length)],show,spot).then(whole=>whole&&end&&finish()):end?finish():Promise.resolve()).then(lift);return}};
+    flown.add(id);const live=new Date().toISOString();saves.set(id,(saves.get(id)||Promise.resolve()).then(()=>keep(id,{},{},{live})).catch(()=>{}));const on=LIFTS.filter(k=>opts.fun.lifts[k]),spot=spotOf(id),show=showOf({id},x),end=ends&&!played.get(id)?.n&&endOf(id),finish=()=>finale(end,{...show,live:true},spot);(funOn("live")?finale(on[Math.floor(Math.random()*on.length)],show,spot).then(whole=>whole&&end&&finish()):end?finish():Promise.resolve()).then(lift);return}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(lift,600)});addEventListener("hashchange",()=>setTimeout(lift,300));
 // A version that was tested before it went live is done with when its thread stops, unless the person wrote there since.
 tendOver=()=>{lift();if(!moreRead||!goneRead||!testsKnown())return;keepUnfixed();
@@ -4529,7 +4664,7 @@ const respond=async(t,items,is,note="",made=[],quiet=false,fix=false)=>{leave();
   if(!await job){if(note&&!notes.has(t.id+"|"+one)){notes.set(t.id+"|"+one,note);redrawn(t)}return}for(const m of made)put(...m.spark);
   const now=threadBy(t.id),x=now&&testOf(now);if(now&&isOver(now)){overNow(t.id);setMove(now,"resolved")}
   const text=x&&!x.open.length?`${nameIt(x)} tested: ${summary(t.id,x).replace(/(\d problems?)/,"$1 caught")}.`:is==="works"?`"${one}" works.`:fix?`"${one}" is to be fixed before the release.`:`Saved as a spark: "${made[0].spark[1].title}".`;say(text,()=>unsay(t,names)).style.setProperty("--c","var(--test)");
-  if(ends&&names.every(n=>answer(t.id,{name:n})))gala.play(end,showOf(t,x||before),spot).then(lift)};
+  if(ends&&names.every(n=>answer(t.id,{name:n})))finale(end,showOf(t,x||before),spot).then(lift)};
 const later=(t,x,i)=>respond(t,[i],"later","",[{names:[i.name],spark:newSpark(t,{title:"Test: "+i.name,text:`Test this of version ${nameIt(x)}.\n${steps(i)}`,kind:"other",priority:"low",from:{where:i.thread?"thread":"page",...i.thread?{thread:i.thread}:{}}})}]);
 // A spark holds 4,000 characters, so a long rest goes into several.
 const restLater=(t,x)=>{const parts=[];for(const i of x.open){const text=i.name+"\n"+steps(i),p=parts.at(-1);if(p&&p.text.length+text.length+2<=4000){p.text+="\n\n"+text;p.names.push(i.name)}else parts.push({text,names:[i.name]})}
@@ -4870,11 +5005,14 @@ const SHELVES=[
   ["spark","Starting a spark","spark","You started a spark, and its thread is not there yet.","packed",["Packed to go","Backpack","Bundle on a stick"]],
   ["spark","Getaway","hand","You hand off a spark, and Claude takes it away. Each driver has its own ride.","getaway",["Getaway truck driver","Flying saucer pilot","Steam train driver"]],
   ["spark","Getaway crew","hand","A spark you handed off works on the way.","toil",["Hammering in a hard hat","Typing in a hard hat","Packing in a hard hat","Jackhammer in a hard hat","Wheelbarrow in a hard hat"]],
+  ["gift","Hats","spark","Some robots wear one.","hat",["Crown","Wizard hat","Propeller cap","Top hat","Pirate hat","Rubber duck","Rain cloud"]],
+  ["gift","In the robots' room","spark","It stands in the header, behind the robots.","piece",["Sleeping cat","Fish tank","Arcade machine","Jukebox","Toy train","Cuckoo clock"]],
+  ["gift","Rare celebrations","spark","Now and then, in place of the usual one.","rare",["Golden robot","Disco floor","Golden crew","Night parade","Space whale","Rainbow surfer","Lantern night"]],
   ["power","Power","done","The pad and cable show if a thread's cloud machine is on.","power",["Machine on","Machine off"]],
   ["aura","Auras by model","work","A thread that is at work or needs you runs on this model at High or more. Change its look under Options > Robots and fun.","aura",["Opus","Sonnet","Haiku","Fable","Other models"]],
   ["aura","Aura strength by effort","work","The effort of a thread makes the aura of its model weaker or stronger. Shown with Opus.","effort",["High","Extra high","Max"]],
   ["sound","Alert sounds","wait","A sound you can pick under Options.","sound",["Robot chatter","Chime","Alarm","Power up","Coin"]]];
-const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["spark","Sparks"],["power","Power"],["aura","Auras"],["sound","Sounds"]];
+const PARTS=[["all","All"],["status","Statuses"],["trick","Tricks"],["trip","Trips"],["spark","Sparks"],["gift","Surprises"],["power","Power"],["aura","Auras"],["sound","Sounds"]];
 const ITEMS=SHELVES.flatMap(([part,title,c,when,pose,names])=>names.map((name,v)=>({part,title,c,when,pose,v,name,how:pose==="trip"&&Object.keys(HOW)[v],tune:pose==="sound"&&Object.keys(TUNES)[v]})));
 let shelf="all",at=0,running=true,slow=false,touring=0,wear=[2,0,0],libT=0,libLast=0,sung=0;
 const wearer=()=>{for(let n=0;;n++){const h=hash("w"+n);if(h%8===wear[0]&&(h>>>5)%4===wear[1]&&(h>>>9)%3===wear[2])return"w"+n}};let who=wearer();
@@ -5094,7 +5232,7 @@ const readBackup=text=>{let b;try{b=JSON.parse(text.trim().replace(/^```\w*\s*|\
   if(b.v===1)return Array.isArray(b.sparks)&&b.options&&typeof b.options==="object"?{options:readOptions(b.options),sparks:sparksIn(b.sparks)}:null;
   return b.v===2&&plainObject(b.docs)?readSaved(Object.entries(b.docs).filter(([,d])=>plainObject(d))):null};
 // What comes back as it was, where it is missing. Rows of a day are added to what is there.
-const MORE_KEPT=/^(?:(?:credits|limits|tests|tested|time|activity|usage|tokens)\/[\w.-]+|prefs\/(?:plan|closed|credits|seen|setup|order|used))$/,BY_ROW=/^(?:usage|tokens)\//,MOST=262144;
+const MORE_KEPT=/^(?:(?:credits|limits|tests|tested|time|activity|usage|tokens)\/[\w.-]+|prefs\/(?:plan|closed|credits|seen|setup|order|used|surprises))$/,BY_ROW=/^(?:usage|tokens)\//,MOST=262144;
 // Handoffs, moves and changes of model that waited are left out, so that nothing is done twice.
 const readSaved=list=>{const d=Object.fromEntries(list),m=d["prefs/more"],v=d["prefs/view"],own=x=>Object.fromEntries(Object.entries(x).filter(([,y])=>y!==undefined));
   const o=own({...m&&part(m,"theme","alerts","icons","pace","off","compact"),...v&&{still:v.still,bar:v.bar},keep:d["prefs/reading"]?.keep,runs:d["prefs/runs"],layout:d["prefs/sparks"],opts:d["prefs/options"],hold:d["prefs/hold"]});
@@ -5402,6 +5540,7 @@ else{
   db.doc("prefs/used").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;const v=s.exists&&s.data()||{},all={...v};for(const k in used)if(!(Date.parse(v[k])>=Date.parse(used[k])))all[k]=used[k];
     // Another window may have saved at the same moment, or a press came before this was read.
     used=all;usedRead=true;if(JSON.stringify(all)!==JSON.stringify(v))db.doc("prefs/used").set(all).catch(()=>{});drawSoon()},()=>{usedLost=true;drawSoon()});
+  db.doc("prefs/surprises").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;takeSurprises(s)},()=>{});
   db.doc("prefs/order").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;takePlaced(s)},()=>{});
   db.doc("prefs/plan").onSnapshot(s=>{if(s.metadata?.hasPendingWrites||s.metadata?.fromCache&&!s.exists)return;planKey=s.exists?s.data().plan:"";planRead=true;room();syncOptions();askSetup()},()=>{});
   db.doc("prefs/reading").onSnapshot(s=>{if(s.metadata?.hasPendingWrites)return;const n=s.exists&&s.data().keep;kept=KEEPS.some(([k])=>k===n)?n:6e3;syncOptions()},()=>{});
