@@ -5760,21 +5760,22 @@ else{
   readSparks();readStarts();
   hearLimits();readIdeas();
   // Threads that are asleep are not in "projects/<id>" but beside it, in "asleep/<id>", "asleep/<id>-2" and so on. Of a thread in both, the first is right.
-  let told=null,beds=null,ownCopy;const left=new Map,slept=new Map;
+  let told=null,beds=null;const left=new Map,slept=new Map;
   const made=(t,w,p)=>{const at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
     const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}};
   // There can be thousands, and nothing about them changes, so each is made once.
   const sleeper=(id,{title,state,resolved,lastActivity,resolvedAt,createdAt,raw},p)=>{const sign=[title,state,resolved,lastActivity,resolvedAt,raw?.key,raw?.reply?.text?.length,p.id,p.name].join("|"),had=slept.get(id);if(had?.sign===sign){had.t.info=had.info;return had.t}const t=made({id,title,state,resolved:!!resolved,lastActivity,resolvedAt,createdAt},raw,p);slept.set(id,{sign,t,info:t.info});return t};
-  const join=()=>{if(!told||!beds)return;const was=new Map((projects||[]).map(p=>[p.id,p.threads]));
-    projects=told.map(d=>{const bed=Object.entries(beds.get(d.id)||{}).filter(([id])=>id!=="more"),here=d.threads||[],has=new Set(here.map(t=>t.id)),beside=bed.filter(([id])=>!has.has(id)),raw=[...d.raw||[],...beside.flatMap(([,r])=>r.raw||[])].map(inFull),rowOf=new Map(raw.map(x=>[x.id,x]));
+  let again;
+  const join=()=>{if(!told||!beds)return;const was=new Map((projects||[]).map(p=>[p.id,p]));clearTimeout(again);
+    projects=told.map(d=>{const bed=Object.entries(beds.get(d.id)||{}).filter(([id])=>id!=="more"),here=d.threads||[],has=new Set(here.map(t=>t.id)),beside=bed.filter(([id])=>!has.has(id)),raw=[...d.raw||[],...beside.flatMap(([,r])=>r.raw||[])].map(inFull),rowOf=new Map(raw.map(x=>[x.id,x]).reverse());
       for(const[id]of beside)has.add(id);for(const id of has)left.delete(id);
-      // The news of one place can come before the news of the other, so one that is in neither stays for a minute.
-      const gone=(was.get(d.id)||[]).filter(t=>!has.has(t.id)&&Date.now()-(left.get(t.id)??left.set(t.id,Date.now()).get(t.id))<6e4);
+      // The news of one place can come before the news of the other, so one that falls asleep or wakes up, and is in neither, stays for some seconds.
+      const old=was.get(d.id),gone=(old?.threads||[]).filter(t=>!has.has(t.id)&&(t.resolved||slept.get(t.id)?.t===t||old.machines?.[t.id]?.is==="disconnected"||left.has(t.id))&&Date.now()-(left.get(t.id)??left.set(t.id,Date.now()).get(t.id))<1e4);if(gone.length)again=setTimeout(join,1e4);
       return{...d,raw,machines:{...Object.fromEntries(bed.filter(([,r])=>r.off).map(([id,r])=>[id,{is:"disconnected",at:r.off,active:r.lastActivity}])),...d.machines},contexts:{...Object.fromEntries(bed.map(([id,{model,effort,full}])=>[id,{model,effort,full}])),...d.contexts},
         threads:[...here.map(t=>made(t,rowOf.get(t.id),d)),...beside.map(([id,r])=>sleeper(id,r,d)),...gone]}}).sort((a,b)=>a.name.localeCompare(b.name));drawSoon()};
-  const withoutThem=()=>{if(beds)return;beds=ownCopy||new Map;join()};
-  // The browser's own copy can be older than what was saved, so it counts only when nothing else comes.
-  db.collection("asleep").onSnapshot(s=>{const all=new Map;for(const d of s.docs){const id=d.id.split("-")[0];all.set(id,{...all.get(id),...d.data()})}if(s.metadata?.fromCache&&!beds){ownCopy=all;return}beds=all;join()},withoutThem);setTimeout(withoutThem,4e3);
+  const withoutThem=()=>{if(beds)return;beds=new Map;join()};
+  // An empty answer from the browser's own copy doesn't mean that nothing is saved.
+  db.collection("asleep").onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const all=new Map;for(const d of s.docs){const id=d.id.split("-")[0];all.set(id,{...all.get(id),...d.data()})}beds=all;join()},withoutThem);setTimeout(withoutThem,4e3);
   db.collection("projects").onSnapshot(s=>{clearTimeout(slow);told=s.docs.map(d=>({...d.data(),id:d.id}));join()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
 }</script></body></html>
