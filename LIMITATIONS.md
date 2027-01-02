@@ -614,11 +614,11 @@ It goes by the last report of the thread's plugin. After a change inside Claude 
 - **Who can fix it:** Control Center
 - **Area:** What is shown
 
-### The light on a card ignores a device's "less motion" setting at first
+### The light on a card, and a card you jump to, ignore a device's "less motion" setting at first
 
-The light that runs along the outline moves even when the device asks for less motion, like the robots.
+The light that runs along the outline moves even when the device asks for less motion, like the robots. So does a card when you jump to it.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look. "Card movement" below it is only for cards you jump to.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
