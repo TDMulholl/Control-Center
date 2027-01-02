@@ -3726,10 +3726,10 @@ const wins=(()=>{
   // A page that wakes up after days holds old data for a moment. So a week is kept only when the threads were reported after it was over, and a minute after that was first seen.
   const sure=new Map(),isCertain=(id,to)=>{if(!(Date.now()>to+SETTLED&&projects.some(p=>Date.parse(p.checkedAt)>to)))return false;if(!sure.has(id))sure.set(id,Date.now());return Date.now()-sure.get(id)>=6e4};
   // One that can't be read is tried again after a minute.
-  const weeks=new Map(),missed=new Map(),readWeek=async id=>{const s=await db.doc("weeks/"+id).get();if(s.metadata?.fromCache)throw 0;return s.exists&&s.data().v===1?s.data():null},
+  const weeks=new Map(),missed=new Map(),readWeek=async id=>{const s=await db.doc("weeks/"+id).get();if(s.metadata?.fromCache)throw 0;const d=s.exists&&s.data();return d&&d.v===1&&Array.isArray(d.done)?{versions:[],checks:0,sparks:0,cleared:{},...d}:null},
     savedWeek=id=>{if(!weeks.has(id)&&!(Date.now()-missed.get(id)<6e4)){weeks.set(id,undefined);readWeek(id).then(v=>{weeks.set(id,v)},()=>{weeks.delete(id);missed.set(id,Date.now())}).then(soon)}return weeks.get(id)};
   // Week 0 is under way, 1 is the last whole one. Null until all that it needs was read.
-  const week=i=>{if(!isReady())return null;const[to,from]=[edge()[i],edge()[i+1]],id=dayOf(to),was=i?savedWeek(id):null;if(was===undefined)return{id,from,to,loading:true};if(was)return{...was,id};
+  const week=i=>{if(!isReady())return null;const[to,from]=[edge()[i],edge()[i+1]],id=dayOf(to),was=i?savedWeek(id):null;if(was===undefined)return{id,from,to,loading:true};if(was)return{from,to,...was,id};
     const w={id,...made(from,to),...clearedIn(from,to)};
     if(i&&!w.loading&&!w.lost&&isCertain(id,to)&&won(w)){const{id:_,loading,lost,...v}=w;v.done=v.done.slice(0,1500);weeks.set(id,{v:1,...v});
       // Another page, or a restored backup, may have saved it meanwhile. That one stays.
