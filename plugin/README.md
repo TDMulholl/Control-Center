@@ -128,6 +128,17 @@ The line under the usage limits names one thread, its status and what it wants f
 
 Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
+### Batch bar
+
+Under "Waiting for release", each project with finished threads has a picture that grows with each of them until a batch is full: a rocket, a train, a bridge, a dragon or flowers. Every batch gets another one, picked at random and never the same twice in a row. **Build a batch** beside it opens the list for that project, and the picture leaves once the batch is started.
+
+- **How many make a full batch** is yours to set under Options, from 2 to 20. It starts at 10. It only changes the picture and its words: you can build a batch of any size.
+- **What a batch saves** is an estimate that follows the number you set. **See the evidence** shows the batches it rests on, its range and what it leaves out. **Build a batch** shows it for the threads that are ticked.
+- **Your own batches:** the page measures each one from the token use it has already saved, an hour after it went live and when you next open the section, the evidence or Build a batch. Once 5 are measured and they aren't all one size, the estimate can rest on them. It uses no tokens.
+- "Game features" turns off the bar and its settings. The estimate stays, because it isn't a game.
+
+Known limits: what releasing one change alone costs is estimated from 10 older releases of Control Center, also when the rest is from your own batches. A change counts as one, however large it is. Use is saved by the hour, so up to an hour after a version went live counts with its batch.
+
 ### Play while you wait
 
 Two small toys in the robots' room. **Play** is at the right of "Nothing needs you now", and shows only while no thread needs you, at least one works and robots may move. It never asks you to play.
@@ -233,7 +244,8 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
 | Limits | Your Claude plan, and how far back the pace is measured |
 | Look | Light, dark or automatic, and the accent colour |
-| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. Whether a card that you jump to moves fully, gently or not at all. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like, which is [Play while you wait](#play-while-you-wait) and the [Batch bar](#batch-bar) |
+| Batch bar | Whether it shows, how many changes make a full batch, which batches the estimate rests on, and behind Show which pictures it may use |
 | Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
@@ -707,6 +719,7 @@ Everything goes to your own page's database, and the screenshots of sparks to Cl
 - The threads you handed to Claude, when, and whether that arrived.
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, screenshots, project, where each came from, priority, level, the thread it became, which ones share a thread, the words by which you said that it is not alike, and the threads you said are not the same.
+- What each of your batches took: its name, how many threads were in it, when it went live, and its tokens and list price.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
 - When each project last reported, and the time and kind of its last failed report, without the error itself.
 - When you last opened each project or one of its threads from the page.

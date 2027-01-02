@@ -59,6 +59,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | --- | --- | --- | --- | --- |
 | **Model prices** | Compare `PRICES` and `LONG_PRICES` in the page, and the prices in the plugin README, with [Claude's prices](https://platform.claude.com/docs/en/about-claude/pricing). A model without a price shows tokens but no dollars | By eye | 2027-01-01 | 23,000, measured |
 | **Models and efforts** | Compare the choices for sparks and threads, in the page (`FABLE`, `MODELS`, `NEWEST`) and in `register.ts` (`FABLE`, `MODELS`), with what Claude offers. A new Fable or an older version has to be added by hand | By eye | 2027-01-01 | 5,000 |
+| **What a batch saves** | Compare `BB_BUILT` and `BB_UNITS` in the page with the newest batches and with `PRICES`. If they no longer fit, change them together with the words of the evidence in `bbEv` | By eye | 2027-01-02 | 20,000 |
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
@@ -99,7 +100,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room, the toys of Play while you wait (`TOYBOX`) and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room, the toys of Play while you wait (`TOYBOX`), the pictures of the batch bar (`BB_PICS`) and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 
@@ -107,7 +108,7 @@ The library shows every animation a robot has and every alert sound, so that you
 | --- | --- |
 | At each release | 44,700 |
 | When something changes | 38,000 |
-| Every month | 87,000 |
+| Every month | 107,000 |
 
 - **At each release:** most of it is reading the plugin README and the limitations.
 - **When something changes:** the total is for every job once. A release usually needs a few of them, or none.

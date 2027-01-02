@@ -58,6 +58,7 @@ _Checked for version 2.40._
 - Counts the cloud machines that are on and estimates how many more fit under Claude's limit on tasks at the same time. Shows what is on, sorted into what is safe to release and what to check first, with one button to release all the safe ones, and starts threads that the limit stopped again when there is room. To make room it archives resolved threads by itself, unless you turn that off. [How it works](plugin/README.md#claudes-limit-on-tasks-at-the-same-time)
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
 - Names the thread that needs you most, with its status and what it wants from you, and opens it when you press Next. Skip passes over it, and a press on its name goes to its card. It uses no tokens. [How Next picks](plugin/README.md#next)
+- Shows with a picture how full the next batch is, and about how many tokens a batch of that size saves, with the evidence. [Batch bar](plugin/README.md#batch-bar)
 - Has two small toys in the robots' room, a domino run and a ball, for when your threads are busy and none needs you. They close by themselves when one does. [Play while you wait](plugin/README.md#play-while-you-wait)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
@@ -151,7 +152,7 @@ Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md
 
 - **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
 - **When something changes** (15 jobs, about 38,000 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation, game feature or kind of saved data, with a change of the backup page, with a setting that has to be answered, with the rule that holds finished work, with what the plugin keeps of a reply, and with a move of the repository.
-- **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
+- **Every month** (7 jobs, about 107,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
 
