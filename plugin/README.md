@@ -379,11 +379,11 @@ One card for each version, on the thread that built it, with a checklist of what
   - **Problem** asks what is wrong. **Save for later** makes it a bug spark. **Fix before release** marks it, and the thread that built the version fixes all marked ones at once. Nothing starts by itself. Once the version is live, a problem can only become a spark, and so does one that was marked but not fixed.
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
 - **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then.
-- **A track on the card** shows where the version is: Built, Test, Release and Done, with Update plugin when the version brings a new one. Under it is the next step.
+- **A track on the card** shows where the version is: Built, Test, Release and Done. Under it is the next step.
   - **All tested:** the card asks "Release version 3.1?". **Release it** opens the thread that built it, where your tap decides. Before that there is "Release without testing the rest".
   - **With something to fix:** the card asks for that first. **Fix it first** opens the same thread. What was fixed gets a new check.
   - **While Claude fixes or releases it**, the card stays here and says so, also when a build takes unusually long. You can go on testing.
-  - **After the release**, a card with a new plugin shows how to update it. That step goes by itself once one of your threads runs the new plugin.
+  - **After a release of Control Center itself** that brings a new plugin, there is one more step, Update plugin, which shows how. Other projects never get it. That step goes by itself once one of your threads runs the new plugin.
 - **An answer is never an approval.** The page can't release anything. Nothing is released until you say so in the thread.
 - **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. The card keeps the link to the test copy for steps that don't fit your own page. That copy can hold a newer version by then. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
 - **A thread that needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card. So does one that works before you answered anything.
