@@ -143,7 +143,10 @@ A sign beside them names your Claude plan: Free, Pro, Max, Ultra, Team or Enterp
 
 The numbers and the line of limits stay under the header while you scroll. Click the line there to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 315 to 335 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
-The Sparks page has the same line of limits, and its controls stay in view under it: search, filters, **Select several** and the project buttons, which are then one row that scrolls sideways. When you search or filter from further down, the page goes to the first result. The controls scroll away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
+The Sparks page has the same line of limits, and its own bar joined to it: search, the lists of projects, categories and order, **Group**, **Select several**, **Started** and **Done?**. A button that is on is white, and so is a list that leaves sparks out. Choose "All" in that list to end its filter. In a narrow window the buttons are pictures only, and on a phone the lists have a line of their own. The bar stays in view while you scroll. When you search or filter from further down, the page goes to the first result. It scrolls away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
+
+- The list of projects shows all of them or one. How many sparks wait is the first of the numbers, and each project's box has its own.
+- **Started** shows the sparks that became threads. Press it again to go back. The rest of the bar is off meanwhile.
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
@@ -512,8 +515,8 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
-  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there while you look at the sparks that wait.
-- **Already done?**, in the row with the search box ("Done?" in a narrower window), finds sparks that look like work with a thread, so that you can delete them. It looks in the projects you have in view and uses no tokens.
+  - **Group**, in the bar above the sparks, turns the frames on or off, on all your devices. It is white while they are on.
+- **Done?**, in the bar above the sparks, finds sparks that look like work with a thread, so that you can delete them. It looks in the projects you have in view and uses no tokens.
   - **Looks done** holds sparks whose thread is resolved. **Has a thread** holds the rest: the thread is still open, failed, or was open for under 2 minutes. Each thread is a link, with its status and the words they share.
   - Nothing is ticked at first, and nothing is deleted until you press **Delete**. **Undo** in the message brings the sparks back.
   - **Not the same** keeps a spark and leaves that thread out from now on. **Check them again** takes that back.
@@ -530,7 +533,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
   - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
   - Drag a frame of alike sparks by its own dots to move it whole. A spark you drag out of its frame leaves the group, and Undo brings it back into the group.
-  - While **Group alike** is on, a group moves only among the groups, and a single spark only among the single sparks.
+  - While **Group** is on, a group moves only among the groups, and a single spark only among the single sparks.
   - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
   - **Back to priority order**, in a spark's details, drops a project's own order.
   - Dragging works within a project. To move a spark to another one, open it with its three dots and pick the project.
