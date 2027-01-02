@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.41. 195 in all: 0 critical, 4 high, 33 medium, 158 low.
+Checked for version 2.41. 196 in all: 0 critical, 4 high, 33 medium, 159 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -952,6 +952,14 @@ It is worked out from when you write in threads. Reading or testing for more tha
 A thread has to save whose idea each change was, and it judges that by the words in the conversation. So a version can lack entries, or credit the wrong one.
 
 - **What you can do:** Open a change in the report and pick whose idea it was. For a missing one, tell a thread in the Control Center project.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### Biggest features favours older ones
+
+The Originality Report calls a feature big when 3 or more later changes build on it. So a new one isn't there yet, and one that mattered but was never built on stays out. Which change builds on which is Claude's judgement.
+
+- **What you can do:** Look for it in the list of changes below.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
