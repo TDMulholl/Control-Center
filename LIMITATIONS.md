@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
+Checked for version 2.38. 181 in all: 0 critical, 3 high, 34 medium, 144 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -599,7 +599,7 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 ### The animation library leaves out whole scenes
 
-It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
+It shows what one robot does. Of the robot room it has the celebrations. Other scenes that fill the page or the header, such as a getaway, a lift-off and the packing line, are not in it.
 
 - **What you can do:** Play the lift-offs and finishes under Options &gt; Robots and fun &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
@@ -1161,6 +1161,22 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 - **What you can do:** Keep this page open beside what you test.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
+
+### The finish of a cleared board plays only on the open page
+
+It plays when the page sees you clear the last thread that needs you. If that happens while the page is closed, or while a usage limit hides the Next bar, you find "All clear" without the confetti. An answer you give in Claude counts after the next update, so the finish can come a little later.
+
+- **What you can do:** Press Play beside it under Options &gt; Robots and fun &gt; Celebrations.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### The flag line needs the tall robot room
+
+In the low header of a phone the screens and robots leave no room for it. The number, strip and finish on the Next bar show there. With very many threads, one flag stands for several.
+
+- **What you can do:** See it on a wider window, or press Play beside Flag line under Options.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
 
 ### Celebrations play only on the page that is open
 
