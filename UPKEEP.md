@@ -62,7 +62,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
-| **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
+| **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, the same in `branches.yml` beside it, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
 
 ## Keeping the animation library up to date
 
