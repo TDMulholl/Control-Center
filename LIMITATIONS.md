@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 174 in all: 0 critical, 3 high, 34 medium, 137 low.
+Checked for version 2.37. 175 in all: 0 critical, 3 high, 34 medium, 138 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -283,7 +283,7 @@ It needs the word "analyze" in the spark, the title or your last message, or one
 
 ### A test checklist is only as good as the thread that wrote it
 
-The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and "Works" is only your word. The first real list comes with this version; before that, only made-up ones were tried.
+The thread that built a version writes the steps, so one can be wrong or missing. Its thread is asked to try each check in the test copy first, but the page can't see whether it did, and "Works" is only your word. Threads or buttons that a step named were missing from the copy a few times.
 
 - **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
 - **Who can fix it:** Control Center
@@ -1185,6 +1185,14 @@ It has made-up data. Inside Start testing it can't paste from the clipboard or u
 
 - **What you can do:** Hide the steps for more room. Press My page to test with your own data, and use a real phone for what depends on one.
 - **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### Start testing works only with a test copy that is a Claude artifact
+
+Claude shows only its own artifacts inside a page, so for a website or a phone app the card links the copy instead. A copy that is an artifact of another project opens, but doesn't move to the page of each check unless it was built for that. Start testing is off at first for this reason.
+
+- **What you can do:** Go through the checks on the card, or press Pick up. Both work for every project.
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ### W, P, L and Escape do nothing while you are in the test copy
