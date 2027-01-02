@@ -407,7 +407,8 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Start over** loads the copy again, as it was at the start.
 - **Close** or Escape goes back to the card. Your answers and a note you began are kept.
 - If the copy is of another version than the card, it says so.
-- On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
+- On an iPhone or iPad, in Safari, in the Claude app on Android, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same. In the Android app the copy shows only once it says its version with `embed.emit({version})`, because the app can show an error page in its place.
+- A phone's keyboard leaves the cursor where it is, in the copy and in a note. While you type in the copy on a phone held upright, the steps fold, and the copy's header scrolls away if it says `room: true` in that message. Both come back when the keyboard closes.
 - **To do without it**, turn off **Start testing** under Options > Threads. The card and the strip then link the test copy, which opens in a new tab.
 - None of this uses tokens.
 

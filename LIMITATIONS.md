@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 163 in all: 0 critical, 3 high, 35 medium, 125 low.
+Checked for version 2.36. 164 in all: 0 critical, 3 high, 35 medium, 126 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1126,10 +1126,18 @@ The finish of a testing card plays where you give the last answer, not on your o
 
 ### In some apps the test copy doesn't open beside its checks
 
-Claude shows one page inside another in some apps only. On an iPhone or iPad and in Safari, Start testing shows a link to the test copy instead. The checks and answers work all the same. It was tried in the Windows app only.
+Claude shows one page inside another in some apps only. On an iPhone or iPad, in Safari and in the Claude app on Android, Start testing shows a link to the test copy instead. The checks and answers work all the same. It does open in the Windows app and in Chrome.
 
-- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card.
+- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card. On Android, open your page in Chrome.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### On a phone on its side, the field you type in can be hidden in the test copy
+
+With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that.
+
+- **What you can do:** Hold the phone upright, or open the test copy in its own tab.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### The test copy is not quite the real page
