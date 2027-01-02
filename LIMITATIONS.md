@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.37. 173 in all: 0 critical, 3 high, 34 medium, 136 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -611,6 +611,14 @@ It goes by the last report of the thread's plugin. After a change inside Claude 
 
 - **What you can do:** Open the thread to see what it runs on.
 - **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### A wide aura is cut at the left of a card
+
+With a tool beside it, such as an easel, the robot stands near the left outline of its card. The aura has the robot in its middle, so its left edge has no room, most on a phone.
+
+- **What you can do:** Pick a smaller size for that aura under Options, in Robots and fun.
+- **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### The light on a card ignores a device's "less motion" setting at first
