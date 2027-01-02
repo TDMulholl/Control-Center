@@ -101,7 +101,7 @@ Put the threads of any status in your own order. It is saved for all your device
 The status numbers, the usage limits, Next and the search line are one block under the header, always as wide as the page. Each part is always one line: a narrow window shortens the words, or shows only the pictures.
 
 - **The numbers** lead to their section. Their colours are the floor that the robots run along when a thread changes status.
-- **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
+- **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or **Release agents** at its end for the list.
 - **[Next](#next)** names the thread that needs you most. Unlike the numbers and the limits, it scrolls away with the page.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
 - **Add spark** saves something to work on later without leaving the page. It opens the same speech bubble as the Sparks page, under the button, with your threads still in sight. Type and press Enter, and it waits in [Sparks](#sparks). It uses no tokens.
@@ -152,7 +152,7 @@ The Sparks page has the same line of limits, and its own bar joined to it: searc
 - The list of projects shows all of them or one. How many sparks wait is the first of the numbers, and each project's box has its own.
 - **Started** shows the sparks that became threads. Press it again to go back. The rest of the bar is off meanwhile.
 
-On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
+On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. A plug with the number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
 "Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaways, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip, celebration, toy, getaway or the aura of a model off for every device. Each status, category of sparks and kind of getaway keeps at least one. A switch for a getaway driver is also the one for its ride. The power pad has no switch. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
@@ -275,8 +275,8 @@ Known limits:
 
 Claude limits how many cloud machines can be on at once. Over the limit, a thread answers "Too many tasks at once" and does nothing. A machine can stay on for over an hour after its thread's last turn, so finished threads use up room too.
 
-- **The counter** at the end of the line of limits, such as "9 agents on, room for about 3", adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, the counter says that the limit is not known yet.
-- **Release agents:** press the counter for the list of what is on. **Release** archives a thread, which turns its machine off. A released thread keeps its messages and its card.
+- **The agents** are the third limit in the line of limits, such as "Agents 9/12, room for about 3". In a page less than about 1,150 pixels wide the count is in the **Release agents** button instead. The count adds up the machines that are on in all projects, main chats included. Claude's documentation gives no number for the limit, so the plugin learns it: how many were on when Claude last refused one, and the most that were on together. Until Claude refuses one, it says that the limit is not known yet.
+- **Release agents** opens the list of what is on. **Release** archives a thread, which turns its machine off. A released thread keeps its messages and its card.
   - **Safe to release** holds resolved threads, and idle ones that have been quiet for 30 minutes, left nothing open and have no reply you haven't seen. **Release all** releases them without a second question, up to four at a time in each project and the awake ones last. Keep the page open until it says that they are released.
   - **Check first** holds the other threads that are not at work, each with the reason. While threads of a project wait for room, that includes the awake thread that starts them again. **Keep on** holds the ones at work and main chats. A thread at work needs a second press, because work it has not saved may be lost.
   - **Done** stays at the foot of the list while you scroll, and a press outside the popup closes it too.
