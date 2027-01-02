@@ -757,3 +757,52 @@ test('reports again soon when one report could not read every reply', async ($, 
   // It stops once every reply was read.
   expect(soon > 0 && soon < 10).toBe(true)
 })
+// Several threads report the same project, each from its own machine, often on another version of this plugin and a few seconds apart.
+const before = (x: any) => ({ threads: [], raw: [], ...x })
+async function reportOver($: any, on: any, stored: any, body: string, others: any[] = []): Promise<{ saved: any[]; reads: number }> {
+  const saved: any[] = []
+  const calls = await run($, on, (tool, args) => {
+    if (tool === 'list_threads') return { texts: [JSON.stringify({ sessions: [`cmsg_${K}t0`, ...others.map(x => x.id)].map((id, i) => ({ thread_id: id, session_id: `cse_${i + 1}`, state: 'done', title: 'T', last_activity_at: '2026-12-29T04:00:00Z' })) })] }
+    if (tool === 'read_thread') return { texts: [JSON.stringify({ messages: [{ id: 'm1', author: 'agent', created_at: 'T1', body }] })] }
+    if (tool === 'db_write' && args.ops[0].path.startsWith('projects/')) saved.push(args.ops[0].data)
+    if (tool !== 'db_get') return undefined
+    return { texts: ['{"exists":true,"version":4}', args.path.startsWith('projects/') ? JSON.stringify(before(stored)) : '{}'] }
+  })
+  expect(saved.length > 0).toBe(true)
+  return { saved, reads: calls.filter(c => c.tool === 'read_thread').length }
+}
+const KEY = 'done 2026-12-29T04:00:00Z 6000'
+test('does not read a reply again because another version of this plugin read it', async ($, on) => {
+  const row = { id: `cmsg_${K}t0`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: 'Done.' } }
+  const { saved, reads } = await reportOver($, on, { raw: [row] }, 'Done.')
+  expect(reads).toBe(0)
+  expect(saved[0].raw).toEqual([row])
+})
+test('a reply that was shortened stays as it was when it is read again without room for all of it', async ($, on) => {
+  const body = long(5_000)
+  const text = `${body.slice(0, 1_988).replace(/\s+\S{0,40}$/, '')}…\n\n…${body.slice(-1_000).replace(/^\S{0,40}\s+/, '')}`
+  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
+  const { saved } = await reportOver($, on, { raw: [...full, { id: `cmsg_${K}t0`, key: `0.44.0 ${KEY}`, short: true, reply: { at: 'T1', text } }] }, body, full)
+  expect(saved[0].raw[0].reply.text).toBe(text)
+  expect(saved[0].raw[0].short).toBe(true)
+})
+test('a newer reply takes the place of one that was shortened', async ($, on) => {
+  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
+  const { saved } = await reportOver($, on, { raw: [...full, { id: `cmsg_${K}t0`, key: `0.44.0 ${KEY}`, short: true, reply: { at: 'T0', text: 'Old…\n\n…one' } }] }, 'The newer one.', full)
+  expect(saved[0].raw[0].reply.text).toBe('The newer one.')
+})
+test('does not save its list over one that another thread read later', async ($, on) => {
+  const { saved } = await reportOver($, on, { listedAt: '2026-12-29T05:00:33.000Z' }, 'Done.')
+  for (const data of saved) {
+    for (const key of ['threads', 'raw', 'ended', 'machines', 'contexts', 'chat', 'checkedAt', 'listedAt', 'plugin']) expect(data[key]).toBe(undefined)
+    // That this thread listens is its own to say.
+    expect(data.reporters[`cmsg_${K}t0`].at).toBe('2026-12-29T05:00:30.000Z')
+  }
+})
+for (const [name, listedAt] of [['an older one', '2026-12-29T05:00:10.000Z'], ['one from a machine whose clock is hours ahead', '2026-12-29T09:00:00.000Z'], ['one from a plugin that did not say when', undefined]] as const) {
+  test(`saves its list over ${name}`, async ($, on) => {
+    const { saved } = await reportOver($, on, { listedAt }, 'Done.')
+    expect(saved[0].threads.length).toBe(1)
+    expect(saved[0].listedAt).toBe('2026-12-29T05:00:30.000Z')
+  })
+}

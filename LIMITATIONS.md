@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
+Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -316,6 +316,15 @@ The plugin keeps the start and the end of a long reply, 6,000 characters in all 
 
 - **What you can do:** Under Options, in Threads, set "Read long replies" to More.
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### In a very busy project, a list from Claude can be under Idle instead of Analysis
+
+When a project has very many long replies open, the plugin shortens the quietest ones so that everything fits. A list or an analysis that lost its middle that way can be under Idle. The open page keeps the full reply once it has seen it, but a page that was just opened may not have seen it yet.
+
+- **What you can do:** Resolve or close threads you are done with, so that there is room for whole replies.
+- **Possible fix:** Work out the section before the reply is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 

@@ -597,6 +597,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <script type="application/json" id="limlist">{"checked":"2.38","items":[
 {"id":"long-reply-question","severity":"low","area":"Statuses","title":"A question in the middle of a very long reply can be missed","what":"The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.","around":"Under Options, in Threads, set \"Read long replies\" to More.","fix":"Look for questions in the whole reply before it is shortened.","cause":"ours","found":"2026-12-31"},
 {"id":"alerts-need-open-page","severity":"high","area":"Alerts","title":"Alerts work only while the page is open","what":"Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.","around":"Keep the page open.","cause":"ours","found":"2026-12-31"},
+{"id":"shortened-reply-section","severity":"low","area":"Statuses","title":"In a very busy project, a list from Claude can be under Idle instead of Analysis","what":"When a project has very many long replies open, the plugin shortens the quietest ones so that everything fits. A list or an analysis that lost its middle that way can be under Idle. The open page keeps the full reply once it has seen it, but a page that was just opened may not have seen it yet.","around":"Resolve or close threads you are done with, so that there is room for whole replies.","fix":"Work out the section before the reply is shortened.","cause":"ours","found":"2027-01-02"},
 {"id":"stale-project","severity":"medium","area":"Statuses","title":"Statuses of a quiet project can be old","what":"A project reports only while one of its threads is awake. After 15 minutes its button says how old the last report is: amber when a thread was working then, grey when nothing was. The cards themselves don't say it, and a thread you resolve in Claude in a quiet project changes here only at its next report.","around":"Press the dish beside the title to sync, or open a thread in that project.","cause":"Claude","found":"2026-12-31"},
 {"id":"main-chat-not-shown","severity":"high","area":"What is shown","title":"Project main chats are not on the page","what":"Only threads have cards. A question or failure in a project's main chat does not show, count or alert.","around":"Check main chats in Claude.","fix":"The plugin already reads each main chat's size and last turn, so showing whether it is waiting may be possible. Not tested.","cause":"ours","found":"2026-12-31"},
 {"id":"handoff-not-a-lock","severity":"high","area":"Claude Handoff","title":"Claude Handoff's \"don't merge, release or delete\" is an instruction, not a lock","what":"Claude is told to leave steps that can't be undone to you. Only the thread's own permission settings can stop it.","around":"Hand over only threads whose permissions you are happy with.","cause":"Claude","found":"2026-12-31"},
@@ -1315,6 +1316,10 @@ const why=(e,state)=>{
     const w=c===429||/usage limit|rate limit|hit your limit/i.test(said)?"Hit a usage or rate limit.":/prompt is too long|context (?:limit|window)/i.test(said)?"The conversation got too long.":c===401||c===403?"A sign-in or permission problem.":c>=500?"Claude's service was overloaded or unavailable.":e.subtype==="error_max_turns"?"Reached its limit of steps for one turn.":e.subtype==="error_max_budget_usd"?"Reached its spending limit.":e.stop_reason==="refusal"?"Claude declined the request.":/abort|interrupt/i.test(e.terminal_reason||"")?"It was interrupted before it finished.":"";
     if(e.is_error===true)return(w||"The last turn ended in an error.")+(said?" "+said:"");if(w)return w}
   return state==="stopped"?"Its cloud machine stopped.":"No reason was recorded."};
+// The plugin shortens the replies of a full project, and by turns saves one in full and cut. What a thread is about must not change with that, so the longest copy seen of a reply counts.
+const longest=new Map(),inFull=r=>{const a=r.reply,o=longest.get(r.id);if(!a?.text)return r;
+  if(r.short&&o?.at===a.at&&o.text.length>a.text.length&&o.text.startsWith(a.text.split("…\n")[0]))return{...r,reply:{...a,text:o.text}};
+  longest.set(r.id,{at:a.at,text:a.text});return r};
 const HAND="Claude Handoff from Control Center:";// how the words that hand a thread over begin
 const read=(r,state)=>{
   const i={raw:true},M={"✓":"done","✱":"now","○":"todo"};
@@ -2236,15 +2241,21 @@ const christen=list=>{
   more={...more,names};saveMore()};
 let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
+// What a thread has to say under a status, as text. The plugins of a project's threads save its list one after another, and one of them can save an older copy, so a thread can leave its section and come back with nothing new. Each text alerts once.
+// A question or a failure also counts again when the thread ran in between: a permission that Claude asks for leaves no message.
+const toldNews=new Set(),saidLast=new Map(),saysOf=t=>[t.state,t.info?.lastAt,t.info?.askedAt,t.info?.since,t.info?.limitAt].join("|"),
+  newsOf=(t,k)=>[t.id,k,saysOf(t),k==="waiting"||k==="failed"?t.lastActivity:k==="testing"?relStep(t,testOf(t)):""].join("|");
 const moves=list=>{
   if(!loaded||!moreRead||!seenRead||!handKnown()||!testsKnown()||!sparksKnown())return;
   const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
     const k=stuck(t)?"stuck":atRelease(t)?"atwork":group(t),from=was.get(t.id);now.set(t.id,k);
+    // Its words can also be read another way, such as once more of them are saved. That is no news either.
+    const says=newsOf(t,k),isOld=toldNews.has(says)||["review","analysis"].includes(k)&&saidLast.get(t.id)===saysOf(t);toldNews.add(says);if(t.info?.raw)saidLast.set(t.id,saysOf(t));
     if(from===k)continue;
     if(!first&&from){const flat=x=>x==="stuck"?"working":x==="atwork"?"testing":x;if(flat(from)!==flat(k))trips.set(t.id,[trips.get(t.id)?.[0]||flat(from),flat(k)])}
-    const own=mine.delete(t.id);if(own)continue;
+    const own=mine.delete(t.id);if(own||isOld&&from!=="snoozed")continue;
     if(from&&from!=="snoozed"&&(k==="resolved"||["review","analysis","release","testing"].includes(k)&&!["resolved","review","analysis","release","testing"].includes(from))&&more.alerts.party&&funOn("on")&&!resting()){partying.set(t.id,Date.now()+7e3);cheered=t}
     if(!first)news.push([t,k])}
   was=now;
@@ -2363,8 +2374,9 @@ const hush=()=>{const a=more.alerts;if(!a.quiet)return false;const d=new Date(),
 const away=new Map();
 const announce=news=>{
   const a=more.alerts;
-  // A message goes once its thread has moved on.
-  for(const n of[...$("toasts").children])if(was.get(n.dataset.id)!==n.dataset.k)n.remove();
+  // A message goes once its thread has moved on. It waits a moment, because an older copy of the list can show in between, and the same news is not told again.
+  const isPast=n=>was.get(n.dataset.id)!==n.dataset.k;
+  for(const n of[...$("toasts").children])if(isPast(n)){if(news.some(([t])=>t.id===n.dataset.id))n.remove();else if(!n.dataset.past){n.dataset.past="1";setTimeout(()=>{delete n.dataset.past;if(isPast(n))n.remove()},5e3)}}
   if(!a.on)return;
   const hits=news.filter(([t,k])=>soundOf(k)&&soundOf(k)!=="off"&&!a.mute.includes(t.p.id));
   if($("bench")){for(const[t,k]of hits)away.set(t.id,k);return}
@@ -5417,7 +5429,7 @@ else{
   readSeen();
   readSparks();readStarts();
   hearLimits();readIdeas();
-  db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
+  db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.raw=p.raw?.map(inFull);p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
     const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));drawSoon()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
 }</script></body></html>
