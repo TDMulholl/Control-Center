@@ -437,7 +437,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 **Start testing** on the card opens the test copy inside the page, with one check at a time beside it. **It is off at first:** turn it on under Options > Threads.
 
 - **Who it is for.** Claude shows only its own artifacts inside a page, so the test copy has to be one. For a website, a phone app or anything else, the card links the copy, and you go through the same checks on the card or with **Pick up**.
-- **When it shows.** While the version has such a copy and a check that fits it.
+- **When it shows.** While the version has such a copy and a check is left, also one that is only for the live page.
 - **Checks that fit the copy come first.** Once the version is live, those that need your own page come after them.
 - **The copy opens on the page each check starts on**, if the list says which and the copy listens for it. A copy of another project stays on its first page unless it was built for that.
 - **The thread that made a change** is linked under its steps.

@@ -18,6 +18,8 @@ Testing a version
 
 - **A stop screen** when a check needs something else than what you hold, such as your phone. It says what to pick up, and leads you to the next check that you can do here. Orange tags on the card say the same. A building thread is asked to note it for each check.
 - **Release it** and **Fix it first** close Start testing, so you see the lift-off. The thread is asked to put its question to release last, below its message.
+- A released version keeps **Start testing** until every check is answered, also when only checks for the live page are left.
+- A released version keeps its place under Waiting on testing until then, and goes to Resolved after the last answer, also when you wrote in its thread after the release.
 - On a phone, the steps fold while you type in the test copy, also when the keyboard only covers the page.
 - The Claude app on Android shows the link to the test copy at once, without an error page first.
 - The Update plugin step shows only for versions of Control Center itself. "Build a batch" no longer names things that only this project has.
