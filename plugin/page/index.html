@@ -663,7 +663,8 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"limit-is-estimate","severity":"medium","area":"Task limit","title":"The room left under the task limit is an estimate","what":"Claude does not publish how many cloud machines can be on at once. The plugin learns it from starts that work and starts that are refused, so the counter says \"limit not known yet\" until the first refusal, and can be off by a few. Projects without the plugin are not counted, and reports can be 15 minutes old.","around":"Read the counter as \"about\".","cause":"Claude","found":"2026-12-31"},
 {"id":"limit-needs-awake-thread","severity":"medium","area":"Task limit","title":"Releases and retries need an awake thread in the same project","what":"A thread stopped by the task limit is tried again, and Release and Bring back work, only while another thread of its project is awake with plugin 0.34 or newer. Otherwise the thread shows under Failed as before.","around":"Release something in another project, or write in the thread again.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-unproven","severity":"low","area":"Task limit","title":"Automatic retries and making room are not yet seen in real use","what":"Release works in real use. Bring back, the retry of a thread that the limit stopped, and archiving by itself when it is full have only run in tests. That the freed room lets a refused thread start is likely, not proven.","cause":"Claude","found":"2026-12-31"},
-{"id":"long-replies-shortened","severity":"low","area":"Data","title":"Many long replies in one project are shortened","what":"A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, so \"Read long replies\" doesn't apply to them until there is room.","around":"Resolve threads you no longer need.","fix":"Save each thread's reply in a document of its own.","cause":"Claude","found":"2026-12-31"},
+{"id":"project-thread-room","severity":"high","area":"Data","title":"A project with several hundred threads stops updating","what":"A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page says that the report could not be saved.","fix":"Keep resolved threads in documents of their own.","cause":"ours","found":"2027-01-02"},
+{"id":"long-replies-shortened","severity":"low","area":"Data","title":"Many long replies in one project are shortened","what":"A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, or 300 in a project with hundreds of threads, so \"Read long replies\" doesn't apply to them until there is room.","around":"Resolve threads you no longer need.","fix":"Save each thread's reply in a document of its own.","cause":"Claude","found":"2026-12-31"},
 {"id":"limit-work-stops","severity":"medium","area":"Usage limits","title":"No thread or main chat works until the limit resets","what":"Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings > General. Such a thread should then show under Failed; this was not tried.","around":"Write your answers anyway. They wait for the reset.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-start-waits","severity":"low","area":"Sparks","title":"Start, Hand off and Combine make no thread until the reset","what":"The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The buttons say Line up, and the spark says when it starts. All of it then starts at about the same time.","around":"Press it once and leave it. Line up a few things, not everything.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-nobody-awake","severity":"low","area":"Plugin","title":"Hours into a limit the buttons may stop reaching Claude","what":"The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, the sync dish, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.","around":"Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
@@ -862,7 +863,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 // "sync/request" also has runs:{thread id:{at, model, effort, sure:true when the person ticked Fable}}, kept in prefs/more as "runs" until it is answered in "sync/ran" = {thread id:{at, isDone, no:["model","effort"] that Claude refused}}. "projects/<id>".contexts has each thread's model and effort (0.36)
 // "sync/backup" = {at: the last backup, checkedAt, sparks, docs: how many it holds, missed, url: of the backup page, error:""|"failed"|"shared", disk:{at, save, folder, error}: what the app wrote to the computer}: what became of the automatic backup (plugin/hooks/backup.ts). A new collection has to be named there and in MORE_KEPT, or it is not in a backup
 // "sync/limit" = {worked, refused, at, seen}: the most machines seen on together, and how many were on when Claude refused one more, 0 while not known. "sync/queue" = {thread id, or project id for its main chat:{since, tries, triedAt, project}}: what waits for room (0.34)
-// "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6
+// "usage/<UTC date>" = {"<5-minute number>_<session>":{at, project, limits:[{kind:"five_hour"|"seven_day",used,resetsAt}], tokens:{...running totals of that session}}}, from plugin 0.6. "more":true says that the day goes on in "usage/<date>-2" and so on.
 // Such a row also has work:{"<start of a turn, in seconds>":its length so far} and you:{"<seconds>":1}, when the person wrote. A row without "work" is from an older plugin
 // "time/<local date>" = {v:1, projects:{project id:{a:[start,end,start,end...] active, y, c: the person's and Claude's time, all in seconds, g: guessed from older rows}}}: a finished day, saved here so that long ranges open fast
 // "activity/<local date>" = {events:[{k,kind,at,id,p,pn,title,text}]}, saved while the page is open
@@ -2830,6 +2831,12 @@ const verdict=f=>{
 const usageOpen=()=>more.usage.open===true;
 $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefault();if(pinned){peek=!peek;fitUsage();return}more={...more,usage:{open:!usageOpen()}};saveMore();drawUsage()});
 const useDays=new Map(),lostDays=new Set();let readings=[];// the usage rows of each UTC day, and the days that could not be read
+// A day with many readings goes on in "usage/<date>-2" and so on, and "more":true says so, as for the tokens. Together they are the day.
+const usePart=(d,n)=>"usage/"+d+(n>1?"-"+n:""),wholeDayOf=parts=>{const all=Object.assign({},...parts);delete all.more;return all};
+// Null when there is no such day. "sure" takes no answer from the device's own copy.
+const readUse=async(d,sure)=>{const parts=[];let has=false;do{const s=await db.doc(usePart(d,parts.length+1)).get();if(sure&&s.metadata?.fromCache)throw 0;has||=s.exists;parts.push(s.exists?s.data():{})}while(parts.at(-1).more===true&&parts.length<50);return has?wholeDayOf(parts):null};
+// Today's are listened to, each one from when the one before it says that there is more.
+const followUse=(d,put,fail)=>{const parts=[],offs=[],on=n=>{offs.push(db.doc(usePart(d,n)).onSnapshot(s=>{parts[n-1]=s.exists?s.data():{};if(parts[n-1].more===true&&offs.length===n&&n<50)on(n+1);put(wholeDayOf(parts.filter(Boolean)))},fail))};on(1);return()=>{for(const off of offs)off?.()}};
 // When the limits were last read. A thread that has just started saves a row without any.
 const limitsAt=()=>readings.findLast(r=>r.limits.length)?.ms||0;
 // A day's rows are gone through once: a new reading changes only today's. Their times are kept too, since many readings name the same reset.
@@ -2940,9 +2947,9 @@ $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true)
 let watched="";
 const watchUsage=()=>{
   if(!db)return;const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),today=day(0);if(watched===today)return;const last=watched;watched=today;watchUsage.off?.();
-  watchUsage.off=db.doc("usage/"+today).onSnapshot(s=>{useDays.set(today,s.exists?s.data():{});gather()},()=>{lostDays.add(today);gather()});
+  watchUsage.off=followUse(today,v=>{useDays.set(today,v);gather()},()=>{lostDays.add(today);gather()});
   // A page that slept missed what was saved after it stopped listening, so the days since then are read again.
-  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);db.doc("usage/"+d).get().then(s=>{lostDays.delete(d);useDays.set(d,s.exists?s.data():{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
+  for(let n=1;n<8&&(!last||day(n)>=last);n++){const d=day(n);readUse(d).then(v=>{lostDays.delete(d);useDays.set(d,v||{})},()=>{if(!useDays.has(d))lostDays.add(d)}).then(gather)}};
 setInterval(()=>{watchUsage();drawUsage();if(tkOpen){if(tkToday!==new Date().toISOString().slice(0,10))loadTokens(TIMES[TK.time][1]).catch(()=>{});drawTokens()}},6e4);
 
 // ---- Dragging a card to another status
@@ -3215,7 +3222,7 @@ const timeOn=day=>{
 const loadTime=async(day,from,to)=>{
   const read=async p=>{const s=await db.doc(p).get();if(s.metadata?.fromCache)throw 0;return s.exists?s.data():undefined},saved=await read("time/"+day),pairs=a=>a.reduce((l,x,i)=>(i%2?l.at(-1).push(x*1e3):l.push([x*1e3]),l),[]);
   if(saved?.v===1)return Object.fromEntries(Object.entries(saved.projects||{}).map(([p,o])=>[p,{a:pairs(o.a||[]),y:o.y*1e3,c:o.c*1e3,g:!!o.g}]));
-  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(k=>read("usage/"+k)))),s=ms=>Math.round(ms/1e3);
+  const x=timesOf(from,to,await Promise.all(docsFor(from,to).map(async k=>await readUse(k,true)||undefined))),s=ms=>Math.round(ms/1e3);
   if(Object.keys(x).length)db.doc("time/"+day).set({v:1,projects:Object.fromEntries(Object.entries(x).map(([p,o])=>[p,{a:o.a.flat().map(s),y:s(o.y),c:s(o.c),...o.g?{g:true}:{}}]))}).catch(()=>{});return x};
 const lasted=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 // The clock time of a day in all projects. What ran at once counts once.
@@ -3283,7 +3290,7 @@ const loadTokens=async days=>{
   if(was!==today){tkOff.forEach(f=>f?.());tkOff=[];tkToday=today;for(const x of[...tkAsked])if(was&&x.startsWith(was))tkAsked.delete(x);await Promise.all([followDay(today),was&&readDay(was)])}
   const list=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>utcDay(a+i));
   await Promise.all(list(1,days+1).map(readDay));tkReady=true;drawTokens();
-  for(const d of list(8,15))if(!useDays.has(d)){useDays.set(d,{});db.doc("usage/"+d).get().then(s=>{if(s.exists){useDays.set(d,s.data());gather();tkVer++;tkSoon()}}).catch(()=>useDays.delete(d))}
+  for(const d of list(8,15))if(!useDays.has(d)){useDays.set(d,{});readUse(d).then(v=>{if(v){useDays.set(d,v);gather();tkVer++;tkSoon()}}).catch(()=>useDays.delete(d))}
   await Promise.all(list(days+1,Math.max(days*2,14)+1).map(readDay))};
 const strOf=v=>typeof v==="string"?v:"",numOf=v=>typeof v==="number"&&v>0?v:0;
 // One item for each token type of each entry, so that every sum is a sum of items.

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
+Checked for version 2.38. 180 in all: 0 critical, 4 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -34,6 +34,14 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 - **What you can do:** Hand over only threads whose permissions you are happy with.
 - **Who can fix it:** Claude or the browser
 - **Area:** Claude Handoff
+
+### A project with several hundred threads stops updating
+
+A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page says that the report could not be saved.
+
+- **Possible fix:** Keep resolved threads in documents of their own.
+- **Who can fix it:** Control Center
+- **Area:** Data
 
 ## Medium
 
@@ -671,7 +679,7 @@ Release works in real use. Bring back, the retry of a thread that the limit stop
 
 ### Many long replies in one project are shortened
 
-A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, so "Read long replies" doesn't apply to them until there is room.
+A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, or 300 in a project with hundreds of threads, so "Read long replies" doesn't apply to them until there is room.
 
 - **What you can do:** Resolve threads you no longer need.
 - **Possible fix:** Save each thread's reply in a document of its own.

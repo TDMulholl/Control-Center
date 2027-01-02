@@ -159,10 +159,14 @@ const clip = (text: string, max: number): string => (text.length > max ? `${text
 // its start and its end, because the end is where a question often is.
 const KEEPS = [3_000, 6_000, 12_000]
 const KEEP = 6_000
-// What a long reply is shortened to when a project has too many, first the one, then the other.
-const SHORT = [3_000, 1_000]
+// What a long reply is shortened to when a project has too many, first the one, then the next.
+const SHORT = [3_000, 1_000, 300]
 // A project's document holds 256 KB at most. Its rows of messages may take this many bytes before replies are shortened.
 const ROOM = 170_000
+// Everything else in the document counts too, and the list of threads grows with each thread. This is what all of it may take.
+const DOC_ROOM = 252_000
+// A check-in is forgotten this long after its thread stopped listening.
+const STALE_MS = 2 * 60 * 60_000
 // The version in which what is kept of a reply last changed. Part of each row's key: a row with another key is read again.
 // Threads on several versions report the same project, so raise it only for such a change, or they read each other's rows for ever.
 const READER = '0.46.0'
@@ -185,12 +189,15 @@ function savedSize(value: unknown): number {
   return text.length * 3 - text.replace(/[^\x00-\x7f]+/g, '').length * 2
 }
 
+// The bytes that the rows of messages may take, beside the rest of the document.
+const roomBeside = (rest: Rec): number => Math.max(0, Math.min(ROOM, DOC_ROOM - savedSize({ ...rest, raw: [] })))
+
 // Shortens the longest-quiet replies, which come last, until the rows fit. "short" marks them, to be read again when there is room.
-function fit(rows: Rec[]): Rec[] {
+function fit(rows: Rec[], room = ROOM): Rec[] {
   const out = [...rows]
   let size = savedSize(out)
   for (const max of SHORT) {
-    for (let n = out.length - 1; n >= 0 && size > ROOM; n--) {
+    for (let n = out.length - 1; n >= 0 && size > room; n--) {
       const row = obj(out[n])
       const reply = obj(row.reply)
       if (str(reply.text).length <= max) continue
@@ -206,6 +213,23 @@ function asBefore(row: Rec, old: Rec): Rec {
   const [now, last] = [obj(row.reply), obj(old.reply)]
   const isSame = now.at === last.at && SHORT.some(max => ends(str(now.text), max) === last.text)
   return isSame ? { ...row, reply: { ...now, text: last.text }, short: true } : row
+}
+
+// Plugin versions as numbers, to tell which is newer.
+const isNewer = (a: string, b: string): boolean => {
+  const [x, y] = [a, b].map(v => v.split('.').map(n => Number(n) || 0))
+  for (let i = 0; i < 3; i++) if ((x![i] ?? 0) !== (y![i] ?? 0)) return (x![i] ?? 0) > (y![i] ?? 0)
+  return false
+}
+
+// The check-ins of threads that stopped listening hours ago, as what removes them in a merge. Every thread leaves one, and
+// they would fill the document. The last one with a plugin newer than any other stays: the page takes from it that this version is installed.
+function forgotten(reporters: Rec, own: string, now: number): Rec {
+  const rows = Object.entries(reporters).filter(([id]) => id !== own).map(([id, r]) => ({ id, v: str(obj(r).v), at: Date.parse(str(obj(r).at)) || 0, until: Date.parse(str(obj(r).until)) || 0 }))
+  const old = rows.filter(r => Math.max(r.at, r.until) < now - STALE_MS)
+  const top = [...rows.filter(r => !old.includes(r)).map(r => r.v), ...(own ? [VERSION] : [])].reduce((a, v) => (isNewer(v, a) ? v : a), '')
+  const [keeper] = old.filter(r => isNewer(r.v, top)).sort((a, b) => (isNewer(a.v, b.v) ? -1 : isNewer(b.v, a.v) ? 1 : b.at - a.at))
+  return Object.fromEntries(old.filter(r => r !== keeper).map(r => [r.id, { __delete__: true }]))
 }
 
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
@@ -965,7 +989,9 @@ export async function report($: EngineInterface): Promise<string> {
   const wanted = await readDoc($, 'prefs/reading').then(x => x.data.keep ?? KEEP, () => stored.keep)
   const keep = KEEPS.find(n => n === wanted) ?? KEEP
   // A character takes 3 bytes at most.
-  let room = ROOM - savedSize([...known.values()])
+  // What the document holds beside the rows of messages, as it will be saved.
+  const beside = (saved: Rec): Rec => ({ ...saved, threads, machines: { ...obj(saved.machines), ...machines }, contexts: { ...obj(saved.contexts), ...contexts }, chat: chat ?? saved.chat })
+  let room = roomBeside(beside(stored)) - savedSize([...known.values()])
   let settled = 0
   let left = 0
   let reads = 0
@@ -1008,10 +1034,12 @@ export async function report($: EngineInterface): Promise<string> {
     // Reading takes seconds. When another thread has saved a newer list meanwhile, this one would put threads back to what they were.
     const ahead = Date.parse(str(now.listedAt)) - Date.parse(listedAt)
     const isOlder = ahead > 0 && ahead < AHEAD_MS
-    const data: Rec = isOlder ? {} : { threads, raw: fit(raw), ended: unread, keep, machines, contexts, plugin: VERSION, listedAt, checkedAt, trouble: null }
+    const gone = forgotten(obj(now.reporters), ownThread, Date.parse(checkedAt))
+    const kept = Object.fromEntries(Object.entries(obj(now.reporters)).filter(([id]) => !(id in gone)))
+    const data: Rec = isOlder ? {} : { threads, raw: fit(raw, roomBeside(beside({ ...now, reporters: kept }))), ended: unread, keep, machines, contexts, plugin: VERSION, listedAt, checkedAt, trouble: null }
     // Its tokens are counted by now, so the totals must be saved, unless the other thread did that.
     if (chat !== undefined && (!isOlder || (chat?.use && JSON.stringify(now.chat) === JSON.stringify(stored.chat)))) data.chat = chat
-    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
+    if (ownThread) data.reporters = { ...gone, [ownThread]: { v: VERSION, at: checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
@@ -1086,7 +1114,7 @@ export async function reading($: EngineInterface): Promise<string> {
   if (messages.length) row.you = Object.fromEntries(messages.map(at => [at, 1]))
   row.tokens = Object.fromEntries(['input_tokens', 'output_tokens', 'cache_write_tokens', 'cache_read_tokens'].map(k => [k, Number(used[k]) || 0]))
   const key = `${Math.floor(now / BUCKET_MS)}_${str(self.id).slice(-8)}`
-  await merge($, `usage/${new Date(now).toISOString().slice(0, 10)}`, async () => ({ [key]: row }))
+  await putRows($, new Date(now).toISOString().slice(0, 10), () => ({ [key]: row }), 'usage')
   savedWork.clear()
   for (const [at, took] of turns) {
     savedWork.set(at, took)
@@ -1130,16 +1158,23 @@ export function isFromPerson(prompt: string): boolean {
 // A main chat has t "", and its totals so far in "end".
 const totals = (usage: Rec): number[] => ['input_tokens', 'cache_write_tokens', 'cache_read_tokens', 'output_tokens'].map(k => Number(usage[k]) || 0)
 // A document holds 256 KB. Past this size the day goes on in <date>-2, <date>-3 and so on, and "more" says so.
+// The readings of the limits do the same: with many threads at work a day has more of them than one document holds.
 const TOKENS_ROOM = 120_000
 
 // Another thread may write at the same moment: read the versions and try again.
-async function putRows($: EngineInterface, date: string, make: (saved: Rec) => Rec): Promise<Rec> {
+// The documents of a day, in order: "tokens" or "usage", then the date.
+async function readParts($: EngineInterface, day: string): Promise<{ path: string; head: Rec; data: Rec }[]> {
+  const parts: { path: string; head: Rec; data: Rec }[] = []
+  do {
+    const path = `${day}${parts.length ? `-${parts.length + 1}` : ''}`
+    parts.push({ path, ...(await readDoc($, path)) })
+  } while (parts.at(-1)?.data.more === true)
+  return parts
+}
+
+async function putRows($: EngineInterface, date: string, make: (saved: Rec) => Rec, kind = 'tokens'): Promise<Rec> {
   for (let attempt = 0; ; attempt++) {
-    const parts: { path: string; head: Rec; data: Rec }[] = []
-    do {
-      const path = `tokens/${date}${parts.length ? `-${parts.length + 1}` : ''}`
-      parts.push({ path, ...(await readDoc($, path)) })
-    } while (parts.at(-1)?.data.more === true)
+    const parts = await readParts($, `${kind}/${date}`)
     const rows = make(Object.assign({}, ...parts.map(p => p.data)))
     if (!Object.keys(rows).length) return rows
     const changes = new Map<string, Rec>()
@@ -1149,7 +1184,7 @@ async function putRows($: EngineInterface, date: string, make: (saved: Rec) => R
     for (const [key, row] of Object.entries(rows)) {
       const home = parts.find(p => key in p.data)
       if (!home && isFull) change(last.path, { more: true })
-      change(home ? home.path : isFull ? `tokens/${date}-${parts.length + 1}` : last.path, { [key]: row })
+      change(home ? home.path : isFull ? `${kind}/${date}-${parts.length + 1}` : last.path, { [key]: row })
     }
     const ops = [...changes].map(([path, data]) => {
       const head = parts.find(p => p.path === path)?.head
@@ -1324,8 +1359,8 @@ function read($: EngineInterface): Promise<unknown> {
 // The newest reading that any thread saved: when the limits that it says are used up reset.
 async function learnFull($: EngineInterface, now: number): Promise<void> {
   // Yesterday's too, because during a limit there may be no new one after midnight.
-  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readDoc($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
-  const rows = days.flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
+  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readParts($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
+  const rows = days.flat().flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
   // The newest of each kind: a thread that has just started saves a reading without limits.
   const newest = new Map(rows.flatMap(row => (Array.isArray(row.limits) ? row.limits.map(obj) : [])).map(l => [str(l.kind), l]))
   noteFull([...newest.values()])
@@ -1340,11 +1375,27 @@ export async function refresh($: EngineInterface): Promise<void> {
   await tryReport($)
 }
 
+// Every report writes the project's document, and the page draws again for each. So one report runs at a time, and all
+// that is asked for meanwhile is one more after it.
+let reportNow: Promise<string> | undefined
+let reportNext: Promise<string> | undefined
+function reportOnce($: EngineInterface): Promise<string> {
+  if (!reportNow) {
+    const mine: Promise<string> = tryReport($).finally(() => { if (reportNow === mine) reportNow = undefined })
+    return (reportNow = mine)
+  }
+  return (reportNext ??= reportNow.then(() => undefined, () => undefined).then(() => { reportNext = undefined; return reportOnce($) }))
+}
+
+// How many times a second look was planned. A later one makes the earlier one needless: it comes after it and sees more.
+let looks = 0
 function schedule($: EngineInterface, delays: number[] = DELAYS_MS): void {
   $.clock.now().then(now => { lastTurnAt = now }).catch(() => undefined)
+  const mine = delays.length > 1 ? ++looks : 0
   for (const ms of delays) {
     $.clock.after(ms, () => {
-      tryReport($)
+      if (mine && ms === delays.at(-1) && mine !== looks) return
+      reportOnce($)
         .then(text => $.store.set('last', text))
         .catch(error => $.store.set('last', `failed: ${String(error).slice(0, 400)}`))
         .catch(() => undefined)
