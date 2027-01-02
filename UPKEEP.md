@@ -61,7 +61,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | **Models and efforts** | Compare the choices for sparks and threads, in the page (`FABLE`, `MODELS`, `NEWEST`) and in `register.ts` (`FABLE`, `MODELS`), with what Claude offers. A new Fable or an older version has to be added by hand | By eye | 2027-01-01 | 5,000 |
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
-| **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
+| **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README, then correct the overall figure at the top of "What it does to your token use" in the README | By eye | 2026-12-31 | 56,000, measured |
 | **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
 
 ## Keeping the animation library up to date

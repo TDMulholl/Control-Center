@@ -27,7 +27,13 @@ _Checked for version 2.40._
 
 ## What it does to your token use
 
-**Expect about 1 to 2% more on an ordinary day, and none if you only look.** Used well, it can come out lower. This is an estimate from the prices and one measurement, not a study of many users.
+> **Overall, using the dashboard adds about 1 to 2% to your token use on an ordinary day.** If your threads alone would take 50% of a usage limit, expect about 51% with the dashboard.
+
+- **Keeping the page up to date and looking at it: 0 tokens.** The page and its plugin never ask Claude for anything by themselves.
+- **Starting threads from it is nearly the whole cost.** The project's main chat has to start them, and it reads itself each time.
+- **With very heavy use: about 7% of everything used.** That was measured over two days in one project, with over 100 threads, nearly all started from the page. It counts all that the main chat did, so the page's own part is smaller. In plain token counts it was 15%, but most of those were re-reads at a twentieth of the normal price.
+
+The 1 to 2% is worked out from prices for the ordinary day described below, not measured with many users. Used well, the dashboard can lower your use instead. What each thing adds:
 
 | What you do | What it adds |
 | --- | --- |
@@ -127,7 +133,7 @@ The page updates itself when the plugin ships a newer one. [plugin/README.md](pl
 
 ## Resource use
 
-No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 700 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
+Overall, using the dashboard adds [about 1 to 2% to your token use on an ordinary day](#what-it-does-to-your-token-use). No tokens for keeping the page up to date: neither the plugin nor the page asks Claude for anything. A thread you hand to Claude uses what Claude's work there takes. Turning a spark into a thread, and saving one from a project's main chat, do use tokens: [how many, and how to use fewer](plugin/README.md#sparks-and-tokens). Saving from the main chat takes one Claude reply, and the skill for it adds a few lines to what Claude reads. Each thread sends a few small requests when a turn starts or ends, about 700 in its first idle hour (plus up to 12 for each other thread whose machine is on), 24 an hour after that, and none after 12 hours. Storage is roughly 5 to 30 KB per project. [Details](plugin/README.md#resource-use)
 
 ## Checking the plugin
 

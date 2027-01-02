@@ -647,6 +647,8 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
+Overall, using the dashboard adds about 1 to 2% to your token use on an ordinary day, nearly all of it from starting threads: [how that was worked out](../README.md#what-it-does-to-your-token-use).
+
 As of plugin 0.48.0, for one thread:
 
 | What | How much |
@@ -684,6 +686,8 @@ Measured in one project on 2026-12-31, starting one spark with a main chat of ab
 Together this was roughly 1% of the 5-hour limit on the plan used. Yours will differ with the size of your main chat, your model and your plan.
 
 The main chat was still cached, which keeps this low. Claude keeps a conversation cached for an hour after its last use on a subscription ([prompt caching](https://code.claude.com/docs/en/prompt-caching)), and cached tokens cost a twentieth of the normal price on Opus 5.6 and Sonnet 5.6 ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). After a quiet hour the next message reads the whole chat at full rate, which costs many times more.
+
+Measured again on 2027-01-01 and 02, over two days of very heavy use in the same project: over 100 threads, nearly all started from sparks, on Opus 5.6. The main chat took about 7% of everything used, going by list prices, and 15% of the plain token count. That holds everything it did, not only starting threads, and leaves out use that the plugin could not see.
 
 To use fewer tokens:
 
