@@ -427,7 +427,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Close** or Escape goes back to the card. Your answers and a note you began are kept.
 - If the copy is of another version than the card, it says so.
 - The popup for settings that aren't set up yet never opens over this view. It waits until you close it.
-- On an iPhone or iPad, in Safari, in the Claude app on Android, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same. In the Android app the copy shows only once it says its version with `embed.emit({version})`, because the app can show an error page in its place.
+- On an iPhone or iPad, in Safari, in the Claude app on Android, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same. The Android app would show an error page in its place, so there the page never tries: the link is there from the start.
 - A phone's keyboard leaves the cursor where it is, in the copy and in a note. While you type in the copy on a phone held upright, the steps fold, and the copy's header scrolls away if it says `room: true` in that message. Both come back when the keyboard closes.
 - **While it is off**, the card and the strip link the test copy, which opens in a new tab.
 - None of this uses tokens.
