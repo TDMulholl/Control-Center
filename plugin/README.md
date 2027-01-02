@@ -403,6 +403,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 - **Start over** loads the copy again, as it was at the start.
 - **Close** or Escape goes back to the card. Your answers and a note you began are kept.
 - If the copy is of another version than the card, it says so.
+- The popup for settings that aren't set up yet never opens over this view. It waits until you close it.
 - On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
 - **To do without it**, turn off **Start testing** under Options > Threads. The card and the strip then link the test copy, which opens in a new tab.
 - None of this uses tokens.

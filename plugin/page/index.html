@@ -4254,7 +4254,7 @@ new MutationObserver(()=>{if(up&&upBox.firstChild&&upBox.parentNode!==upHome()){
 // "bn" is {id, one: the name of its check or "" at the end, size: "copy" or "phone", folded, wasOpen: whether that check was still open when it was last drawn}. The step ticks are for the person only and are not saved.
 let bn=null,bnSig="",bnRest=[];const bnView=el("section",{id:"bench",tabIndex:-1}),bnStage=el("div",{}),bnTicks=new Map();
 const BN={works:"M7 1h2v2H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V4h2v1h1v1h1V5h1V4h1V3h1z",problem:"M3 0h3v6H3zM3 7h3v2H3z",later:"M0 4h2v2H0zM3 4h2v2H3zM6 4h2v2H6z",hide:"M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1zM0 1h1v7H0z",show:"M4 1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0V4h6V3H5V2H4zM8 1h1v7H8z",again:"M2 1h4v1h1v1h1V1h1v4H5V4h1V3H6V2H2v1H1V2h1zM0 3h1v3H0zM1 6h1v1H1zM2 7h4v1H2zM6 6h1v1H6z"};Object.assign(UP,BN);
-const canBench=x=>!!x.copy&&x.open.some(i=>!x.live||!i.live),bnPhone=()=>innerWidth<620,onPage=g=>({threads:"Threads",sparks:"Sparks",preferences:"Options",guide:"Guide",reports:"Reports",library:"Animation library"})[g]||document.querySelector(`main[data-at="${g}"]`)?.dataset.report||"";
+const canBench=x=>!!x.copy&&x.open.some(i=>!x.live||!i.live),bnPhone=()=>innerWidth<620,onPage=g=>({threads:"Threads",setup:"Threads",sparks:"Sparks",preferences:"Options",guide:"Guide",reports:"Reports",library:"Animation library"})[g]||document.querySelector(`main[data-at="${g}"]`)?.dataset.report||"";
 const benchBtn=(t,x)=>{const b=btn(x.done.length?"Go on testing":"Start testing","mark begin",()=>openBench(t));b.ariaLabel=`${b.textContent}: ${x.title}`;b.title="Open the test copy here, with the checks beside it";return b};
 // The copy is put in once and told where to open for each check. "state" is "live", or "none" where a page can't show another one: then its link is there instead.
 let bnCopy=null,bnTurn=0,bnTold="",bnState="",bnOdd="";
@@ -4273,7 +4273,7 @@ const goCheck=i=>{bn.one=i?.name||"";bn.size=i?.size&&!bnPhone()&&bnState!=="non
 openBench=(t,name)=>{const x=testOf(t);if(!x?.copy||bn)return;if(up)dropUp();bn={id:t.id,folded:false};bnSig="";goCheck(x.open.find(i=>i.name===name)||x.open[0]);
   bnRest=[...document.body.children].filter(e=>!e.inert&&e.id!=="toasts"&&e.id!=="fx"&&!/^(SCRIPT|STYLE)$/.test(e.tagName));for(const e of bnRest)e.inert=true;document.documentElement.style.overflow="hidden";
   bnView.replaceChildren(el("div"),el("div"),bnStage);document.body.append(bnView);loadCopy(x,x.items.find(i=>i.name===bn.one));draw();bnView.focus({preventScroll:true})};
-const shutBench=back=>{if(!bn)return;const id=bn.id;bn=null;endCopy();bnView.remove();bnView.replaceChildren();for(const e of bnRest)e.inert=false;bnRest=[];document.documentElement.style.overflow="";setTimeout(lift,300);
+const shutBench=back=>{if(!bn)return;const id=bn.id;bn=null;endCopy();bnView.remove();bnView.replaceChildren();for(const e of bnRest)e.inert=false;bnRest=[];document.documentElement.style.overflow="";setTimeout(lift,300);setTimeout(askSetup,300);
   if(back){const c=cardOf(id);(c?.querySelector(".begin")||c?.querySelector("a,button"))?.focus({preventScroll:true})}};
 drawBench=()=>{if(!bn)return;const t=threadBy(bn.id),x=t&&testOf(t);if(!x)return shutBench();
   const items=askedIn(x),find=()=>items.find(i=>i.name===bn.one),noting=i=>!!i&&notes.has(t.id+"|"+i.name),said=i=>noting(i)?null:answer(t.id,i);let i=find();
@@ -4285,7 +4285,7 @@ drawBench=()=>{if(!bn)return;const t=threadBy(bn.id),x=t&&testOf(t);if(!x)return
   const k=(b,v)=>{b.dataset.k=v;return b},SAID={works:"Works",problem:"Problem",later:"Later"},isOf=v=>SAID[v.is]?v.is:"works";
   const fold=k(btn("","q-ico",()=>{bn.folded=!bn.folded;drawBench()}),"fold");fold.append(upIcon(bn.folded?"show":"hide",18));fold.ariaLabel=fold.title=bn.folded?"Show the steps":"Hide the steps, so the copy gets their room";fold.ariaExpanded=String(!bn.folded);
   const size=(v,label,title,fn)=>{const b=k(btn(label,"quiet",fn||(()=>{bn.size=v;drawBench()})),"s"+v);if(!fn)b.ariaPressed=String(bn.size===v);b.title=title;return b},again=k(btn("","quiet q-again",()=>{loadCopy(x,i);drawBench()}),"over");again.append(upIcon("again"),el("span",{textContent:"Start over"}));again.ariaLabel="Start over";again.title="Load the test copy again, as it was at the start";
-  const mine=()=>{const one=i?.name,g=i?.go;shutBench();if(g)location.hash=g;if(x.open.length)pickUp(t,x.open.some(j=>j.name===one)?one:undefined)};
+  const mine=()=>{const one=i?.name,g=i?.go;shutBench();if(g)location.hash=g==="setup"?"threads":g;if(x.open.length)pickUp(t,x.open.some(j=>j.name===one)?one:undefined)};
   const bar=el("div",{className:"q-bar"},el("div",{className:"q-seg",role:"group",ariaLabel:"Test on"},size("copy","Test copy","The new version, with made-up data"),bnState!=="none"&&!bnPhone()&&size("phone","Phone size","The test copy as wide as a phone"),opts.test.pick&&size("mine","My page","Close this and keep the check in sight over your own page",mine)),again,k(btn("Close","quiet q-shut",()=>shutBench(true)),"shut"));
   // The answers, as on the card. Folded, there is only room for their signs.
   const two=(...b)=>el("div",{className:"q-dock q-two"},...b),dock=()=>{if(!i)return two(k(el("a",{className:"tool",href:linkTo(t),target:"_blank",rel:"noopener",textContent:"Open the thread"}),"thread"),k(btn("Back to the card","quiet mark",()=>shutBench(true)),"back"));
@@ -4620,9 +4620,9 @@ const openSetup=list=>{const d=$("setup"),draft={},no=el("button",{type:"button"
   d.onclose=async()=>{const at=new Date().toISOString(),jobs=[setSetup({asked:Object.fromEntries(list.map(i=>[i.k,at])),off:isDone&&draft.pc?{pc:true}:{}},true)];if(isDone&&draft.hold)jobs.push(setHold(draft.hold,true));if(isDone&&draft.plan)jobs.push(setPlan(draft.plan,true));
     if(!(await Promise.all(jobs)).every(Boolean))return notSaved();const n=unsetNow().length;sparkOptions.say(!n?"Everything is set up.":n===1?"1 setting is not set up. Find it under Options.":`${n} settings are not set up. Find them under Options.`)};
   d.showModal();d.scrollTop=0};
-// The page asks by itself once in a visit, for what it never asked about, and never over something else. It waits up to 5 seconds for a part that is slow to load, and then asks without it.
+// The page asks by itself once in a visit, for what it never asked about, and never over something else. It waits up to 5 seconds for a part that is slow to load, and then asks without it. The testing view is a place of its own: there it would also lie under the view's lock, where nothing can press it. So it waits until that view is closed.
 let setupTold=false,setupFrom=0;askSetup=()=>{if(setupTold||!setup.isRead||!moreRead||!loaded||!holders().length)return;if(!setupFrom){setupFrom=Date.now();setTimeout(askSetup,5100)}
-  if(!(hold.isRead&&planRead&&autoSaved&&(optsRead||optsLost))&&Date.now()-setupFrom<5e3||$("threads-view").hidden||document.querySelector("dialog[open]")||document.activeElement?.matches("input,textarea,select"))return;
+  if(!(hold.isRead&&planRead&&autoSaved&&(optsRead||optsLost))&&Date.now()-setupFrom<5e3||$("threads-view").hidden||$("bench")||document.querySelector("dialog[open]")||document.activeElement?.matches("input,textarea,select"))return;
   setupTold=true;const list=toAsk();if(list.length)openSetup(list)};
 const optionsNow=()=>structuredClone({theme:more.theme,alerts:more.alerts,icons:more.icons,pace:more.pace,off:more.off,compact:more.compact,still,bar,keep:kept,runs,...sparkOptions.layout?{layout:sparkOptions.layout}:{},...optsRead?{opts}:{},...hold.isRead?{hold:hold.v}:{}});
 // The options in a backup. A bad value becomes the usual one, and a part that is not there stays out.
