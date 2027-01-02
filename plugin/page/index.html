@@ -582,7 +582,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <p id="onlysay" hidden><span role="status"></span><button class="quiet" type="button">Show all threads</button></p>
 <section id="meanwhile" aria-label="While you wait" hidden></section>
 <div id="board"></div><div id="give" data-to="handoff">Hand off to Claude</div><div id="handbar" class="bulk" hidden><b role="status"></b><button id="handgo" class="quiet mark start" type="button" hidden></button><button id="handstop" class="quiet mark" type="button">Stop selecting</button></div><p id="nil" class="none" hidden>No threads match.</p><button id="shutgo" class="quiet" type="button" aria-haspopup="dialog" hidden></button></main>
-<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.39</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
+<footer><div id="links"><span id="ver" title="The plugin updates this page when it ships a newer one.">Version 2.40</span><a id="new" href="https://github.com/TDMulholl/Control-Center/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a><button id="plug" type="button" aria-expanded="false" aria-controls="vers" hidden><i></i><span></span></button><button id="still" type="button">Pause robots</button><a id="tolib" href="#library">Animation library</a><a href="#limitations">Known limitations</a><button id="up" type="button"><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v3H3z"/></svg>Back to top</button></div>
 <div id="vers" hidden><ul></ul></div><div id="line"><p id="packed" class="sr"></p><canvas aria-hidden="true"></canvas></div></footer>
 <section id="reports" aria-labelledby="repname" hidden><div id="rephead"><h2 id="repname">Reports</h2><a class="tool" href="#threads">Back to threads</a></div><div id="shelf" role="navigation" aria-label="Reports"></div></section>
 <main id="activity-view" data-report="Activity" data-at="activity" hidden><div id="dayhead"><h2 id="dayname" tabindex="-1"></h2><button id="prev" class="quiet" type="button">Previous day</button><button id="next" class="quiet" type="button">Next day</button></div>
@@ -618,9 +618,10 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <dialog id="setup" aria-labelledby="seh"></dialog>
 <dialog id="planner" aria-labelledby="plh"><form method="dialog"><h2 id="plh">Your Claude plan</h2><p class="meta">This page can't read your plan from Claude, so pick it here. If you change plans, change it here too.</p><div id="plans" role="group" aria-labelledby="plh"></div><div class="ends"><button class="quiet">Close</button></div></form></dialog>
 <dialog id="namer" aria-labelledby="nah"><form method="dialog"><h2 id="nah">Name this robot</h2><p class="meta" id="nat"></p><div id="narow"><div id="nap"></div><input id="nai" maxlength="20" autocomplete="off" aria-labelledby="nah"></div><div class="ends"><button type="button" class="quiet" id="nac">Cancel</button><button id="nas">Save name</button></div></form></dialog>
-<script type="application/json" id="limlist">{"checked":"2.39","items":[
+<script type="application/json" id="limlist">{"checked":"2.40","items":[
 {"id":"long-reply-question","severity":"low","area":"Statuses","title":"A question in the middle of a very long reply can be missed","what":"The plugin keeps the start and the end of a long reply, 6,000 characters in all unless you change it under Options. A question in the part left out isn't seen, and if Claude marks the thread as done, it goes to Idle. Threads on a plugin older than 0.33.0 still keep only the first 3,000 characters.","around":"Under Options, in Threads, set \"Read long replies\" to More.","fix":"Look for questions in the whole reply before it is shortened.","cause":"ours","found":"2026-12-31"},
 {"id":"alerts-need-open-page","severity":"high","area":"Alerts","title":"Alerts work only while the page is open","what":"Sounds, messages and the count in the tab title come from the page itself. With the page closed, on a computer or phone, nothing tells you that a thread is waiting.","around":"Keep the page open.","cause":"ours","found":"2026-12-31"},
+{"id":"shortened-reply-section","severity":"low","area":"Statuses","title":"In a very busy project, a list from Claude can be under Idle instead of Analysis","what":"When a project has very many long replies open, the plugin shortens the quietest ones so that everything fits. A list or an analysis that lost its middle that way can be under Idle. The open page keeps the full reply once it has seen it, but a page that was just opened may not have seen it yet.","around":"Resolve or close threads you are done with, so that there is room for whole replies.","fix":"Work out the section before the reply is shortened.","cause":"ours","found":"2027-01-02"},
 {"id":"stale-project","severity":"medium","area":"Statuses","title":"Statuses of a quiet project can be old","what":"A project reports only while one of its threads is awake. After 15 minutes its button says how old the last report is: amber when a thread was working then, grey when nothing was. The cards themselves don't say it, and a thread you resolve in Claude in a quiet project changes here only at its next report.","around":"Press the dish beside the title to sync, or open a thread in that project.","cause":"Claude","found":"2026-12-31"},
 {"id":"main-chat-not-shown","severity":"high","area":"What is shown","title":"Project main chats are not on the page","what":"Only threads have cards. A question or failure in a project's main chat does not show, count or alert.","around":"Check main chats in Claude.","fix":"The plugin already reads each main chat's size and last turn, so showing whether it is waiting may be possible. Not tested.","cause":"ours","found":"2026-12-31"},
 {"id":"handoff-not-a-lock","severity":"high","area":"Claude Handoff","title":"Claude Handoff's \"don't merge, release or delete\" is an instruction, not a lock","what":"Claude is told to leave steps that can't be undone to you. Only the thread's own permission settings can stop it.","around":"Hand over only threads whose permissions you are happy with.","cause":"Claude","found":"2026-12-31"},
@@ -688,7 +689,8 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"limit-is-estimate","severity":"medium","area":"Task limit","title":"The room left under the task limit is an estimate","what":"Claude does not publish how many cloud machines can be on at once. The plugin learns it from starts that work and starts that are refused, so the counter says \"limit not known yet\" until the first refusal, and can be off by a few. Projects without the plugin are not counted, and reports can be 15 minutes old.","around":"Read the counter as \"about\".","cause":"Claude","found":"2026-12-31"},
 {"id":"limit-needs-awake-thread","severity":"medium","area":"Task limit","title":"Releases and retries need an awake thread in the same project","what":"A thread stopped by the task limit is tried again, and Release and Bring back work, only while another thread of its project is awake with plugin 0.34 or newer. Otherwise the thread shows under Failed as before.","around":"Release something in another project, or write in the thread again.","cause":"Claude","found":"2026-12-31"},
 {"id":"release-unproven","severity":"low","area":"Task limit","title":"Automatic retries and making room are not yet seen in real use","what":"Release works in real use. Bring back, the retry of a thread that the limit stopped, and archiving by itself when it is full have only run in tests. That the freed room lets a refused thread start is likely, not proven.","cause":"Claude","found":"2026-12-31"},
-{"id":"long-replies-shortened","severity":"low","area":"Data","title":"Many long replies in one project are shortened","what":"A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, so \"Read long replies\" doesn't apply to them until there is room.","around":"Resolve threads you no longer need.","fix":"Save each thread's reply in a document of its own.","cause":"Claude","found":"2026-12-31"},
+{"id":"project-thread-room","severity":"high","area":"Data","title":"A project with several hundred threads stops updating","what":"A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page may not say so.","fix":"Keep resolved threads in documents of their own.","cause":"ours","found":"2027-01-02"},
+{"id":"long-replies-shortened","severity":"low","area":"Data","title":"Many long replies in one project are shortened","what":"A project's data can't be larger than 256 KB. When its replies need more than about 170 KB, the oldest ones keep less, at least 1,000 characters each, or 300 in a project with hundreds of threads, so \"Read long replies\" doesn't apply to them until there is room.","around":"Resolve threads you no longer need.","fix":"Save each thread's reply in a document of its own.","cause":"Claude","found":"2026-12-31"},
 {"id":"limit-work-stops","severity":"medium","area":"Usage limits","title":"No thread or main chat works until the limit resets","what":"Claude stops at the 5-hour or weekly limit, also in the middle of its work. A message you write is kept, and Claude goes on by itself after the reset. That can be turned off for each project, under Project settings > General. Such a thread should then show under Failed; this was not tried.","around":"Write your answers anyway. They wait for the reset.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-start-waits","severity":"low","area":"Sparks","title":"Start, Hand off and Combine make no thread until the reset","what":"The plugin passes the request on without tokens, but only Claude in the main chat can make the thread. The buttons say Line up, and the spark says when it starts. All of it then starts at about the same time.","around":"Press it once and leave it. Line up a few things, not everything.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
 {"id":"limit-nobody-awake","severity":"low","area":"Plugin","title":"Hours into a limit the buttons may stop reaching Claude","what":"The plugin listens until after the reset, at most 12 hours after a thread's last turn, but only while Claude keeps that thread's machine on. How long that is isn't known. With no machine on, the sync dish, Start, Hand off, Rename, Resolved, Release and Bring back find nobody awake, and statuses and usage stay as they were.","around":"Write a message in any thread of that project. Claude answers it after the reset, but it should wake the plugin. Or copy the text that the page offers and paste it: it waits too.","cause":"Claude","group":"no-tokens","found":"2026-12-31"},
@@ -802,6 +804,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"closed-titles-only","severity":"low","area":"Cards","title":"Your browser's own search finds only titles in a closed section","what":"To stay fast, the page makes the cards of a closed section when you open it. Until then your browser's own search finds only the titles of its threads, not their text.","around":"Open the section first, or use the search box, which looks at titles and projects in every section.","cause":"choice","found":"2027-01-01"},
 {"id":"batch-software-only","severity":"low","area":"Cards","title":"Build a batch is worded for software only","what":"It asks for branches, one pull request, a version number and a changelog in every project, also in one that has none of these, such as a book or a trip.","around":"Tell the batch's thread what to do instead.","fix":"A type for each project that sets the words and the release steps.","cause":"ours","found":"2027-01-02"},
 {"id":"cards-no-pictures","severity":"low","area":"Cards","title":"Pictures that Claude made don't show on a card","what":"A card shows web links and files to install, but not pictures or documents that Claude saved in the project's files.","around":"Open the thread to see them.","fix":"Copy the newest pictures to the page. Not tested.","cause":"ours","found":"2027-01-02"},
+{"id":"waiting-card-options","severity":"low","area":"Cards","title":"The options on a waiting card look like buttons but can't be pressed","what":"A card under Waiting on you shows the answers that Claude offers, but only as text. It also leaves out the links in Claude's last message, such as a mock-up or a test copy, which cards in other sections do show.","around":"Press the card's title. The links and the answers are at the end of the thread.","fix":"Show the links and what each answer leads to, and open the thread when an answer is pressed.","cause":"ours","found":"2027-01-02"},
 {"id":"options-find","severity":"low","area":"Layout","title":"The browser's search doesn't find an option in a closed section","what":"Ctrl+F only looks at what shows, and the sections of Options are closed when the page opens.","around":"Open the section first. The guide's search leads to the right one.","cause":"choice","found":"2027-01-02"}
 ],"fixed":[{"id":"long-reply-end","title":"A question at the end of a long reply could be missed","version":"2.25"},
 {"id":"limit-shown-as-failed","title":"A thread paused by the usage limit shows as Failed","version":"2.28"},
@@ -813,7 +816,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"backup-by-hand","title":"A backup is made only when you copy one","version":"2.34"},
 {"id":"report-errors-hidden","title":"The page does not show when the plugin fails to report","version":"2.35"},
 {"id":"released-comes-back","title":"A released thread can show under Waiting for release again","version":"2.37"}]}</script>
-<script type="application/json" id="guidelist">{"checked":"2.39","chapters":[["see","See what needs you","wait"],["act","Work on a thread","work"],["sparks","Save ideas as sparks","spark"],["finish","Test and release","test"],["limits","Stay inside your limits","review"],["back","Look back","done"],["yours","Make it yours","idle"]],"topics":[
+<script type="application/json" id="guidelist">{"checked":"2.40","chapters":[["see","See what needs you","wait"],["act","Work on a thread","work"],["sparks","Save ideas as sparks","spark"],["finish","Test and release","test"],["limits","Stay inside your limits","review"],["back","Look back","done"],["yours","Make it yours","idle"]],"topics":[
 {"id":"numbers","in":"see","title":"See what needs you first","why":"The numbers at the top count your threads by what they need. Tinted ones need you.","do":["Look for a tint: **Waiting** and **Failed** are what to open first.","Press a number to jump to its cards. In each section the most urgent card is on top, and a version that waits for your yes to release it is above that.","Press a card's title to open that thread in Claude."],"tip":"The numbers stay in sight while you scroll.","go":["threads","#counts"],"act":"waiting","since":"1.0","words":"status section sort order"},
 {"id":"next","in":"see","title":"Open the thread that needs you most","why":"The line under the usage limits names one thread, its status and what it wants from you: a version that waits for your yes to release it, then what is urgent, then the quickest.","do":["Press its name to go to its card on the page.","Press **Next**. The thread opens, and the line already holds the one after it.","Press **Skip** to pass over one. It comes round again after the others."],"tip":"Do what it asks, and it leaves the line by itself. **Card movement** under **Options**, in **Robots and fun**, sets how much a card moves when you jump to it. The line is at the top of the page, so scroll up to find it. While a usage limit is reached, **While you wait** takes its place.","go":["threads","#nextup"],"missing":"While a usage limit is reached, **While you wait** shows this.","act":"waiting","since":"2.36","words":"next skip switch urgent order waiting card jump status"},
 {"id":"statuses","in":"see","title":"Know what each status means","why":"Every thread has one status, in order of how much it needs you.","list":[["waiting","Waiting on you","Claude asked you something and can't go on."],["failed","Failed or stopped","The last turn went wrong, or its machine stopped."],["review","Ready for review","There is something to read, try or approve."],["working","Working","Claude is busy, or waits on a build."],["release","Waiting for release","Finished, and held for a later version."],["testing","Waiting on testing","A version has a checklist for you."],["analysis","Analysis","A list or assessment to go through."],["idle","Idle","Nothing is needed from you."],["snoozed","Snoozed","Hidden until the time you picked."],["resolved","Resolved","Done."]],"do":["Robots act out the status, so you can tell them apart from afar."],"tip":"The page judges this from the wording of a reply, so it can be wrong. Move the card by its robot then.","go":["threads","#counts"],"act":"waiting","since":"1.0","words":"meaning colours order"},
@@ -1320,6 +1323,9 @@ drawSign=()=>{const w=cv.clientWidth,h=cv.clientHeight,key=[w,h,...SHADE].join()
   for(const[x,y]of dots)R(X+x*z-1,Y+y*z-1,z+2,z+2,SHADE[2]);for(const[x,y,c]of dots)R(X+x*z,Y+y*z,z,z,c);
   if(tall)g.drawImage(sheet("idle",0,"title-b"),(b>>1)%8*32,0,32,32,165,43,32,32)}}
 // Redrawing asks the same things about the same replies hundreds of times, so an answer that depends on nothing but the text is kept. What comes back is shared: never change it.
+// One redraw asks many times where a thread belongs. While it runs, each answer is worked out once, until something it rests on changes:
+// the saved choices, the closed threads and the sparks are seen by themselves, and "forget" says it for anything else that changes while the page is drawn.
+let reusing=0,reuseAt=0,reuseMore,reuseGone;const forget=()=>{reuseAt++},perDraw=f=>{let at=-1,m=null;return t=>{if(!reusing)return f(t);if(reuseMore!==more||reuseGone!==gone){reuseMore=more;reuseGone=gone;reuseAt++}if(at!==reuseAt){at=reuseAt;m=new Map()}if(m.has(t))return m.get(t);const was=reuseAt,v=f(t);if(was===reuseAt)m.set(t,v);return v}};
 const once=(f,most=2000)=>{const m=new Map();return t=>{if(typeof t!=="string")return f(t);let v=m.get(t);if(v===undefined){v=f(t);if(m.size>=most)m.clear();m.set(t,v)}return v}};
 const flat=once(t=>String(t||"").replace(/```[\s\S]*?```/g," ").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/^\s*(?:[-*]|#+|>)\s+/gm,"").replace(/\*\*|`/g,"").replace(/\s+/g," ").trim());
 const plain=(t,max=1e9)=>{const f=flat(t);return f.length>max?f.slice(0,max-1).trimEnd()+"…":f};
@@ -1349,6 +1355,10 @@ const why=(e,state)=>{
     const w=c===429||/usage limit|rate limit|hit your limit/i.test(said)?"Hit a usage or rate limit.":/prompt is too long|context (?:limit|window)/i.test(said)?"The conversation got too long.":c===401||c===403?"A sign-in or permission problem.":c>=500?"Claude's service was overloaded or unavailable.":e.subtype==="error_max_turns"?"Reached its limit of steps for one turn.":e.subtype==="error_max_budget_usd"?"Reached its spending limit.":e.stop_reason==="refusal"?"Claude declined the request.":/abort|interrupt/i.test(e.terminal_reason||"")?"It was interrupted before it finished.":"";
     if(e.is_error===true)return(w||"The last turn ended in an error.")+(said?" "+said:"");if(w)return w}
   return state==="stopped"?"Its cloud machine stopped.":"No reason was recorded."};
+// The plugin shortens the replies of a full project, and by turns saves one in full and cut. What a thread is about must not change with that, so the longest copy seen of a reply counts.
+const longest=new Map(),inFull=r=>{const a=r.reply,o=longest.get(r.id);if(!a?.text)return r;
+  if(r.short&&o?.at===a.at&&o.text.length>a.text.length&&o.text.startsWith(a.text.split("…\n")[0]))return{...r,reply:{...a,text:o.text}};
+  longest.set(r.id,{at:a.at,text:a.text});return r};
 const HAND="Claude Handoff from Control Center:";// how the words that hand a thread over begin
 const read=(r,state)=>{
   const i={raw:true},M={"✓":"done","✱":"now","○":"todo"};
@@ -1499,7 +1509,7 @@ const finds=t=>{const i=t.info;if(!i?.raw||t.resolved||i.question||!i.lastAt||ne
   if(FOUND.test(i.text))return true;if(isGist(i)||needsYou(i)||saysShip(i.text)||TO_TEST.test(i.text))return false;const own=sparkSays(t),sure=analyzed(t);if(MAKE.test(i.ask||(sure?"":t.title))||base(t)==="waiting"&&sentences(i.text).some(x=>YES.test(x)&&!OFFER.test(x)))return false;
   if(saysBuilt(i.text))return false;if(sure)return true;
   return(ASSESS.test(t.title)||ASSESS.test(i.ask||"")||own.length>0&&own.every(x=>ASSESS.test(x)||LOOK.test(x)))&&(listed(i.text).length>2||PAPER.test(i.text)||ASSESS.test(t.title)&&base(t)!=="waiting"&&(gives(i)||!!handBack(t)))};
-const kind=t=>{
+const kind=perDraw(t=>{
   const b=paused(t)?"working":stopAsks(t)&&base(t)==="failed"?"waiting":limited(t)?inLine(t)?"working":unstarted(t)?"waiting":"failed":base(t),i=t.info;
   if(["review","idle","waiting"].includes(b)&&!limited(t)&&ships(t)&&!(b==="waiting"&&sentences(i.text).some(x=>NEEDS.test(x)&&!OFFER.test(x))))return"release";
   if(["review","idle","waiting"].includes(b)&&!limited(t)&&finds(t))return reviewed[t.id]===i.lastAt?"idle":"analysis";
@@ -1507,7 +1517,7 @@ const kind=t=>{
   if(b!=="review"&&b!=="idle"||!i?.raw)return b;
   if(jobOf(t))return"build";
   if(!i.lastAt||new Date(i.lastAt)<new Date(i.since||0))return b;
-  return reviewed[t.id]===i.lastAt||!gives(i)&&!handBack(t)?"idle":"review"};
+  return reviewed[t.id]===i.lastAt||!gives(i)&&!handBack(t)?"idle":"review"});
 // A thread waiting on a build is shown under Working, because it needs nothing from the person.
 // A release with something left to test is there instead of where its thread would be. Before it goes live that also covers its "May I release it?", and a thread at work once something was answered, but never one that failed, or one that Claude itself stopped to ask for something.
 // The picked-up testing card hears a press on itself before anything else does, so a list or popup that is being tested stays open. Listeners run in the order they were added, so this one comes first.
@@ -1522,7 +1532,7 @@ const toTest=(t,k)=>{const x=testOf(t),s=relStep(t,x);if(!s||limited(t))return f
   if(k==="waiting")return x.live?!asksNow(t):!t.info?.event;
   return["review","idle","release","analysis"].includes(k)||!!x.live&&k==="resolved"};
 const atRelease=t=>group(t)==="testing"&&["working","build"].includes(kind(t));// under testing, while Claude works on it
-const state=t=>{const k=kind(t);return toTest(t,k)?"testing":k==="build"?"working":k};
+const state=perDraw(t=>{const k=kind(t);return toTest(t,k)?"testing":k==="build"?"working":k});
 // Replies that went straight to Idle since the person last had it open. Kept in prefs/more as idleAt.
 let idleFrom="";
 const isNew=(t,from)=>!!from&&t.info?.raw&&t.info.lastAt&&reviewed[t.id]!==t.info.lastAt&&!movedTo(t)&&new Date(t.info.lastAt)>new Date(from)&&new Date(t.info.lastAt)>=new Date(t.info.since||0);
@@ -1568,7 +1578,7 @@ const clearGames=()=>{if(!gameOn())for(const e of document.querySelectorAll("[da
 let askSetup=()=>{},syncOptions=()=>{},notSaved=()=>{},openOptions=()=>{},showOptions=()=>{};// set below: shows changed options, and says that one could not be saved
 // Which plugin version runs in a project. A thread loads the account's version each time its machine starts, so one project can run several at once.
 // From 0.9 each thread reports its own (reporters: {thread id:{v,at}}). Before that the last one to write was the only one known.
-const LATEST="0.47.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
+const LATEST="0.48.0",older=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let n=0;n<3;n++)if((x[n]||0)!==(y[n]||0))return(x[n]||0)<(y[n]||0);return false};
 let tops={};try{tops=JSON.parse(localStorage.ccTops||"{}")||{}}catch{}
 const versions=p=>{
   const last=p.plugin||"0.4",reps=Object.entries(p.reporters||{}).filter(([,r])=>typeof r?.v==="string"&&Date.now()-new Date(r.at)<39e5),name=id=>p.threads.find(t=>t.id===id)?.title;
@@ -1584,7 +1594,7 @@ const snoozeKey=t=>[t.state,t.info?.lastAt,t.info?.askedAt,...t.info?.limitAt?[t
 const holds=t=>{const m=more.moves[t.id];return!!m&&(m.key===snoozeKey(t)||m.open===true&&!t.resolved&&new Date(t.lastActivity)-new Date(m.at)<6e4)};
 // One that went out with a batch stays resolved by that batch until something new comes: a move is forgotten when its thread's report is missing for a moment.
 const wentOn=t=>{const at=wentAt(t.id),i=t.info;return at&&!["working","failed"].includes(base(t))&&![i?.since,i?.lastAt,i?.askedAt].some(x=>Date.parse(x)>at)?at:0};
-const moveOf=t=>holds(t)?more.moves[t.id]:wentOn(t)?{to:"resolved",key:snoozeKey(t),at:new Date(wentOn(t)).toISOString(),open:!!t.resolved}:undefined;
+const moveOf=perDraw(t=>holds(t)?more.moves[t.id]:wentOn(t)?{to:"resolved",key:snoozeKey(t),at:new Date(wentOn(t)).toISOString(),open:!!t.resolved}:undefined);
 const movedTo=t=>{const m=moveOf(t)?.to,to=m==="build"?"working":m;return to&&to!==state(t)?to:""};// "build" was a section until 2.0
 // Resolved is the only status a thread can set in Claude. A move into or out of it is passed on.
 const toClaude=t=>{const to=movedTo(t),at=moveOf(t)?.at;return to&&at&&(to==="resolved")!==!!t.resolved?{resolved:to==="resolved",at}:null};
@@ -1649,7 +1659,7 @@ const HAND_TEXT=`${HAND} take over this thread's work and finish it without me.
 - Check your work as you normally would.
 - End with one reply that says it is ready for review: what you did, what you chose for me, and what is left for me to do.
 If you truly can't go on, say exactly what you need.`;
-const group=t=>{if(isGone(t))return"closed";const k=movedTo(t)||(handing(t)&&handAt(t)?"working":state(t)),z=more.snooze[t.id];return z&&["waiting","failed","review","testing","analysis"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k};
+const group=perDraw(t=>{if(isGone(t))return"closed";const k=movedTo(t)||(handing(t)&&handAt(t)?"working":state(t)),z=more.snooze[t.id];return z&&["waiting","failed","review","testing","analysis"].includes(k)&&z.until>Date.now()&&z.key===snoozeKey(t)?"snoozed":k});
 const building=t=>group(t)==="working"&&kind(t)==="build",stuck=t=>(building(t)||atRelease(t)&&kind(t)==="build")&&Date.now()-new Date(jobSince(t.info))>LONG;
 // A name given here shows at once and holds until the thread's name in Claude changes.
 let named={},ran={};
@@ -2204,7 +2214,7 @@ const arrivals=()=>{
   if(open.length){for(const k of open)closed.delete(k);save()}};
 // What comes in from the saved data is drawn at once, and what follows closely is drawn together: many things arrive in a row, above all when the page opens. A slow device waits a little longer, so that it stays free for the finger.
 let drawDue=0,drawTook=0,drawnAt=-1e3,drawing=false;const drawSoon=()=>{if(drawDue)return;const left=Math.min(300,Math.max(30,drawTook*2))-(performance.now()-drawnAt);if(left<=0)draw();else drawDue=setTimeout(draw,left)};
-const draw=()=>{clearTimeout(drawDue);drawDue=0;const from=performance.now();drawing=true;try{drawNow()}finally{drawing=false}drawnAt=performance.now();drawTook=drawnAt-from};
+const draw=()=>{clearTimeout(drawDue);drawDue=0;const from=performance.now();drawing=true;reusing++;forget();try{drawNow()}finally{drawing=false;reusing--;forget()}drawnAt=performance.now();drawTook=drawnAt-from};
 // Everything that a card shows, as text. While it is the same the card is kept.
 const sigOf=(t,k)=>{const tiled=TILED.includes(k);return JSON.stringify([k,testSig(t),tiled&&[folded(t,k),afterBatch(t),looked[t.id],projects.length>1],building(t)&&[stuck(t),span(jobSince(t.info))],k==="idle"&&isNew(t,idleFrom),lookOf(t.p.id),soul(t.id),machineOf(t),machineSaid(t),contextOf(t),runNow(t),runPhase(t),runPhase(t)&&more.runs[t.id],reviewed[t.id],actOf(t.id),auraFor(t),auraFor(t)&&auraAt(...auraFor(t)),nameOf(t.id),more.compact,opts.wake,phone.matches,moreRead,goneRead,more.snooze[t.id],movedTo(t)&&moveTag(t).textContent,movedTo(t),handAt(t),inLine(t)&&[placeText(t.id),nextTry(t.id)],paused(t)&&[until(Date.parse(t.info.pausedTill)),Date.parse(t.info.pausedTill)>Date.now()],handing(t)&&[handPhase(t),startsAt(),undoing.has(t.id),span(handAt(t)),awake(t.p.id,HAND_FROM)],choosing&&choosable(t)&&[chosen.has(t.id),chosen.size>=HAND_MOST],backFrom(t),nameKept(t),named[t.id],t,ago(t.lastActivity),t.info&&[ago(t.info.since),ago(since(t)),ago(t.info.stepsAt)],ago(t.resolvedAt)])};
 // Makes the cards of a section that was closed when the page was drawn, or one of them.
@@ -2213,7 +2223,7 @@ const fillCards=(k,id)=>{if(!projects)return;const all=new Map(projects.flatMap(
 const drawNow=()=>{syncOptions();askSetup();
   if(!projects)return;
   tendTests();const typing=document.activeElement?.closest?.(".tk textarea"),every=projects.flatMap(p=>p.threads);
-  retitle(every);settle(every);tendGone(every);growUp();moves(every);cast(every);christen(every);
+  retitle(every);settle(every);tendGone(every);growUp();forget();moves(every);cast(every);christen(every);
   auraOn=new Map(every.map(t=>[t.id,auraFor(t)]));calm=every.length>0&&!every.some(t=>["waiting","failed"].includes(group(t)));
   const sel=$("p"),was=sel.value,names=JSON.stringify(projects.map(p=>[p.id,p.name]));
   if(sel.dataset.n!==names){sel.dataset.n=names;sel.replaceChildren(el("option",{value:"",textContent:"All projects"}),...projects.map(p=>el("option",{value:p.id,textContent:p.name})));sel.value=projects.some(p=>p.id===was)?was:""}
@@ -2232,7 +2242,7 @@ const drawNow=()=>{syncOptions();askSetup();
   drawBar();drawRoom();
   arrivals();for(const[k]of S)sizes[k]=count(k);
   for(const id of chosen)if(!every.some(t=>t.id===id&&choosable(t)))chosen.delete(id);drawChoosing();drawPad();tellAstray(every);
-  drawSparks();tendBatches(every);tendOver();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
+  drawSparks();tendBatches(every);tendOver();forget();drawBatches(every);drawWait();$("nil").hidden=!q&&!sel.value||found.some(t=>!isGone(t));sayLit(all,found,q?0:shown.filter(chatOn).length);drawGone(every);apply();markIdle(every);
   const live=new Set();waits=litWaits;
   // The card in use stays where it is on the screen. Without this the browser holds on to another card while this one is made anew, and the page jumps.
   const used=cards.get(document.activeElement?.closest?.("li.t")?.dataset.id),usedAt=used?.node.getBoundingClientRect(),inSight=usedAt?.height&&usedAt.bottom>under()&&usedAt.top<innerHeight,usedId=inSight&&used.node.dataset.id;
@@ -2287,15 +2297,21 @@ const christen=list=>{
   more={...more,names};saveMore()};
 let was=null,cheered=null;
 const cheer=()=>cheered&&party(cheered.id)?`${nameOf(cheered.id)} finished ${cheered.title}!`:"";
+// What a thread has to say under a status, as text. The plugins of a project's threads save its list one after another, and one of them can save an older copy, so a thread can leave its section and come back with nothing new. Each text alerts once.
+// A question or a failure also counts again when the thread ran in between: a permission that Claude asks for leaves no message.
+const toldNews=new Set(),saidLast=new Map(),saysOf=t=>[t.state,t.info?.lastAt,t.info?.askedAt,t.info?.since,t.info?.limitAt].join("|"),
+  newsOf=(t,k)=>[t.id,k,saysOf(t),k==="waiting"||k==="failed"?t.lastActivity:k==="testing"?relStep(t,testOf(t)):""].join("|");
 const moves=list=>{
   if(!loaded||!moreRead||!seenRead||!handKnown()||!testsKnown()||!sparksKnown())return;
   const first=!was;settled=!first;was??=new Map(Object.entries(seen||{}).flatMap(([k,ids])=>Array.isArray(ids)?ids.map(id=>[id,k]):[]));
   const now=new Map(),news=[];
   for(const t of list){
     const k=stuck(t)?"stuck":atRelease(t)?"atwork":group(t),from=was.get(t.id);now.set(t.id,k);
+    // Its words can also be read another way, such as once more of them are saved. That is no news either.
+    const says=newsOf(t,k),isOld=toldNews.has(says)||["review","analysis"].includes(k)&&saidLast.get(t.id)===saysOf(t);toldNews.add(says);if(t.info?.raw)saidLast.set(t.id,saysOf(t));
     if(from===k)continue;
     if(!first&&from){const flat=x=>x==="stuck"?"working":x==="atwork"?"testing":x;if(flat(from)!==flat(k))trips.set(t.id,[trips.get(t.id)?.[0]||flat(from),flat(k)])}
-    const own=mine.delete(t.id);if(own)continue;
+    const own=mine.delete(t.id);if(own||isOld&&from!=="snoozed")continue;
     if(from&&from!=="snoozed"&&(k==="resolved"||["review","analysis","release","testing"].includes(k)&&!["resolved","review","analysis","release","testing"].includes(from))&&more.alerts.party&&funOn("on")&&!resting()){partying.set(t.id,Date.now()+7e3);cheered=t}
     if(!first)news.push([t,k])}
   was=now;
@@ -2414,8 +2430,9 @@ const hush=()=>{const a=more.alerts;if(!a.quiet)return false;const d=new Date(),
 const away=new Map();
 const announce=news=>{
   const a=more.alerts;
-  // A message goes once its thread has moved on.
-  for(const n of[...$("toasts").children])if(was.get(n.dataset.id)!==n.dataset.k)n.remove();
+  // A message goes once its thread has moved on. It waits a moment, because an older copy of the list can show in between, and the same news is not told again.
+  const isPast=n=>was.get(n.dataset.id)!==n.dataset.k;
+  for(const n of[...$("toasts").children])if(isPast(n)){if(news.some(([t])=>t.id===n.dataset.id))n.remove();else if(!n.dataset.past){n.dataset.past="1";setTimeout(()=>{delete n.dataset.past;if(isPast(n))n.remove()},5e3)}}
   if(!a.on)return;
   const hits=news.filter(([t,k])=>soundOf(k)&&soundOf(k)!=="off"&&!a.mute.includes(t.p.id));
   if($("bench")){for(const[t,k]of hits)away.set(t.id,k);return}
@@ -2869,7 +2886,9 @@ $("usage").querySelector("summary").addEventListener("click",e=>{e.preventDefaul
 const useDays=new Map(),lostDays=new Set();let readings=[];// the usage rows of each UTC day, and the days that could not be read
 // When the limits were last read. A thread that has just started saves a row without any.
 const limitsAt=()=>readings.findLast(r=>r.limits.length)?.ms||0;
-const gather=()=>{readings=[...useDays.values()].flatMap(d=>Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]}))).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait();drawDay();drawTime()};
+// A day's rows are gone through once: a new reading changes only today's. Their times are kept too, since many readings name the same reset.
+const rowsOf=new WeakMap(),dayRows=d=>{let r=rowsOf.get(d);if(!r)rowsOf.set(d,r=Object.entries(d).filter(([,x])=>x?.at&&Array.isArray(x.limits)).map(([k,x])=>({...x,ms:Date.parse(x.at),sid:k.split("_")[1]})));return r},timeOf=once(s=>Date.parse(s));
+const gather=()=>{readings=[...useDays.values()].flatMap(dayRows).sort((a,b)=>a.ms-b.ms);drawUsage();drawWait();drawDay();drawTime()};
 // How much of a limit was used between a time and now. After a reset the count starts again from nothing.
 const spent=(list,from)=>{
   let sum=0,last=null,start=null;
@@ -2885,7 +2904,7 @@ let winsFrom,winsOf={};
 const windowsOf=kind=>{
   if(winsFrom!==readings){winsFrom=readings;winsOf={}}if(winsOf[kind])return winsOf[kind];
   const mine=new Map(),same=(a,b)=>!!a&&a.used===b.used&&Math.abs(a.reset-b.reset)<6e5;let prev;
-  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind),reset=Date.parse(l?.resetsAt);return reset&&typeof l.used==="number"?[{ms:x.ms,used:l.used,reset,sid:x.sid}]:[]}).filter(r=>{const isOld=same(mine.get(r.sid),r)&&!same(prev,r);mine.set(r.sid,r);if(!isOld)prev=r;return!isOld}),out=[];
+  const list=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind),reset=timeOf(l?.resetsAt);return reset&&typeof l.used==="number"?[{ms:x.ms,used:l.used,reset,sid:x.sid}]:[]}).filter(r=>{const isOld=same(mine.get(r.sid),r)&&!same(prev,r);mine.set(r.sid,r);if(!isOld)prev=r;return!isOld}),out=[];
   for(const r of list){let w=out.findLast(w=>Math.abs(w.reset-r.reset)<6e5);if(!w)out.push(w={reset:r.reset,from:r.ms,list:[],isNew:!!out.length,isEarly:!!out.length&&r.ms<out.at(-1).reset-6e5&&r.reset>out.at(-1).reset});w.list.push(r)}
   return winsOf[kind]=out.flatMap(w=>{const parts=[],later=[];let l=w.list,high=0,start=w,from=0;for(let i=l.length,n=0;i--;)later[i]=n=Math.max(n,l[i].used);
     for(let i=0;i<l.length;i++){if(high-later[i]>=3&&(l.slice(from,i).some(r=>r.sid===l[i].sid&&r.used-l[i].used>=3)||l.length-i>=3&&(l[i].sid!==l.at(-1).sid||l.at(-1).ms-l[i].ms>=18e5||new Set(l.slice(i).map(r=>r.sid)).size>1))){parts.push({...start,list:l.slice(from,i)});start={...w,from:l[i].ms,isNew:true,isEarly:true};from=i;high=0}high=Math.max(high,l[i].used)}
@@ -2894,7 +2913,7 @@ const windowsOf=kind=>{
 // Within a window a limit only rises, so a lower reading is an old one.
 const levelsOf=kind=>{
   const all=windowsOf(kind),key=kind+" now";if(winsOf[key])return winsOf[key];
-  const raw=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind);return l?[{ms:x.ms,used:l.used,reset:Date.parse(l.resetsAt)||0}]:[]}),changed=Math.max(0,...Object.keys(LIMITS).flatMap(windowsOf).filter(w=>w.isEarly).map(w=>w.from));
+  const raw=readings.flatMap(x=>{const l=x.limits.find(l=>l?.kind===kind);return l?[{ms:x.ms,used:l.used,reset:timeOf(l.resetsAt)||0}]:[]}),changed=Math.max(0,...Object.keys(LIMITS).flatMap(windowsOf).filter(w=>w.isEarly).map(w=>w.from));
   return winsOf[key]={changed,list:raw.length&&!raw.at(-1).reset?raw.filter(x=>x.ms>=changed):all.flatMap(w=>{let high=0;return w.list.filter(x=>x.ms>=changed).map(x=>({...x,used:high=Math.max(high,x.used)}))}).sort((a,b)=>a.ms-b.ms)}};
 const forecast=kind=>{
   const{list,changed}=levelsOf(kind),now=Date.now(),last=list.at(-1);
@@ -2968,7 +2987,8 @@ const measure=()=>{
   if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
   else if(shown){anchoring("none");u.classList.add("atop");d.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");d.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
   css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+gap()+(shown?lineH:document.body.classList.contains("onsparks")?0:4)+"px":"0px");if(shown)fitUsage();stick();fitBar();if(css.overflowAnchor){void u.offsetHeight;anchoring("")}};
-{const o=new ResizeObserver(measure);for(const e of[$("top"),$("counts"),$("threads-view")])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
+// The threads get taller and shorter with every card, which changes no size that is read here: only where the pinned rows are. Their width, and whether they are shown, does.
+{let viewW=-1;const v=$("threads-view"),o=new ResizeObserver(l=>{const w=l.find(x=>x.target===v)?.contentRect.width,same=l.length===1&&w===viewW;if(w!==undefined)viewW=w;same?stick():measure()});for(const e of[$("top"),$("counts"),v])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
 // The rows of a UTC day. A day that is nearly full goes on in "<date>-2" and so on. Undefined when there are none.
@@ -3781,7 +3801,7 @@ const say=(text,undo,url)=>{let left=1e4;const n=el("div",{className:"toast sp"}
   for(const o of document.querySelectorAll(".toast.sp"))if(o!==trouble&&!o.dataset.stay&&!o.querySelector("a"))o.remove();$("toasts").append(n);for(const a of[...$("toasts").querySelectorAll(".toast.sp>a")].slice(0,-3))a.parentNode.remove();addX(n,"what just happened");return n};
 
 // ---- Reading and saving. A change shows at once, and goes back if it can't be saved.
-let docs=null,refused=false,again=()=>{};const held=new Map(),busy=new Map();
+let docs=null,refused=false,again=()=>{},heldAt=0;const held=new Map(),busy=new Map();// "heldAt" counts the changes to "held"
 // Changes that could not be saved, by spark. One message holds them all, and stays until it is answered.
 const lost=new Map();let trouble=null,nag=0;
 const warn=()=>{clearTimeout(nag);trouble?.remove();trouble=null;if(!lost.size)return;const[[,{doc,was}]]=lost;
@@ -3798,18 +3818,23 @@ let pinned="";// the id of the spark in the speech bubble. Its version that coul
 const sparks=()=>{const m=new Map((docs||[]).map(s=>[s.id,s])),l=lost.get(pinned)?.doc;if(l)m.set(pinned,{...l,id:pinned});for(const[id,{doc}]of held)doc?m.set(id,{...doc,id}):m.delete(id);return[...m.values()].map(known).filter(Boolean)};
 const put=async(id,doc)=>{
   if(draft?.id===id){draft={...doc,id};keepDraft();drawJot();return true}
-  const mark={doc},wait=busy.get(id),was=sparks().find(s=>s.id===id);held.set(id,mark);if(lost.delete(id))warn();draw();
-  const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]]})();
+  const mark={doc},wait=busy.get(id),was=sparks().find(s=>s.id===id);held.set(id,mark);heldAt++;forget();if(lost.delete(id))warn();draw();
+  const job=(async()=>{await wait;const{id:_,...v}=JSON.parse(JSON.stringify(doc||{})),ref=db.doc("sparks/"+id);await(doc?ref.set(v):ref.delete());docs=[...(docs||[]).filter(x=>x.id!==id),...doc?[{...v,id}]:[]];forget()})();
   const done=job.catch(()=>{});busy.set(id,done);
   try{await job;return true}catch{if(held.get(id)===mark){lost.set(id,{doc,was});warn()}return false}
-  finally{if(held.get(id)===mark)held.delete(id);if(busy.get(id)===done)busy.delete(id);drawSoon()}};
+  finally{if(held.get(id)===mark){held.delete(id);heldAt++;forget()}if(busy.get(id)===done)busy.delete(id);drawSoon()}};
 readSparks=()=>{db.doc("prefs/sparks").onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;if(unsaved)missed=true;else readLayout(s.exists?s.data():null)},()=>{layoutLost=true;draw()});db.collection("sparks").onSnapshot(s=>{docs=s.docs.map(d=>({...d.data(),id:d.id}));refused=false;drawSoon()},()=>{refused=true;drawSoon()})};
 // Worked out once for each time the sparks are read. A batch is left out: its text has the titles of other threads.
 let saidFor=null;const saidBy=new Map();
-let wentDocs=null,wentBy=[];wentAt=id=>{if(docs!==wentDocs){wentDocs=docs;wentBy=(docs||[]).filter(s=>s.batch?.done).map(s=>s.id)}
-  return Math.max(0,...wentBy.map(k=>held.has(k)?held.get(k).doc:docs.find(s=>s.id===k)).map(s=>s?.batch?.went?.includes?.(id)&&Date.parse(s.batch.done)||0))};
+// Every thread asks both at each redraw, so the batches are gone through once for each time the sparks are read or one is changed here, not once for each thread.
+let timesFor=null,timesAt=-1;const wentBy=new Map(),outBy=new Map(),newest=(m,id,at)=>{if(at>(m.get(id)||0))m.set(id,at)};
+const batchTimes=()=>{if(timesFor===docs&&timesAt===heldAt)return;timesFor=docs;timesAt=heldAt;wentBy.clear();outBy.clear();
+  for(const raw of docs||[]){if(!raw.batch?.done)continue;const s=held.has(raw.id)?held.get(raw.id).doc:raw,at=Date.parse(s?.batch?.done)||0;
+    if(Array.isArray(s?.batch?.went))for(const id of s.batch.went)newest(wentBy,id,at);
+    if(Array.isArray(raw.batch.out)&&Array.isArray(raw.batch.threads))for(const id of raw.batch.out)newest(outBy,id,Date.parse(raw.batch.threads.find(x=>x.id===id)?.at)||0)}};
+wentAt=id=>{batchTimes();return wentBy.get(id)||0};
 comeBack=id=>{for(const s of sparks())if(s.batch?.done&&s.batch.went?.includes(id))put(s.id,{...s,batch:{...s.batch,went:s.batch.went.filter(x=>x!==id)}})};
-outAt=id=>Math.max(0,...(docs||[]).filter(s=>s.batch?.done&&s.batch.out?.includes(id)).map(s=>Date.parse(s.batch.threads.find(x=>x.id===id)?.at)||0));
+outAt=id=>{batchTimes();return outBy.get(id)||0};
 sparkSays=t=>{if(saidFor!==docs){saidFor=docs;saidBy.clear();for(const s of docs||[])if(s.state==="started"&&s.thread&&!s.batch)saidBy.set(s.thread,[...saidBy.get(s.thread)||[],String(s.text||s.title||"").trim()])}return saidBy.get(t.id)||[]};
 sparksKnown=()=>!!docs||refused;
 const waiting=()=>sparks().filter(s=>s.state!=="started"),started=()=>sparks().filter(s=>s.state==="started");
@@ -4051,7 +4076,8 @@ growUp=()=>{
   // One asked for shortly before the limit was reached waits for the reset too. One from before the last 5-hour period was lost already.
   const{after}=afterNow();if(after)for(const s of list)if(s.state==="starting"&&!isStuck(s)&&!joining.has(s.id)&&!stamped.has(s.id+after)&&!(new Date(s.after)>=new Date(after))&&(!isLate(s)||new Date(after)-new Date(s.startedAt)<18e6)){stamped.add(s.id+after);setTimeout(()=>{const now=sparks().find(x=>x.id===s.id);if(now?.state==="starting"&&!joining.has(s.id))put(s.id,{...now,after})})}
   const open=list.filter(s=>s.state==="starting"&&!joining.has(s.id)).sort((a,b)=>new Date(a.startedAt)-new Date(b.startedAt)),taken=new Set(born.keys());if(!open.length)return;
-  const all=id=>{const p=projects.find(p=>p.id===id);return(p?.threads||[]).map(t=>({id:t.id,title:t.real||t.title,lastActivity:t.lastActivity,words:(w=>JSON.stringify(w||"")+bareCode(w?.reply?.text))((p.raw||[]).find(x=>x.id===t.id))}))};
+  // A project's replies are gone through once, however many sparks wait for their thread.
+  const lists=new Map(),all=id=>{if(!lists.has(id)){const p=projects.find(p=>p.id===id),raw=new Map((p?.raw||[]).map(x=>[x.id,x]).reverse());lists.set(id,(p?.threads||[]).map(t=>({id:t.id,title:t.real||t.title,lastActivity:t.lastActivity,words:(w=>JSON.stringify(w||"")+bareCode(w?.reply?.text))(raw.get(t.id))})))}return lists.get(id)};
   // Codes first, so that two sparks with one title each get their own thread.
   for(const byCode of[true,false])for(const s of open){if(joining.has(s.id)||!byCode&&s.group)continue;const mate=s.group&&threadBy(list.find(m=>m.state==="started"&&isMate(m,s))?.thread);if(mate){join(s,mate);continue}const id=sparkThread(s,byCode?all(s.project).filter(t=>t.words.includes("Spark "+sparkCode(s))):all(s.project),taken);if(!id)continue;taken.add(id);join(s,threadBy(id))}};
 
@@ -5726,7 +5752,7 @@ else{
   readSeen();
   readSparks();readStarts();
   hearLimits();readIdeas();
-  db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
+  db.collection("projects").onSnapshot(s=>{clearTimeout(slow);projects=s.docs.map(d=>{const p={...d.data(),id:d.id};p.raw=p.raw?.map(inFull);p.threads=(p.threads||[]).map(t=>{const w=(p.raw||[]).find(x=>x.id===t.id),at=w?.key?.split(" ")[2];
     // Messages read before the thread's latest activity no longer describe it. A project on plugin 0.5 catches up within 5 minutes.
     const old=at&&at!==t.lastActivity&&Date.now()-new Date(t.lastActivity)>4e5;return{...t,blind:!w||old,info:w&&!old?read(w,t.state):w?undefined:t.info,p:{id:p.id,name:p.name}}});return p}).sort((a,b)=>a.name.localeCompare(b.name));drawSoon()},()=>{clearTimeout(slow);fail("The thread list could not be loaded. Reopen this page to try again.")})}
 }</script></body></html>

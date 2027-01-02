@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.47.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.48.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -249,7 +249,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 A question often comes at the end of a reply. Of a reply over 6,000 characters the plugin therefore keeps the start, about two thirds, and the end. Under Options > Threads, "Read long replies" changes that to 3,000 or 12,000. A question in the part that is left out can still be missed.
 
 - Awake threads use a new choice within about 15 seconds, and read their project's replies again.
-- A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, because a project's data can't be larger than 256 KB.
+- A project with many long replies keeps less of the oldest ones, at least 1,000 characters each, or 300 in a project with hundreds of threads, because a project's data can't be larger than 256 KB.
 - Threads on a plugin older than 0.33.0 keep only the first 3,000 characters.
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts.
@@ -647,12 +647,12 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
-As of plugin 0.47.0, for one thread:
+As of plugin 0.48.0, for one thread:
 
 | What | How much |
 | --- | --- |
 | Tokens | None for keeping the page up to date and for sparks added on the page or in a thread. A thread you hand to Claude uses what Claude's work there takes. Writing the test checklist of a version takes its thread about 1,000 for six changes. Where "Hold finished work" is on, its rule adds about 170 that Claude reads along in each thread. The `spark` skill adds its short description to what Claude reads, and saving from a main chat takes one reply there. Starting a spark uses more: see [Sparks and tokens](#sparks-and-tokens). |
-| After a turn starts or ends | Two short reports each time, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
+| After a turn starts or ends | Two short reports each time, one when another turn follows within 25 seconds, usually 7 to 13 small requests per report, plus one for each thread whose machine is on (30 at most). The first report after updating also asks once about threads whose machine is off |
 | Idle, first hour | 2 small requests every 15 seconds, plus a report every 5 minutes: about 700 requests in the hour, plus up to 12 for each other thread whose machine is on |
 | Idle, hours 2 to 12 | 3 small requests every 5 minutes. While a usage limit is reached, the same as in the first hour until 15 minutes after the reset |
 | While a thread waits for room | About 6 more small requests a minute in one thread of each project |
@@ -661,7 +661,7 @@ As of plugin 0.47.0, for one thread:
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 to 250 KB per day of usage readings, about 1 KB per day of times per project, 50 to 80 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
-| Page update | About 1,080 KB, once per new page version |
+| Page update | About 1,090 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

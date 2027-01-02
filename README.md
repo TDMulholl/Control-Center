@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.39 (plugin 0.47.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.40 (plugin 0.48.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -23,7 +23,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
-_Checked for version 2.39._
+_Checked for version 2.40._
 
 ## What it does to your token use
 
@@ -47,7 +47,7 @@ _Checked for version 2.39._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.39._
+_Checked for version 2.40._
 
 ## What it does
 
@@ -150,7 +150,7 @@ node scripts/release.mjs bump 2.8 0.16.0 "what is new"
 Some parts go out of date unless someone looks after them. [UPKEEP.md](UPKEEP.md) lists each job, how to do it, about how many tokens it takes Claude and whether a check catches it when forgotten. In short:
 
 - **At each release** (10 jobs, about 44,700 tokens): version numbers, changelog, description, both READMEs with their resource use, known limitations, the how-to guide, the upkeep list itself, and a look at the live page.
-- **When something changes** (14 jobs, about 37,500 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation, game feature or kind of saved data, with a change of the backup page, with a setting that has to be answered, with the rule that holds finished work, and with a move of the repository.
+- **When something changes** (15 jobs, about 38,000 tokens): the guide's topic for a changed feature, what goes along with a new option, report, status, animation, game feature or kind of saved data, with a change of the backup page, with a setting that has to be answered, with the rule that holds finished work, with what the plugin keeps of a reply, and with a move of the repository.
 - **Every month** (6 jobs, about 87,000 tokens): what depends on Claude, such as model prices, the models on offer and the menu names in the install steps.
 
 The release check fails until the list was gone through for the new version, and when these numbers differ from it. The tokens are [mostly estimates](UPKEEP.md#token-use), for doing every job of a group once.
