@@ -169,7 +169,8 @@ const DOC_ROOM = 252_000
 const STALE_MS = 2 * 60 * 60_000
 // The version in which what is kept of a reply last changed. Part of each row's key: a row with another key is read again.
 // Threads on several versions report the same project, so raise it only for such a change, or they read each other's rows for ever.
-const READER = '0.46.0'
+// Up to 0.47.0 the key held the plugin's own version, so this is 0.47.0: its rows are the ones in the documents.
+const READER = '0.47.0'
 // A list this much newer than one's own comes from another thread. Further ahead, its machine's clock is wrong.
 const AHEAD_MS = 120_000
 const FENCE = '```'
@@ -1378,12 +1379,19 @@ export async function refresh($: EngineInterface): Promise<void> {
 // that is asked for meanwhile is one more after it.
 let reportNow: Promise<string> | undefined
 let reportNext: Promise<string> | undefined
-function reportOnce($: EngineInterface): Promise<string> {
+let reportSince = 0
+// A report takes seconds. One that has not ended after this long never will, such as when a call got no answer: later ones no longer wait for it.
+const REPORT_MAX_MS = 90_000
+async function reportOnce($: EngineInterface): Promise<string> {
+  const now = await $.clock.now()
+  if (reportNow && now - reportSince > REPORT_MAX_MS) reportNow = reportNext = undefined
   if (!reportNow) {
+    reportSince = now
     const mine: Promise<string> = tryReport($).finally(() => { if (reportNow === mine) reportNow = undefined })
     return (reportNow = mine)
   }
-  return (reportNext ??= reportNow.then(() => undefined, () => undefined).then(() => { reportNext = undefined; return reportOnce($) }))
+  const next: Promise<string> = (reportNext ??= reportNow.then(() => undefined, () => undefined).then(() => { if (reportNext === next) reportNext = undefined; return reportOnce($) }))
+  return next
 }
 
 // How many times a second look was planned. A later one makes the earlier one needless: it comes after it and sees more.

@@ -133,3 +133,25 @@ test('makes one report at a time, and one more for all that was asked meanwhile'
   for (let i = 0; i < 200; i++) await new Promise(r => setTimeout(r, 1))
   expect(reportsOf(w)).toBe(2)
 })
+test('gives up a report that never ends, so that later ones are made', async () => {
+  const w = world()
+  let isStuck = true
+  const call = w.$.mcp.call
+  w.$.mcp.call = (server: string, tool: string, args: any) => (isStuck && tool === 'list_threads' ? new Promise(() => undefined) : call(server, tool, args))
+  await w.handlers['tool.call'](w.$, {}, async () => undefined)
+  for (const t of w.timers.splice(0)) t.run()
+  for (let i = 0; i < 50; i++) await new Promise(r => setTimeout(r, 1))
+  expect(reportsOf(w)).toBe(0)
+  isStuck = false
+  // Soon after, the first one may still be on its way.
+  now += 20_000
+  await w.handlers['tool.call'](w.$, {}, async () => undefined)
+  for (const t of w.timers.splice(0)) t.run()
+  for (let i = 0; i < 50; i++) await new Promise(r => setTimeout(r, 1))
+  expect(reportsOf(w)).toBe(0)
+  now += 2 * MIN
+  await w.handlers['tool.call'](w.$, {}, async () => undefined)
+  for (const t of w.timers.splice(0)) t.run()
+  for (let i = 0; i < 200; i++) await new Promise(r => setTimeout(r, 1))
+  expect(reportsOf(w)).toBe(1)
+})

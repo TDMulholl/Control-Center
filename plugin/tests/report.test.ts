@@ -773,7 +773,7 @@ async function reportOver($: any, on: any, stored: any, body: string, others: an
 }
 const KEY = 'done 2026-12-29T04:00:00Z 6000'
 test('does not read a reply again because another version of this plugin read it', async ($, on) => {
-  const row = { id: `cmsg_${K}t0`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: 'Done.' } }
+  const row = { id: `cmsg_${K}t0`, key: `0.47.0 ${KEY}`, reply: { at: 'T1', text: 'Done.' } }
   const { saved, reads } = await reportOver($, on, { raw: [row] }, 'Done.')
   expect(reads).toBe(0)
   expect(saved[0].raw).toEqual([row])
@@ -781,13 +781,13 @@ test('does not read a reply again because another version of this plugin read it
 test('a reply that was shortened stays as it was when it is read again without room for all of it', async ($, on) => {
   const body = long(5_000)
   const text = `${body.slice(0, 1_988).replace(/\s+\S{0,40}$/, '')}…\n\n…${body.slice(-1_000).replace(/^\S{0,40}\s+/, '')}`
-  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
+  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.47.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
   const { saved } = await reportOver($, on, { raw: [...full, { id: `cmsg_${K}t0`, key: `0.44.0 ${KEY}`, short: true, reply: { at: 'T1', text } }] }, body, full)
   expect(saved[0].raw[0].reply.text).toBe(text)
   expect(saved[0].raw[0].short).toBe(true)
 })
 test('a newer reply takes the place of one that was shortened', async ($, on) => {
-  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.46.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
+  const full = Array.from({ length: 30 }, (_, i) => ({ id: `cmsg_${K}x${i}`, key: `0.47.0 ${KEY}`, reply: { at: 'T1', text: long(5_600) } }))
   const { saved } = await reportOver($, on, { raw: [...full, { id: `cmsg_${K}t0`, key: `0.44.0 ${KEY}`, short: true, reply: { at: 'T0', text: 'Old…\n\n…one' } }] }, 'The newer one.', full)
   expect(saved[0].raw[0].reply.text).toBe('The newer one.')
 })
