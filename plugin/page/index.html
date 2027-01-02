@@ -566,7 +566,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 <main id="ideas-view" data-report="Originality Report" data-at="ideas" hidden><h2 tabindex="-1">Originality Report</h2><p class="meta">Whose idea each change in Control Center was: yours or Claude's.</p>
 <div id="iscore" hidden></div><div id="ibar" aria-hidden="true"></div><p id="irest" class="meta"></p><p id="imiss" class="meta"></p>
 <div id="itools" hidden><input id="ifind" type="search" placeholder="Search changes" aria-label="Search changes"><div id="ipick" role="group" aria-label="Show"></div></div><p id="isay" class="meta" role="status"></p><div id="ilist"></div></main>
-<main id="opts-view" hidden><div id="ophead"><h2 id="opname" tabindex="-1">Options</h2><a id="opback" class="tool" href="#threads">Back to threads</a></div><p class="meta">Changes save by themselves.</p><p id="oplost" class="meta" role="status"></p><div id="optodo" hidden></div>
+<main id="opts-view" hidden><div id="ophead"><h2 id="opname" tabindex="-1">Options</h2></div><p class="meta">Changes save by themselves.</p><p id="oplost" class="meta" role="status"></p><div id="optodo" hidden></div>
 <div id="opbar"><span id="opsay" role="status"></span></div><div id="opbody"><p class="none">Your options are loading.</p></div><div id="opend" hidden></div></main>
 <main id="guide-view" hidden><div id="ghead"><h2 id="gname" tabindex="-1">How to use Control Center</h2><a class="tool" href="#threads">Back to threads</a></div></main>
 <main id="library-view" hidden><div id="libhead"><h2 id="libname" tabindex="-1">Animation library</h2><button id="tour" class="quiet" type="button" aria-pressed="false">Play all</button><a class="tool" href="#threads">Back to threads</a></div>
@@ -5272,10 +5272,11 @@ const onSparks=()=>location.hash==="#sparks";
 const view=()=>{const sp=onSparks(),wasSp=!$("sparks-view").hidden;if(sp!==wasSp){showSparks(sp);scrollTo(0,0);// a number that leads back scrolls to its section, which was hidden until now
     if(wasSp)setTimeout(()=>secs[location.hash.slice(1)]?.s?.scrollIntoView())}
   const report=showReport(),l=location.hash==="#library",wasL=!$("library-view").hidden;$("library-view").hidden=!l;const p=location.hash==="#preferences",wasP=!$("opts-view").hidden;$("opts-view").hidden=!p;const g=location.hash==="#guide",wasG=!$("guide-view").hidden;$("guide-view").hidden=!g;if(g)$("gbtn").setAttribute("aria-current","page");else $("gbtn").removeAttribute("aria-current");$("threads-view").hidden=!!report||l||p||g;for(const a of $("pages").children){const isOn=!$("threads-view").hidden&&sp===(a.hash==="#sparks");if(isOn)a.ariaCurrent="page";else a.removeAttribute("aria-current")}if(g!==wasG){scrollTo(0,0);guide(g)}if(p!==wasP){scrollTo(0,0);showOptions(p)}if(l!==wasL){scrollTo(0,0);library(l)}askSetup()};
-addEventListener("hashchange",e=>{if(location.hash==="#preferences"){const s=new URL(e.oldURL).hash==="#sparks";$("opback").href=s?"#sparks":"#threads";$("opback").textContent=s?"Back to sparks":"Back to threads"}});
+let optsFrom="#threads";
+addEventListener("hashchange",e=>{if(location.hash==="#preferences")optsFrom=new URL(e.oldURL).hash==="#sparks"?"#sparks":"#threads"});
 addEventListener("hashchange",view);view();
-// The Options button closes what it opened: it does what "Back to threads" or "Back to sparks" does.
-$("look").addEventListener("click",e=>{if(location.hash==="#preferences"){e.preventDefault();$("opback").click()}});
+// The Options button closes what it opened, back to the sparks if they were opened from there.
+$("look").addEventListener("click",e=>{if(location.hash==="#preferences"){e.preventDefault();location.hash=optsFrom}});
 // The tab that is open already leads to the top of its page.
 $("pages").addEventListener("click",e=>{if(e.target.closest("a")?.ariaCurrent)scrollTo(0,0)});
 $("f").addEventListener("submit",e=>e.preventDefault());
