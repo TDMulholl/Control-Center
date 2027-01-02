@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 162 in all: 0 critical, 3 high, 35 medium, 124 low.
+Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -306,15 +306,6 @@ It compares titles, so it misses work that is named in other words, and shows sp
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### A released thread can show under Waiting for release again
-
-After a batch went live, some of its threads can lose their place under Resolved and come back to Waiting for release. Build a batch then offers them again, though their work is already live.
-
-- **What you can do:** Move them to Resolved by hand, and untick them in Build a batch.
-- **Possible fix:** Go by the released batches that the page keeps, and not only by the moved cards.
-- **Who can fix it:** Control Center
-- **Area:** Statuses
-
 ## Low
 
 Small, rare or cosmetic.
@@ -495,6 +486,14 @@ The page cannot read them, so its project order and icons are its own.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
+### The phone's keyboard can cover the lower part of Add spark
+
+The app may not tell the page that the keyboard is open. The popup is at the top of the screen for that reason, so the words, the category and the Add spark button show on an upright phone, but the priority, level and screenshot can be under the keyboard. On a phone held sideways only the words may show.
+
+- **What you can do:** Close the keyboard to see the rest, or scroll inside the popup.
+- **Who can fix it:** Claude or the browser
+- **Area:** Phone
+
 ### Android asks "Open this website?" at each link
 
 It is the app's own check. Nothing found skips it.
@@ -582,9 +581,9 @@ In a window wider than a phone, the speech bubble of the spark you just added li
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
-### The getaway truck ignores a device's "less motion" setting at first
+### Getaways ignore a device's "less motion" setting at first
 
-Handing off a spark plays the truck even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
+Handing off a spark plays the truck, saucer or train even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
 - **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
 - **Who can fix it:** Made this way on purpose
@@ -600,9 +599,9 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 ### The animation library leaves out whole scenes
 
-It shows what one robot does. Scenes that fill the page or the header, such as the getaway truck driving off, the room and the packing line, are not in it.
+It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
 
-- **What you can do:** See them where they happen, such as by handing off a spark.
+- **What you can do:** Play the lift-offs and finishes under Options &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
@@ -982,7 +981,7 @@ If the new machine has a shorter record of the conversation, only the fuller of 
 
 Groups are listed first in their project. A group moves only among groups, a single spark only among singles.
 
-- **What you can do:** Turn Group alike off to order them freely.
+- **What you can do:** Turn Group off, beside the search box, to order them freely.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -1076,11 +1075,51 @@ Versions usually share one test copy. When the next version is put there, the ca
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
+### Release it opens the thread, and the yes is given there
+
+The page can't release anything, and can't see which answer you tapped in the thread. Until the thread works or says that the version is live, the card keeps asking.
+
+- **What you can do:** Tap the answer in the thread that opens.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A version released in another way can keep asking for a release
+
+The card knows that a version is live from the "Released:" line of a batch, or from its checklist. Without those it stays at Release.
+
+- **What you can do:** Press "It's live" on the batch, or ask the thread to mark its checklist as live.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The Update plugin step goes only once a thread runs the new plugin
+
+Claude doesn't tell the page which plugin you have. It learns that from your threads, so the step stays after you updated until a new thread has started.
+
+- **What you can do:** Start any thread after updating.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### No alert for a fixed check that came while the page was closed
+
+If a fix was asked for and finished while the page was closed the whole time, its new check is on the card, but there is no alert for it.
+
+- **What you can do:** Look at the number of Waiting on testing when you open the page.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
 ### Only "Build a batch" asks for a checklist by itself
 
 A version that was released another way gets no card, unless its thread was told to save a list.
 
 - **What you can do:** Ask the thread that built it to save the checklist.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The version in a batch's title is a guess at first
+
+Build a batch titles the new thread one version above the newest in the project's checklists and batches. A version released without those is not counted, so the number can be too low until the thread has read the project and renamed itself.
+
+- **What you can do:** Ask the thread to rename itself, or rename it on its card.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -1118,10 +1157,18 @@ The finish of a testing card plays where you give the last answer, not on your o
 
 ### In some apps the test copy doesn't open beside its checks
 
-Claude shows one page inside another in some apps only. On an iPhone or iPad and in Safari, Start testing shows a link to the test copy instead. The checks and answers work all the same. It was tried in the Windows app only.
+Claude shows one page inside another in some apps only. On an iPhone or iPad, in Safari and in the Claude app on Android, Start testing shows a link to the test copy instead. The checks and answers work all the same. It does open in the Windows app and in Chrome.
 
-- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card.
+- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card. On Android, open your page in Chrome.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### On a phone on its side, the field you type in can be hidden in the test copy
+
+With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that.
+
+- **What you can do:** Hold the phone upright, or open the test copy in its own tab.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### The test copy is not quite the real page
@@ -1138,6 +1185,13 @@ Once you click in the copy, it gets the keys.
 
 - **What you can do:** Press the buttons, or click beside the copy first.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A tested version always waits as a rocket
+
+Once all is tested, the picture on the testing card is a rocket, also when the version then leaves by balloon or ship. The way it leaves is only picked at that moment.
+
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### A Lift-off can be silent
@@ -1267,6 +1321,30 @@ The button shows only on a touch screen where full screen is possible, so it may
 - **What you can do:** Open the page in Chrome, and press Full screen again when you are back.
 - **Who can fix it:** Claude or the browser
 - **Area:** Phone
+
+### The Sparks page shows all projects or one
+
+The list in the bar picks one project at a time, so two or three can't be shown without the others.
+
+- **What you can do:** Move the projects you use together next to each other, by the dots on their boxes.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Sparks
+
+### Only a finger can swipe a message away
+
+A pen or a mouse can't swipe it. A swipe that starts at the very edge of the screen may be taken by the phone as its own back gesture.
+
+- **What you can do:** Press the X, or start the swipe in the middle of the message.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Alerts
+
+### Your browser's own search finds only titles in a closed section
+
+To stay fast, the page makes the cards of a closed section when you open it. Until then your browser's own search finds only the titles of its threads, not their text.
+
+- **What you can do:** Open the section first, or use the search box, which looks at titles and projects in every section.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Cards
 
 ## Without tokens, at a usage limit
 

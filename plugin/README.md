@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.44.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.45.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -104,7 +104,11 @@ The status numbers, the usage limits, Next and the search line are one block und
 - **The line of limits** says whether each limit lasts, and how many agents are on. Click it for the forecast, or the agents for the list.
 - **[Next](#next)** names the thread that needs you most. Unlike the numbers and the limits, it scrolls away with the page.
 - **The search line** has the search box, the project filter, Powered on only, Compact view, Add spark and Select several.
-- **Add spark** saves something to work on later without leaving the page. Type it, press Enter, and it waits in [Sparks](#sparks). It uses no tokens. Closing the box keeps what you typed until the page closes.
+- **Add spark** saves something to work on later without leaving the page. It opens the same speech bubble as the Sparks page, under the button, with your threads still in sight. Type and press Enter, and it waits in [Sparks](#sparks). It uses no tokens.
+  - You can set its project, category, priority, level and skill first, add screenshots, or press **Start** or **Hand off** at once. Nothing is saved until you press one of those or **Add spark**.
+  - Drag it by the six dots or by its bar. With the keyboard, the arrow keys move it while the six dots are selected. It opens under the button again the next time.
+  - By touch it opens at the top of the screen, so that the keyboard doesn't cover the words. If you dragged it lower, it comes up while you type and goes back afterwards. Folding or unfolding the phone puts it back at the top.
+  - Closing it keeps what you wrote on this device, also when the page closes.
 - **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
 - **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
@@ -143,11 +147,14 @@ A sign beside them names your Claude plan: Free, Pro, Max, Ultra, Team or Enterp
 
 The numbers and the line of limits stay under the header while you scroll. Click the line there to see the forecast over the cards, and again to close it. Whether it is open at the top of the page is remembered separately. The header, the numbers and the limits take about 315 to 335 pixels of the height, so a low window has less room for cards. For that reason a phone on its side, or a window up to 500 pixels high, keeps only the header in sight. An unfolded phone held sideways gets the same low header, 135 pixels instead of 215, and keeps the numbers and the limits in sight. By touch the numbers sit right against the header.
 
-The Sparks page has the same line of limits, and its controls stay in view under it: search, filters, **Select several** and the project buttons, which are then one row that scrolls sideways. When you search or filter from further down, the page goes to the first result. The controls scroll away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
+The Sparks page has the same line of limits, and its own bar joined to it: search, the lists of projects, categories and order, **Group**, **Select several**, **Started** and **Done?**. A button that is on is white, and so is a list that leaves sparks out. Choose "All" in that list to end its filter. In a narrow window the buttons are pictures only, and on a phone the lists have a line of their own. The bar stays in view while you scroll. When you search or filter from further down, the page goes to the first result. It scrolls away where less than 200 pixels would be left for sparks, such as in a low window, or on a phone while sparks are selected.
+
+- The list of projects shows all of them or one. How many sparks wait is the first of the numbers, and each project's box has its own.
+- **Started** shows the sparks that became threads. Press it again to go back. The rest of the bar is off meanwhile.
 
 On a phone, the search line has the search box and four buttons without words. It has no list of projects: type a project's name to see only its threads. The number of agents that are on, Reports, the guide and Options are at the end of the row of projects. Snooze, Move to, Mark reviewed, Undo move and Wake now are behind the "..." button on each card, and one card is open at a time. Escape closes it on a keyboard.
 
-"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaway truck, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip or the aura of a model off for every device. Each status keeps at least one. The robots of sparks and the power pad have no switch, because there is one for each category and state. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
+"Animation library" in the footer of the page shows every status animation, trick, trip and alert sound, the robots of sparks and of the getaways, the auras and the power pad. Play all steps through them, and each can be paused, slowed down or shown on another robot. "Robots use this" switches a status animation, trick, trip, celebration, toy, getaway or the aura of a model off for every device. Each status, category of sparks and kind of getaway keeps at least one. A switch for a getaway driver is also the one for its ride. The power pad has no switch. Scenes that fill the page or the header, such as the truck driving off, are not in the library.
 
 "Reports" opens a page with a small screen for each report: a picture of its data, its name and a figure. Press one to see that report below. The button opens the report you used last, and "Activity" the first time: what happened today, hour by hour, with earlier days behind "Previous day".
 
@@ -223,7 +230,7 @@ A question often comes at the end of a reply. Of a reply over 6,000 characters t
 
 Alerts close after 10 seconds, with a countdown that holds while you point at one or the page is out of sight. Change the time under Options > Alerts.
 
-Every message in the corner has an X that closes it at once. The X never cancels or discards anything:
+Every message in the corner has an X that closes it at once. On a touch screen you can also swipe the message left or right: about halfway, or a quick flick. Let go sooner and it slides back. A mouse or a pen uses the X. Neither way cancels or discards anything:
 
 - A handoff goes on after its 8 seconds, and a closed thread stays closed. To a question, such as "Hand off anyway", it means no.
 - A message about something that could not be saved comes back after 5 minutes, until you press Try again or Discard.
@@ -351,11 +358,14 @@ For projects where changes are released together. Switch on "Hold finished work"
 - **Say "build this now"** in a thread to have it release as usual.
 - It is an instruction, not a lock. If you have your own rule in the project's instructions, you need only one of the two.
 
-- **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
+- **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. It then asks there whether to release, with a card. This uses tokens like any new thread.
+- **Its thread is titled by version,** such as "Building Version 2.36": one above the newest version in the project's testing checklists and batches. That is a guess, so the thread is asked to rename itself when the project calls for another version. Where no version is known yet, it starts as "Building the next version".
+- **If more work joins a batch later,** because you ask its thread for it, that thread adds it to its list. Those threads then go out with the batch too.
 - **Threads in a batch** fold down to one tile each, under the line of their batch, and the ones you marked reviewed do the same in a "Reviewed" panel above it. So the full cards on top are the ones still to look over. Press a tile to open its thread, or "Show as cards" on the panel for the whole cards and their buttons, until you reload the page. The compact view keeps its rows and has no Reviewed panel. "New reply" on a tile means that the thread said something after the batch was built, so read it first. Once the batch is released such a thread stays open, unless it only answered a question.
 - **They power off** once Claude has the batch, so that it has room under the limit on tasks at the same time. Their last replies can still be read, and the new thread needs nothing else. One stays on if it is working, paused or waiting on a build, asks you something, or has something new. The last awake thread of the project stays on until the batch's own thread is awake. To write in one later, press **Bring back** in the list of agents. It then stays on. This works while the page is open and uses no tokens.
 - **Mark reviewed** puts a "Reviewed" mark on a card you have looked over, so you can tell which are left. The card folds to a tile in the "Reviewed" panel under the full cards, and the list of Build a batch shows the same mark. To take it off, press "Show as cards" on that panel and then the mark; on a phone that is "Undo review" behind the "..." button. An analysis has the same button: it stays under Analysis as a tile, while "Mark done" still moves it to Idle. It goes off by itself when the thread has a newer reply. It is only a note for you: it approves nothing and uses no tokens.
 - **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
+- **It stays under Resolved** until something new comes in that thread. "Move to" and "Undo move" still work.
 - **A thread stays where it is** if it was left out, or if it has a new reply, message or question since you built the batch.
 - **A thread that is asleep** is resolved on this page only, because in Claude a thread can only resolve itself.
 - The page does this while it is open, or when you open it next. Machines are released only within an hour of the release.
@@ -367,12 +377,17 @@ One card for each version, on the thread that built it, with a checklist of what
 - **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes.
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
-  - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
+  - **Problem** asks what is wrong. **Save for later** makes it a bug spark. **Fix before release** marks it, and the thread that built the version fixes all marked ones at once. Nothing starts by itself. Once the version is live, a problem can only become a spark, and so does one that was marked but not fixed.
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
-- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
-- **An answer is never an approval.** Nothing is released until you say so in the thread.
+- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then.
+- **A track on the card** shows where the version is: Built, Test, Release and Done, with Update plugin when the version brings a new one. Under it is the next step.
+  - **All tested:** the card asks "Release version 3.1?". **Release it** opens the thread that built it, where your tap decides. Before that there is "Release without testing the rest".
+  - **With something to fix:** the card asks for that first. **Fix it first** opens the same thread. What was fixed gets a new check.
+  - **While Claude fixes or releases it**, the card stays here and says so, also when a build takes unusually long. You can go on testing.
+  - **After the release**, a card with a new plugin shows how to update it. That step goes by itself once one of your threads runs the new plugin.
+- **An answer is never an approval.** The page can't release anything. Nothing is released until you say so in the thread.
 - **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. The card keeps the link to the test copy for steps that don't fit your own page. That copy can hold a newer version by then. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
-- **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
+- **A thread that needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card. So does one that works before you answered anything.
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
 
@@ -383,7 +398,7 @@ Its alert has the sound you picked for Ready for review. The section opens by it
 - **It opens in the header's robot room** and stays there on every page until you press **Put back**. The header itself doesn't change, and your project buttons stay free.
 - **You see through it** until you point at it or type in it.
 - **Move it** by dragging the robot, or with the arrow keys when the robot has the focus. Drop it on the header again, or press the button for that, and it goes back. It always opens in the header.
-- **Answers are the same** as on the card, with the next check after each one. The arrows go through the checks without an answer. In a narrow window they go line by line.
+- **Answers are the same** as on the card, with the next check after each one. After the last one it asks whether to release, as the card does. The arrows go through the checks without an answer. In a narrow window they go line by line.
 - **A popup doesn't block it**, and pressing it doesn't close an open list, so you can test those too.
 - **After a reload** it comes back at the same check, in the same browser only. It uses no tokens.
 - **To do without it**, turn off **Pick up the checklist** under Options > Threads. Its button then leaves the card, a strip that is open closes, and Start testing has no **My page**.
@@ -396,24 +411,25 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 - **The copy opens on the page each check starts on**, if the list says which.
 - **Steps** can be ticked off. That is for you only and isn't saved.
-- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
+- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up, and after the last one the question whether to release, as on the card. The numbers at the top lead to any check, also an answered one, with its Undo.
 - **Hide the steps** with the arrow, and only the answers stay beside the copy.
 - **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
 - **My page** closes the copy, goes to the page of the check, and keeps the check in sight there.
 - **Start over** loads the copy again, as it was at the start.
 - **Close** or Escape goes back to the card. Your answers and a note you began are kept.
 - If the copy is of another version than the card, it says so.
-- On an iPhone or iPad, in Safari, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same.
+- On an iPhone or iPad, in Safari, in the Claude app on Android, and wherever the copy doesn't open, there is a link to it instead. The checks and answers work all the same. In the Android app the copy shows only once it says its version with `embed.emit({version})`, because the app can show an error page in its place.
+- A phone's keyboard leaves the cursor where it is, in the copy and in a note. While you type in the copy on a phone held upright, the steps fold, and the copy's header scrolls away if it says `room: true` in that message. Both come back when the keyboard closes.
 - **To do without it**, turn off **Start testing** under Options > Threads. The card and the strip then link the test copy, which opens in a new tab.
 - None of this uses tokens.
 
 ### Celebrations
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
-- **The last answer** sets off one of five finishes: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
-- **If you don't test,** set "Celebrate a version when" to "It's released" under Options > Celebrations. The finish then plays when the version goes live, right after the rocket, even if nothing was tested. Your last answer plays only its note. A version that already had its finish while you tested gets no second one.
-- **When the version goes live**, a rocket leaves, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
-- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, the rocket and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
+- **The finish** is one of five: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
+- **When it plays:** at first when the version goes live, right after the lift-off, even if nothing was tested. Your last answer then plays only its note. To have it after your last answer, set "Celebrate a version when" to "It's tested" under Options > Celebrations. A version that already had its finish while you tested gets no second one.
+- **When the version goes live**, it leaves by rocket, hot-air balloon or ship, picked at random, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
+- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, lift-off, each way to lift off and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
 - Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
 - None of this uses tokens.
 
@@ -488,7 +504,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
 - **Hand off** gives a spark to Claude: its new thread does the work at once, without you, and then asks for your review. Only a new look stops it first, so that you can pick.
   - **Select several** hands off up to 6 sparks together: "Hand off 3" makes a thread for each, also in different projects. "Hand off as 1" combines them in one thread, by the same rules as Combine below.
   - You have 8 seconds to cancel, and can add one note. It waits for your press when a usage limit is near, or when a spark has no details, because Claude makes every choice you don't note.
-  - A truck then steals the sparks' robots and drives off with them. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
+  - A truck, a flying saucer or a steam train then takes the sparks' robots away, picked at random. Switch off the ones you don't like in the animation library, under Getaway. It plays even if your device asks for less motion, as the page's other robots do; "Pause robots" stops it.
   - Their pedestals then stay empty until the thread is there, and then the card leaves the list. A robot comes back only if you cancel, press "Not started", or the spark could not be sent.
   - It is one message, sent as for Start, so you can close the page after the 8 seconds. The thread shows under Working, with [the same limits](#handing-off-to-claude) on what Claude may do.
   - It uses the tokens of a start plus those of the work, which nobody can tell in advance.
@@ -511,8 +527,8 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - **Not alike** splits a group. **Take out of group**, in a spark's details, takes out one. The page remembers this for those words, and Undo brings it back.
   - With **Select several** on, the frame has one button that selects its sparks, to change them together or leave one out.
   - Search and filters come first: a frame shows and sends only the sparks you see.
-  - **Group alike On/Off**, beside the search box, turns the frames on or off, on all your devices. It is always there while you look at the sparks that wait.
-- **Already done?**, in the row with the search box ("Done?" in a narrower window), finds sparks that look like work with a thread, so that you can delete them. It looks in the projects you have in view and uses no tokens.
+  - **Group**, in the bar above the sparks, turns the frames on or off, on all your devices. It is white while they are on.
+- **Done?**, in the bar above the sparks, finds sparks that look like work with a thread, so that you can delete them. It looks in the projects you have in view and uses no tokens.
   - **Looks done** holds sparks whose thread is resolved. **Has a thread** holds the rest: the thread is still open, failed, or was open for under 2 minutes. Each thread is a link, with its status and the words they share.
   - Nothing is ticked at first, and nothing is deleted until you press **Delete**. **Undo** in the message brings the sparks back.
   - **Not the same** keeps a spark and leaves that thread out from now on. **Check them again** takes that back.
@@ -529,7 +545,7 @@ A spark is an idea, a bug or other work to keep for later. It waits on the page 
   - The project's cards close to their titles while you drag, and Escape gives up. The buttons **Move up** and **Move down**, in a spark's details, do the same without dragging.
   - Until you move one, a project's sparks are in order of priority. After that, a spark you add goes above the first one with the same or a lower priority. A new priority doesn't move a spark that you placed.
   - Drag a frame of alike sparks by its own dots to move it whole. A spark you drag out of its frame leaves the group, and Undo brings it back into the group.
-  - While **Group alike** is on, a group moves only among the groups, and a single spark only among the single sparks.
+  - While **Group** is on, a group moves only among the groups, and a single spark only among the single sparks.
   - "My order" under Sort shows your order. The other sorts don't change it, unless you drag a card there: then the order you see becomes that project's own.
   - **Back to priority order**, in a spark's details, drops a project's own order.
   - Dragging works within a project. To move a spark to another one, open it with its three dots and pick the project.
@@ -594,7 +610,7 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
-As of plugin 0.44.0, for one thread:
+As of plugin 0.45.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -608,7 +624,7 @@ As of plugin 0.44.0, for one thread:
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
-| Page update | About 900 KB, once per new page version |
+| Page update | About 980 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

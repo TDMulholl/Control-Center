@@ -2,6 +2,48 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.37
+
+Speed
+
+- The page no longer freezes while you scroll on a phone. A report used to redraw everything. Now only what changed is redrawn, and only robots on the screen move. On a simulated phone, the time the page stood still in about 10 seconds of scrolling fell to less than a tenth.
+
+Sparks
+
+- **Add spark** on the main page opens the same box as the Sparks page, under the button. Set the category, priority, level and screenshots first, or press Start or Hand off at once. Drag it by the six dots. What you wrote stays if you close it.
+- On a phone that box opens at the top, clear of the keyboard.
+- The buttons of the **Sparks page** are one line, joined to the usage limits. What is on is white. The projects are a list, which shows all of them or one.
+- The dots that move a spark no longer cover "Not alike".
+
+Testing and releasing a version
+
+- **A track on the testing card** shows where the version is: Built, Test, Release, Update plugin, Done. Under it is the next step.
+- When all is tested, the card asks whether to release. **Release it** opens the thread that built the version, and your tap there decides.
+- **Fix before release**, after Problem, has Claude fix it in this version. **Save for later** makes it a spark, as before.
+- The finish now plays when the version goes live. To have it after your last answer, set **Celebrate a version when** to "It's tested", under Options > Celebrations. If you saved your options in 2.36, they already say "It's tested".
+- A batch's thread is titled by its version, such as "Building Version 2.38".
+- Work that joins a batch later is released with it.
+
+Start testing on a phone
+
+- The keyboard no longer closes as soon as it opens, in the copy or in a note.
+- While you type in the copy, the steps fold and its header scrolls away.
+- The Claude app on Android can't show the copy inside the page. There is a link in its place now, not an error page.
+
+Messages
+
+- Swipe a message left or right with a finger to close it. It does what its X does.
+
+Robots
+
+- 50 more animations: for the statuses, toys for each category of sparks, more ways to pack, a flying saucer and a steam train as getaways, and a balloon and a ship as ways to lift off. Each can be switched off.
+
+Fixed
+
+- Released threads no longer come back under Waiting for release.
+
+These changes use no tokens by themselves. The text that starts a batch is about 170 tokens longer. Plugin 0.45.0 ships this page and is otherwise the same.
+
 ## 2.36
 
 Threads
