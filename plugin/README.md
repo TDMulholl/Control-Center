@@ -113,6 +113,7 @@ The status numbers, the usage limits, Next and the search line are one block und
   - By touch it opens at the top of the screen, so that the keyboard doesn't cover the words. If you dragged it lower, it comes up while you type and goes back afterwards. Folding or unfolding the phone puts it back at the top.
   - Closing it keeps what you wrote on this device, also when the page closes.
 - **The project buttons** say how old a project's last report is, once that is over 15 minutes. Grey means that nothing was running, amber that a thread was working, so its status may be wrong, and red that the last reports failed. Point at one for the whole sentence, or open the list of projects at the bottom of the page.
+- **When updates stop being saved,** the Claude Control Center sign sparks and goes dark, and a line under the tabs says which project it is, since when and, if known, why. That project's cards get a tag with the time they are from, such as "From 2:21 AM", and its button says Failed. It takes about 5 minutes to show, so that one failed report doesn't set it off, and all of it goes by itself at the next report. The sparks can be heard as the sign goes out and comes back, with your alert volume and outside your quiet hours. The line closes with its X until the next time. The line and the sounds each have a switch under Options > Alerts. With less motion the sign is just dark.
 - **Their order** is by last use: the project you wrote in, or opened from this page, comes first. They don't move while you point at them. Under Options you can set your own order instead.
 - **Reports, Guide and Options** are at the end of the row of projects. "Turn on sound" shows beside them only while the browser blocks sound.
 - **Full screen** is beside them on a phone or tablet. It hides the bars of the browser and the phone; press it again, or go back, to leave. It works in a browser that allows it, such as Chrome on Android, and elsewhere there is no button. Opening another app or tab, or a new version of the page, can end it, so press it again when you are back.
@@ -234,7 +235,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 
 | Section | What you can set |
 | --- | --- |
-| Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, and the count in the page title |
+| Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, the line when updates stop, the spark sounds, and the count in the page title |
 | Projects | The order of the buttons (last used or your own), and for each project its icon, **Show** (its button is in the header), **Alerts** and **Hold** (finished work waits for one release). Also projects without the plugin |
 | Suggested project settings | Nothing is set here. It has texts that help any project, to [copy into its instructions](#suggested-project-settings) |
 | Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing**, off at first, and **Pick up the checklist**), whether the plugin makes room by itself, and how much of a long reply is read |
@@ -754,7 +755,7 @@ Everything goes to your own page's database, and the screenshots of sparks to Cl
 - What it learned about Claude's limit on machines, the threads waiting for room, and the threads released, closed or brought back. To see whether that limit stopped the project's main chat, it reads the newest messages there and saves only the time.
 - Your sparks: title, text, screenshots, project, where each came from, priority, level, the thread it became, which ones share a thread, the words by which you said that it is not alike, and the threads you said are not the same.
 - The checklist of each version to test, which its thread writes, and your answers and notes on it.
-- When each project last reported, and the time and kind of its last failed report, without the error itself.
+- When each project last reported, and since when its reports fail, the time of the last one and the kind of failure, without the error itself.
 - When you last opened each project or one of its threads from the page.
 - Your options, your own order of threads, which cards you marked reviewed, where finished work is to wait, the Claude plan you picked, and which settings the page asked you about. Which usage alerts were already given is kept in the browser only.
 - The model and effort of each level, and the changes you asked for in threads that run.

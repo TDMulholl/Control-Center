@@ -1055,8 +1055,11 @@ export async function report($: EngineInterface): Promise<string> {
   return `reported ${threads.length} threads`
 }
 
-// Failed reports in a row, in this session.
+// Failed reports in a row, in this session, since when, and when the page was last told.
 let misses = 0
+let failingSince = 0
+let toldAt = 0
+const TELL_MS = 60_000
 
 // Reports, and lets the page know when that keeps failing. One failure alone is often gone at the next try.
 // The page gets only the kind of failure: the error itself can hold anything.
@@ -1064,35 +1067,47 @@ export async function tryReport($: EngineInterface): Promise<string> {
   try {
     const text = await report($)
     misses = 0
+    toldAt = 0
     return text
   } catch (error) {
-    if (++misses > 1) await saveTrouble($, String(error)).catch(() => undefined)
+    if (++misses === 1) failingSince = await $.clock.now()
+    else await saveTrouble($, String(error)).catch(() => undefined)
     throw error
   }
 }
 
+// Kept apart from the project's own document: when that one is full, a note in it would be refused too.
 async function saveTrouble($: EngineInterface, error: string): Promise<void> {
+  const now = await $.clock.now()
+  if (now - toldAt < TELL_MS) return
   // The list of threads may be what failed, so the project comes from the session's own messages.
   const rows = projectId ? [] : await $.session.messages()
   const id = projectId || (Array.isArray(rows) ? rows : []).map(row => /<project id="(chan_\w{24})"/.exec(row.text)?.[1]).find(Boolean)
   if (!id || (await readDoc($, `projects/${id}`)).head.exists !== true) return
-  const why = error.includes('list_threads: ') ? 'threads' : error.includes('db_write: ') ? 'save' : 'other'
-  const at = new Date(await $.clock.now()).toISOString()
-  await merge($, `projects/${id}`, async () => ({ trouble: { at, why } }))
+  const why = error.includes(FULL) ? 'full' : error.includes('list_threads: ') ? 'threads' : error.includes('db_write: ') ? 'save' : 'other'
+  await merge($, 'sync/trouble', async () => ({ [id]: { at: new Date(now).toISOString(), since: new Date(failingSince).toISOString(), why } }))
+  toldAt = now
 }
+
+// What a refused write says when the document would have been larger than one may be.
+const FULL = 'the document is full: '
+const DOC_MOST = 262_144
+const mixed = (now: Rec, data: Rec): Rec => ({ ...now, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v && typeof v === 'object' && !Array.isArray(v) ? { ...obj(now[k]), ...obj(v) } : v])) })
 
 // Another thread may write at the same moment: read the version and try again.
 async function merge($: EngineInterface, path: string, make: (exists: boolean, now: Rec) => Promise<Rec>): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     const { head: found, data: now } = await readDoc($, path)
     const version = typeof found.version === 'number' && found.exists === true ? { ifVersion: found.version } : {}
+    let isOver = false
     try {
       const data = await make(found.exists === true, now)
       if (!Object.keys(data).length) return
+      isOver = savedSize(mixed(now, data)) > DOC_MOST
       await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data, ...version }] })
       return
     } catch (error) {
-      if (attempt >= 2) throw error
+      if (attempt >= 2) throw isOver ? new Error(FULL + String(error)) : error
     }
   }
 }

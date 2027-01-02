@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.41. 195 in all: 0 critical, 4 high, 33 medium, 158 low.
+Checked for version 2.41. 196 in all: 0 critical, 4 high, 33 medium, 159 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -37,7 +37,7 @@ Claude is told to leave steps that can't be undone to you. Only the thread's own
 
 ### A project with several hundred threads stops updating
 
-A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating, and the page may not say so.
+A project is kept in one document of 256 KB, and every thread the project ever had stays in it, resolved ones too. The more threads there are, the less room is left for replies, so more of them are shortened, at last to 300 characters. At about 400 threads nothing fits any more: the project's cards stop updating. The page then goes dark at the top and says so.
 
 - **Possible fix:** Keep resolved threads in documents of their own.
 - **Who can fix it:** Control Center
@@ -324,6 +324,14 @@ When a project has very many long replies open, the plugin shortens the quietest
 
 - **What you can do:** Resolve or close threads you are done with, so that there is room for whole replies.
 - **Possible fix:** Work out the section before the reply is shortened.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The warning that updates stopped takes about 5 minutes, and can't see everything
+
+The title goes dark once reports from a working thread have failed for a few minutes. It needs a thread that is awake and still reaches the page in another way. When the plugin itself stops, or nothing at all can be saved, only the age on the project's button shows it, after 15 minutes. On plugins before 0.50 the cause is not named.
+
+- **What you can do:** Look at the age on the project's button, or press the dish beside the title.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
