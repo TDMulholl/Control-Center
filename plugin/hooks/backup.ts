@@ -125,7 +125,17 @@ export class Saver {
       await this.tidy(slug, [...saves, save], now).catch(() => undefined)
     }
     const disk = await this.get(slug, 'state/disk')
-    return { at: savedAt, checkedAt: at, sparks, docs: stamps.size, missed, url, error: '', ...(disk.isThere ? { disk: disk.data } : {}) }
+    return { at: savedAt, checkedAt: at, sparks, docs: stamps.size, missed, url, error: '', ...(disk.isThere ? { disk: disk.data } : {}), ...(await this.room(page, slug)) }
+  }
+
+  // How much both pages hold, for the page's report of its storage.
+  private async room(page: string, box: string): Promise<Rec> {
+    const of = async (slug: string): Promise<Rec> => {
+      const { bytes, documents } = obj(head(await this.api.call('db_usage', { slug })).usage)
+      if (typeof bytes !== 'number') throw new Error('no size')
+      return { bytes, docs: documents }
+    }
+    return Promise.all([of(page), of(box)]).then(([a, b]) => ({ room: { page: a, backup: b } }), () => ({}))
   }
 
   // The documents to compare, and those of older days that were not read this time.
