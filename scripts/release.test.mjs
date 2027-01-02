@@ -506,6 +506,12 @@ test('finds a toy or a way to pack without a name', () => {
 test('finds a getaway driver without a ride', () => {
   assert.match(library(/^POSES\.getaway=\[/m, 'POSES.getaway=[({bot})=>bot({}),'), /has 4 drivers in POSES\.getaway, but 3 rides/)
 })
+test('compares the room celebrations with their shelf and their switches', () => {
+  assert.match(library(/^const ROOMS=\[$/m, '$&\n  {key:"lamps",name:"Lamps",draw(){}},'), /"Room celebrations" names 4 animations, but the page has 5/)
+  assert.match(library('{key:"flags",name:"Flag line"', '{key:"flags",name:"Flags"'), /"Room celebrations" should name "Flags", "No gravity", "Cake", "Airship", in this order/)
+  assert.match(library('{key:"flags",name', '{key:"flag",name'), /room celebration "flag" has no switch in OPTS\.fun\.rooms/)
+})
+
 test('finds an animation library that it cannot read', () => {
   assert.match(library('const SHELVES=[', 'const SHELFS=['), /could not read SHELVES/)
 })
@@ -516,12 +522,12 @@ function games(...edits) {
   for (const [from, to] of edits) edit(root, PAGE, from, to)
   return check(root).filter(p => p.startsWith(`${PAGE}: game features`)).join('\n')
 }
-const ONE = ['const GAMES=[', 'const GAMES=[["daily","Clear the board"],']
+const ONE = ['const GAMES=[', 'const GAMES=[["daily","Play of the day"],']
 const SHOWN = ['const draw=()=>{', 'const draw=()=>{game("daily",()=>1);']
 test('a page without game features passes', () => assert.equal(games(), ''))
 test('a game feature that goes through the switch passes', () => assert.equal(games(ONE, SHOWN), ''))
 test('finds a game feature that is listed but does not go through the switch', () => {
-  assert.match(games(ONE), /"Clear the board" is in GAMES, but nothing calls game\("daily", …\)/)
+  assert.match(games(ONE), /"Play of the day" is in GAMES, but nothing calls game\("daily", …\)/)
 })
 test('finds a game feature that is not listed', () => {
   assert.match(games(SHOWN), /game\("daily", …\) is called, but GAMES does not list "daily"/)
