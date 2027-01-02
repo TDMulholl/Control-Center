@@ -4770,7 +4770,7 @@ showSparks=on=>{pg.hidden=!on;$("board").hidden=on;document.body.classList.toggl
 {const box=$("meanwhile"),DAY=864e5,SHORT=600,passed=new Set();let now="",open=false,wasFull=null,wake=0,heard="";
 const some=(n,one,many=one+"s")=>`${n} ${n===1?one:many}`,when=d=>+new Date(d)||0,long=d=>{const n=Math.floor((Date.now()-d)/DAY);return n<2?"over a day":n+" days"};
 const chore=(t,critical)=>{
-  const i=t.info||{},k=group(t),at=when(since(t)),is=(rank,why,head,act="Open the thread")=>({id:t.id,key:t.id+snoozeKey(t),t,rank,why,head,act});
+  const i=t.info||{},k=group(t),at=when(since(t)),is=(rank,why,head,act="Open the thread")=>({id:t.id,key:t.id+snoozeKey(t),t,at,rank,why,head,act});
   if(isGone(t))return null;
   if(astray(t)){const h=handPhase(t),lost=h==="asleep"||h==="bad";return is([1,at],lost?"not sent to Claude":h==="unsure"?"may not have reached Claude":"Claude hasn't started",lost?"Claude did not get this. Paste it in the thread, and Claude starts after the reset.":"Open the thread to see whether Claude got this.",lost?"Copy and open thread":undefined)}
   // Nothing can be done before the reset about one that the usage limit itself stopped, and an analysis marked reviewed was seen.
@@ -4791,7 +4791,7 @@ const seed=({s,name,level,isBare})=>{const at=when(s.at),x={id:s.id,key:s.id+s.t
   return level===0?{...x,rank:[0,isBare?10:4,at],why:isBare?"critical spark without details":"critical spark, not started",head:s.title}:isBare&&level<3?{...x,rank:[10,level,at],why:"no details yet, "+PRI_WORD[level]+" priority",head:s.title}:null};
 const PRI_WORD=["critical","high","normal"];
 const sorted=list=>list.sort((a,b)=>{for(let n=0;n<Math.max(a.rank.length,b.rank.length);n++){const d=(a.rank[n]||0)-(b.rank[n]||0);if(d)return d}return 0});
-const isUrgent=x=>x.rank[0]>=0&&x.rank[0]<4,isExtra=x=>x.rank[0]===10;
+const isUrgent=x=>x.rank[0]>=0&&x.rank[0]<4,isExtra=x=>x.rank[0]===10,isQuick=x=>x.rank[0]>3&&x.rank[0]<7;
 const chores=()=>{const critical=sparkWork.urgentThreads();return sorted([...projects.flatMap(p=>p.threads).map(t=>chore(t,critical)),...sparkWork.list().map(seed)].filter(Boolean))};
 const act=(text,f,fn,cls="mwb")=>{const b=el("button",{type:"button",className:cls,textContent:text});b.dataset.f=f;b.addEventListener("click",fn);return b};
 const link=(x,cls,text)=>{const a=el("a",{className:cls,href:linkTo(x.t),target:"_blank",rel:"noopener",textContent:text});a.dataset.f=cls+(cls==="mwt"?x.id:"");if(x.act==="Go to the checklist"){a.href="#threads";a.removeAttribute("target");a.addEventListener("click",e=>{e.preventDefault();goTo(x.id)})}if(x.act==="Copy and open thread")a.addEventListener("click",()=>pasteHand(x.t));return a};
@@ -4817,21 +4817,26 @@ const back=paused=>{const a=more.alerts;if(!a.on)return;const n=el("div",{classN
   n.style.setProperty("--c","var(--work)");$("toasts").append(n);fade(n,addX(n,"the usage limit"));if(TUNES[a.sound.review]&&!hush())play(a.sound.review)};
 // The Next line: the thread that needs the person most, in the order of "While you wait" but without sparks. One that was opened or skipped is passed over until all were, or until something new happens in it.
 const line=$("nextup"),past=new Set();let held="";
+// So that a long one is not put off forever: after two quick ones in a row, the one that waited longest. What is urgent still goes first, and a thread without a task yet waits for nobody.
+const dealt=new Set();let quick=0,last=null,isTurn=false;
+const nextOf=free=>{const x=free[0];isTurn=quick>1&&!!x&&isQuick(x);return isTurn?free.filter(y=>y.rank[0]<9).reduce((a,b)=>b.at<a.at?b:a):x};
+// It was opened with Next, or left the line by itself. Each counts once.
+const deal=x=>{if(dealt.has(x.key))return;dealt.add(x.key);quick=isTurn||!isQuick(x)?0:quick+1};
 const ARROW='<svg viewBox="0 0 5 9" width="10" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM1 1h2v1H1zM2 2h2v1H2zM3 3h2v1H3zM4 4h1v1H4zM3 5h2v1H3zM2 6h2v1H2zM1 7h2v1H1zM0 8h2v1H0z"/></svg>';
 // Its title, its reason and its status, whole and short. The status already says that it waits.
 const nameIn=x=>{const s=x.why.replace(/(^|, )waiting for /,"$1for "),st=S.find(s=>s[0]===group(x.t));return[x.act==="Go to the checklist"?x.head:x.t.title,s[0].toUpperCase()+s.slice(1),st[1],st[3]]};
 const drawNext=full=>{
   line.hidden=full||$("one").hidden;if(line.hidden)return;
   const list=chores().filter(x=>x.t);if(list.every(x=>past.has(x.key)))past.clear();
-  const free=list.filter(x=>!past.has(x.key)),used=points.matches&&line.matches(":hover")||!!line.querySelector(":focus-visible"),x=used&&free.find(x=>x.id===held)||free[0];held=x?.id||"";
+  const free=(last&&!list.some(x=>x.id===last.id)&&projects.some(p=>p.threads.some(t=>t.id===last.id&&!isGone(t)))&&deal(last),list.filter(x=>!past.has(x.key))),used=points.matches&&line.matches(":hover")||!!line.querySelector(":focus-visible"),x=used&&free.find(x=>x.id===held)||nextOf(free);held=x?.id||"";last=x;
   const k=x&&(astray(x.t)?"hand":S.find(s=>s[0]===group(x.t))[2]),names=x&&nameIn(x);if(x)line.style.setProperty("--c",`var(--${k})`);
   redo($("nx"),x?[x.key,names,x.act,linkTo(x.t),x.t.p.name,lookOf(x.t.p.id),actOf(x.t.id),list.length>1]:[],()=>{
     if(!x)return[el("p",{textContent:"Nothing needs you now"})];
-    const[t,why,status,brief]=names,pass=()=>{past.add(x.key);held="";drawNext(false);line.querySelector("[role=status]").textContent="Next: "+(line.querySelector(".nxcard")?.ariaLabel.replace("Go to the card: ","")||"nothing needs you now")};
+    const[t,why,status,brief]=names,pass=isDone=>{if(isDone===true)deal(x);else if(isTurn)quick=0;past.add(x.key);held="";drawNext(false);line.querySelector("[role=status]").textContent="Next: "+(line.querySelector(".nxcard")?.ariaLabel.replace("Go to the card: ","")||"nothing needs you now")};
     const card=act("","nxcard",()=>goTo(x.id),"nxcard"),key=link(x,"nxkey","Next");key.insertAdjacentHTML("beforeend",ARROW);
     card.ariaLabel=`Go to the card: ${t}. ${status}. ${why}`;card.title=`Go to the card\n${t}\n${status}: ${why}`;
     card.append(portrait(x.id),el("span",{className:"nxst"},el("span",{className:"whole",textContent:status}),el("span",{className:"brief",textContent:brief})),el("span",{className:"nxs"},el("span",{className:"nxt",textContent:t}),el("span",{className:"nxw",textContent:why})),badge(x.t.p.id,x.t.p.name));
-    key.ariaLabel="Next: open "+t;key.title="Open this thread";key.addEventListener("click",()=>setTimeout(pass));// after the link was followed
+    key.ariaLabel="Next: open "+t;key.title="Open this thread";key.addEventListener("click",()=>setTimeout(pass,0,true));// after the link was followed
     if(list.length<2)return[card,key];const b=act("Skip","nxskip",pass,"nxskip");b.ariaLabel="Skip: "+t;return[card,b,key]})};
 // "sure" draws the next one even while the panel is in use. Otherwise what is shown stays while it is pointed at or focused.
 drawWait=sure=>{
