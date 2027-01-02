@@ -77,6 +77,23 @@ export class Saver {
     }
   }
 
+  // What changed on the computer since the last backup, for a setting that the page still shows as not set up. The next
+  // backup would say so too, up to 15 minutes later. Nothing is saved or made here.
+  async computer(): Promise<Rec | undefined> {
+    const page = await this.api.page()
+    const { data: told } = await this.get(page, 'sync/backup')
+    const was = obj(told.disk)
+    const isShared = told.error === 'shared'
+    if (!told.url || (was.at && !was.error && !isShared)) return undefined
+    const [setup, options] = await Promise.all([this.get(page, 'prefs/setup'), this.get(page, 'prefs/options')])
+    if (obj(setup.data.off).pc === true || options.data.backup === false) return undefined
+    const slug = str((await this.pick())?.slug)
+    if (!slug || head(await this.api.call('read_declaration', { slug })).read !== 'owner') return undefined
+    const disk = await this.get(slug, 'state/disk')
+    const isNew = disk.isThere && (disk.data.at !== was.at || disk.data.error !== was.error)
+    return isNew || isShared ? { ...(isNew ? { disk: disk.data } : {}), ...(isShared ? { error: '' } : {}) } : undefined
+  }
+
   private async look(): Promise<Rec | undefined> {
     const now = await this.api.now()
     this.nextAt = now + EVERY_MS

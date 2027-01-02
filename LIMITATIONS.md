@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 173 in all: 0 critical, 3 high, 34 medium, 136 low.
+Checked for version 2.37. 174 in all: 0 critical, 3 high, 34 medium, 137 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1297,6 +1297,14 @@ It covers only what the page can read. It doesn't know whether the plugin update
 - **What you can do:** Turn on Sync automatically for the plugin in Claude, and install it in every project you want to see.
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
+
+### The page hears that the backup app is installed only while a thread is awake
+
+Until then "Backups on your computer" stays on top of Options as not set up, although the files are saved.
+
+- **What you can do:** Write in any thread, then press the page once.
+- **Who can fix it:** Control Center
+- **Area:** Data
 
 ### Backups on your computer can't be set up from a phone
 
