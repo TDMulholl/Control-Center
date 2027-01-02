@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.36. 165 in all: 0 critical, 3 high, 35 medium, 127 low.
+Checked for version 2.36. 169 in all: 0 critical, 3 high, 35 medium, 131 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1081,6 +1081,38 @@ Versions usually share one test copy. When the next version is put there, the ca
 
 - **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
 - **Possible fix:** A test copy for each version.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### Release it opens the thread, and the yes is given there
+
+The page can't release anything, and can't see which answer you tapped in the thread. Until the thread works or says that the version is live, the card keeps asking.
+
+- **What you can do:** Tap the answer in the thread that opens.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### A version released in another way can keep asking for a release
+
+The card knows that a version is live from the "Released:" line of a batch, or from its checklist. Without those it stays at Release.
+
+- **What you can do:** Press "It's live" on the batch, or ask the thread to mark its checklist as live.
+- **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### The Update plugin step goes only once a thread runs the new plugin
+
+Claude doesn't tell the page which plugin you have. It learns that from your threads, so the step stays after you updated until a new thread has started.
+
+- **What you can do:** Start any thread after updating.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### No alert for a fixed check that came while the page was closed
+
+If a fix was asked for and finished while the page was closed the whole time, its new check is on the card, but there is no alert for it.
+
+- **What you can do:** Look at the number of Waiting on testing when you open the page.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 

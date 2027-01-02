@@ -358,12 +358,14 @@ For projects where changes are released together. Switch on "Hold finished work"
 - **Say "build this now"** in a thread to have it release as usual.
 - It is an instruction, not a lock. If you have your own rule in the project's instructions, you need only one of the two.
 
-- **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. You approve the release there. This uses tokens like any new thread.
+- **Build a batch** lists them, all ticked, for one project at a time and up to 20 at once. It gives Claude a spark that combines the ticked threads' work in one new thread, tests and reviews it once, and stops before merging. It then asks there whether to release, with a card. This uses tokens like any new thread.
 - **Its thread is titled by version,** such as "Building Version 2.36": one above the newest version in the project's testing checklists and batches. That is a guess, so the thread is asked to rename itself when the project calls for another version. Where no version is known yet, it starts as "Building the next version".
+- **If more work joins a batch later,** because you ask its thread for it, that thread adds it to its list. Those threads then go out with the batch too.
 - **Threads in a batch** fold down to one tile each, under the line of their batch, and the ones you marked reviewed do the same in a "Reviewed" panel above it. So the full cards on top are the ones still to look over. Press a tile to open its thread, or "Show as cards" on the panel for the whole cards and their buttons, until you reload the page. The compact view keeps its rows and has no Reviewed panel. "New reply" on a tile means that the thread said something after the batch was built, so read it first. Once the batch is released such a thread stays open, unless it only answered a question.
 - **They power off** once Claude has the batch, so that it has room under the limit on tasks at the same time. Their last replies can still be read, and the new thread needs nothing else. One stays on if it is working, paused or waiting on a build, asks you something, or has something new. The last awake thread of the project stays on until the batch's own thread is awake. To write in one later, press **Bring back** in the list of agents. It then stays on. This works while the page is open and uses no tokens.
 - **Mark reviewed** puts a "Reviewed" mark on a card you have looked over, so you can tell which are left. The card folds to a tile in the "Reviewed" panel under the full cards, and the list of Build a batch shows the same mark. To take it off, press "Show as cards" on that panel and then the mark; on a phone that is "Undo review" behind the "..." button. An analysis has the same button: it stays under Analysis as a tile, while "Mark done" still moves it to Idle. It goes off by itself when the thread has a newer reply. It is only a note for you: it approves nothing and uses no tokens.
 - **When it is live**, that thread ends its reply with "Released:" and the numbers of the threads that went out. The page moves those to Resolved and releases their machines, without using tokens. If the line doesn't come, press "It's live".
+- **It stays under Resolved** until something new comes in that thread. "Move to" and "Undo move" still work.
 - **A thread stays where it is** if it was left out, or if it has a new reply, message or question since you built the batch.
 - **A thread that is asleep** is resolved on this page only, because in Claude a thread can only resolve itself.
 - The page does this while it is open, or when you open it next. Machines are released only within an hour of the release.
@@ -375,12 +377,17 @@ One card for each version, on the thread that built it, with a checklist of what
 - **Where the list comes from.** "Build a batch" asks the new thread to save it before it stops: at most 12 changes, each with the steps, what should happen, and what Claude chose that you haven't confirmed. Writing it takes the thread about 1,000 tokens for six changes. If a batch goes live without a list, the page lists the names of its changes.
 - **Each change is a line that opens to its steps.** Answer with one of three buttons. All can be undone.
   - **Works** ticks it off.
-  - **Problem** asks what is wrong and saves it as a bug spark, with the version and the steps. Nothing starts by itself.
+  - **Problem** asks what is wrong. **Save for later** makes it a bug spark. **Fix before release** marks it, and the thread that built the version fixes all marked ones at once. Nothing starts by itself. Once the version is live, a problem can only become a spark, and so does one that was marked but not fixed.
   - **Later** saves the steps as a low priority spark. "Later for the rest" puts all that is left in one spark, or in several when it is long.
-- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then. The card says what its thread needs from you, if anything. When all is answered, the card goes back to where its thread belongs, usually Waiting on you, because releasing is asked there.
-- **An answer is never an approval.** Nothing is released until you say so in the thread.
+- **Before it goes live** the card links to the test copy if there is one. What can only be tested live waits until then.
+- **A track on the card** shows where the version is: Built, Test, Release and Done, with Update plugin when the version brings a new one. Under it is the next step.
+  - **All tested:** the card asks "Release version 3.1?". **Release it** opens the thread that built it, where your tap decides. Before that there is "Release without testing the rest".
+  - **With something to fix:** the card asks for that first. **Fix it first** opens the same thread. What was fixed gets a new check.
+  - **While Claude fixes or releases it**, the card stays here and says so, also when a build takes unusually long. You can go on testing.
+  - **After the release**, a card with a new plugin shows how to update it. That step goes by itself once one of your threads runs the new plugin.
+- **An answer is never an approval.** The page can't release anything. Nothing is released until you say so in the thread.
 - **Once it is live**, only what you haven't answered is left, without the changes that were left out of the release. The card keeps the link to the test copy for steps that don't fit your own page. That copy can hold a newer version by then. After the last answer the thread goes to Resolved, unless it asks you something. So does a version that you tested completely before it went live.
-- **A thread that works, needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card.
+- **A thread that needs your permission, failed, or asks you something after going live** stays under its own status, with the list on its card. So does one that works before you answered anything.
 
 Its alert has the sound you picked for Ready for review. The section opens by itself when something arrives, unless you turn that off under Options > Threads.
 
@@ -391,7 +398,7 @@ Its alert has the sound you picked for Ready for review. The section opens by it
 - **It opens in the header's robot room** and stays there on every page until you press **Put back**. The header itself doesn't change, and your project buttons stay free.
 - **You see through it** until you point at it or type in it.
 - **Move it** by dragging the robot, or with the arrow keys when the robot has the focus. Drop it on the header again, or press the button for that, and it goes back. It always opens in the header.
-- **Answers are the same** as on the card, with the next check after each one. The arrows go through the checks without an answer. In a narrow window they go line by line.
+- **Answers are the same** as on the card, with the next check after each one. After the last one it asks whether to release, as the card does. The arrows go through the checks without an answer. In a narrow window they go line by line.
 - **A popup doesn't block it**, and pressing it doesn't close an open list, so you can test those too.
 - **After a reload** it comes back at the same check, in the same browser only. It uses no tokens.
 - **To do without it**, turn off **Pick up the checklist** under Options > Threads. Its button then leaves the card, a strip that is open closes, and Start testing has no **My page**.
@@ -404,7 +411,7 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 - **The copy opens on the page each check starts on**, if the list says which.
 - **Steps** can be ticked off. That is for you only and isn't saved.
-- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up. The numbers at the top lead to any check, also an answered one, with its Undo.
+- **Works, Problem and Later** are the same as on the card, and stay in the same place. Keys: W, P and L. After an answer the next check comes up, and after the last one the question whether to release, as on the card. The numbers at the top lead to any check, also an answered one, with its Undo.
 - **Hide the steps** with the arrow, and only the answers stay beside the copy.
 - **Phone size** makes the copy as wide as a phone. A check for a phone does that by itself.
 - **My page** closes the copy, goes to the page of the check, and keeps the check in sight there.
@@ -419,8 +426,8 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 ### Celebrations
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
-- **The last answer** sets off one of five finishes: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
-- **If you don't test,** set "Celebrate a version when" to "It's released" under Options > Celebrations. The finish then plays when the version goes live, right after the rocket, even if nothing was tested. Your last answer plays only its note. A version that already had its finish while you tested gets no second one.
+- **The finish** is one of five: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
+- **When it plays:** at first when the version goes live, right after the rocket, even if nothing was tested. Your last answer then plays only its note. To have it after your last answer, set "Celebrate a version when" to "It's tested" under Options > Celebrations. A version that already had its finish while you tested gets no second one.
 - **When the version goes live**, a rocket leaves, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
 - **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, the rocket and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
 - Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
