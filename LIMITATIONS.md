@@ -1264,12 +1264,12 @@ A page can't tell that a device has a pen before it is used, so the button comes
 - **Who can fix it:** Claude or the browser
 - **Area:** Sparks
 
-### A fully tested version can stay open instead of going to Resolved
+### A fully tested version can stay open once you write in its thread
 
-After your last answer the page resolves the thread unless it asks you something. It goes by the words of the last reply, so an explanation such as "this happens when you use the button" can be taken for a request. The thread then goes to Ready for review.
+After your last answer the page resolves the thread, unless Claude asks you something. If you wrote there after the release, Claude's next reply can hold new work. So when that reply is newer than your last answer and has something to look at, the thread goes to Ready for review instead.
 
 - **What you can do:** Move the card to Resolved.
-- **Possible fix:** Count only a real question or decision card as asking, once a version is live and tested.
+- **Possible fix:** Tell a reply with new work from one that only answers you.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 

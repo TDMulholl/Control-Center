@@ -755,7 +755,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"pen-handwriting","severity":"low","area":"Sparks","title":"The notepad relies on the device to turn handwriting into text","what":"The page has no handwriting reading of its own. Where the device or browser doesn't turn handwriting into text in text fields, the notepad only takes typing.","around":"Type on the lines, or turn on handwriting in the device's pen or keyboard settings.","cause":"choice","found":"2027-01-01"},
 {"id":"pen-off-screen","severity":"low","area":"Cards","title":"A circle catches only the cards in sight, and a pen can't drag thread cards","what":"The line can't go further than the screen, and the page doesn't scroll while you draw. Because a pen's drag draws, it no longer moves a card.","around":"Use Select several for cards that are far apart, and a finger on the robot, or a mouse, to drag.","cause":"choice","found":"2027-01-01"},
 {"id":"pen-tab-after-pen","severity":"low","area":"Sparks","title":"The notepad's Write button shows only after a pen has been near the page","what":"A page can't tell that a device has a pen before it is used, so the button comes once the pen is close to the screen or touches it. After a reload it has to happen again. A pen without hover has to touch the page first.","around":"Bring the pen near the page.","cause":"Claude","found":"2027-01-01"},
-{"id":"tested-stays-open","severity":"low","area":"Statuses","title":"A fully tested version can stay open instead of going to Resolved","what":"After your last answer the page resolves the thread unless it asks you something. It goes by the words of the last reply, so an explanation such as \"this happens when you use the button\" can be taken for a request. The thread then goes to Ready for review.","around":"Move the card to Resolved.","fix":"Count only a real question or decision card as asking, once a version is live and tested.","cause":"ours","found":"2027-01-01"},
+{"id":"tested-stays-open","severity":"low","area":"Statuses","title":"A fully tested version can stay open once you write in its thread","what":"After your last answer the page resolves the thread, unless Claude asks you something. If you wrote there after the release, Claude's next reply can hold new work. So when that reply is newer than your last answer and has something to look at, the thread goes to Ready for review instead.","around":"Move the card to Resolved.","fix":"Tell a reply with new work from one that only answers you.","cause":"ours","found":"2027-01-01"},
 {"id":"batch-power-off","severity":"low","area":"Task limit","title":"Powering off a batch's threads needs the page open, and can miss work in the background","what":"The threads of a batch power off only while this page is open and a thread of their project is awake. Each is turned off only if Claude says it is idle right before. Claude may also say that while a command still runs in the background, and a thread that starts in the second after the check can be stopped. After the release, Claude lists such a thread as archived, not as resolved.","around":"Use Release agents for threads that stayed on, and Bring back for one you still need.","cause":"Claude","found":"2027-01-01"},
 {"id":"batch-rows-short","severity":"low","area":"Cards","title":"A tile has no buttons, and panels fold again when the page is reloaded","what":"Threads in a batch, and threads you marked reviewed, show as tiles without Move to, Close and Undo review. \"Show as cards\" brings those back for one panel, and is not remembered after a reload or on another device.","around":"Press \"Show as cards\" on the panel, or hold a tile's robot to move the thread.","cause":"choice","found":"2027-01-01"},
 {"id":"hold-new-threads","severity":"low","area":"Plugin","title":"\"Hold finished work\" reaches new threads only","what":"A thread keeps the instructions it started with. One that was open before you switched it on still releases by itself, and one that was open when you switched it off still waits.","around":"Tell the open thread in a message, or say \"build this now\".","cause":"Claude","found":"2027-01-01"},
@@ -1339,6 +1339,8 @@ const read=(r,state)=>{
 // Claude's own status says a turn ended, not that the work did. So for a thread between turns, look at what it last said.
 const JOB="(?:builds?|ci|checks?|workflows?|github actions?|actions? runs?|deploy(?:ment|s)?|pipelines?|tests?|compil\\w+|jobs?|runs?)";
 const NOW=new RegExp(`\\b(?:waiting (?:on|for)|wait for)\\b(?! you)[^.?!]{0,80}\\b${JOB}\\b|\\b${JOB}\\b[^.?!]{0,40}\\b(?:is|are) (?:still |now |currently )?(?:running|building|compiling|in progress|queued|under ?way)\\b|\\bI(?:'|’)?(?: wi)?ll (?:tell|let|post|send|attach|share|report|reply|check|come back|follow up|update)\\b[^.?!]{0,60}\\b(?:when|once|after|as soon as) (?:the|this|that|its?)\\b[^.?!]{0,30}\\b${JOB} (?:is |are |has |have )?(?:finish|done|complete|end|pass|succeed)`,"i");
+// This page's own section names are no job: "under Waiting on testing because neither check has an answer".
+const SECTION=/\b[Ww]aiting on testing\b|(?<=\w[\s*_"“]+)Waiting for release\b/g,isNow=x=>NOW.test(x.replace(SECTION,""));
 // A promise to do something after a job. On its own that can be about any later job, so it counts only while a step is still open.
 const LATER=new RegExp(`\\bI(?:'|’)?(?: wi)?ll\\b[^.?!]{0,80}\\b(?:when|once|after|as soon as)\\b(?! you)[^.?!]{0,60}\\b${JOB}\\b`,"i");
 const PROMISE=/\bI(?:'|’)?(?: wi)?ll\b/i;
@@ -1351,7 +1353,7 @@ const job=i=>{
   if(now&&newer(i.stepsAt,i.since))return now.t;
   // With every step ticked the work is finished, unless Claude promises to come back when a job ends.
   const done=steps.length&&newer(i.stepsAt,i.since)&&steps.every(x=>x.s==="done");
-  const said=ends.find(x=>NOW.test(x)&&(!done||PROMISE.test(x)))||steps.length&&!done&&newer(i.stepsAt,i.since)&&ends.find(x=>LATER.test(x));
+  const said=ends.find(x=>isNow(x)&&(!done||PROMISE.test(x)))||steps.length&&!done&&newer(i.stepsAt,i.since)&&ends.find(x=>LATER.test(x));
   return said&&newer(i.lastAt,i.since)&&!(done&&newer(i.stepsAt,i.lastAt))?plain(said,240):""};
 // What a finished thread may still have open: unticked steps, a request, or a caveat.
 const LEFT=/\b(?:still (?:need|needs|to do|open|missing|untested)|not (?:yet|been) \w+|(?:haven|hasn|couldn)(?:'|’)t|(?:un|only )tested|remaining|left to do|next step|not tested)\b/i;
@@ -1478,10 +1480,13 @@ const kind=t=>{
 let isUp=()=>false,pressUp=()=>{},drawUp=()=>{},drawBench=()=>{},openBench;addEventListener("pointerdown",e=>pressUp(e),true);
 // "relStep" is where a version is on its way out: "test", "fix" when a problem is to be fixed before the release, "release", "working" while Claude is at it, "update" for the plugin, or "" when there is nothing left.
 let relStep=()=>"",listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},tendOver=()=>{},overNow=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,relWords=()=>["",""],isOver=()=>false,goTo=()=>{};
+// Claude waits for the person: a card, something to allow, a question, or a request it can't go on without. Being marked as waiting is not enough, and nor is a request in passing.
+const asksNow=t=>{const i=t.info;return!!(i?.question||i?.event)||!i?.raw||questions(i.text||"")||needsYou({...i,text:i.text||""})||sentences(i.text||"").some(x=>YES.test(x)&&!OFFER.test(x))};
 const toTest=(t,k)=>{const x=testOf(t),s=relStep(t,x);if(!s||limited(t))return false;
   // It stays there while Claude fixes or releases it, so that it has one place from the first answer to the end.
   if(k==="working"||k==="build")return !paused(t)&&(s==="update"||!x.live&&x.done.length>0);
-  return["review","idle","release","analysis"].includes(k)||k===(x.live?"resolved":"waiting")&&!(k==="waiting"&&t.info?.event)};
+  if(k==="waiting")return x.live?!asksNow(t):!t.info?.event;
+  return["review","idle","release","analysis"].includes(k)||!!x.live&&k==="resolved"};
 const atRelease=t=>group(t)==="testing"&&["working","build"].includes(kind(t));// under testing, while Claude works on it
 const state=t=>{const k=kind(t);return toTest(t,k)?"testing":k==="build"?"working":k};
 // Replies that went straight to Idle since the person last had it open. Kept in prefs/more as idleAt.
@@ -1575,7 +1580,7 @@ const handPhase=t=>{const h=more.handoffs[t.id],a=handed?.[t.id],age=Date.now()-
 const handOver=(t,from)=>!t.info?.byHand&&newer(t.info?.since,from)||newer(reviewed[t.id],from);
 const handBack=t=>{const from=handAt(t);return!!from&&newer(t.info?.lastAt,from)&&!handOver(t,from)};
 // Claude is told to leave the last step to the person, so after its reply an open step is a job only when the reply says that one runs.
-const jobOf=t=>{const i=t.info;return i?.job&&!(handBack(t)&&!newer(i.stepsAt,i.lastAt)&&!NOW.test(plain(i.text))&&!LATER.test(plain(i.text)))?i.job:""};
+const jobOf=t=>{const i=t.info;return i?.job&&!(handBack(t)&&!newer(i.stepsAt,i.lastAt)&&!isNow(plain(i.text))&&!LATER.test(plain(i.text)))?i.job:""};
 // Claude's turn on it has ended, with a result, a question or a failure.
 const backFrom=t=>{const from=handAt(t);return!!from&&!handOver(t,from)&&!handing(t)};
 const handing=t=>{
@@ -4488,7 +4493,9 @@ const stageOf=(id,x)=>!(heardTests>1&&funOn("build"))||x.live&&atLive()?"":x.ope
 const showOf=(t,x)=>{const items=askedIn(x).map(i=>{const a=answer(t.id,i);return{name:i.name,id:i.thread||t.id,is:!a?"":["works","problem","later"].includes(a.is)?a.is:"works",at:typeof a?.at==="string"?a.at:""}});return{id:t.id,version:x.version,items,done:items.filter(i=>i.is).sort((a,b)=>a.at.localeCompare(b.at))}};
 testSig=t=>{const x=listsNow.get(t.id);if(!x)return x;const y=testOf(t),s=relStep(t,y);return[x,saidIn(t.id),stageOf(t.id,y),isUp(t.id),s,s&&relWords(t,y),s==="working"&&releasing(t,y),opts.test]};
 // Its thread has nothing more to do or to ask once it is live and all is tested.
-isOver=t=>{const x=testOf(t),todo=t.info?.todo;return!!x?.live&&!relStep(t,x)&&!t.resolved&&!t.info?.question&&!(todo&&!OFFER.test(todo))&&["review","idle","release"].includes(group(t))};
+// Once the person wrote there after the release, a reply can hold new work. So then it is over only when the last answer came after that reply, or the reply leaves nothing to look at.
+isOver=t=>{const x=testOf(t),g=group(t),i=t.info;if(!x?.live||relStep(t,x)||t.resolved||i?.raw&&asksNow(t)||!["review","idle","release","waiting"].includes(g)||g==="waiting"&&!i?.raw)return false;
+  if(!newer(i?.since,x.live))return true;const last=Math.max(0,...x.done.map(d=>+new Date(answer(t.id,d).at)||0));return newer(i.lastAt,i.since)&&g!=="release"&&(g==="idle"||last>+new Date(i.lastAt))};
 // Only what changed is saved over what is there now, which this page may not have read yet. "over" says that the page resolved the thread once, so one that is reopened stays open.
 const isMap=v=>!!v&&typeof v==="object"&&!Array.isArray(v),keep=async(id,change,more={},play)=>{const d=db.doc("tested/"+id),s=await d.get(),was=s.exists?s.data():{},said={...isMap(was.said)?was.said:{}};
   for(const k in change)change[k]?said[k]=change[k]:delete said[k];await d.set({...was,...more,...play?{played:{...isMap(was.played)?was.played:{},...play}}:{},at:new Date().toISOString(),said});return said};
@@ -4501,9 +4508,9 @@ const grounded=new Set(),flown=new Set(),lift=()=>{if(!optsRead||!moreRead||!tes
   for(const[id,x]of listsNow){const at=typeof x.live==="string"?+new Date(x.live):0;if(!x.live||played.get(id)?.live||flown.has(id)||!askedIn(x).length||!(grounded.has(id)||at>+new Date(more.liftFrom)&&Date.now()-at<864e5))continue;
     flown.add(id);const live=new Date().toISOString();saves.set(id,(saves.get(id)||Promise.resolve()).then(()=>keep(id,{},{},{live})).catch(()=>{}));const on=LIFTS.filter(k=>opts.fun.lifts[k]),spot=spotOf(id),show=showOf({id},x),end=ends&&!played.get(id)?.n&&endOf(id),finish=()=>gala.play(end,{...show,live:true},spot);(funOn("live")?gala.play(on[Math.floor(Math.random()*on.length)],show,spot).then(whole=>whole&&end&&finish()):end?finish():Promise.resolve()).then(lift);return}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(lift,600)});addEventListener("hashchange",()=>setTimeout(lift,300));
-// A version that was tested before it went live is done with when its thread stops, unless the person wrote there since.
+// A version that was tested is done with when its thread stops.
 tendOver=()=>{lift();if(!moreRead||!goneRead||!testsKnown())return;keepUnfixed();
-  const over=id=>{const t=threadBy(id),x=listsNow.get(id);return t&&x?.live&&!overs.has(id)&&!movedTo(t)&&isOver(t)&&!newer(t.info?.since,x.live)?t:null};
+  const over=id=>{const t=threadBy(id),x=listsNow.get(id);return t&&x?.live&&!overs.has(id)&&!movedTo(t)&&isOver(t)?t:null};
   for(const id of listsNow.keys())if(over(id))setTimeout(()=>{const t=over(id);if(t){overNow(id);setMove(t,"resolved")}})};
 // "change" is {name: answer, or null to take it back}.
 const saveSaid=async(t,change,play)=>{const id=t.id,said={...saidIn(id),...change},was=group(t);for(const k in change)if(!change[k])delete said[k];
@@ -4667,8 +4674,8 @@ try{for(const[id,v]of Object.entries(JSON.parse(localStorage.ccBench||"{}")||{})
 // Only of the five cards that were tested last.
 const keepBench=()=>{try{localStorage.ccBench=JSON.stringify(Object.fromEntries([...bnLast].slice(-5).map(([id,one])=>[id,{one,did:Object.fromEntries([...bnTicks].filter(([key,on])=>key.startsWith(id+"|")&&on.size).map(([key,on])=>[key.slice(id.length+1),[...on]]))}])))}catch{}};
 const BN={works:"M7 1h2v2H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V4h2v1h1v1h1V5h1V4h1V3h1z",problem:"M3 0h3v6H3zM3 7h3v2H3z",later:"M0 4h2v2H0zM3 4h2v2H3zM6 4h2v2H6z",hide:"M4 1h1v1H4v1H3v1h6v1H3v1h1v1h1v1H4V7H3V6H2V5H1V4h1V3h1V2h1zM0 1h1v7H0z",show:"M4 1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0V4h6V3H5V2H4zM8 1h1v7H8z",again:"M2 1h4v1h1v1h1V1h1v4H5V4h1V3H6V2H2v1H1V2h1zM0 3h1v3H0zM1 6h1v1H1zM2 7h4v1H2zM6 6h1v1H6z"};Object.assign(UP,BN);
-// "fitsCopy": there is a check left for the test copy. Claude shows only its own artifacts inside a page, so Start testing needs one; any other copy is linked.
-const fitsCopy=x=>!!x.copy&&x.open.some(i=>!i.live),canBench=x=>fitsCopy(x)&&/^https:\/\/claude\.ai\/(?:code\/)?artifact\/[\w-]+/.test(x.copy),bnFirst=open=>open.find(i=>!i.live)||open[0],bnPhone=()=>innerWidth<620,onPage=g=>({threads:"Threads",setup:"Threads",sparks:"Sparks",preferences:"Options",guide:"Guide",reports:"Reports",library:"Animation library"})[g]||document.querySelector(`main[data-at="${g}"]`)?.dataset.report||"";
+// "fitsCopy": there is a check left for the test copy. Claude shows only its own artifacts inside a page, so Start testing needs one; any other copy is linked. It stays while any check is left, because one for the live page can be about Start testing itself.
+const fitsCopy=x=>!!x.copy&&x.open.some(i=>!i.live),canBench=x=>x.open.length>0&&/^https:\/\/claude\.ai\/(?:code\/)?artifact\/[\w-]+/.test(x.copy),bnFirst=open=>open.find(i=>!i.live)||open[0],bnPhone=()=>innerWidth<620,onPage=g=>({threads:"Threads",setup:"Threads",sparks:"Sparks",preferences:"Options",guide:"Guide",reports:"Reports",library:"Animation library"})[g]||document.querySelector(`main[data-at="${g}"]`)?.dataset.report||"";
 const benchBtn=(t,x)=>{const b=btn(x.done.length?"Go on testing":"Start testing","mark begin",()=>openBench(t));b.ariaLabel=`${b.textContent}: ${x.title}`;b.title="Open the test copy here, with the checks beside it";return b};
 // Each check gets a fresh copy, so that nothing of the one before is left in it, and is told where to open. Only a check that goes on from the one before ("keep") stays in its copy. "bar: false" says that this page shows the buttons a check needs itself, so the copy leaves out its yellow bar. "state" is "live", or "none" where a page can't show another one: then its link is there instead.
 let bnCopy=null,bnTurn=0,bnTold="",bnState="",bnOdd="",bnRoom=false,bnFits=false,bnTall=[0,0],bnRoomTold=false,bnPress=0;const bnNow=new Map();
