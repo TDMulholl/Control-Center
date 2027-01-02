@@ -1,8 +1,8 @@
 {
   "name": "control-center-sync",
   "displayName": "Control Center Dashboard",
-  "version": "0.46.0",
-  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.46: options that fold, auras you can change, agents beside the limits, Next leads to the card, time left on hand-offs, and a fresh copy for each check in Start testing.",
+  "version": "0.47.0",
+  "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.47: a report that frees up storage, versions awaiting your yes first, a stop screen when a check needs another device, room to type in test copies, and two toys while you wait.",
   "author": {
     "name": "TDMulholl"
   },

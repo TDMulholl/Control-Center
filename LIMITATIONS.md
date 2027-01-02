@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 184 in all: 0 critical, 3 high, 33 medium, 148 low.
+Checked for version 2.39. 184 in all: 0 critical, 3 high, 33 medium, 148 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -335,7 +335,7 @@ The plugin replaces the page only when a thread starts with the new version of t
 
 ### Freeing up space has no Undo on the page
 
-What you free up under Page storage is deleted. Backups hold it for about a month, and screenshots are in no backup.
+What you free up under Page storage is deleted. Backups hold it for about a month. Screenshots are in no backup, and neither are quiet projects, which come back by themselves.
 
 - **What you can do:** Under Options, in Backup, choose a backup file from before. It brings back everything that is missing, not one part.
 - **Who can fix it:** Made this way on purpose

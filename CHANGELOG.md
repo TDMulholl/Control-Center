@@ -2,6 +2,36 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.39
+
+Reports
+
+- **Page storage** shows what fills the 100 MB that Claude gives this page, and when it is full. Tick what can go and how old it has to be, and **Free up space** lists it before anything is deleted. Nothing is deleted by itself. From 80% full, the main page shows a line that leads there.
+- Development time is right again on very busy days: readings go on in a second record when one is nearly full.
+
+Statuses
+
+- **A version that waits for your yes to release it is always first**, in its section and on the Next line.
+- The **Sparks** tab is on the left of Threads. The page still opens on Threads.
+
+Testing a version
+
+- **A stop screen** when a check needs something else than what you hold, such as your phone. It says what to pick up, and leads you to the next check that you can do here. Orange tags on the card say the same. A building thread is asked to note it for each check.
+- **Release it** and **Fix it first** close Start testing, so you see the lift-off. The thread is asked to put its question to release last, below its message.
+- On a phone, the steps fold while you type in the test copy, also when the keyboard only covers the page.
+- The Claude app on Android shows the link to the test copy at once, without an error page first.
+- The Update plugin step shows only for versions of Control Center itself. "Build a batch" no longer names things that only this project has.
+
+Robots
+
+- **Play while you wait:** two small toys in the robots' room, a domino run and a ball. Press Play beside "Nothing needs you now", while a thread is at work. They close by themselves when a thread needs you. The Game features switch turns them off.
+
+Options
+
+- A button and a switch in one row stand level.
+
+These changes use no tokens by themselves. Plugin 0.47.0 ships this page, starts a second record on a busy day, and tells the page how full it and its backup are.
+
 ## 2.38
 
 Options

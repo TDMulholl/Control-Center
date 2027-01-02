@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.38 (plugin 0.46.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.39 (plugin 0.47.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -15,7 +15,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 - **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. Next opens the one that needs you most. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
 - **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
-- **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps. Its card leads you up to the release.
+- **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps, and it says when you need your phone for one. Its card leads you up to the release.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
 - **Look back** in the reports: the day, the time spent on each project, where your tokens went, what fills the page's storage, and whose idea each change was.
 - **Find your way** with the how-to guide, which points at the real buttons.
@@ -23,7 +23,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
-_Checked for version 2.38._
+_Checked for version 2.39._
 
 ## What it does to your token use
 
@@ -47,7 +47,7 @@ _Checked for version 2.38._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.38._
+_Checked for version 2.39._
 
 ## What it does
 
