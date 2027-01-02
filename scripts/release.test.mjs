@@ -507,8 +507,8 @@ test('finds a getaway driver without a ride', () => {
   assert.match(library(/^POSES\.getaway=\[/m, 'POSES.getaway=[({bot})=>bot({}),'), /has 4 drivers in POSES\.getaway, but 3 rides/)
 })
 test('compares the room celebrations with their shelf and their switches', () => {
-  assert.match(library(/^const ROOMS=\[$/m, '$&\n  {key:"lamps",name:"Lamps",draw(){}},'), /"Room celebrations" names 1 animations, but the page has 2/)
-  assert.match(library('{key:"flags",name:"Flag line"', '{key:"flags",name:"Flags"'), /"Room celebrations" should name "Flags", in this order/)
+  assert.match(library(/^const ROOMS=\[$/m, '$&\n  {key:"lamps",name:"Lamps",draw(){}},'), /"Room celebrations" names 4 animations, but the page has 5/)
+  assert.match(library('{key:"flags",name:"Flag line"', '{key:"flags",name:"Flags"'), /"Room celebrations" should name "Flags", "No gravity", "Cake", "Airship", in this order/)
   assert.match(library('{key:"flags",name', '{key:"flag",name'), /room celebration "flag" has no switch in OPTS\.fun\.rooms/)
 })
 

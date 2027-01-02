@@ -1172,7 +1172,7 @@ It plays when the page sees you clear the last thread that needs you. If that ha
 
 ### The flag line needs the tall robot room
 
-In the low header of a phone the screens and robots leave no room for it. The number, strip and finish on the Next bar show there. With very many threads, one flag stands for several.
+In the low header of a phone the screens and robots leave no room for it. The number, strip and finish on the Next bar show there, and so do the other celebrations of the robot room. With very many threads, one flag stands for several, and No gravity, Cake and Airship show only as many as fit.
 
 - **What you can do:** See it on a wider window, or press Play beside Flag line under Options.
 - **Who can fix it:** Made this way on purpose
