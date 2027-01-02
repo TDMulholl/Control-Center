@@ -585,7 +585,7 @@ In a window wider than a phone, the speech bubble of the spark you just added li
 
 Handing off a spark plays the truck, saucer or train even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -601,7 +601,7 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
 
-- **What you can do:** Play the lift-offs and finishes under Options &gt; Celebrations. See the others where they happen, such as by handing off a spark.
+- **What you can do:** Play the lift-offs and finishes under Options &gt; Robots and fun &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
@@ -617,7 +617,7 @@ It goes by the last report of the thread's plugin. After a change inside Claude 
 
 The light that runs along the outline moves even when the device asks for less motion, like the robots.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
@@ -1151,7 +1151,7 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 
 The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
 
-- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **What you can do:** Press Play beside it under Options &gt; Robots and fun &gt; Celebrations.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 

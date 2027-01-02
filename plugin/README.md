@@ -197,24 +197,22 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 
 ### Options
 
-"Options", at the end of the row of projects, opens one long page. The buttons above it jump to a section, and stay in sight while you scroll. A change is saved at once, for all your devices.
+"Options", at the end of the row of projects, opens one page with eight sections. Each is one line that says what is set, and opens when you press it. Details, such as the sounds and the celebrations, fold inside their section behind Show. A change is saved at once, for all your devices.
 
 | Section | What you can set |
 | --- | --- |
-| Look | Light, dark or automatic, the accent colour, and whether robots stand still when your device asks for less motion |
-| Robots | Pause them all, turn the auras off or change each one, and a link to the animation library |
-| Celebrations | What plays when you test a version, when one goes live and when a thread finishes, each with its own switch, and whether a version celebrates once it's tested or once it's released |
-| Game features | One switch for everything game-like, on at first. There are no game features yet |
-| Alerts | Sound, volume, messages, repeats, quiet hours, the count in the page title, and a message when a usage limit passes a percentage (80% at first) |
-| Projects | The order of the buttons (last used or your own), each project's icon, place in the header and alerts, projects without the plugin, and where finished work waits for one release |
-| Threads | How much of a long reply is read, when a morning snooze ends, which sections open when a thread arrives, and which ways to test a version you have: **Start testing** and **Pick up the checklist** |
-| Limits | How far back the pace is measured, whether the plugin makes room by itself, and your Claude plan |
-| Sparks | The order, grouping of alike sparks, the project layout, how levels are suggested, and the model and effort of each level |
-| Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, a copy by hand, restoring one, and resetting everything |
+| Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, and the count in the page title |
+| Projects | The order of the buttons (last used or your own), and for each project its icon, **Show** (its button is in the header), **Alerts** and **Hold** (finished work waits for one release). Also projects without the plugin |
+| Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing** and **Pick up the checklist**), whether the plugin makes room by itself, and how much of a long reply is read |
+| Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
+| Limits | Your Claude plan, and how far back the pace is measured |
+| Look | Light, dark or automatic, and the accent colour |
+| Robots and fun | Whether robots move, and stand still when your device asks for less motion. The auras: all off, or each one changed. A link to the animation library. Celebrations: one switch for all, and behind Show one for each, and whether a version celebrates once it's tested or once it's released. Game features: one switch for everything game-like. There are none yet |
+| Backup | Whether the plugin backs up by itself, the saved backups, whether they go to your computer too, restoring one, and a copy by hand |
 
 - **An Alerts button** shows on the main page only when sound is blocked or alerts are off.
 - **The usage alert** comes once for each limit until it resets, on each device, and only while the page is open.
-- **Reset** at the end of a section sets only that section back. Undo shows for 10 seconds. Added projects and sparks stay.
+- **Reset** at the end of a section sets only that section back. **Reset all options** is at the end of the page. Undo shows for 10 seconds. Added projects and sparks stay.
 - **Back up by itself** is on at first: see [Backups](#backups).
 - **Copy backup** copies your options and sparks as text to keep in a file. It holds everything you wrote in your sparks, so keep it private.
 - **Restoring** takes a saved backup file or the copied text, and first shows what will change. Your options and robot names are replaced. What is missing comes back, and with a saved file that includes snoozes, titles, checklists and the readings behind the reports. What is here stays as it is, and nothing is removed. Handoffs under way and moved cards don't come back, because Claude would act on them again.
@@ -284,7 +282,7 @@ Claude limits how many cloud machines can be on at once. Over the limit, a threa
   - **Done** stays at the foot of the list while you scroll, and a press outside the popup closes it too.
   - **Released** is apart from the rest, and **Bring back** restores a thread from there. It holds those of the last day, and the ones in a batch until that batch is released. To write in it later, unarchive it in Claude.
 - **Waiting in line:** the plugin sends a stopped thread a short message to go on, and Claude then answers what you wrote before. The oldest goes first, one a minute in the whole account. With room it tries at once, then after 2, 5, 10, 20 and 30 minutes. While it looks full it tries after 5, 10, 20, 40 and 60 minutes. After 12 hours it stops and the card goes to Failed.
-- **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. Apart from these, only the threads of a batch are archived by themselves, [once it has started](#waiting-for-release). To turn this off, use "Make room by itself" under Options > Limits. If the plugin can't read that option, it archives nothing.
+- **Making room by itself:** when it is full and something waits, the plugin archives the thread that was resolved longest ago. It must have been resolved for 10 minutes, not be working, and still have its machine on. Apart from these, only the threads of a batch are archived by themselves, [once it has started](#waiting-for-release). To turn this off, use "Make room by itself" under Options > Threads. If the plugin can't read that option, it archives nothing.
 - **A thread at work is never archived by itself.** Right before each one the plugin asks Claude what the thread is doing, and archives it only if Claude says that it is idle. Without a clear answer it stays on.
 - **Tokens:** none for counting, releasing and refused tries. A try that works uses what your message would have used.
 
@@ -323,7 +321,7 @@ Known limits:
 
 Each robot stands on a pad, with a cable under its name plate. A green pad and a plugged-in cable mean that Claude reports the thread's cloud machine as connected, and a green light runs along the card's outline. "Pause robots" stops the light. A grey pad and a loose plug mean that it is disconnected, or that the thread is archived. Compact view shows the pad only.
 
-A robot has an aura while its thread is at work, waits for release or needs you, and runs on High or more. On Low or Medium, or when the effort was never reported, it has none. As they come, the model sets the shape and colour (orange flames for Opus, blue waves for Sonnet, a green breeze for Haiku, a violet star for Fable, a grey glow for any other) and the effort the size, with sparks from High, stones from Extra high and lightning at Max. Under Options > Robots, Show beside Auras opens a grid of all 15, and pressing one changes its shape, colour, size and extras or takes its aura away. Only the changed ones are saved, as `auras` in `prefs/options`. The aura follows the last report of what the thread runs on. Robots in the header have it too. It uses no tokens.
+A robot has an aura while its thread is at work, waits for release or needs you, and runs on High or more. On Low or Medium, or when the effort was never reported, it has none. As they come, the model sets the shape and colour (orange flames for Opus, blue waves for Sonnet, a green breeze for Haiku, a violet star for Fable, a grey glow for any other) and the effort the size, with sparks from High, stones from Extra high and lightning at Max. Under Options > Robots and fun, Show beside Auras opens a grid of all 15, and pressing one changes its shape, colour, size and extras or takes its aura away. Only the changed ones are saved, as `auras` in `prefs/options`. The aura follows the last report of what the thread runs on. Robots in the header have it too. It uses no tokens.
 
 - Connected does not mean busy. A machine can stay connected for over an hour after its thread's last turn.
 - A project reports for about an hour after its last turn, so "on" is shown only for 15 minutes after a thread with plugin 0.15.1 or newer reports it. "Off" stays until the thread does something new.
@@ -427,9 +425,9 @@ For a release that wasn't started with "Build a batch", ask the thread that buil
 
 - **Each answer** adds something to the picture on the card and plays a note, a little higher each time. A problem counts as much as a change that works.
 - **The finish** is one of five: Fireworks, Curtain call, Giant robot, Boss battle or Domino run. Each card gets one at random, and never the same as the version before while another one is on. It lasts about 7 seconds at most. Any click or key ends it, and Undo still works. "Later for the rest" plays nothing.
-- **When it plays:** at first when the version goes live, right after the lift-off, even if nothing was tested. Your last answer then plays only its note. To have it after your last answer, set "Celebrate a version when" to "It's tested" under Options > Celebrations. A version that already had its finish while you tested gets no second one.
+- **When it plays:** at first when the version goes live, right after the lift-off, even if nothing was tested. Your last answer then plays only its note. To have it after your last answer, set "Celebrate a version when" to "It's tested" under Options > Robots and fun. A version that already had its finish while you tested gets no second one.
 - **When the version goes live**, it leaves by rocket, hot-air balloon or ship, picked at random, once for each version. If you weren't looking, it leaves when you next open the main page, up to 24 hours later.
-- **To turn them off**, go to Options > Celebrations. One switch stops everything, and there is one for the sounds, the picture, lift-off, each way to lift off and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
+- **To turn them off**, go to Options > Robots and fun. One switch stops everything, and there is one for the sounds, the picture, lift-off, each way to lift off and each finish. Sounds also follow your volume and quiet hours, and stop when alerts are off.
 - Nothing plays while the robots are paused, or while "Less motion when this device asks for it" is on and your device asks for it. The picture on the card then stands still, and the notes stay.
 - None of this uses tokens.
 
