@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
+Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -588,6 +588,14 @@ Handing off a spark plays the truck, saucer or train even when Windows "Animatio
 - **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
+
+### A building site can look different on another device
+
+How far it was built is kept in each browser, because the plugin saves no history of steps. After steps were added to a checklist, another device shows a little less of the same building.
+
+- **What you can do:** Go by the bar and the number of steps, which are the same everywhere.
+- **Who can fix it:** Control Center
+- **Area:** Cards
 
 ### The context warning can be old or missing
 

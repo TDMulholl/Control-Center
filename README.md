@@ -60,6 +60,7 @@ _Checked for version 2.38._
 - Names the thread that needs you most, with its status and what it wants from you, and opens it when you press Next. Skip passes over it, and a press on its name goes to its card. It uses no tokens. [How Next picks](plugin/README.md#next)
 - Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
+- Builds something below a working robot: each finished step of its checklist adds a piece, and the last step shows what it is. It can be turned off. [Building site](plugin/README.md#building-site)
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
