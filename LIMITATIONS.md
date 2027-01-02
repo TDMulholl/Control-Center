@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
+Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1393,6 +1393,14 @@ Ctrl+F only looks at what shows, and the sections of Options are closed when the
 
 - **What you can do:** Open the section first. The guide's search leads to the right one.
 - **Who can fix it:** Made this way on purpose
+- **Area:** Layout
+
+### A suggested project setting must be pasted by hand
+
+The page can't read or change a project's instructions. So you paste the text yourself, and the page doesn't show which projects already have it.
+
+- **What you can do:** Look in the project's settings in Claude to see whether the text is there.
+- **Who can fix it:** Claude or the browser
 - **Area:** Layout
 
 ## Without tokens, at a usage limit
