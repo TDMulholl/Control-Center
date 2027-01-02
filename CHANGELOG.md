@@ -2,6 +2,40 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.41
+
+The main page
+
+- **The button bar stays in sight while you scroll**, under the numbers and the limits, with search, Powered on, Compact view, Add spark and Select several. The robot room and the title scroll away above it, so the cards get more room.
+- **Next says how many threads still need you**, with a strip that has a piece for each in the colour of its status. After two quick ones in a row it offers the one that waited longest.
+
+Reports
+
+- **Wins of the week** shows what got finished between two weekly resets, in three looks: a team photo, seven days or highlights. After a reset, a line on the main page leads there.
+- **Personal bests:** the most threads cleared in a day, the most changes in one version and the most threads finished in a week. A message tells you of a new one, once. Nothing counts against you.
+
+Robots
+
+- **Clear the board:** each thread you clear hangs a flag in the robot room and turns a piece of the strip green. Clear the last one, and the line says "All clear" with confetti while the room celebrates: the flags wave, the robots float, a cake rolls in or an airship flies over. Each has a switch and Play under Options.
+- **Building site:** each finished step of a checklist adds a piece below the robot, and the last one shows what it is. Pick what gets built under Options, or turn it off.
+- Now and then, after finished work, something new turns up around the robots.
+- The Game features switch turns all of these off.
+
+Options
+
+- **Suggested project settings** has texts to copy into a project's instructions. The first one keeps a project's main chat quiet, which saves tokens.
+
+Testing a version
+
+- **Drag the edge of the steps** in Start testing to make them wider or narrower. Double-click it for the usual width.
+- The plugin README says how a test copy keeps its pinned rows from hanging in the middle of the screen while you type on a phone.
+
+For whoever works on this repository
+
+- After each merge, a job on GitHub deletes the branches whose work has been in main for at least two releases. It prints each one with its last commit, which brings it back. Its first run also deletes the old ones that are there now.
+
+These changes use no tokens by themselves. Plugin 0.49.0 ships this page and backs up what it newly saves.
+
 ## 2.40
 
 Speed

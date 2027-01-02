@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.48.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.49.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -131,8 +131,7 @@ The line under the usage limits names one thread, its status and what it wants f
 - **Clear the board**, a game feature: a green piece, and a number beside Skip, for each time you cleared a thread today, by answering it, marking it reviewed or done, testing it or closing it. When you clear the last one, the line says "All clear" with confetti. If Claude went on by itself, it stays quiet.
 - In the robot room hangs a flag in the robot's colour for each one you cleared today, with an empty place for each that is left. A day starts with an empty line. This needs the tall header, so not on a phone.
 - When the last is cleared, the robot room celebrates for 4.5 seconds, without sound. One of four is picked at random: the flag line waves, the robots float without gravity, a cake rolls in with a candle for each thread you cleared, or an airship drops a parachute for each. All but the flag line also play on a phone. Each has a switch and a Play button under Options, in Robots and fun at Celebrations, and is in the animation library.
-- Both have Play and a switch under Options, in Robots and fun, behind Show at Celebrations. They follow the switches for Celebrations and Game features. With Game features off the number, the strip and the order stay.
-
+- The confetti and the celebrations of the room follow the switches for Celebrations and Game features. With Game features off the number, the strip and the order stay.
 
 Known limits: the finish plays only on the open page. What is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
 
@@ -207,7 +206,7 @@ On a phone, the search line has the search box and four buttons without words. I
 
 ### The guide
 
-"Guide", left of Options, explains how to use the page: 50 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
+"Guide", left of Options, explains how to use the page: 54 topics, by what you want to do. Type what you want in its search box, or start with "Worth seeing". On a phone only the open book shows.
 
 - **Show me** goes to the real button, puts a ring around it and keeps the steps beside it. You can use the page meanwhile. Escape, or "Back to guide", returns to the topic you were reading.
 - It never opens a closed section for you. It points at the section, then at the button once you open it. If nothing on your page has the button at the moment, it says so.
@@ -314,7 +313,6 @@ Known limit: how far each one is built is kept in your browser. On another devic
 - **Switch it off** with Game features, under Options > Robots and fun. What was saved stays.
 - **What it can miss:** see [Wins of the week can miss something](../LIMITATIONS.md#wins-of-the-week-can-miss-something).
 - **Tokens:** none. The page works it out from what is saved anyway.
-
 
 ### Development time
 
@@ -694,7 +692,7 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
-As of plugin 0.48.0, for one thread:
+As of plugin 0.49.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -709,7 +707,7 @@ As of plugin 0.48.0, for one thread:
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 to 250 KB per day of usage readings, about 1 KB per day of times per project, 50 to 80 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
-| Page update | About 1,090 KB, once per new page version |
+| Page update | About 1,200 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.40. 194 in all: 0 critical, 4 high, 33 medium, 157 low.
+Checked for version 2.41. 195 in all: 0 critical, 4 high, 33 medium, 158 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1234,6 +1234,14 @@ In the low header of a phone the screens and robots leave no room for it. The nu
 - **What you can do:** See it on a wider window, or press Play beside Flag line under Options.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
+
+### While you are scrolled down, you don't see the robot room
+
+The robot room scrolls away on the main page so that the button bar can stay. What happens in it then, such as a celebration or a robot at work, is not seen until you scroll back up.
+
+- **What you can do:** Scroll to the top.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Page
 
 ### Celebrations play only on the page that is open
 
