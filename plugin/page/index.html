@@ -60,7 +60,7 @@ li.t.found{z-index:3;outline:3px solid var(--k5);outline-offset:4px;border-radiu
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:var(--r2);min-height:var(--ctl);padding:0 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button.quiet{background:none;color:inherit;border-color:var(--idle)}
 main[hidden],#one[hidden],nav[hidden],nav a[hidden]{display:none!important}
-/* A tint marks Waiting and Failed while they hold threads, because they need the person. Empty statuses, Idle and Resolved are quiet. */
+/* A tint marks Waiting and Failed while they hold threads, because they need the person, and Release once one project has a full batch. Empty statuses, Idle and Resolved are quiet. */
 nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--hover);position:relative}
 nav a{border-top:8px solid var(--c);padding:6px 4px 6px 10px;color:inherit;text-decoration:none;font-size:var(--f2);line-height:1.2}nav b{display:block;width:max-content;transform-origin:0 80%;font-size:var(--fn);line-height:1.1;font-weight:800}nav a:hover{background:var(--line)}
 nav a.zero{border-color:var(--line)}nav a.zero,nav a.calm,nav a.zero b,nav a.calm b{color:var(--dim)}nav a.zero b{font-weight:400}nav a.calm b{font-weight:600}
@@ -844,7 +844,7 @@ li.caught{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px v
 {"id":"report-errors-hidden","title":"The page does not show when the plugin fails to report","version":"2.35"},
 {"id":"released-comes-back","title":"A released thread can show under Waiting for release again","version":"2.37"}]}</script>
 <script type="application/json" id="guidelist">{"checked":"2.40","chapters":[["see","See what needs you","wait"],["act","Work on a thread","work"],["sparks","Save ideas as sparks","spark"],["finish","Test and release","test"],["limits","Stay inside your limits","review"],["back","Look back","done"],["yours","Make it yours","idle"]],"topics":[
-{"id":"numbers","in":"see","title":"See what needs you first","why":"The numbers at the top count your threads by what they need. Tinted ones need you.","do":["Look for a tint: **Waiting** and **Failed** are what to open first.","Press a number to jump to its cards. In each section the most urgent card is on top, and a version that waits for your yes to release it is above that.","Press a card's title to open that thread in Claude."],"tip":"The numbers stay in sight while you scroll.","go":["threads","#counts"],"act":"waiting","since":"1.0","words":"status section sort order"},
+{"id":"numbers","in":"see","title":"See what needs you first","why":"The numbers at the top count your threads by what they need. Tinted ones need you.","do":["Look for a tint: **Waiting** and **Failed** are what to open first.","**Release** is tinted once one project has enough finished threads for a full batch.","Press a number to jump to its cards. In each section the most urgent card is on top, and a version that waits for your yes to release it is above that.","Press a card's title to open that thread in Claude."],"tip":"The numbers stay in sight while you scroll.","go":["threads","#counts"],"act":"waiting","since":"1.0","words":"status section sort order"},
 {"id":"next","in":"see","title":"Open the thread that needs you most","why":"The line under the usage limits names one thread, its status and what it wants from you: a version that waits for your yes to release it, then what is urgent, then the quickest.","do":["Press its name to go to its card on the page.","Press **Next**. The thread opens, and the line already holds the one after it.","Press **Skip** to pass over one. It comes round again after the others."],"tip":"Do what it asks, and it leaves the line by itself. **Card movement** under **Options**, in **Robots and fun**, sets how much a card moves when you jump to it. The line is at the top of the page, so scroll up to find it. While a usage limit is reached, **While you wait** takes its place.","go":["threads","#nextup"],"missing":"While a usage limit is reached, **While you wait** shows this.","act":"waiting","since":"2.36","words":"next skip switch urgent order waiting card jump status"},
 {"id":"statuses","in":"see","title":"Know what each status means","why":"Every thread has one status, in order of how much it needs you.","list":[["waiting","Waiting on you","Claude asked you something and can't go on."],["failed","Failed or stopped","The last turn went wrong, or its machine stopped."],["review","Ready for review","There is something to read, try or approve."],["working","Working","Claude is busy, or waits on a build."],["release","Waiting for release","Finished, and held for a later version."],["testing","Waiting on testing","A version has a checklist for you."],["analysis","Analysis","A list or assessment to go through."],["idle","Idle","Nothing is needed from you."],["snoozed","Snoozed","Hidden until the time you picked."],["resolved","Resolved","Done."]],"do":["Robots act out the status, so you can tell them apart from afar."],"tip":"The page judges this from the wording of a reply, so it can be wrong. Move the card by its robot then.","go":["threads","#counts"],"act":"waiting","since":"1.0","words":"meaning colours order"},
 {"id":"find","in":"see","title":"Find one thread","why":"Search looks in all projects at once.","do":["Type a part of its name in **Search threads**.","To see one project only, pick it under **All projects**.","Press Escape or clear the box to get everything back."],"tip":"On a phone, type the project's name in the search box instead.","go":["threads","#seek"],"act":"idle","since":"1.0","words":"filter project look for"},
@@ -1770,7 +1770,7 @@ const foundLead=i=>plain(sentences((i.text||"").replace(FOUND,"").replace(/^[\s*
 const pointsSaid=i=>{const p=listed(i.text);return p.length>1&&plain(`${p.length} points: ${p.join(", ")}`,320)};
 const shipped=i=>{const t=plain(shipLine(i.text).replace(SHIP,"").replace(/^[\s*_]*(?:and )?ready for (?:your )?review[\s.:,;*_]*/i,""));const l=sentences(t);return plain(l.find(x=>!/^(?:on )?branch \S+$/i.test(x))||l[0],220)||i.sum?.lead};
 // ---- Batches: threads that are released together. A batch is a spark that is handed to Claude, with the threads it holds in "batch".
-let bbPick=()=>"",batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{};const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
+let bbPick=()=>"",batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{},readyFor=()=>[];const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
 // A thread in a batch is a tile, and so is one marked reviewed, unless the person shows that panel as cards. That holds while the page is open.
 const spread=new Set(),inPack=(t,k)=>k==="release"&&batchOf(t)?batchOf(t).id:!more.compact&&TILED.includes(k)&&keptIn(t,k)?"seen:"+k:"",folded=(t,k)=>!more.compact&&!!inPack(t,k)&&!spread.has(inPack(t,k));
 // It has replied since the batch was built. It stays open when the batch is released, unless it only answered (onlyAnswers).
@@ -2514,8 +2514,11 @@ const glide=(ms,fn)=>new Promise(done=>{const t0=performance.now(),f=()=>{const 
 const glideOn=glide;
 const coming={};// threads on their way to a status, which its number leaves out until they land
 const tell=(k,rolls)=>{
-  const b=secs[k].a.firstChild,n=Math.max(0,(sizes[k]||0)-(coming[k]||0)),old=b.dataset.n;if(old===String(n))return;b.dataset.n=n;
-  secs[k].a.className=!n?"zero":k==="waiting"||k==="failed"?"hot":["idle","resolved","release","analysis"].includes(k)?"calm":"";
+  const a=secs[k].a,b=a.firstChild,n=Math.max(0,(sizes[k]||0)-(coming[k]||0)),old=b.dataset.n;
+  if(old!==String(n))a.className=!n?"zero":k==="waiting"||k==="failed"?"hot":["idle","resolved","release","analysis"].includes(k)?"calm":"";
+  // Release is tinted like Waiting once one project has a full batch. That can change while the count does not.
+  if(k==="release"&&n){const full=projects.some(p=>readyFor(p.id).length>=opts.batch.size);a.classList.toggle("hot",full);a.classList.toggle("calm",!full)}
+  if(old===String(n))return;b.dataset.n=n;
   if(!rolls||old===undefined){b.textContent=n;return}
   const up=n>+old,r=el("span",{className:"roll"},...(up?[n,old]:[old,n]).map(x=>el("i",{textContent:x})));b.replaceChildren(r);
   glide(380,t=>{for(const x of r.children)x.style.transform=`translateY(${up?-100+100*ease(t):-100*ease(t)}%)`}).then(()=>{if(r.isConnected)b.textContent=b.dataset.n})};
@@ -4744,7 +4747,8 @@ const withLate=s=>{const all=listsNow.get(s.thread)?.added||[],had=+s.batch.late
 const inBatch=l=>new Set(l.map(x=>x.id).filter(Boolean)).size,taking=new Set();
 batches=()=>sparks().filter(s=>s.batch&&s.state!=="waiting"&&!s.batch.done).map(withLate);
 batchSays=s=>{const t=s.state==="started"&&threadBy(s.thread);return t?`${({testing:"ready for you to test",waiting:"waits for you",review:"ready for your review",working:"being built",failed:"stopped",snoozed:"snoozed"})[atRelease(t)?"working":group(t)]||"built, not released yet"} in "${t.title}".`:isStuck(s)?"not sent to Claude yet.":"its thread is being started."};
-const BATCH_MOST=20,readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMap(p=>p.threads).filter(t=>group(t)==="release"&&!batchOf(t)&&!batches().some(s=>s.thread===t.id));
+const BATCH_MOST=20;
+readyFor=id=>(projects||[]).filter(p=>!id||p.id===id).flatMap(p=>p.threads).filter(t=>group(t)==="release"&&!batchOf(t)&&!batches().some(s=>s.thread===t.id));
 // The numbers after "Released:" on a line of its own in the building thread's newest reply, or null.
 const wentOut=s=>{const t=s.state==="started"&&threadBy(s.thread),i=t&&t.info;if(!i?.lastAt||new Date(i.lastAt)<new Date(s.startedAt)||new Date(i.since)>new Date(i.lastAt))return null;
   const m=[...(i.text||"").matchAll(/^[\s>*_`-]*released:[\s*_`]*(#?\d{1,3}(?:(?:\s*,\s*and\s+|\s*[,&]\s*|\s+and\s+)#?\d{1,3})*)[\s.*_`]*$/gim)].pop();return m?[...new Set(m[1].match(/\d+/g).map(Number))]:null};
