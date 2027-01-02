@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.40 (plugin 0.48.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.41 (plugin 0.49.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -12,18 +12,19 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What you can do with it now:**
 
-- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. Next opens the one that needs you most. One switch shows only those whose machine is on.
+- **See** every project's threads sorted by what they need from you, with their open questions, steps, latest replies and files to test. Next opens the one that needs you most, and says how many are left. One switch shows only those whose machine is on.
 - **Act** without opening the thread: rename, resolve, snooze or close it, change its model, or hand it to Claude to finish alone.
 - **Keep ideas** as sparks, with screenshots if you like, and turn one or several into threads with one press.
 - **Release together:** a switch for each project has its threads finish and wait. What waits has a status of its own, with a button that has Claude build it as one batch. Each new version then gets a checklist for you to test. If its test copy is a Claude artifact, you can test beside the steps, and it says when you need your phone for one. Its card leads you up to the release.
 - **Watch the limits:** usage, and how many threads can run at once. It restarts threads that the task limit stopped.
-- **Look back** in the reports: the day, the time spent on each project, where your tokens went, what fills the page's storage, and whose idea each change was.
+- **Look back** in the reports: your wins of the week, the day, the time spent on each project, where your tokens went, what fills the page's storage, and whose idea each change was.
 - **Find your way** with the how-to guide, which points at the real buttons.
+- **Enjoy it**, if you like: robots that celebrate when nothing needs you any more, and a building that grows with each finished step. One switch turns all of that off.
 - **Set it up** on one page of options, which shows what still needs an answer, with automatic backups of your sparks, settings and history.
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
-_Checked for version 2.40._
+_Checked for version 2.41._
 
 ## What it does to your token use
 
@@ -32,6 +33,7 @@ _Checked for version 2.40._
 | What you do | What it adds |
 | --- | --- |
 | Look at the page, get alerts, sort, rename, close, add sparks on the page | Nothing |
+| Copy a suggested project setting into a project's instructions | About 170 tokens that Claude reads along in each of its new threads. The one for a quiet main chat is meant to save more than that |
 | Put a screenshot on a spark | Nothing until its thread opens it: about 1,000 to 5,000 tokens for each picture |
 | Have the plugin in a thread | About 120 tokens that Claude reads along, around 0.1% of a thread |
 | Switch on "Hold finished work" for a project | About 170 more tokens that Claude reads along in each of its new threads. Releasing together saves more than that |
@@ -47,7 +49,7 @@ _Checked for version 2.40._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.40._
+_Checked for version 2.41._
 
 ## What it does
 
@@ -59,14 +61,16 @@ _Checked for version 2.40._
 - Shows at each robot whether the thread's cloud machine is on, with a lit pad and a plugged-in cable. [What it can tell](plugin/README.md#whether-a-machine-is-on)
 - Names the thread that needs you most, with its status and what it wants from you, and opens it when you press Next. Skip passes over it, and a press on its name goes to its card. It uses no tokens. [How Next picks](plugin/README.md#next)
 - Has two small toys in the robots' room, a domino run and a ball, for when your threads are busy and none needs you. They close by themselves when one does. [Play while you wait](plugin/README.md#play-while-you-wait)
-- Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
+- Shows how many threads each status has at the top, with Waiting and Failed tinted. They stay in sight while you scroll. The usage limits and a search line sit right under them, as one block that is always as wide as the page. On the main page they and the search line stay in view while the robot room above them scrolls away. [The top of the page](plugin/README.md#the-top-of-the-page) When a thread changes status, its robot carries it there along the top of the numbers.
 - Gives each card a thick outline in the colour of its status, with a green light running along it while the thread's machine is on. Long text shows two lines until you press Show more. [How the cards work](plugin/README.md#what-a-card-shows)
+- Builds something below a working robot: each finished step of its checklist adds a piece, and the last step shows what it is. It can be turned off. [Building site](plugin/README.md#building-site)
 - Warns under a robot when its thread's context is 75% full, in red from 90%.
 - Shows each checklist open, with finished steps folded under the last one, and every project label links to its project.
 - Has a footer below the last section, where a robot packs a box for each thread finished in the last 7 days. It also has the version, a link to what is new, the plugin status of your projects, Pause robots and Back to top.
 - Has a how-to guide beside Options: search for what you want to do, read it in a few steps, and "Show me" rings the real button. It uses no tokens. [How it works](plugin/README.md#the-guide)
 - Puts an aura around each robot at work on High effort or more. You can change its shape, colour and size for each model and effort.
-- Has an animation library, opened from the footer: view every robot animation, those of sparks and the auras included, and every alert sound, and switch off the ones you do not like.
+- Has an animation library, opened from the footer: view every robot animation, those of sparks, the auras and the celebrations of the robot room included, and every alert sound, and switch off the ones you do not like.
+- Now and then, after finished work, something new turns up around the robots. It costs no tokens, asks nothing of you and only changes how things look. Turn it off with Game features, under Options.
 - Moves a card when you press and hold its robot, by touch or mouse: the other sections close to one row, and you drop the robot on the one you want.
 - Keeps the threads of a status in your own order: drag a card with a mouse, or hold its robot by touch, and see where it lands before you let go.
 - With a pen, such as on a foldable phone: write sparks by hand on a notepad, one on each line, and draw around cards to hand off, snooze or move them together. [Using a pen](plugin/README.md#using-a-pen)
@@ -86,10 +90,10 @@ _Checked for version 2.40._
 - Has a robot room in the header, under a neon rooftop sign, with a window that follows the time of day. The small dish beside the sign asks every awake thread for its latest status. Point at a robot, or tap it, to see its name, thread and status, and to go to its card.
 - Reads the start and the end of a long reply, so a question at the end is not missed. How much it reads is an option.
 - Tracks the development time spent on each project, for no tokens: how long it was active, about how much of that was you, and how long Claude worked. [What counts](plugin/README.md#development-time)
-- Has every setting on one Options page, in eight sections that each say in one line what is set: alerts, projects, threads, sparks, limits, look, robots and fun, and backup. [What you can set](plugin/README.md#options)
+- Has every setting on one Options page, in nine sections that each say in one line what is set: alerts, projects, suggested project settings (texts to copy into a project's instructions), threads, sparks, limits, look, robots and fun, and backup. [What you can set](plugin/README.md#options)
 - Backs up your sparks, options and history by itself to a second private page, and to files on a Windows computer if you install that page as an app. Restoring one removes nothing. [How it works](plugin/README.md#backups)
 - Alerts that close by themselves with a countdown, a warning when a usage limit passes the percentage you choose, snooze, dragging cards between statuses, project icons, light and dark, and an accent colour.
-- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds the day's activity, the development time per project, token use by thread, project, model, effort and skill, the page's storage with a way to free up space, and the known limitations.
+- Has a Reports page: a shelf of small screens, one for each report, with a picture of its data. It holds your wins of the week with your personal bests, the day's activity, the development time per project, token use by thread, project, model, effort and skill, the page's storage with a way to free up space, and the known limitations.
 - Lists its own known limitations, most severe first: [the full list](LIMITATIONS.md).
 
 ## What is here

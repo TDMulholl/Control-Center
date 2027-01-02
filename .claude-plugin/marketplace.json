@@ -8,7 +8,7 @@
     {
       "name": "control-center-sync",
       "source": "./plugin",
-      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.48: the page answers about ten times faster with many threads, a busy project's cards no longer stop updating when its data fills up, and each alert comes once.",
+      "description": "Every Claude thread across your projects, by status, on one private page. On first use it creates that page, Control Center, and a private backup page in your artifacts, then keeps it up to date with steps, open questions, latest replies, files to test and usage limits. Keeping it up to date uses no tokens. New in 0.49: the robot room folds away while you scroll, Next counts down to an all clear, Wins of the week with personal bests, a building site on cards, and project settings to copy.",
       "displayName": "Control Center Dashboard"
     }
   ]

@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.40._
+_Checked for version 2.41._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -62,7 +62,7 @@ These depend on Claude or on other tools, so they can go out of date without a c
 | **Install menus** | Follow the install steps on claude.ai, and correct the names of its menus | By eye | 2026-12-31 | 0 |
 | **Claude's own tools** | See whether new reports still reach the page. The plugin reads threads through Claude's project tools, which can change without notice | By eye | Not recorded | 0 |
 | **Token measurement** | Measure the cost of starting a spark again if models, prices or caching changed, for "Sparks and tokens" in the plugin README | By eye | 2026-12-31 | 56,000, measured |
-| **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
+| **Versions the checks use** | Raise Claude Code, Node and the two actions in `.github/workflows/checks.yml`, the same in `branches.yml` beside it, and see that the checks pass | By eye | 2027-01-01, only Claude Code | 3,000 |
 
 ## Keeping the animation library up to date
 
@@ -83,13 +83,19 @@ The library shows every animation a robot has and every alert sound, so that you
    | The aura of a family of models | `AURAS`, which has its shape and usual colour, and its name in `AURA_MODELS` | `aura` |
    | A colour for auras | `INKS`. It is saved by its name | None |
    | The usual strength of an effort | `POWER`, in order from weak to strong. Efforts below High stay out: they never have an aura | `effort` |
+   | A celebration of the robot room, for when the last thread is cleared | `ROOMS`, with its switch in `OPTS.fun.rooms`. Options makes its row from `ROOMS` | `room`, with the same name |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
+   | A hat that turns up by itself | `HATS` | `hat` |
+   | A piece in the robots' room that turns up by itself | `PIECES`, with its place in the room | `piece` |
+   | A rare celebration | `RARES`. A small one is drawn in `POSES.rare`, in the same order, and a big one in `SHOWS`, with a small picture of it in `RARES` | `rare` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
 4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
-5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS` or `POWER` also needs a way to be drawn in `show`, and its size in `size`.
+5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS`, `POWER`, `HATS`, `PIECES`, `RARES` or `ROOMS` also needs a way to be drawn in `show`, and its size in `size`.
 6. Something new that moves on a card needs a class in `MOVING` and a line in `animate`, or it stands still. Don't give it a timer of its own: one clock moves everything, and only what is on the screen.
+
+**Hats, room pieces and rare celebrations** are surprises. The library lists one only after it has turned up, so don't name a new one in the changelog, the README or the guide, and don't say how many there are. Nobody has to do anything to get one: the page brings it by the calendar, after finished work. They are part of Game features.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
 
@@ -99,7 +105,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room, the toys of Play while you wait (`TOYBOX`) and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the toys of Play while you wait (`TOYBOX`), the packing line and the building site on a card (`SITES`, with its own Play under Options). The celebrations of the robot room are in it, in a small room of their own (`roomScene`). They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 

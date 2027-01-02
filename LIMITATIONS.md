@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.40. 187 in all: 0 critical, 4 high, 33 medium, 150 low.
+Checked for version 2.41. 195 in all: 0 critical, 4 high, 33 medium, 158 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -350,6 +350,14 @@ The plugin replaces the page only when a thread starts with the new version of t
 - **Who can fix it:** Claude or the browser
 - **Area:** Updates
 
+### Wins of the week can miss something
+
+Threads that you dealt with are known from January 1, 2027. Later ones are missed when their project's plugin is older than 0.37.0 or sent no reading, and threads that you only marked reviewed while Game features was off. A version counts only if it was built as a batch or had a testing checklist. A personal best that you undo after the message about it stays.
+
+- **What you can do:** Keep Game features on and the plugin up to date.
+- **Who can fix it:** Control Center
+- **Area:** Reports
+
 ### Freeing up space has no Undo on the page
 
 What you free up under Page storage is deleted. Backups hold it for about a month. Screenshots are in no backup, and neither are quiet projects, which come back by themselves.
@@ -614,6 +622,14 @@ Handing off a spark plays the truck, saucer or train even when Windows "Animatio
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
+### A building site can look different on another device
+
+How far it was built is kept in each browser, because the plugin saves no history of steps. After steps were added to a checklist, another device shows a little less of the same building.
+
+- **What you can do:** Go by the bar and the number of steps, which are the same everywhere.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
 ### The context warning can be old or missing
 
 How full a context is comes from the last report, for the 30 threads with the latest activity, and only once a thread in that project runs plugin 0.28.0 or newer.
@@ -624,7 +640,7 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 ### The animation library leaves out whole scenes
 
-It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
+It shows what one robot does. Of the robot room it has the celebrations. Other scenes that fill the page or the header, such as a getaway, a lift-off and the packing line, are not in it.
 
 - **What you can do:** Play the lift-offs and finishes under Options &gt; Robots and fun &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
@@ -1203,6 +1219,30 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
+### The finish of a cleared board plays only on the open page
+
+It plays when the page sees you clear the last thread that needs you. If that happens while the page is closed, or while a usage limit hides the Next bar, you find "All clear" without the confetti. An answer you give in Claude counts after the next update, so the finish can come a little later.
+
+- **What you can do:** Press Play beside it under Options &gt; Robots and fun &gt; Celebrations.
+- **Who can fix it:** Control Center
+- **Area:** What is shown
+
+### The flag line needs the tall robot room
+
+In the low header of a phone the screens and robots leave no room for it. The number, strip and finish on the Next bar show there, and so do the other celebrations of the robot room. With very many threads, one flag stands for several, and No gravity, Cake and Airship show only as many as fit.
+
+- **What you can do:** See it on a wider window, or press Play beside Flag line under Options.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### While you are scrolled down, you don't see the robot room
+
+The robot room scrolls away on the main page so that the button bar can stay. What happens in it then, such as a celebration or a robot at work, is not seen until you scroll back up.
+
+- **What you can do:** Scroll to the top.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Page
+
 ### Celebrations play only on the page that is open
 
 The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
@@ -1232,6 +1272,14 @@ The page knows a phone, a computer and the browser by the name the browser gives
 With the keyboard open there is almost no room left. Held upright, the steps fold and the copy's header scrolls away while you type, if the copy was built to do that. The steps can stay folded if you close the keyboard and leave the cursor in the field.
 
 - **What you can do:** Hold the phone upright, or open the test copy in its own tab. The arrow brings the steps back.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Statuses
+
+### The width of the steps in Start testing is kept for one browser only
+
+Another device or browser starts at the usual width. In a window under about 725 pixels the steps can only get narrower, and on a phone they are always as wide as the screen.
+
+- **What you can do:** Drag the edge once on each device.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
@@ -1467,6 +1515,22 @@ Ctrl+F only looks at what shows, and the sections of Options are closed when the
 
 - **What you can do:** Open the section first. The guide's search leads to the right one.
 - **Who can fix it:** Made this way on purpose
+- **Area:** Layout
+
+### A rare celebration that you missed can't be played again
+
+Now and then a rare celebration takes the place of the usual one. It plays once, and the animation library only keeps a small picture of it.
+
+- **What you can do:** It can come back another time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### A suggested project setting must be pasted by hand
+
+The page can't read or change a project's instructions. So you paste the text yourself, and the page doesn't show which projects already have it.
+
+- **What you can do:** Look in the project's settings in Claude to see whether the text is there.
+- **Who can fix it:** Claude or the browser
 - **Area:** Layout
 
 ## Without tokens, at a usage limit
