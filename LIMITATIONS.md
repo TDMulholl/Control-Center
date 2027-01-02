@@ -982,7 +982,7 @@ If the new machine has a shorter record of the conversation, only the fuller of 
 
 Groups are listed first in their project. A group moves only among groups, a single spark only among singles.
 
-- **What you can do:** Turn Group alike off to order them freely.
+- **What you can do:** Turn Group off, beside the search box, to order them freely.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
