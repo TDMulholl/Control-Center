@@ -2,7 +2,7 @@
 
 Creates and feeds the Control Center page, which shows every Claude thread across your projects by status. The plugin uses the project's own tools and makes no model calls, so keeping the page up to date uses no tokens. Outside a project it does nothing.
 
-Version 0.45.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
+Version 0.46.0. The internal name is `control-center-sync` and never changes, because installs depend on it.
 
 ## Install
 
@@ -619,7 +619,7 @@ To get your data back, open **Options**, then **Backup**, on any Control Center 
 
 ## Resource use
 
-As of plugin 0.45.0, for one thread:
+As of plugin 0.46.0, for one thread:
 
 | What | How much |
 | --- | --- |
@@ -633,7 +633,7 @@ As of plugin 0.45.0, for one thread:
 | Development time | No tokens. It goes along with the usage readings. Only when a turn ends within a minute of the last reading do up to 3 more small requests follow, tried up to 4 times if saving fails |
 | Storage | Roughly 5 to 30 KB per project, more with many open threads or long replies, and 10 KB or more per day of usage readings, about 1 KB per day of times per project, 50 to 70 KB per busy day of token use, and a few KB for each version to test, in your own page's database |
 | Backup | No tokens. At most every 15 minutes in the whole account about 20 to 30 small requests, more the first time and when much changed. The first backup takes about as much storage as your page's data, and each later one what changed, in the backup page's own database |
-| Page update | About 980 KB, once per new page version |
+| Page update | About 1,000 KB, once per new page version |
 
 The request counts come from the code and vary with how many threads changed. Claude can stop a quiet thread's machine sooner than 12 hours, which ends its requests early. Setting up uses the tokens of the first message you send in a thread, as any message does.
 

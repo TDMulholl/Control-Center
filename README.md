@@ -4,7 +4,7 @@
 
 One page that shows every Claude thread across all of your projects, grouped by what it needs from you. A small plugin feeds it with no model calls, so keeping it up to date uses no tokens.
 
-Current version: 2.37 (plugin 0.45.0). See [CHANGELOG.md](CHANGELOG.md).
+Current version: 2.38 (plugin 0.46.0). See [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
 
@@ -23,7 +23,7 @@ Control Center is a private web page inside Claude, plus the plugin that feeds i
 
 **What it can't do:** alerts work only while the page is open, a quiet project's statuses can be old (its button says how old), and the projects' main chats are not on the page. All of it is in [the known limitations](LIMITATIONS.md).
 
-_Checked for version 2.37._
+_Checked for version 2.38._
 
 ## What it does to your token use
 
@@ -37,7 +37,7 @@ _Checked for version 2.37._
 | Switch on "Hold finished work" for a project | About 170 more tokens that Claude reads along in each of its new threads. Releasing together saves more than that |
 | Start a spark while the project's main chat is still cached | The main chat reads itself about 3 times, at a twentieth of the normal price: around 4% of a thread. The new thread then costs what any thread costs |
 | Start a spark after the main chat was quiet for over an hour | The same, but the first read is at a higher price: around 30% of a thread |
-| Have Claude write the test checklist of a new version | About 1,000 tokens for six changes, once for each version. Testing with it adds nothing |
+| Have Claude write the test checklist of a new version | About 1,000 tokens for six changes, once for each version, and a few thousand (a guess) to try its steps in the test copy first. Testing with it adds nothing |
 | Give a small job the Light level | Saves: that thread's tokens cost half |
 | Give a hard job the Deep or Fable level | Raises it. The page asks first, and says how much more the model costs per token |
 
@@ -47,7 +47,7 @@ _Checked for version 2.37._
 
 The shares go by [list prices](https://platform.claude.com/docs/en/about-claude/pricing), because Claude does not publish how plan limits count each kind of token. Larger main chats and smaller threads make them higher. [The measurement, and how to use fewer tokens](plugin/README.md#sparks-and-tokens).
 
-_Checked for version 2.37._
+_Checked for version 2.38._
 
 ## What it does
 

@@ -2,6 +2,53 @@
 
 Versions are the page's. The plugin version is named where it changed.
 
+## 2.38
+
+Options
+
+- **Eight sections that fold**, most useful first. Each is one line that says what is set. The sounds, levels, celebrations and auras fold inside theirs, and each project is listed once, with Show, Alerts and Hold.
+- A setting that you answer on top leaves at once, and a message says which section it is in now. **Show** takes you there.
+- "Backups on your computer" leaves the top within about 5 minutes after you install the app, not 15, while a thread is awake.
+- "Back to threads" is gone. Press Options again to go back to where you were.
+
+Robots
+
+- **Change any aura:** its shape, colour, size and extras for each model and effort, under Options > Robots and fun > Auras.
+- Only High effort and above have an aura now.
+- The robot itself stands in the middle of its aura, also when it holds a tool.
+
+Usage limits
+
+- **Agents are a third limit** beside the 5-hour and weekly ones in a wide window, such as 11/16. **Release agents** is a button of its own. In a narrower window, and on a phone, the count is in that button.
+
+Next
+
+- The line shows the status of its thread.
+- **Press the line** to go to the thread's card. The page glides there, and the card zooms and shakes. Set **Card movement** under Options > Robots and fun to Full, Gentle or Off. Only the Next button opens the thread now.
+- The label of a robot in the header leads to its card in the same way.
+
+Handing off
+
+- The message that lets you take a hand-off back shows the time left, and closes after 5 seconds instead of 8. The time stands still while you use its text box. Once you typed a note, it waits for you.
+
+Start testing
+
+- **Each check starts with a fresh copy** of the new version.
+- It is off at first, because it works only with a test copy that is a Claude artifact. Other copies get a link. If you saved your options before, yours stays as it was.
+- Checks that work in the copy come first. Each links to the thread that made the change.
+- The yellow bar is gone from the copy. A button that a check needs is under its steps.
+- Links in the copy stay in the copy.
+- **Put screenshots on a problem**, here or on the card. They go with the spark, or to the thread that fixes it.
+- Your own alerts wait until you close it. Then one message sums them up.
+- Ticked steps and the check you were at are still there after a reload.
+- The popup for settings that aren't set up no longer opens over it.
+
+Fixed
+
+- The last tile of a group has its bottom border again.
+
+These changes use no tokens by themselves. The text that starts a batch is about 150 tokens longer, and trying its checks takes the thread a few thousand more. Plugin 0.46.0 ships this page, and looks between backups whether the backup app was installed.
+
 ## 2.37
 
 Speed

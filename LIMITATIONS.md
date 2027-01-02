@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 175 in all: 0 critical, 3 high, 34 medium, 138 low.
+Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -434,7 +434,7 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 
 ### A removed screenshot can stay in storage
 
-The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
+The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. The pictures of a problem that was fixed before a release stay too. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
 
 - **Who can fix it:** Control Center
 - **Area:** Sparks
@@ -1076,10 +1076,9 @@ The release check fails until someone says that the upkeep list was gone through
 
 ### The test copy linked on a live version can hold a newer version
 
-Versions usually share one test copy. When the next version is put there, the card of the one before still links it, and its steps may no longer fit.
+Versions up to 2.36 shared one test copy, so their cards now link a newer version, and their steps may no longer fit. From 2.38 on, the thread that builds a version is asked to give it a copy of its own, but the page can't see whether it did.
 
 - **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
-- **Possible fix:** A test copy for each version.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -1369,6 +1368,32 @@ To stay fast, the page makes the cards of a closed section when you open it. Unt
 - **What you can do:** Open the section first, or use the search box, which looks at titles and projects in every section.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
+
+### Build a batch is worded for software only
+
+It asks for branches, one pull request, a version number and a changelog in every project, also in one that has none of these, such as a book or a trip.
+
+- **What you can do:** Tell the batch's thread what to do instead.
+- **Possible fix:** A type for each project that sets the words and the release steps.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### Pictures that Claude made don't show on a card
+
+A card shows web links and files to install, but not pictures or documents that Claude saved in the project's files.
+
+- **What you can do:** Open the thread to see them.
+- **Possible fix:** Copy the newest pictures to the page. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### The browser's search doesn't find an option in a closed section
+
+Ctrl+F only looks at what shows, and the sections of Options are closed when the page opens.
+
+- **What you can do:** Open the section first. The guide's search leads to the right one.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Layout
 
 ## Without tokens, at a usage limit
 
