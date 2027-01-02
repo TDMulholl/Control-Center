@@ -163,6 +163,11 @@ const KEEP = 6_000
 const SHORT = [3_000, 1_000]
 // A project's document holds 256 KB at most. Its rows of messages may take this many bytes before replies are shortened.
 const ROOM = 170_000
+// The version in which what is kept of a reply last changed. Part of each row's key: a row with another key is read again.
+// Threads on several versions report the same project, so raise it only for such a change, or they read each other's rows for ever.
+const READER = '0.46.0'
+// A list this much newer than one's own comes from another thread. Further ahead, its machine's clock is wrong.
+const AHEAD_MS = 120_000
 const FENCE = '```'
 const isInCode = (text: string): boolean => text.split(FENCE).length % 2 === 0
 function ends(text: string, max: number): string {
@@ -194,6 +199,13 @@ function fit(rows: Rec[]): Rec[] {
     }
   }
   return out
+}
+
+// Without room for all of it, a reply that was shortened stays as it was. Whole one time and shortened the next, it can change its thread's status.
+function asBefore(row: Rec, old: Rec): Rec {
+  const [now, last] = [obj(row.reply), obj(old.reply)]
+  const isSame = now.at === last.at && SHORT.some(max => ends(str(now.text), max) === last.text)
+  return isSame ? { ...row, reply: { ...now, text: last.text }, short: true } : row
 }
 
 // A link to something to install or try: a file by its ending, a release file, or a file from a GitHub build.
@@ -929,6 +941,7 @@ async function listThreads($: EngineInterface): Promise<{ threads: Rec[]; sessio
 }
 
 export async function report($: EngineInterface): Promise<string> {
+  const listedAt = new Date(await $.clock.now()).toISOString()
   const { threads, sessions, archived } = await listThreads($)
   await findOwn($, sessions, threads).catch(() => undefined)
   // A thread id starts with its project's id: cmsg_<24 characters><message>.
@@ -960,7 +973,7 @@ export async function report($: EngineInterface): Promise<string> {
     if (t.resolved === true) continue
     const old = known.get(str(t.id))
     const isSettled = nowMs - Date.parse(str(t.lastActivity)) > 120_000
-    const key = `${VERSION} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
+    const key = `${READER} ${str(t.state)} ${str(t.lastActivity)} ${keep}`
     const hasRoom = old?.short === true && room >= keep * 3
     const isRead = t.state !== 'working' && isSettled && old?.key === key && !hasRoom
     if (reads >= MAX_READS || isRead) {
@@ -978,7 +991,7 @@ export async function report($: EngineInterface): Promise<string> {
       const session = sessions.get(str(t.id))
       if (session && (t.state === 'failed' || t.state === 'stopped')) row.end = await lastEnd($, session).catch(() => null)
       if (t.state === 'working') row.doing = doing.get(str(t.id)) ?? ''
-      raw.push(row)
+      raw.push(old?.short === true && !hasRoom ? asBefore(row, old) : row)
       ended.delete(str(t.id))
       if (isSettled) settled++
     } catch {
@@ -990,10 +1003,15 @@ export async function report($: EngineInterface): Promise<string> {
   const unread = threads.filter(t => t.resolved !== true && ended.get(str(t.id))).map(t => ({ id: t.id, at: ended.get(str(t.id)) }))
   // When its tokens can't be saved, the last totals stay, so that the next report counts them.
   if (chat?.use) await keepChat($, obj(chat.use), obj(obj(stored.chat).use), id).catch(() => { chat.use = obj(stored.chat).use })
-  await merge($, path, async exists => {
-    const data: Rec = { threads, raw: fit(raw), ended: unread, keep, machines, contexts, plugin: VERSION, checkedAt: new Date(await $.clock.now()).toISOString(), trouble: null }
-    if (chat !== undefined) data.chat = chat
-    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: data.checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
+  await merge($, path, async (exists, now) => {
+    const checkedAt = new Date(await $.clock.now()).toISOString()
+    // Reading takes seconds. When another thread has saved a newer list meanwhile, this one would put threads back to what they were.
+    const ahead = Date.parse(str(now.listedAt)) - Date.parse(listedAt)
+    const isOlder = ahead > 0 && ahead < AHEAD_MS
+    const data: Rec = isOlder ? {} : { threads, raw: fit(raw), ended: unread, keep, machines, contexts, plugin: VERSION, listedAt, checkedAt, trouble: null }
+    // Its tokens are counted by now, so the totals must be saved, unless the other thread did that.
+    if (chat !== undefined && (!isOlder || (chat?.use && JSON.stringify(now.chat) === JSON.stringify(stored.chat)))) data.chat = chat
+    if (ownThread) data.reporters = { [ownThread]: { v: VERSION, at: checkedAt, until: new Date(listenUntil(lastTurnAt, limitUntil)).toISOString() } }
     if (name) data.name = name
     else if (!exists) data.name = `Project ${key.slice(-4)}`
     return data
@@ -1035,12 +1053,14 @@ async function saveTrouble($: EngineInterface, error: string): Promise<void> {
 }
 
 // Another thread may write at the same moment: read the version and try again.
-async function merge($: EngineInterface, path: string, make: (exists: boolean) => Promise<Rec>): Promise<void> {
+async function merge($: EngineInterface, path: string, make: (exists: boolean, now: Rec) => Promise<Rec>): Promise<void> {
   for (let attempt = 0; ; attempt++) {
-    const found = (await readDoc($, path)).head
+    const { head: found, data: now } = await readDoc($, path)
     const version = typeof found.version === 'number' && found.exists === true ? { ifVersion: found.version } : {}
     try {
-      await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data: await make(found.exists === true), ...version }] })
+      const data = await make(found.exists === true, now)
+      if (!Object.keys(data).length) return
+      await call($, 'claude-artifacts', 'db_write', { slug: await findPage($), ops: [{ op: 'merge', path, data, ...version }] })
       return
     } catch (error) {
       if (attempt >= 2) throw error
