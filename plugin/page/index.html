@@ -167,7 +167,7 @@ body:has(#bench) #toasts{z-index:16}body:has(#bench) #fx{z-index:15}
 #fullsay{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);margin:0 0 var(--g4);padding:6px 6px 6px 12px;border-left:8px solid var(--wait);background:var(--hover);font-size:var(--f2)}#fullsay[hidden]{display:none}#fullsay span{flex:1 1 220px}#fullsay a{display:inline-flex;align-items:center;min-height:var(--ctl);padding:0 16px;border:1px solid var(--idle);border-radius:var(--r2);color:inherit;font-weight:600;text-decoration:none}
 #onlysay{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g3);margin:0 0 var(--g4);padding:6px 6px 6px 12px;border-left:8px solid #a6e22e;background:var(--hover);font-size:var(--f2)}#onlysay[hidden]{display:none}#onlysay span{flex:1 1 220px}
 /* Waiting for release: what is being built, and the button that builds the rest. */
-.dock{display:grid;gap:var(--g2);margin:var(--g3) 0}.dock:empty{display:none}.dock>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g3)}.dock p{margin:0;flex:1 1 200px}.dock .mark{margin:0}
+.dock{display:grid;gap:var(--g2);margin:var(--g3) 0}.dock:empty{display:none}.dock>.bbs{display:grid;gap:var(--g3)}.bb{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g3);min-height:44px}.bb .mark{flex:none}.dock .bb p{flex:0 1 auto;font-size:var(--f3)}.bb p b{font-weight:800;font-size:var(--f4)}.bb p .badge{margin-right:var(--g1);vertical-align:2px}.bbc{display:block;image-rendering:pixelated}.bb .bbc{flex:1 1 300px;min-width:0;align-self:end}@media(max-width:560px){.dock .bb.many p{flex:1 0 100%;order:-1}}.dock>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2) var(--g3)}.dock p{margin:0;flex:1 1 200px}.dock .mark{margin:0}
 /* A panel under the full cards: one line about it, and its threads folded to tiles. A batch has one, and so have the threads marked reviewed. The whole tile opens the thread. */
 .inbatch{margin:var(--g4) 0 var(--g1);padding:var(--g2) var(--g3);background:var(--hover);border-radius:var(--r2)}.inbatch[hidden]{display:none}.inbatch .dock{margin:0}.inbatch .dock p{flex:1 1 300px}.inbatch .dock .acts{align-items:center;gap:var(--g2)}.inbatch .dock .get{margin:0}.inbatch ul{margin:var(--g2) 0 0}.inbatch ul:not(.lean) li.t:last-child{border-bottom:0}.sec>div>.inbatch:first-child,.sec>div>div:empty+.inbatch{margin-top:var(--g3)}
 ul.lean{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:var(--g2)}.lean li.t{position:relative;padding:var(--g1) var(--g2);border:2px solid var(--c);border-radius:var(--r2);background:var(--bg);min-height:52px}
@@ -1571,7 +1571,7 @@ const setOpts=change=>{if(!optsRead)return Promise.resolve(false);optsAhead.push
 const funOn=k=>optsRead&&opts.fun.on&&(k==="ends"?Object.values(opts.fun.ends).some(Boolean):k==="live"?opts.fun.live&&Object.values(opts.fun.lifts).some(Boolean):opts.fun.ends[k]??opts.fun[k]);
 // ---- Game features: everything game-like goes through game(), so that one switch under Options turns all of it off. Celebrations and the robots' own looks are not game features.
 // To add one: name it here as ["key","Name"], and draw, play or save it only inside game("key",()=>…), with the key written out. The release check finds what goes around it.
-const GAMES=[["wait","Play while you wait"]];
+const GAMES=[["wait","Play while you wait"],["batchbar","Batch bar"]];
 // Until the options were read nothing is on, in case it was switched off.
 const gameOn=()=>optsRead&&opts.games;
 // Gives what draw gives, or null without calling it while the switch is off. An element is marked, so that it goes at once when the switch is turned off.
@@ -1741,7 +1741,7 @@ const foundLead=i=>plain(sentences((i.text||"").replace(FOUND,"").replace(/^[\s*
 const pointsSaid=i=>{const p=listed(i.text);return p.length>1&&plain(`${p.length} points: ${p.join(", ")}`,320)};
 const shipped=i=>{const t=plain(shipLine(i.text).replace(SHIP,"").replace(/^[\s*_]*(?:and )?ready for (?:your )?review[\s.:,;*_]*/i,""));const l=sentences(t);return plain(l.find(x=>!/^(?:on )?branch \S+$/i.test(x))||l[0],220)||i.sum?.lead};
 // ---- Batches: threads that are released together. A batch is a spark that is handed to Claude, with the threads it holds in "batch".
-let batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{};const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
+let bbPick=()=>"",batches=()=>[],batchSays=()=>"",tendBatches=()=>{},drawBatches=()=>{};const batchOf=t=>batches().find(s=>s.batch.threads.some(x=>x.id===t.id));
 // A thread in a batch is a tile, and so is one marked reviewed, unless the person shows that panel as cards. That holds while the page is open.
 const spread=new Set(),inPack=(t,k)=>k==="release"&&batchOf(t)?batchOf(t).id:!more.compact&&TILED.includes(k)&&keptIn(t,k)?"seen:"+k:"",folded=(t,k)=>!more.compact&&!!inPack(t,k)&&!spread.has(inPack(t,k));
 // It has replied since the batch was built. It stays open when the batch is released, unless it only answered (onlyAnswers).
@@ -1953,8 +1953,8 @@ let still=false;const calmer=matchMedia("(prefers-reduced-motion:reduce)");
 // Everything that moves by itself stands still: the robots were paused, or the device asks for less motion and that is to be followed.
 const resting=()=>still||opts.calm&&calmer.matches;calmer.addEventListener("change",()=>{room();packing()});
 // Only what is on the screen moves. What comes into sight is brought up to date before it shows. The browser watches whole cards, which is less work for it than each robot on them.
-const PLACES=".sec,#sparks-view,#jotter,#nextup,#meanwhile,.toast,dialog,#pad,#picked,#bench",MOVING=["bot","cue","aura","ring","stagec","apic"],MOVED=MOVING.map(c=>"."+c).join(),onScreen=new Set(),sighted=new WeakSet(),MOVERS=MOVING.map(c=>document.getElementsByClassName(c));
-const animate=(c,next)=>{const k=c.classList;if(k.contains("ring"))c.firstChild.setAttribute("stroke-dashoffset",runAt());else if(k.contains("aura"))paintAura(c,pulse());else if(k.contains("apic"))c.again();else if(!next)return;else if(k.contains("bot")){if(c.sheet&&c.closest(PLACES))paint(c,beat())}else if(k.contains("cue")){if(c.on)paintCue(c,beat())}else c.again?.()};
+const PLACES=".sec,#sparks-view,#jotter,#nextup,#meanwhile,.toast,dialog,#pad,#picked,#bench",MOVING=["bot","cue","aura","ring","stagec","apic","bbc"],MOVED=MOVING.map(c=>"."+c).join(),onScreen=new Set(),sighted=new WeakSet(),MOVERS=MOVING.map(c=>document.getElementsByClassName(c));
+const animate=(c,next)=>{const k=c.classList;if(k.contains("ring"))c.firstChild.setAttribute("stroke-dashoffset",runAt());else if(k.contains("aura"))paintAura(c,pulse());else if(k.contains("apic"))c.again();else if(k.contains("bbc"))bbPaint(c);else if(!next)return;else if(k.contains("bot")){if(c.sheet&&c.closest(PLACES))paint(c,beat())}else if(k.contains("cue")){if(c.on)paintCue(c,beat())}else c.again?.()};
 const moveIn=(e,next)=>{if(e.localName!=="li")return animate(e,next);for(const c of e.querySelectorAll(MOVED))animate(c,next)};
 const sight=new IntersectionObserver(l=>{for(const{target:e,isIntersecting:on}of l){if(!on)onScreen.delete(e);else{onScreen.add(e);if(e!==$("line")&&!resting())moveIn(e,true)}}},{rootMargin:"120px"});sight.observe($("line"));
 const watchMoving=()=>{for(const l of MOVERS)for(const c of l){const e=c.closest("li")||c;if(!sighted.has(e)){sighted.add(e);sight.observe(e)}}};
@@ -2158,6 +2158,92 @@ for(const[k,n,c]of S){
 const drawSeen=(k,n)=>{const x=seenBox[k],key="seen:"+k,wide=spread.has(key),sig=n+" "+wide;x.pack.hidden=!n;if(x.sig===sig)return;x.sig=sig;if(!n)return x.head.replaceChildren();
   const flip=el("button",{type:"button",className:"quiet mark flip",textContent:wide?"Show as tiles":"Show as cards"});flip.addEventListener("click",()=>{const had=document.activeElement===flip;wide?spread.delete(key):spread.add(key);draw();if(had)x.head.querySelector(".flip")?.focus({preventScroll:true})});
   x.head.replaceChildren(el("div",{},el("p",{},el("b",{textContent:"Reviewed: "}),`${n} ${n===1?"thread":"threads"}. A newer reply brings ${n===1?"it":"one"} back up.`),el("div",{className:"acts"},flip)))};
+// ---- The pictures of the batch bar. Each draws s = {ids: of the changes, at: when each came, goal: how many make a full batch, go: when it leaves, or 0, ink} on W by H pixels at the time ms.
+const bbHead=(g,id,x,y,f)=>g.drawImage(sheet("cart",0,id),f*32,0,32,25,x,y,32,25);
+const bbTrain=(g,W,H,s,ms)=>{const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)},still=resting(),f=still?0:Math.floor(ms/200)%8,C=21,E=27,n=s.ids.length,base=H-3;
+  R(0,base+1,W,1,"#8d99a8");for(let x=1;x<W;x+=6)R(x,base+2,3,1,"#4a5464");
+  let all=Math.max(n,s.goal),fit=Math.max(1,Math.floor((W-E-16)/C)),show=Math.min(all,fit),extra=Math.max(0,n-show),go=s.go?(ms-s.go)/1000:0,dx=go?Math.round(go*go*260):0,x0=7+show*C+dx;
+  const wheels=(x,l)=>{for(const w of l){R(x+w,base-3,4,4,"#4a5464");R(x+w+1,base-2,2,2,(f+(go?Math.floor(ms/60):0))%2&&go?"#8d99a8":"#c9d3df")}};
+  // Wagon 0 is the one behind the engine. They fill from there.
+  for(let i=0;i<show;i++){const x=x0-(i+1)*C,last=extra&&i===show-1,id=s.ids[i],sk=id&&SKINS[hash(soul(id))%SKINS.length];
+    if(id&&!last){const a=(ms-(s.at.get(id)??-1e9))/700,jump=still||a>=1?0:Math.round((1-a)*(1-a)*26-Math.sin(a*Math.PI)*5);g.save();g.beginPath();g.rect(x-7,0,34,base-9);g.clip();bbHead(g,id,x-6,base-33-jump+1,(f+i*3)%8);g.restore()}
+    if(last){const b="+"+(extra+1);g.fillStyle=s.ink;const m=bbBits(b);for(const[a,c]of m.l)g.fillRect(Math.max(0,x+6-Math.ceil(m.w/2))+a,base-20+c,1,1)}
+    const on=id||last;R(x+1,base-10,18,7,on?"#1f8c99":"#39424f");R(x,base-11,20,2,on?"#3cc6d4":"#566273");if(on)R(x,base-11,20,1,"#a5eef5");if(sk&&!last)R(x+7,base-7,6,3,sk[0]);R(x+19,base-5,3,1,"#8d99a8");wheels(x,[2,14])}
+  // The engine, awake once there is enough for a batch.
+  const lit=n>=s.goal,x=x0;R(x+1,base-22,11,3,"#8a3ab9");R(x+2,base-19,9,9,"#6d2a95");R(x+4,base-17,5,5,lit?"#ffe69a":"#16202c");R(x+1,base-11,23,8,"#8a3ab9");R(x+11,base-14,12,4,"#8a3ab9");R(x+11,base-14,12,1,"#c48bff");R(x+17,base-20,4,6,"#4a5464");R(x+16,base-21,6,2,"#8d99a8");R(x+1,base-6,23,2,"#ffcf5a");R(x+24,base-12,2,3,lit?"#ffef9a":"#4a5464");R(x+24,base-5,3,3,"#8d99a8");wheels(x,[3,10,18]);
+  if(lit){g.fillStyle="#ffcf5a";for(let i=0;i<6;i++){g.globalAlpha=.6-i*.09;g.fillRect(x+26+i,base-12-(i>>1),1,3+(i>>1)*2)}g.globalAlpha=1;if(!still)for(let i=0;i<3;i++){const t=(ms/1600+i/3)%1;g.globalAlpha=.75*(1-t);R(x+18-t*9-(go?t*10:0),base-23-t*(H-27)*.55,2+Math.round(t*3),2+Math.round(t*3),"#c9d3df")}g.globalAlpha=1}};
+// Small letters in pixels, such as "+3".
+const bbBits=t=>{const l=[];let x=0;for(const ch of t){const m=TINY[ch]||(ch==="+"?"00000001000010011111001000010000000":TINY["-"]);for(let i=0;i<m.length;i++)if(m[i]==="1")l.push([x+i%5,i/5|0]);x+=6}return{l,w:x-1}};
+const bbRocket=(g,W,H,s,ms)=>{const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)},still=resting(),n=s.ids.length,all=Math.max(n,s.goal),P=Math.max(5,Math.min(20,Math.floor((W-36)/all))),go=s.go?(ms-s.go)/1000:0,x0=10+Math.round(go*go*200),base=H-3,top=base-21,h=14,lit=n>=s.goal,end=x0+all*P,A=!still&&go?Math.floor(ms/60)%2:0;
+  R(0,base+1,W,1,"#8d99a8");
+  // The carrier it lies on.
+  R(x0-4,base-6,all*P+8,2,"#c78f14");R(x0-4,base-6,all*P+8,1,"#ffcf5a");for(let x=x0;x<end-4;x+=14){R(x,base-4,6,5,"#4a5464");R(x+1+A,base-3,2,2,"#c9d3df")}
+  const dash=(x,w)=>{for(let i=0;i<w;i+=4){R(x+i,top,2,1,"#7b8797");R(x+i,top+h-1,2,1,"#7b8797")}for(let i=2;i<h;i+=4)R(x+w-1,top+i,1,2,"#7b8797")};
+  R(x0-3,top+3,3,8,"#4a5464");R(x0-6,top+2,3,10,"#8d99a8");
+  for(let i=0;i<all;i++){const id=s.ids[i],x=x0+i*P;if(!id){dash(x,P);continue}const a=(ms-(s.at.get(id)??-1e9))/500,off=still||a>=1?0:Math.round((1-a)**2*24),sk=SKINS[hash(soul(id))%SKINS.length];
+    R(x,top-off,P,h,"#eef2f7");R(x,top-off,P,3,"#fff");R(x,top+h-4-off,P,4,"#b9c4d2");R(x,top-off,2,h,sk[0]);R(x,top-off,2,3,sk[2]);R(x,top+h-4-off,2,4,sk[1]);if(P>11){const c=x+2+Math.floor((P-8)/2);R(c,top+4-off,6,6,"#4a5464");R(c+1,top+5-off,4,4,sk[0]);R(c+1,top+5-off,2,1,sk[2])}}
+  if(n){for(let i=0;i<5;i++){R(x0-2,top-1-i,8-i*1.5|0,1,"#ff5a52");R(x0-2,top+h+i>base-7?base-7:top+h+i,8-i*1.5|0,1,"#c9352d")}}
+  // The nose goes on when there is enough for a batch.
+  for(let i=0;i<14;i++){const q=Math.max(1,Math.round(h/2*Math.sqrt(1-(i/14)**2)));if(lit){R(end+i,top+h/2-q,1,q*2,"#ff5a52");R(end+i,top+h/2-q,1,Math.min(3,q),"#ffb3ad")}else if(i%4<2||i>12){R(end+i,top+h/2-q,1,1,"#7b8797");R(end+i,top+h/2+q-1,1,1,"#7b8797")}}
+  if(lit&&!still)for(let i=0;i<3;i++){const t=(ms/1500+i/3)%1;g.globalAlpha=.7*(1-t);R(x0-8-t*(go?14:5),top+6-t*9,2+Math.round(t*3),2+Math.round(t*3),"#c9d3df")}g.globalAlpha=1};
+const bbSkin=id=>SKINS[hash(soul(id))%SKINS.length],bbAge=(s,id,ms)=>(ms-(s.at.get(id)??-1e9));
+// The bridge: one span for each change. Its lamps light up once it reaches the other side.
+const bbBridge=(g,W,H,s,ms)=>{const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),h)},still=resting(),f=still?0:Math.floor(ms/200)%8,n=s.ids.length,all=Math.max(n,s.goal),L=27,E=19,P=Math.max(3,Math.min(24,Math.floor((W-L-E)/all))),top=31,lit=n>=s.goal||!!s.go,go=s.go?(ms-s.go)/1000:0,end=L+all*P;
+  // Water, then both banks.
+  R(L-2,H-3,end-L+4,3,"#2f6fc4");for(let x=L;x<end-3;x+=9){const d=still?0:Math.floor(ms/450+x)%3;R(x+d,H-3,4,1,"#8fd3ff")}
+  const bank=(x,w)=>{R(x,top,w,H-top,"#566273");R(x,top,w,2,"#5bd68a");R(x,top+2,w,1,"#2f8f58");for(let i=3;i<w-3;i+=8)R(x+i,top+4,3,1,"#8d99a8")};bank(0,L);bank(end,W-end);
+  for(let i=0;i<all;i++){const id=s.ids[i],x=L+i*P;if(!id){if(s.go){R(x,top,P,3,"#8d99a8");R(x,top,P,1,"#c9d3df");R(x,top,1,3,"#566273")}else for(let d=1;d<P-1;d+=4)R(x+d,top,2,1,"#7b8797");continue}
+    const a=bbAge(s,id,ms)/600,off=still||a>=1?0:Math.round((1-a)**2*24-Math.sin(a*Math.PI)*3),sk=bbSkin(id),y=top-off,m=x+(P>>1)-1;
+    if(!off)R(m,top+3,2,H-top-4,"#4a5464");R(x,y,P,3,sk[0]);R(x,y,P,1,sk[2]);R(x,y+2,P,1,sk[1]);R(x,y,1,3,sk[1]);
+    // On a narrow screen every other piece has a lamp.
+    if(P>6||i%2===0){R(m,y-8,2,8,"#7b8797");if(lit){g.globalAlpha=.28+(still?0:.1*Math.sin(ms/300+i));R(m-2,y-13,6,7,"#ffe69a");g.globalAlpha=1}R(m-1,y-12,4,4,lit?"#ffe69a":"#39424f");R(m-1,y-12,4,1,sk[0]);R(m-1,y-8,4,1,sk[0])}}
+  // The flag on the other side goes up when the bridge is whole.
+  const up=lit?(still?1:Math.min(1,(n<s.goal?go*3:bbAge(s,s.ids[n-1],ms)/900))):0,fx=end+8,fy=Math.round(top-9-up*15);R(fx,top-26,2,26,"#8d99a8");R(fx,top-27,2,1,"#ffcf5a");if(lit){const w=still?0:Math.floor(ms/250)%2;R(fx+2,fy,5,6,"#5bd68a");R(fx+7,fy+w,3,5,"#3fae6c")}else R(fx+2,top-7,2,6,"#566273");
+  // The robot that waits to cross.
+  if(n){const id=s.ids[0],x=-3+(go?go*go*230+go*40:0),p=go?sheet("ride",0,id):sheet(lit?"hop":"idle",0,id),hop=!go&&lit&&!still&&f%4===1?1:0;if(go){R(x+4,top-3,24,2,"#ff5a52");R(x+7,top-1,3,1,"#c9d3df");R(x+22,top-1,3,1,"#c9d3df");for(let i=0;i<3;i++)R(x-6-(f*3+i*4)%8,top-8-i*6,5,1,"#8fd3ff")}g.drawImage(p,f*32,0,32,31,Math.round(x),-hop-(go?3:0),32,31)}};
+// The dragon: one piece of body for each change. It sleeps until there is enough, then its tail comes on and it floats.
+const bbDisc=(g,x,y,sk,r)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt((r+.4)**2-j*j));g.fillStyle=j<-r+3?sk[2]:j>r-3?sk[1]:sk[0];g.fillRect(x-w,y+j,w*2+1,1)}};
+const bbDragon=(g,W,H,s,ms)=>{const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)},still=resting(),n=s.ids.length,most=Math.max(n,s.goal),P=Math.max(3,Math.min(12,Math.floor((W-48)/most))),all=s.go?n:most,lit=n>=s.goal||!!s.go,base=H-3,go=s.go?(ms-s.go)/1000:0,dx=Math.round(go*go*250),x0=18+dx+(most-all)*P,
+    wake=lit?(still?1:Math.min(1,(n<s.goal?go*3:bbAge(s,s.ids[n-1],ms)/900))):0,cy=i=>Math.round(base-6-wake*7+(still?(wake?Math.sin(i*.75)*3:0):wake?wake*Math.sin(i*.75+ms/(go?110:320))*(go?5:3.4):0)),hx=x0+all*P+1,breath=!still&&!lit&&Math.floor(ms/900)%2?1:0;
+  R(0,base+1,W,1,"#8d99a8");
+  // Its shadow once it floats.
+  if(wake>.5){g.globalAlpha=.3;for(let x=x0-8;x<hx+12;x+=3)R(x,base+2,2,1,"#8d99a8");g.globalAlpha=1}
+  // Tail.
+  {const y=cy(all),tx=x0-6;if(lit){const w=still?0:Math.round(Math.sin(ms/260)*2);R(tx,y-2,5,4,"#ff5a52");R(tx-4,y-1+(w>>1),5,3,"#ff5a52");R(tx-7,y-3+w,4,7,"#ffcf5a");R(tx-9,y-1+w,2,3,"#ffcf5a")}else for(const[a,b]of[[3,-3],[-1,-1],[-5,-4],[-8,0],[-5,4],[-1,2],[3,3]])R(tx+a,y+b,2,1,"#7b8797")}
+  for(let i=all-1;i>=0;i--){const id=s.ids[i],x=x0+(all-1-i)*P+5,y=cy(i);if(!id){for(let a=0;a<10;a++)R(x+Math.round(Math.cos(a*.628)*5.5),y+Math.round(Math.sin(a*.628)*5.5),1,1,"#7b8797");continue}
+    const a=bbAge(s,id,ms)/600,off=still||a>=1?0:Math.round((1-a)**2*24-Math.sin(a*Math.PI)*4),sk=bbSkin(id),q=y-off-(i%2?breath:0);R(x-1,q-8,3,2,"#ffcf5a");R(x,q-9,1,1,"#ffeaa8");if(i%3===1)for(const k of[-4,2]){R(x+k,q+4,2,wake?4:2,sk[1]);R(x+k,q+(wake?8:6),3,1,"#ffcf5a")}bbDisc(g,x,q,sk,6);R(x-2,q+3,4,1,sk[2])}
+  // Head.
+  const y=cy(-1)-(wake?2:0)+(wake?0:1),x=hx,A="#ff5a52",B="#c9352d",C="#ffb3ad";
+  R(x-1,y-11,2,5,"#ffcf5a");R(x-3,y-13,2,4,"#ffcf5a");R(x+4,y-10,2,4,"#ffcf5a");R(x+2,y-12,2,3,"#ffcf5a");
+  R(x-3,y-6,13,12,A);R(x-2,y-7,11,1,C);R(x-3,y+5,13,1,B);R(x+10,y-2,8,go?4:6,A);R(x+10,y-2,8,1,C);R(x+15,y-4,3,2,A);R(x+16,y-1,1,1,"#16202c");R(x+10,y+(go?5:3),go?6:8,go?2:1,B);R(x-5,y-3,2,7,"#ffcf5a");
+  if(lit){R(x+3,y-5,5,5,"#fff");R(x+5,y-4,3,4,"#16202c");R(x+6,y-4,1,1,"#fff");if(!still&&!go&&Math.floor(ms/180)%20===0)R(x+3,y-5,5,5,B)}else{R(x+3,y-1,5,1,"#16202c");R(x+3,y-2,1,1,"#16202c");R(x+7,y-2,1,1,"#16202c")}
+  if(!lit){const t=still?.4:(ms/2600)%1,z=(a,b,w)=>{R(a,b,w,1,"#8fb6ff");for(let i=1;i<w-1;i++)R(a+w-1-i,b+i,1,1,"#8fb6ff");R(a,b+w-1,w,1,"#8fb6ff")};for(const k of still?[0]:[0,.5]){const u=(t+k)%1;g.globalAlpha=Math.min(1,2-u*2);z(x+17+u*6,y-6-u*13,u>.5?5:4)}g.globalAlpha=1}
+  else if(go)for(let i=0;i<9;i++){const w=2+(i>>1)+Math.floor(ms/60+i)%2;R(x+18+i*2,y+2-(w>>1),2,w,i<3?"#fff2c4":i<6?"#ffcf5a":"#ff8a3c")}
+  else if(!still){const u=(ms/2200)%1;if(u<.45)for(let i=0;i<4;i++){const w=1+(i>>1)+Math.floor(ms/80+i)%2;R(x+18+i*2,y+1-(w>>1),2,w,i<2?"#ffcf5a":"#ff8a3c")}}};
+// The flower pots: one flower for each change. They are buds until there is enough, then all of them open.
+const bbFlowers=(g,W,H,s,ms)=>{const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)},still=resting(),n=s.ids.length,all=Math.max(n,s.goal),P=Math.max(3,Math.min(19,Math.floor((W-6)/all))),pw=Math.min(13,P-1),lit=n>=s.goal,base=H-2,go=s.go?(ms-s.go)/1000:0,since=lit?bbAge(s,s.ids[n-1],ms)-500:0,G="#6ab04a",D="#3f7a2e";
+  R(0,base,W,1,"#8d99a8");
+  for(let i=0;i<all;i++){const id=s.ids[i],c=3+i*P+(P>>1),l=c-(pw>>1),on=!!id;
+    if(on){const a=still?1:Math.max(0,Math.min(1,bbAge(s,id,ms)/700)),sk=bbSkin(id),hh=hash(soul(id)),tall=Math.round(((P<14?(i%2?15:8):10+(hh>>>12)%5))*a),open=lit?(still?3:Math.max(0,Math.min(3,Math.floor((since-i*55)/90)))):0,kind=(hh>>>4)%3,t=go?Math.max(0,go-.1-i*Math.min(.11,.7/all)):0,rise=Math.round(t*t*38+Math.min(t,.25)*8),sway=still||go?0:Math.round(Math.sin(ms/700+i*.9)*.8),x=c+sway,y=base-9-tall-rise;
+      if(tall>0){R(c,y+(tall>>1),1,tall-(tall>>1)+1,G);R(x,y,1,(tall>>1)+1,G);if(tall>6){R(c+1,y+tall-4,2,1,G);R(c+2,y+tall-5,2,1,G);R(c-2,y+tall-3,2,1,D);R(c-3,y+tall-4,2,1,D)}}
+      if(a<.35)continue;
+      if(t>0){const w=[6,4,1,4][Math.floor(ms/45+i)%4];R(x-w,y-2,w*2+1,2,sk[0]);R(x-w,y-2,w*2+1,1,sk[2]);R(x-1,y-3,3,3,"#ffcf5a")}
+      else if(open<1){R(x-1,y-5,3,1,sk[2]);R(x-2,y-4,5,3,sk[0]);R(x+1,y-4,2,3,sk[1]);R(x-2,y-1,5,1,G);R(x-1,y,3,1,D)}
+      else if(open<2){R(x-3,y-5,7,4,sk[0]);R(x-3,y-5,2,1,sk[2]);R(x+2,y-5,2,1,sk[2]);R(x-1,y-4,3,2,"#ffcf5a");R(x-1,y-1,3,1,G)}
+      else{const q=y-3-(open===2?1:0);
+        if(kind===0){R(x-1,q-4,3,9,sk[0]);R(x-4,q-1,9,3,sk[0]);R(x-3,q-3,2,2,sk[1]);R(x+2,q-3,2,2,sk[1]);R(x-3,q+2,2,2,sk[1]);R(x+2,q+2,2,2,sk[1]);R(x-1,q-4,3,1,sk[2]);R(x-4,q-1,1,3,sk[2]);R(x-1,q-1,3,3,"#ffcf5a");R(x-1,q-1,1,1,"#fff2c4")}
+        if(kind===1){R(x-4,q-4,2,3,sk[2]);R(x-1,q-4,3,3,sk[0]);R(x+3,q-4,2,3,sk[2]);R(x-4,q-2,9,3,sk[0]);R(x-3,q+1,7,2,sk[0]);R(x-2,q+3,5,1,sk[1]);R(x+3,q-2,2,3,sk[1]);R(x-3,q-1,1,2,sk[2])}
+        if(kind===2){R(x-3,q-3,7,7,sk[0]);R(x-4,q-2,9,5,sk[0]);R(x-2,q-4,5,9,sk[0]);R(x-2,q-4,5,1,sk[2]);R(x-4,q-2,1,5,sk[2]);R(x-3,q+3,7,1,sk[1]);R(x-2,q-2,5,5,"#4a2163");R(x-1,q-1,1,1,"#ffcf5a");R(x+1,q+1,1,1,"#ffcf5a")}}}
+    R(l,base-9,pw,2,on?"#c48bff":"#566273");R(l+1,base-7,pw-2,5,on?"#8a3ab9":"#39424f");R(l+2,base-2,pw-4,2,on?"#6d2a95":"#39424f");if(!on)R(l+2,base-9,Math.max(1,pw-4),1,"#16202c")}
+  // Bees come once the flowers are open.
+  if(lit&&!go&&since>600||lit&&still)for(let k=0;k<2;k++){const u=ms/5200+k*.5,x=still?10+k*P*2+P:3+(.5+.5*Math.sin(u*2.1+k*2))*all*P,y=still?4:5+Math.sin(u*9+k)*3,w=still?0:Math.floor(ms/60)%2;R(x-2,y,5,3,"#ffcf5a");R(x-1,y,1,3,"#16202c");R(x+1,y,1,3,"#16202c");R(x-1,y-2+w,3,2-w,"#dff4ff")}};
+// To add one: its key, name, what it does, how it is drawn and its height. Name it in OPTS.batch.pics too.
+const BB_PICS=[["rocket","Rocket","Each change adds a part, and a full batch gets its nose.",bbRocket,28],["train","Train","Each change puts its robot in a wagon, and a full batch lights the engine.",bbTrain,38],["bridge","Bridge","Each change adds a piece, and a full batch lights the lamps.",bbBridge,38],["dragon","Dragon","Each change adds a piece, and a full batch wakes it.",bbDragon,34],["flowers","Flowers","Each change plants a bud, and a full batch makes them bloom.",bbFlowers,36]];
+const bbPaint=c=>{if(!c.wide||!c.pic)return;const[,,,paint,h]=c.pic,ms=performance.now(),g=c.getContext("2d");if(c.width!==c.wide||c.height!==h){c.width=c.wide;c.height=h;c.style.height=h*2+"px"}
+  // The colour of the text follows the theme. Asking for it each time would be slow.
+  if(!(ms-c.inkAt<1e3)){c.inkAt=ms;c.s.ink=getComputedStyle(c).color}g.imageSmoothingEnabled=false;g.clearRect(0,0,c.wide,h);paint(g,c.wide,h,c.s,ms)};
+const bbSizes=new ResizeObserver(l=>{for(const{target:c,contentRect:r}of l){const w=r.width?Math.max(40,Math.floor(r.width/2)):0;if(w!==c.wide){c.wide=w;bbPaint(c)}}});
+const bbCanvas=(key,ids,goal)=>{const c=el("canvas",{className:"bbc",ariaHidden:"true"});c.s={ids,goal,at:new Map(ids.map(id=>[id,-1e9])),go:0,ink:"#8d99a8"};c.pic=BB_PICS.find(x=>x[0]===key);bbSizes.observe(c);return c};
 const dock=el("section",{className:"dock",ariaLabel:"Batches"});secs.release.s.lastElementChild.before(dock);let shownBatch="";
 // In "Waiting for release" the threads that are in no batch come first, then each batch with its own.
 // The reviewed ones have a panel of their own between the two. "Analysis" has the first two.
@@ -4627,9 +4713,33 @@ tendBatches=list=>{
   if(!ts.length)ts.push(...batches().flatMap(restful).filter(t=>awake(t.p.id,ROOM_FROM)&&(!reports(t)||hasOther(t))));
   // The awake ones do the releasing, so they go last and one at a time.
   const quiet=ts.filter(t=>!reports(t)),go=quiet.length?quiet.slice(0,4):ts.slice(0,1);if(go.length)setTimeout(()=>askReleases(go.map(t=>[t,"off"])))};
+// Which picture a project's bar has. Each batch takes one at random out of those that are on, by its id, and never the one of the batch before it. So it is the same on every device, and nothing has to be saved.
+bbPick=id=>{const on=BB_PICS.map(x=>x[0]).filter(k=>opts.batch.pics[k]),made=sparks().filter(s=>s.batch&&s.project===id&&s.state!=="waiting").sort((a,b)=>new Date(a.startedAt)-new Date(b.startedAt));
+  return[id,...made.map(s=>s.id)].reduce((was,x)=>{const n=hash(x)%(on.length||1);return on[n]===was?on[(n+1)%on.length]:on[n]},"")||""};
+// The batch bar: one for each project with finished work, because a batch is built for one. They are kept between redraws, so that a picture goes on where it was.
+const bbBars=new Map(),bbBox=el("div",{className:"bbs"}),BB_LEAVES=1700;
+const batchBars=act=>{
+  const ps=projects.map(p=>[p,readyFor(p.id).sort((a,b)=>new Date(since(a))-new Date(since(b))).map(t=>t.id)]),goal=opts.batch.size;
+  // What goes into a batch leaves first. The bar starts again after that.
+  for(const[p,ids]of ps){const x=bbBars.get(p.id);if(!x||x.leaves)continue;
+    if(x.c&&!resting()&&x.c.s.ids.some(id=>!ids.includes(id)&&batches().some(s=>s.batch.threads.some(y=>y.id===id)))){x.leaves=x.c.s.go=performance.now();x.told="";x.say.replaceChildren("On its way");x.btn.disabled=true;setTimeout(()=>{bbBars.delete(p.id);x.root.remove();drawSoon()},BB_LEAVES)}
+    else if(!ids.length){bbBars.delete(p.id);x.root.remove()}}
+  const many=ps.filter(([p,ids])=>ids.length||bbBars.has(p.id)).length>1;
+  for(const[p,ids]of ps){let x=bbBars.get(p.id);if(x?x.leaves:!ids.length)continue;
+    if(!x){const btn=act("Build a batch","mark",()=>openBatch(p.id)),say=el("p",{role:"status"});x={btn,say,root:el("div",{className:"bb"},btn,say),c:null,leaves:0,n:0};bbBars.set(p.id,x)}
+    const n=x.n=ids.length,key=bbPick(p.id);x.root.classList.toggle("many",many);x.btn.ariaLabel=many?"Build a batch for "+p.name:null;
+    if(key!==(x.c?.pic[0]||"")){x.c?.remove();x.c=key?bbCanvas(key,ids,goal):null;if(x.c)x.root.append(x.c)}
+    if(x.c){const s=x.c.s;for(const id of ids)if(!s.at.has(id))s.at.set(id,performance.now());s.ids=ids;s.goal=goal;bbPaint(x.c)}
+    const words=n<goal?[`${n} of ${goal}`,batches().some(s=>s.project===p.id)?" ready for the next batch":" ready for a batch"]:[`${n} ready`,", enough for a batch"],told=JSON.stringify([many&&[p.name,lookOf(p.id)],words]);
+    if(x.told!==told){x.told=told;x.say.replaceChildren(...many?[badge(p.id,p.name)," "]:[],el("b",{textContent:words[0]}),words[1])}}
+  for(const[id,x]of bbBars)if(!ps.some(([p])=>p.id===id)){bbBars.delete(id);x.root.remove()}
+  // The fullest first. One that leaves keeps its place.
+  const roots=ps.map(([p])=>bbBars.get(p.id)).filter(Boolean).sort((a,b)=>b.n-a.n).map(x=>x.root);if(!roots.length)return null;if(roots.some((r,i)=>bbBox.children[i]!==r))bbBox.append(...roots);return bbBox};
 drawBatches=()=>{
   const open=batches(),free=readyFor().length,act=(text,cls,fn)=>{const b=el("button",{type:"button",className:cls,textContent:text});b.addEventListener("click",fn);return b};
-  if(shownBatch!==free){shownBatch=free;dock.replaceChildren(...free?[el("div",{},act("Build a batch","mark",()=>openBatch()),el("p",{className:"meta",textContent:`${free} ${free===1?"thread is":"threads are"} ready to go out together.`}))]:[])}
+  const bars=opts.batch.on&&(free||bbBars.size)&&game("batchbar",()=>batchBars(act));
+  if(bars){if(shownBatch!=="bars"){shownBatch="bars";dock.replaceChildren(bars)}}
+  else if(shownBatch!==free){shownBatch=free;dock.replaceChildren(...free?[el("div",{},act("Build a batch","mark",()=>openBatch()),el("p",{className:"meta",textContent:`${free} ${free===1?"thread is":"threads are"} ready to go out together.`}))]:[])}
   for(const[id,x]of batchBox)if(!open.some(s=>s.id===id)){x.pack.remove();batchBox.delete(id)}
   for(const s of open){
     const n=inBatch(s.batch.threads),t=s.state==="started"&&threadBy(s.thread),p=projects.find(p=>p.id===s.project),rows=!more.compact&&s.batch.threads.some(x=>{const t=threadBy(x.id);return t&&group(t)==="release"}),wide=spread.has(s.id);
@@ -4638,8 +4748,8 @@ drawBatches=()=>{
     const flip=rows&&act(wide?"Show as tiles":"Show as cards","quiet mark flip",()=>{const had=document.activeElement===flip;wide?spread.delete(s.id):spread.add(s.id);draw();if(had)x.head.querySelector(".flip")?.focus({preventScroll:true})});
     x.head.replaceChildren(el("div",{},el("p",{},el("b",{textContent:`Batch of ${n}: `}),batchSays(s)),el("div",{className:"acts"},p&&toProject(p.id,p.name),t?el("a",{className:"get",href:linkTo(t),target:"_blank",rel:"noopener",textContent:"Open thread"}):isStuck(s)?el("a",{className:"get",href:"#sparks",textContent:"See Sparks"}):null,flip,
       t&&group(t)!=="working"&&!atRelease(t)?act("It's live","quiet mark",()=>{const now=sparks().find(x=>x.id===s.id);if(now)askHeavy("Is this batch live?",`Its ${n===1?"thread is":n+" threads are"} then resolved and released, except any with something new.`,"Yes, it's live",()=>closeBatch(now))}):null)))}};
-const openBatch=()=>{
-  const ps=projects.filter(p=>readyFor(p.id).length);if(!ps.length)return;let id=ps.some(p=>p.id===$("p").value)?$("p").value:ps.reduce((a,p)=>readyFor(p.id).length>readyFor(a.id).length?p:a).id;const off=new Set();let rows=[];
+const openBatch=want=>{
+  const ps=projects.filter(p=>readyFor(p.id).length);if(!ps.length)return;let id=ps.some(p=>p.id===want)?want:ps.some(p=>p.id===$("p").value)?$("p").value:ps.reduce((a,p)=>readyFor(p.id).length>readyFor(a.id).length?p:a).id;const off=new Set();let rows=[];
   const list=()=>readyFor(id).sort((a,b)=>new Date(since(a))-new Date(since(b))).slice(0,BATCH_MOST),say=()=>{const n=rows.filter(t=>!off.has(t.id)).length;$("bag").textContent=n?`Build ${n} ${n===1?"thread":"threads"}`:"Build";$("bag").disabled=!n};
   const fill=()=>{rows=list();$("bal").replaceChildren(...rows.map(t=>{const c=el("input",{type:"checkbox",checked:!off.has(t.id)});c.addEventListener("change",()=>{c.checked?off.delete(t.id):off.add(t.id);say()});return el("li",{},el("label",{},c,t.title,isReviewed(t)&&seenTag()))}));say()};
   const s=el("select",{ariaLabel:"Project"},...ps.map(p=>el("option",{value:p.id,textContent:p.name})));s.value=id;s.addEventListener("change",()=>{id=s.value;fill()});$("bap").replaceChildren(...ps.length>1?[s]:[]);
