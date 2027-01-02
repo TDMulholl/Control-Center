@@ -85,12 +85,17 @@ The library shows every animation a robot has and every alert sound, so that you
    | The usual strength of an effort | `POWER`, in order from weak to strong. Efforts below High stay out: they never have an aura | `effort` |
    | A celebration of the robot room, for when the last thread is cleared | `ROOMS`, with its switch in `OPTS.fun.rooms`. Options makes its row from `ROOMS` | `room`, with the same name |
    | The power pad or cable | `CUES` | `power`, drawn in the library's `show` |
+   | A hat that turns up by itself | `HATS` | `hat` |
+   | A piece in the robots' room that turns up by itself | `PIECES`, with its place in the room | `piece` |
+   | A rare celebration | `RARES`. A small one is drawn in `POSES.rare`, in the same order, and a big one in `SHOWS`, with a small picture of it in `RARES` | `rare` |
 
 2. Add its name at the same place in that line of `SHELVES`. Use one to five words that say what the robot does, and no name twice on one shelf.
 3. A new group, such as for a new status, needs a line of its own: part, title, colour, when you see it, pose and names. Give a status three animations. A new part also needs a filter in `PARTS`.
 4. An aura is drawn behind the robot, apart from it, so neither changes the other. A new family of models gets "Plain glow" until it has a look.
-5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS`, `POWER` or `ROOMS` also needs a way to be drawn in `show`, and its size in `size`.
+5. Anything that is not in `POSES`, `HOW`, `TOYS`, `PACKS`, `TUNES`, `AURAS`, `POWER`, `HATS`, `PIECES`, `RARES` or `ROOMS` also needs a way to be drawn in `show`, and its size in `size`.
 6. Something new that moves on a card needs a class in `MOVING` and a line in `animate`, or it stands still. Don't give it a timer of its own: one clock moves everything, and only what is on the screen.
+
+**Hats, room pieces and rare celebrations** are surprises. The library lists one only after it has turned up, so don't name a new one in the changelog, the README or the guide, and don't say how many there are. Nobody has to do anything to get one: the page brings it by the calendar, after finished work. They are part of Game features.
 
 **To change or take one out:** change its name and description if they no longer fit. Never take one out of the middle of a list or change the order, or the switches move to other animations. Put a new one in its place instead.
 

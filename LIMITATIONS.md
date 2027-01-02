@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.40. 192 in all: 0 critical, 4 high, 33 medium, 155 low.
+Checked for version 2.40. 193 in all: 0 critical, 4 high, 33 medium, 156 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1500,6 +1500,14 @@ Ctrl+F only looks at what shows, and the sections of Options are closed when the
 - **What you can do:** Open the section first. The guide's search leads to the right one.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Layout
+
+### A rare celebration that you missed can't be played again
+
+Now and then a rare celebration takes the place of the usual one. It plays once, and the animation library only keeps a small picture of it.
+
+- **What you can do:** It can come back another time.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
 
 ### A suggested project setting must be pasted by hand
 
