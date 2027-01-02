@@ -193,7 +193,7 @@ ul.lean{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240p
 form{display:flex;flex-wrap:wrap;gap:var(--g2)}
 input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idle);border-radius:var(--r2);min-height:var(--ctl);padding:0 12px;flex:1 1 180px}
 :focus-visible{outline:3px solid var(--work);outline-offset:2px}
-.sec{margin-top:18px}.sec,:is(#board,#sparks-view) :is(a,button,summary,input,select,textarea){scroll-margin-top:calc(var(--h,140px) + var(--pin,0px) + 8px)}
+.sec{margin-top:18px}.sec,:is(#board,#sparks-view) :is(a,button,summary,input,select,textarea){scroll-margin-top:calc(var(--h,140px) + var(--pin,0px) + var(--bar,0px) + 8px)}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 .sec>summary{display:flex;align-items:center;gap:var(--g2);min-height:44px;border-bottom:4px solid var(--c)}
 h2{font-size:var(--f4);font-weight:800;margin:0;flex:1}.sec>summary span{font-weight:800;font-size:var(--f4)}.sec>summary .tag{font-weight:600;font-size:var(--f1);border-color:var(--c)}
@@ -258,6 +258,8 @@ button.text{background:none;border:0;color:inherit;font-weight:400;font-size:var
 .edge{height:0}#board:not([hidden]){display:flow-root}@media(min-height:501px){#counts,#limits{position:sticky;z-index:4}#counts{top:calc(var(--h,140px) + var(--gap))}#limits{top:calc(var(--h,140px) + var(--nums,76px) + var(--gap))}#counts:has(.fx){z-index:6}
 /* The ground under the numbers is always there and reaches under the header. A phone scrolls without waiting for the script, so cards would show through a ground that the script adds. */
 #counts::before{content:"";position:absolute;z-index:-1;inset:calc(-8px - var(--gap)) -16px 0;background:var(--bg)}#counts:has(.fx)::before{top:calc(-1*var(--gap))}}
+/* The main page's button bar stays under those. The robot room above them folds away (see "foldHead"). */
+@media(min-height:501px){body:not(.onsparks) #one{position:sticky;z-index:3;top:calc(var(--h,140px) + var(--pin,0px))}}
 #counts.atop:not(:has(~#limits.atop))::before{border-bottom:3px solid var(--line);bottom:-4px}#limits.atop{border-bottom:4px solid var(--k2)}#shade{display:none;position:fixed;z-index:3;inset:var(--h,140px) 0 auto;height:var(--pin,0px);background:var(--bg)}#limits.atop+#shade{display:block}
 #limits.atop #gauges{max-height:calc(100dvh - var(--h,140px) - var(--nums,76px) - 80px);overflow:auto}
 /* Phones have the limits on the wall screens only. */
@@ -2164,7 +2166,15 @@ const toCard=find=>{const mine=++trip,from=scrollY,aim=()=>(find()?.getBoundingC
   const f=()=>{if(mine!==trip)return;const t=(performance.now()-t0)/350;if(t>=1||!find())return there();to(from+(aim()-from)*(t<.5?4*t**3:1-(2-2*t)**3/2));requestAnimationFrame(f)};f()};
 addEventListener("scroll",()=>{const e=extra();if(e&&!gliding&&scrollY+innerHeight<=document.documentElement.scrollHeight-e)$("threads-view").style.marginBottom=""},{passive:true});
 tip.addEventListener("click",e=>{e.preventDefault();const id=held;drop();goTo(id)});
-const seat=new ResizeObserver(()=>{sceneW=$("scene").clientWidth;sceneH=$("scene").clientHeight;document.documentElement.style.setProperty("--h",$("top").offsetHeight+"px");room()});seat.observe($("top"));seat.observe($("scene"));
+// On the main page the header's robot room scrolls up under the screen's edge and the tabs stay. The browser does that by itself (a sticky top below zero), so a scroll runs no code.
+// "--h" and "headH" are the part of the header that stays, which everything pinned under it starts from.
+let topFold=0;
+const headH=()=>$("top").offsetHeight-topFold;
+// A picked-up testing card that sits in the room keeps it there.
+const foldHead=()=>{topFold=$("threads-view").hidden||document.body.classList.contains("onsparks")||document.querySelector("#picked.k-docked")?0:$("band").offsetHeight;$("top").style.top=topFold?-topFold+"px":"";document.documentElement.style.setProperty("--h",headH()+"px")};
+const seat=new ResizeObserver(()=>{sceneW=$("scene").clientWidth;sceneH=$("scene").clientHeight;foldHead();room()});for(const e of[$("top"),$("band"),$("scene")])seat.observe(e);
+// A button in the room that the keyboard reaches is brought back into sight.
+$("band").addEventListener("focusin",e=>{if(e.target.matches(":focus-visible")&&e.target.getBoundingClientRect().top<0)scrollTo({top:0,behavior:"instant"})});
 // One clock for all that moves, ten times a second, so that the browser makes one new picture for it and not one for each. Robots and signs change every second time.
 let beaten=-1;setInterval(()=>{if(document.hidden)return;const n=beat(),next=n!==beaten;beaten=n;
   if(!resting()||[...actors.values()].some(a=>a.trick))room();
@@ -3037,27 +3047,29 @@ let pinned=false,peek=false,fullH=0,lineH=0;
 const pins=()=>getComputedStyle($("counts")).position==="sticky"&&!$("counts").hidden&&!$("threads-view").hidden;
 drawSign();
 let barH=0,fitBar=()=>{};// the bar of the sparks, set with their page
-const under=()=>$("top").offsetHeight+(parseFloat(document.documentElement.style.getPropertyValue("--pin"))||0)+barH;
+const pinnedPx=n=>parseFloat(document.documentElement.style.getPropertyValue(n))||0;
+const under=()=>headH()+pinnedPx("--pin")+pinnedPx("--bar")+barH;
 // The margin is set together with the change that it makes good. A layout in between would let the browser scroll along, and the page jumps back.
 const fitUsage=()=>{const u=$("limits");$("usage").open=pinned?peek:usageOpen();u.style.marginBottom=pinned?fullH-(peek?u.getBoundingClientRect().height:lineH)+"px":""};
 // The room between the header and the numbers. By touch there is none.
 const gap=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"))||0;
 const stick=()=>{
   if(!pins()){$("counts").classList.remove("atop");if(pinned){pinned=peek=false;$("limits").classList.remove("atop");fitUsage()}return}
-  const h=$("top").offsetHeight,[a,b]=[$("counts"),$("limits")].map(e=>e.previousElementSibling.getBoundingClientRect().top),g=gap(),on=!!$("limits").offsetHeight&&b<h+$("counts").offsetHeight+g-.5;
+  const h=headH(),[a,b]=[$("counts"),$("limits")].map(e=>e.previousElementSibling.getBoundingClientRect().top),g=gap(),on=!!$("limits").offsetHeight&&b<h+$("counts").offsetHeight+g-.5;
   $("counts").classList.toggle("atop",a<h+g);
   // A pace that is being changed stays open.
   if(on!==pinned){pinned=on;peek=on&&$("gauges").contains(document.activeElement);$("limits").classList.toggle("atop",on);fitUsage()}};
 // Whether the browser may scroll along with a change. It takes both elements to stop it.
 const anchoring=v=>{for(const e of[document.documentElement,document.body])e.style.overflowAnchor=v};
 const measure=()=>{
+  foldHead();
   const u=$("limits"),d=$("usage"),nums=$("counts").getBoundingClientRect().height,shown=!u.hidden&&!!u.offsetParent,css=document.documentElement.style;
   // Both heights are read by opening and closing it, which would take the focus from a pace that is being changed. The browser must not scroll along with that, so its scroll anchoring is off meanwhile.
   if(shown&&$("gauges").contains(document.activeElement)){if(!pinned)fullH=u.getBoundingClientRect().height}
   else if(shown){anchoring("none");u.classList.add("atop");d.open=false;lineH=u.getBoundingClientRect().height;u.classList.remove("atop");d.open=usageOpen();fullH=u.getBoundingClientRect().height;u.classList.toggle("atop",pinned)}
-  css.setProperty("--nums",nums+"px");css.setProperty("--pin",pins()?nums+gap()+(shown?lineH:document.body.classList.contains("onsparks")?0:4)+"px":"0px");if(shown)fitUsage();stick();fitBar();if(css.overflowAnchor){void u.offsetHeight;anchoring("")}};
+  css.setProperty("--nums",nums+"px");css.setProperty("--bar",pins()&&!document.body.classList.contains("onsparks")?$("one").offsetHeight+"px":"0px");css.setProperty("--pin",pins()?nums+gap()+(shown?lineH:document.body.classList.contains("onsparks")?0:4)+"px":"0px");if(shown)fitUsage();stick();fitBar();if(css.overflowAnchor){void u.offsetHeight;anchoring("")}};
 // The threads get taller and shorter with every card, which changes no size that is read here: only where the pinned rows are. Their width, and whether they are shown, does.
-{let viewW=-1;const v=$("threads-view"),o=new ResizeObserver(l=>{const w=l.find(x=>x.target===v)?.contentRect.width,same=l.length===1&&w===viewW;if(w!==undefined)viewW=w;same?stick():measure()});for(const e of[$("top"),$("counts"),v])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
+{let viewW=-1;const v=$("threads-view"),o=new ResizeObserver(l=>{const w=l.find(x=>x.target===v)?.contentRect.width,same=l.length===1&&w===viewW;if(w!==undefined)viewW=w;same?stick():measure()});for(const e of[$("top"),$("counts"),$("one"),v])o.observe(e)}addEventListener("resize",measure);$("gauges").addEventListener("focusout",()=>setTimeout(measure));
 // A number leads to a section, which the open forecast would cover.
 $("counts").addEventListener("click",()=>{if(peek){peek=false;fitUsage()}},true);addEventListener("scroll",stick,{passive:true});
 // The rows of a UTC day. A day that is nearly full goes on in "<date>-2" and so on. Undefined when there are none.
@@ -4937,7 +4949,7 @@ testBlock=(t,x)=>{
     x.open.length>1||x.open.length&&!x.live?el("div",{className:"rearly"},x.open.length>1&&btn("Later for the rest","text",()=>restLater(t,x)),!x.live&&step!=="working"&&relBtn(t,x,"Release without testing the rest")):null)};
 // ---- The picked-up testing card: one check at a time, over every page and popup until it is put back. It opens in the header's robot room and can be dragged anywhere. The header is only measured, never changed.
 // "up" is {id, one: the name of its check, n: its place among the open ones, part: the line of it in the one-line form, at: where it was dragged to, or null in the header}.
-let up=null,upSig="",upWhat="",upAll=false,upBack=null;try{upBack=JSON.parse(localStorage.ccUp||"null")}catch{}
+let up=null,upDrag=false,upSig="",upWhat="",upAll=false,upBack=null;try{upBack=JSON.parse(localStorage.ccUp||"null")}catch{}
 const upBox=el("section",{id:"picked"}),upSpot=el("div",{id:"spot",hidden:true,textContent:"Drop here to put it back in the header"});document.body.append(upSpot);
 const keepUp=()=>{try{if(up)localStorage.ccUp=JSON.stringify({id:up.id,one:up.one});else localStorage.removeItem("ccUp")}catch{}};
 isUp=id=>up?.id===id;
@@ -4951,7 +4963,7 @@ const upShape=()=>{const r=q=>$(q).getBoundingClientRect(),W=document.documentEl
   const at={x,y:foot-h,w,h};if(up.at)w=Math.min(w,760);
   return{at,w,h,tape:one||w<600,rows:!one&&w<600,low:h<110||w<600,small:one&&w<760}};
 const placeUp=()=>{const k=upShape(),W=document.documentElement.clientWidth;let{x,y}=k.at;
-  upBox.className=[up.at?"free":"docked",...["tape","rows","low","small"].filter(n=>k[n]),upAll&&"all"].filter(Boolean).map(n=>"k-"+n).join(" ");upBox.style.width=k.w+"px";upBox.style.setProperty("--tall",k.h+"px");const h=upBox.offsetHeight;
+  upBox.className=[up.at?"free":"docked",...["tape","rows","low","small"].filter(n=>k[n]),upAll&&"all"].filter(Boolean).map(n=>"k-"+n).join(" ");if(!upDrag)foldHead();upBox.style.width=k.w+"px";upBox.style.setProperty("--tall",k.h+"px");const h=upBox.offsetHeight;
   if(up.at){x=up.at.x=Math.max(0,Math.min(up.at.x,W-k.w));y=up.at.y=Math.max(0,Math.min(up.at.y,innerHeight-h))}
   // Over a popup it goes to the foot of the window if it would cover the popup's top.
   else{const d=upBox.closest("dialog")?.getBoundingClientRect();if(d&&Math.max(0,d.bottom-(innerHeight-h))<Math.max(0,y+h-d.top))y=innerHeight-h}
@@ -4961,7 +4973,7 @@ const cardOf=id=>{const c=document.querySelector(`li.t[data-id="${CSS.escape(id)
 const upBtn=(t,x)=>{const b=btn("","quiet mark lift",()=>pickUp(t));b.append(upIcon("lift"),"Pick up");b.title="Keep the checks in sight over the header while you use the page";b.ariaLabel="Pick up: "+x.title;return b};
 // Shows the strip at a check, or at the first one that is open.
 const pickUp=(t,name)=>{const from=cardOf(t.id)?.getBoundingClientRect();up={id:t.id,one:name||testOf(t).open[0]?.name,n:0,part:0,at:null};upAll=false;upSig="";draw();glide(from,true);upBox.querySelector(".k-grip")?.focus({preventScroll:true})};
-const dropUp=()=>{up=null;upBox.remove();upBox.replaceChildren();keepUp()};
+const dropUp=()=>{up=null;upBox.remove();upBox.replaceChildren();foldHead();keepUp()};
 const putBack=()=>{const was=up,t=threadBy(up.id),isDone=!testOf(t)?.open.length;glide(cardOf(was.id)?.getBoundingClientRect(),false,()=>{if(up!==was)return;dropUp();draw();if(isDone)return;const c=cardOf(was.id)?.querySelector(".lift");if(c?.offsetWidth)c.focus({preventScroll:true});else say(`${testOf(t).title} is back on its card.`,()=>pickUp(t,was.one)).style.setProperty("--c","var(--test)")})};
 const homeUp=()=>{const from=upBox.getBoundingClientRect();up.at=null;drawUp();placeUp();glide(from,true);upBox.querySelector(".k-grip").focus({preventScroll:true})};
 // One line at a time: a long text is cut at the end of a sentence, or else between two words.
@@ -5002,9 +5014,9 @@ pressUp=e=>{if(!up||!upBox.contains(e.target))return;
   // A finish that plays ends at any press, also here.
   if(!$("fx"))e.stopImmediatePropagation();if(e.button||!e.isPrimary||e.target.closest("button:not(.k-grip),textarea,a"))return;
   const r=upBox.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,rx=(sx-r.left)/r.width,dy=sy-r.top,id=e.pointerId,here=upShape().at,isNear=m=>m.clientY-dy<here.y+56;let on=false;if(!e.target.closest(".k-grip"))e.preventDefault();
-  const move=m=>{if(m.pointerId!==id)return;m.stopImmediatePropagation();if(!on){if(Math.hypot(m.clientX-sx,m.clientY-sy)<6)return;on=true;up.at={x:r.left,y:r.top};drawUp()}
+  const move=m=>{if(m.pointerId!==id)return;m.stopImmediatePropagation();if(!on){if(Math.hypot(m.clientX-sx,m.clientY-sy)<6)return;on=upDrag=true;up.at={x:r.left,y:r.top};drawUp()}
       up.at={x:m.clientX-Math.min(rx,.9)*upBox.offsetWidth,y:m.clientY-dy};placeUp();upBox.classList.add("k-moving");if(upSpot.parentNode!==upBox.parentNode)upBox.before(upSpot);upSpot.hidden=false;upSpot.classList.toggle("on",isNear(m));Object.assign(upSpot.style,{left:here.x+"px",top:here.y+"px",width:here.w+"px",height:here.h+"px"})},
-    end=m=>{if(m.pointerId!==id)return;for(const[n,f]of hears)removeEventListener(n,f,true);upSpot.hidden=true;if(!on||!up)return;if(isNear(m))up.at=null;drawUp();placeUp()},hears=[["pointermove",move],["pointerup",end],["pointercancel",end]];
+    end=m=>{if(m.pointerId!==id)return;for(const[n,f]of hears)removeEventListener(n,f,true);upSpot.hidden=true;upDrag=false;if(!on||!up)return;if(isNear(m))up.at=null;drawUp();placeUp()},hears=[["pointermove",move],["pointerup",end],["pointercancel",end]];
   for(const[n,f]of hears)addEventListener(n,f,true)};
 const fitUp=()=>{if(up){drawUp();placeUp()}};addEventListener("resize",fitUp);new ResizeObserver(fitUp).observe($("band"));
 // A popup makes everything outside it unusable, so the strip lives in the newest open one.
@@ -5849,13 +5861,14 @@ const show=t=>{
   const seek=()=>{const all=goals.split(", ").flatMap(x=>[...document.querySelectorAll(x)]),e=all.find(inSight);if(e)return[e,"here"];for(const x of all){const s=x.closest("details:not([open])")?.querySelector("summary");if(s&&inSight(s))return[s,"shut"];const o=x.closest(".opt1:not(.up)")?.querySelector("h3>button");if(o&&inSight(o))return[o,"shut"]}return[null,performance.now()-began>1100?"none":""]};
   // Below the control, above it, beside it, or else on the roomier side, where the steps scroll.
   const place=()=>{const w=steps.offsetWidth,h=steps.scrollHeight+6,H=innerHeight,put=(x,y,most=H-24)=>Object.assign(steps.style,{left:x+"px",top:y+"px",maxHeight:most+"px"});ring.hidden=!goal;if(!goal)return put(Math.max(8,innerWidth-w-12),Math.max(12,H-h-12));
-    const r=goal.getBoundingClientRect(),a=Math.max(r.top,goal.closest("#top")?0:Math.min($("top").offsetHeight,r.bottom-20)),tall=Math.max(8,Math.min(r.bottom,H-8,a+150)-a),x=narrow.matches?8:Math.max(12,Math.min(innerWidth-w-12,r.left)),below=H-a-tall-26,above=a-26;
+    const r=goal.getBoundingClientRect(),a=Math.max(r.top,goal.closest("#top")?0:Math.min(Math.max(0,$("top").getBoundingClientRect().bottom),r.bottom-20)),tall=Math.max(8,Math.min(r.bottom,H-8,a+150)-a),x=narrow.matches?8:Math.max(12,Math.min(innerWidth-w-12,r.left)),below=H-a-tall-26,above=a-26;
     Object.assign(ring.style,{left:Math.max(2,r.left-6)+"px",top:a-6+"px",width:Math.min(innerWidth-4,r.width+12)+"px",height:tall+12+"px"});
     if(h<=below)put(x,narrow.matches?H-h-8:a+tall+18);else if(h<=above)put(x,narrow.matches?8:a-h-18);
     else if(r.right+w+30<innerWidth)put(r.right+18,Math.max(12,H-h-12));else if(r.left>w+30)put(r.left-w-18,Math.max(12,H-h-12));
     else if(below>above)put(x,a+tall+18,Math.max(160,below));else put(x,8,Math.max(160,above))};
   const look=()=>{if(!goal?.isConnected||!inSight(goal)||is!=="here"){const[e,now]=seek(),moved=now&&now!==is&&e;goal=e;is=now||is;
       said.textContent=is==="shut"?"Open this section first. The control is inside it.":t.missing||"Nothing on your page has this right now. It shows here as soon as something does.";said.hidden=!!e&&is==="here"||!now;
+      if(moved&&e.closest("#band"))scrollTo({top:0,behavior:"instant"});
       if(moved&&!e.closest("#top,#one,#sone")){const r=e.getBoundingClientRect(),room=innerHeight-under();scrollBy({top:r.top-under()-(r.height>room*.5?16:Math.min(70,room*.12)),behavior:"instant"})}}
     place()};
   // Once the person uses the page, the dimming ends and only the ring stays.
