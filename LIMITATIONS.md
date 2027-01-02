@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 179 in all: 0 critical, 3 high, 34 medium, 142 low.
+Checked for version 2.38. 180 in all: 0 critical, 3 high, 34 medium, 143 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -318,6 +318,14 @@ The plugin keeps the start and the end of a long reply, 6,000 characters in all 
 - **Possible fix:** Look for questions in the whole reply before it is shortened.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
+
+### Alerts wait only under something that covers the page
+
+The page can tell that it is covered, but not by what, and not what is open beside it. A mock-up that opens next to the page, in another tab or another window doesn't make alerts wait. Firefox, Safari and the phone app may not tell the page that it is covered. While one of the page's own popups is open it can't tell either.
+
+- **What you can do:** Set quiet hours under Options, in Alerts, for silence at other times.
+- **Who can fix it:** Claude or the browser
+- **Area:** Alerts
 
 ### In a very busy project, a list from Claude can be under Idle instead of Analysis
 

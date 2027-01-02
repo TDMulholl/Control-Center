@@ -202,7 +202,7 @@ The page shows only what it can read. It can't tell whether the plugin updates b
 
 | Section | What you can set |
 | --- | --- |
-| Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, and the count in the page title |
+| Alerts | Whether they are on, the sound of each, volume, quiet hours, repeats, a message when a usage limit passes a percentage (80% at first), how long messages stay, whether alerts wait while something covers the page, and the count in the page title |
 | Projects | The order of the buttons (last used or your own), and for each project its icon, **Show** (its button is in the header), **Alerts** and **Hold** (finished work waits for one release). Also projects without the plugin |
 | Threads | Which sections open when a thread arrives, when a morning snooze ends, which ways to test a version you have (**Start testing**, off at first, and **Pick up the checklist**), whether the plugin makes room by itself, and how much of a long reply is read |
 | Sparks | How levels are suggested, the model and effort of each level, the order, grouping of alike sparks, and the project layout |
