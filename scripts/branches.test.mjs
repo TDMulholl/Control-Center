@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -50,7 +50,16 @@ test('deletes every branch of an older release, also those merged inside its bat
   const { status, stdout } = run(clone)
   assert.equal(status, 0)
   assert.deepEqual(left(hub), ['b', 'b1', 'c', 'c1', 'main'])
-  assert.match(stdout, /Deleted 3 /)
+  assert.match(stdout, /Deleting 3 /)
+  for (const name of ['a', 'a1', 'a2']) assert.match(stdout, new RegExp(`^${name} [0-9a-f]{40}$`, 'm'))
+})
+
+test('prints every commit, also when GitHub refuses one branch and deletes the others', () => {
+  const { hub, clone } = repository(['a', 'a1', 'a2'], ['b'], ['c'])
+  writeFileSync(join(hub, 'hooks', 'update'), '#!/bin/sh\n[ "$1" != refs/heads/a1 ]\n', { mode: 0o755 })
+  const { status, stdout } = run(clone)
+  assert.notEqual(status, 0)
+  assert.deepEqual(left(hub), ['a1', 'b', 'c', 'main'])
   for (const name of ['a', 'a1', 'a2']) assert.match(stdout, new RegExp(`^${name} [0-9a-f]{40}$`, 'm'))
 })
 

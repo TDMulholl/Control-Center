@@ -1138,7 +1138,7 @@ const afterRare=(s,size,key,now,random=Math.random)=>({...s,got:{...s.got,["rare
 let surprises=readSurprises(),surprisesRead=false,surpriseJob=Promise.resolve(),beginning=false,arriving=null,bigRare=false;const rares=new Map(),smallNo=key=>RARES.filter(r=>r.size==="small").findIndex(r=>r.key===key);
 const takeSurprises=s=>{surprises=readSurprises(s.exists&&s.data());surprisesRead=true;drawSoon();restage()};
 // Another page can be open, so the saved ones are read again first. change gives the next state, or null when the other page was first. True when it was saved: nothing comes that could not be.
-const keepSurprise=change=>surpriseJob=surpriseJob.then(async()=>{try{const d=db.doc("prefs/surprises"),s=await d.get(),now=readSurprises(s.exists&&s.data()),next=change(now);if(!next){surprises=now;return false}await d.set(next);surprises=next;return true}catch{return false}});
+const keepSurprise=change=>surpriseJob=surpriseJob.then(async()=>{try{const d=db.doc("prefs/surprises"),s=await d.get();if(s.metadata?.fromCache)throw Error("offline");const now=readSurprises(s.exists&&s.data()),next=change(now);if(!next){surprises=now;return false}await d.set(next);surprises=next;return true}catch{return false}});
 const beginSurprises=()=>{const s=surprises;if(!surprisesRead||beginning||s.next.at&&s.rare.small.at&&s.rare.big.at)return;beginning=true;keepSurprise(s=>startSurprises(s,Date.now())).then(ok=>{beginning=!ok&&!!setTimeout(()=>{beginning=false},6e4)})};
 const hatNo=k=>Object.keys(HATS).indexOf(k),cameAt=k=>Date.parse(surprises.got[k]?.at)||0;
 // The robot of the thread that brought a hat keeps it on. Of the others, one in five wears one that has come. The others can wear a new one once the confetti is over, and so does its own robot.
@@ -1654,9 +1654,9 @@ const kind=perDraw(t=>{
 // The picked-up testing card hears a press on itself before anything else does, so a list or popup that is being tested stays open. Listeners run in the order they were added, so this one comes first.
 let isUp=()=>false,pressUp=()=>{},drawUp=()=>{},drawBench=()=>{},openBench;addEventListener("pointerdown",e=>pressUp(e),true);
 // "relStep" is where a version is on its way out: "test", "fix" when a problem is to be fixed before the release, "release", "working" while Claude is at it, "update" for the plugin, or "" when there is nothing left.
-let relStep=()=>"",listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},tendOver=()=>{},overNow=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,relWords=()=>["",""],isOver=()=>false,goTo=()=>{},doneLists=()=>[],briefs=new Map();// "briefs": checklists shortened by the Page storage report
+let relStep=()=>"",listsNow=new Map(),testsKnown=()=>false,tendTests=()=>{},tendOver=()=>{},overNow=()=>{},testOf=()=>null,testBlock=()=>null,testSig=()=>0,relWords=()=>["",""],isOver=()=>false,goTo=()=>{},doneLists=()=>[],saidAll=()=>new Map(),briefs=new Map();// "briefs": checklists shortened by the Page storage report
 // Claude waits for the person: a card, something to allow, a question, or a request it can't go on without. Being marked as waiting is not enough, and nor is a request in passing.
-const asksNow=t=>{const i=t.info;return!!(i?.question||i?.event)||!i?.raw||questions(i.text||"")||needsYou({...i,text:i.text||""})||sentences(i.text||"").some(x=>YES.test(x)&&!OFFER.test(x))},saidAll=()=>new Map();
+const asksNow=t=>{const i=t.info;return!!(i?.question||i?.event)||!i?.raw||questions(i.text||"")||needsYou({...i,text:i.text||""})||sentences(i.text||"").some(x=>YES.test(x)&&!OFFER.test(x))};
 const toTest=(t,k)=>{const x=testOf(t),s=relStep(t,x);if(!s||limited(t))return false;
   // It stays there while Claude fixes or releases it, so that it has one place from the first answer to the end.
   if(k==="working"||k==="build")return !paused(t)&&(s==="update"||!x.live&&x.done.length>0);
@@ -1995,12 +1995,12 @@ const siteCanvas=x=>{const c=el("canvas",{width:36,height:56,className:"site",ar
 const thingsOn=()=>Object.keys(SITES).filter(k=>opts.site.things[k]);
 let siteSaved={};try{siteSaved=JSON.parse(localStorage.ccSite||"{}")||{}}catch{}
 const sites=new Map(),keepSites=()=>{try{const all=new Set((projects||[]).flatMap(p=>p.threads.map(t=>t.id)));for(const id in siteSaved)if(!all.has(id))delete siteSaved[id];for(const[id,x]of sites)if(all.has(id))siteSaved[id]={n:x.n,t:x.t,r:x.r,s:x.s,e:x.e,turn:x.turn};localStorage.ccSite=JSON.stringify(siteSaved)}catch{}};
-// The building of a thread. A piece is an equal share of what is left, so steps that are added later take nothing away. Fewer finished steps than before means a new checklist, and a new building.
+// The building of a thread. It is whole only once every step is done. A piece is an equal share of what is left, so steps that are added later take nothing away. Fewer finished steps than before means a new checklist, and a new building.
 const siteOf=(t,steps,n,busy)=>{let x=sites.get(t.id);const all=steps.length,whole=k=>Number.isInteger(k)&&k>=0;
   if(!x){const v=siteSaved[t.id];if(v&&[v.n,v.t,v.r,v.s,v.turn].every(whole)&&v.r<=TALL&&v.s<=v.r)x={...v,e:v.e?1:0}}
   const was=x&&[x.n,x.t].join();
-  if(!x||n<x.n||x.r===TALL&&n<all){const r=Math.round(TALL*n/all);x={n,t:all,r,s:r,e:n===all?1:0,turn:x?x.turn+1:0}}
-  else{for(let i=x.n;i<n;i++)x.r+=Math.round((TALL-x.r)/Math.max(1,all-i));if(n===all)x.r=TALL;x.n=n;x.t=all}
+  if(!x||n<x.n||x.r===TALL&&n<all){const r=Math.min(n<all?TALL-1:TALL,Math.round(TALL*n/all));x={n,t:all,r,s:r,e:n===all?1:0,turn:x?x.turn+1:0}}
+  else{for(let i=x.n;i<n;i++)x.r+=Math.round((TALL-x.r)/Math.max(1,all-i));if(x.r>=TALL||n===all)x.r=n===all?TALL:TALL-1;x.n=n;x.t=all}
   const list=thingsOn();x.thing=list.includes(x.thing)?x.thing:list[hash(t.id+x.turn)%list.length];x.busy=busy;x.keep=keepSites;sites.set(t.id,x);if(was!==[n,all].join())keepSites();
   const c=siteCanvas(x);c.classList.toggle("short",!opts.site.closed);return c};
 const chooser=t=>{const c=el("input",{type:"checkbox",className:"ck",checked:chosen.has(t.id),disabled:!chosen.has(t.id)&&chosen.size>=HAND_MOST,ariaLabel:"Select "+t.title});c.addEventListener("change",()=>{c.checked?chosen.add(t.id):chosen.delete(t.id);draw();document.querySelector(`li.t[data-id="${t.id}"] .ck`)?.focus({preventScroll:true})});return c};
@@ -3679,11 +3679,11 @@ const clears=(()=>{
   const days=new Map();
   const on=d=>game("wins",()=>{if(d===today()){tell();return Promise.resolve(list)}if(!days.has(d))days.set(d,load(d).catch(e=>{days.delete(d);throw e}));return days.get(d)})||Promise.resolve([]);
   const load=async d=>{
-    const v=await read("wins/"+d);if(Array.isArray(v?.all))return v.all;const utc=utcDays(d),usage=await Promise.all(utc.map(x=>read("usage/"+x))),log=await read("activity/"+d),get=()=>gathered(usage,Array.isArray(log?.events)?log.events:[],known);
+    const v=await read("wins/"+d);if(Array.isArray(v?.all))return v.all;const utc=utcDays(d),usage=await Promise.all(utc.map(x=>usageDay(x,true))),log=await read("activity/"+d),get=()=>gathered(usage,Array.isArray(log?.events)?log.events:[],known);
     // The token rows are large, so they are read only for a session that isn't known yet.
     let g=get();if(g.lost){await Promise.all(utc.map(tokensOf));g=get()}const all=within(d,of({...g,born:bornAt(),marks:mixed(v?.marks,d)}));
     if(Date.now()<span(d)[1]*1e3+SETTLED){setTimeout(()=>days.delete(d),6e5);return all}
-    if(v||log||usage.some(Boolean))await(saving=saving.then(async()=>{await db.doc("wins/"+d).set({marks:[],...await read("wins/"+d),v:1,all})}).catch(()=>{}));return all};
+    if(v||log||usage.some(Boolean))await(saving=saving.then(async()=>{const was=await read("wins/"+d);if(Array.isArray(was?.all))days.delete(d);else await db.doc("wins/"+d).set({marks:[],...was,v:1,all})}).catch(()=>{}));return all};
   return{of,sessions,mark,unmark,on,today:()=>gameOn()?list:[],follow:f=>{ears.add(f);return()=>ears.delete(f)},tend:()=>{if(pend.length&&gameOn())save();tell()},forget:()=>days.clear()}})();
 // ---- Wins of the week, from one weekly reset to the next, and personal bests. A game feature. What it says only ever counts what was done: a line with nothing is left out, and no week is said to be less than another.
 // Saved: "weeks/<local date of the reset that ends it>", half a day after that, because threads and rows can go later, and "prefs/wins".
@@ -3724,11 +3724,15 @@ const wins=(()=>{
   const clearedIn=(from,to)=>{const out={};let loading=false,lost=false;for(const d of dates(from,to)){const l=+startOf(d)>Date.now()?[]:daySoon(d);loading||=l===undefined;lost||=l===null;out[d]=(l||[]).filter(([s])=>s*1e3>=from&&s*1e3<to).length}return{cleared:out,loading,lost}};
   // A page that wakes up after days holds old data for a moment. So a week is kept only when the threads were reported after it was over, and a minute after that was first seen.
   const sure=new Map(),isCertain=(id,to)=>{if(!(Date.now()>to+SETTLED&&projects.some(p=>Date.parse(p.checkedAt)>to)))return false;if(!sure.has(id))sure.set(id,Date.now());return Date.now()-sure.get(id)>=6e4};
-  const weeks=new Map(),savedWeek=id=>{if(!weeks.has(id)){weeks.set(id,undefined);db.doc("weeks/"+id).get().then(s=>{if(s.metadata?.fromCache)throw 0;weeks.set(id,s.exists&&s.data().v===1?s.data():null)}).catch(()=>{weeks.delete(id)}).then(soon)}return weeks.get(id)};
+  // One that can't be read is tried again after a minute.
+  const weeks=new Map(),missed=new Map(),readWeek=async id=>{const s=await db.doc("weeks/"+id).get();if(s.metadata?.fromCache)throw 0;return s.exists&&s.data().v===1?s.data():null},
+    savedWeek=id=>{if(!weeks.has(id)&&!(Date.now()-missed.get(id)<6e4)){weeks.set(id,undefined);readWeek(id).then(v=>{weeks.set(id,v)},()=>{weeks.delete(id);missed.set(id,Date.now())}).then(soon)}return weeks.get(id)};
   // Week 0 is under way, 1 is the last whole one. Null until all that it needs was read.
   const week=i=>{if(!isReady())return null;const[to,from]=[edge()[i],edge()[i+1]],id=dayOf(to),was=i?savedWeek(id):null;if(was===undefined)return{id,from,to,loading:true};if(was)return{...was,id};
     const w={id,...made(from,to),...clearedIn(from,to)};
-    if(i&&!w.loading&&!w.lost&&isCertain(id,to)&&won(w)){const{id:_,loading,lost,...v}=w;v.done=v.done.slice(0,1500);weeks.set(id,{v:1,...v});game("wins",()=>{db.doc("weeks/"+id).set({v:1,...v}).catch(()=>{})})}return w};
+    if(i&&!w.loading&&!w.lost&&isCertain(id,to)&&won(w)){const{id:_,loading,lost,...v}=w;v.done=v.done.slice(0,1500);weeks.set(id,{v:1,...v});
+      // Another page, or a restored backup, may have saved it meanwhile. That one stays.
+      game("wins",()=>{readWeek(id).then(was=>{if(!was)return db.doc("weeks/"+id).set({v:1,...v});weeks.set(id,was);soon()}).catch(()=>{})})}return w};
   const won=w=>w.done.length+w.versions.length+w.checks+w.sparks>0||Object.values(w.cleared||{}).some(Boolean);
   // ---- Personal bests. Small numbers are no record to speak of.
   const FLOOR={day:3,version:2,week:3},KEPT_DAYS=30;
@@ -3755,7 +3759,7 @@ const wins=(()=>{
   // For a backup: what is here, with the higher bests and the resets of the saved one. Null when that adds nothing.
   const merge=(here,x)=>{const best={...here.best};for(const[k,b]of Object.entries(plainObject(x.best)?x.best:{}))if(b?.n>(best[k]?.n||0))best[k]=b;const all={...x,...here,best,resets:[...new Set([...x.resets||[],...here.resets||[]])].sort((a,b)=>a-b)};return JSON.stringify([all.best,all.resets])===JSON.stringify([here.best||{},here.resets||[]])?null:all};
   clears.follow(soon);
-  return{edges,bests,week,merge,tend,won,keep,get pref(){return pref||{}},isReady,counted:i=>{const[to,from]=[edge()[i],edge()[i+1]],was=i?savedWeek(dayOf(to)):null;return was===undefined?0:was?was.done.length:finished(from,to).length},hasBefore:i=>{const e=edge()[i+1];return threads().some(t=>t.resolved&&Date.parse(t.resolvedAt)<e)||versions().some(v=>v[2]<e)},forget:()=>{weeks.clear();days.clear();clears.forget()}}})();
+  return{edges,bests,week,merge,tend,won,keep,get pref(){return pref||{}},isReady,counted:i=>{const[to,from]=[edge()[i],edge()[i+1]],was=i?savedWeek(dayOf(to)):null;return was===undefined?0:was?was.done.length:finished(from,to).length},hasBefore:i=>{const e=edge()[i+1];return threads().some(t=>t.resolved&&Date.parse(t.resolvedAt)<e)||versions().some(v=>v[2]<e)},forget:()=>{weeks.clear();missed.clear();days.clear();clears.forget();soon()}}})();
 // Its report. The three looks are drawn from the same week: a picture of the finished threads' robots, a stack of crates for each day, or one win at a time.
 {const LOOKS=[["photo","Team photo"],["days","Seven days"],["show","Highlights"]],GOLD="#ffcf5a",view=$("wins-view"),box=$("winbody"),many=(n,one,more=one+"s")=>n===1?one:more,lookNow=()=>LOOKS.some(([k])=>k===own)?own:LOOKS.some(([k])=>k===wins.pref.look)?wins.pref.look:"photo";
 // "at" is how many weeks back, null for the last whole week, or the one under way when that holds nothing.
@@ -3972,7 +3976,7 @@ REPORTS.tokens={open:on=>{tkOpen=on;$("tkhint").textContent="";if(on){tkSig="";d
 // ---- Page storage: what fills this page's database, and a way to free up space. It adds up what it reads, as Claude counts it, and deletes only what is ticked, after a yes in #stask.
 // What can go is a part in PARTS: its items() are what is old enough now, [{path or file, bytes, and what to do instead of deleting}]. What the page needs is in NEEDED, and is never offered.
 {const FULL=1e8,MOST_DOCS=25000,EACH=200,A_MB=1e6,bytesOf=x=>new TextEncoder().encode(JSON.stringify(x)).length+EACH,size=n=>n>=A_MB?(n/A_MB).toFixed(1)+" MB":n>0?Math.max(1,Math.round(n/1e3))+" KB":"0 KB",of100=n=>(n>=A_MB?(n/A_MB).toFixed(1):size(n))+" of 100 MB";
-const SMALL=["projects","sparks","prefs","sync","starts","credits","limits","tests","tested","time"],DAILY=["usage","tokens","activity"],NAMES={usage:"Usage readings",tokens:"Token use",activity:"Activity",projects:"Projects",sparks:"Sparks",prefs:"Settings",sync:"Messages",starts:"Messages",credits:"Whose idea each change was",limits:"Settings",tests:"Test checklists",tested:"Test checklists",time:"Development time",files:"Screenshots"};
+const SMALL=["projects","sparks","prefs","sync","starts","credits","limits","tests","tested","time","wins","weeks"],DAILY=["usage","tokens","activity"],NAMES={usage:"Usage readings",tokens:"Token use",activity:"Activity",projects:"Projects",sparks:"Sparks",prefs:"Settings",sync:"Messages",starts:"Messages",credits:"Whose idea each change was",limits:"Settings",tests:"Test checklists",tested:"Test checklists",time:"Development time",wins:"Wins of the week",weeks:"Wins of the week",files:"Screenshots"};
 let held=null,lost=new Set(),inAnswers=new Set(),files=null,first={},isOpen=false,going=null,busy="",cut=0,moving=0;
 const utc=n=>new Date(Date.now()-n*A_DAY).toISOString().slice(0,10),dayIn=path=>path.slice(path.indexOf("/")+1).slice(0,10),pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 const everyThread=()=>(projects||[]).flatMap(p=>p.threads),sumOf=l=>l.reduce((n,x)=>n+x.bytes,0),of=f=>[...held||[]].reduce((n,[k,b])=>n+(f(k)?b:0),0),isIn=(...c)=>k=>c.includes(k.slice(0,k.indexOf("/")));
@@ -3991,7 +3995,7 @@ const PARTS=[
  {k:"shots",n:"Unused screenshots",go:"Pictures that no spark uses any more.",items:()=>{const used=sparkOptions.inUse?.();return!files||!sparkOptions.all||!used||lost.has("tested")?[]:files.list.filter(f=>/^image\//.test(f.contentType)&&!used.has(f.id)&&!inAnswers.has(f.id)&&Date.now()-new Date(f.createdAt)>36e5).map(f=>({file:f.id,bytes:f.sizeBytes}))}},
  {k:"quiet",n:"Quiet projects",ages:[30,90],age:90,of:"no report for",go:"They come back by themselves when one of their threads runs.",mine:k=>k.startsWith("projects/")&&(projects||[]).some(p=>"projects/"+p.id===k&&isQuiet(p,30)),
   items:d=>(projects||[]).filter(p=>isQuiet(p,d)&&held.has("projects/"+p.id)).map(p=>({path:"projects/"+p.id,bytes:held.get("projects/"+p.id)}))}];
-const NEEDED=[["Projects and threads",k=>k.startsWith("projects/")&&!PARTS[6].mine(k)],["Whose idea each change was",isIn("credits")],["Settings, names and order",isIn("prefs","limits")],["Waiting sparks",k=>k.startsWith("sparks/")&&!started(k.slice(7))],["Messages between page and plugin",isIn("sync","starts")],["Development time",isIn("time")]];
+const NEEDED=[["Projects and threads",k=>k.startsWith("projects/")&&!PARTS[6].mine(k)],["Whose idea each change was",isIn("credits")],["Settings, names and order",isIn("prefs","limits")],["Waiting sparks",k=>k.startsWith("sparks/")&&!started(k.slice(7))],["Messages between page and plugin",isIn("sync","starts")],["Development time",isIn("time")],["Wins of the week",isIn("wins","weeks")]];
 const ticks=new Set(["usage"]),itemsOf=p=>held?p.items(p.age):[],free=p=>sumOf(itemsOf(p)),shownParts=()=>PARTS.filter(p=>p.k!=="shots"||files),chosen=()=>shownParts().filter(p=>ticks.has(p.k)&&free(p)>0);
 const usedBytes=()=>held?of(()=>true):null,takes=p=>p.mine?of(p.mine):sumOf(p.items()),aged=p=>p.age?`${p.of||"older than"} ${p.age} days`:"all of them",cap=t=>t[0].toUpperCase()+t.slice(1);
 
@@ -5995,14 +5999,17 @@ const readSaved=list=>{const d=Object.fromEntries(list),m=d["prefs/more"],v=d["p
   return{options:readOptions(o),sparks:sparksIn(list.filter(([k])=>/^sparks\/[\w.-]+$/.test(k)).map(([k,x])=>({...x,id:k.slice(7)}))),own:Object.fromEntries(["names","snooze","titles"].filter(k=>plainObject(m?.[k])).map(k=>[k,m[k]])),more:list.filter(([k,x])=>MORE_KEPT.test(k)&&JSON.stringify(x).length<=MOST)}};
 // What is missing of these here: [path, the whole document to save]. It fails when one can't be read, because it could be written over then.
 const inTens=async(l,f)=>{const out=[];for(let i=0;i<l.length;i+=10)out.push(...await Promise.all(l.slice(i,i+10).map(f)));return out};
-const moreGone=async b=>(await inTens(b.more||[],async([k,x])=>{const s=await db.doc(k).get();if(s.metadata?.fromCache)throw Error("offline");if(!s.exists||s.data().brief===true&&!x.brief)return[k,x];const here=s.data();if(k==="prefs/wins"){const both=wins.merge(here,x);return both&&[k,both]}if(!BY_ROW.test(k))return;return Object.keys(x).some(r=>!Object.hasOwn(here,r))&&[k,{...x,...here}]})).filter(Boolean);
+const moreGone=async b=>(await inTens(b.more||[],async([k,x])=>{const s=await db.doc(k).get();if(s.metadata?.fromCache)throw Error("offline");if(!s.exists||s.data().brief===true&&!x.brief)return[k,x];const here=s.data();if(k==="prefs/wins"){const both=wins.merge(here,x);return both&&[k,both]}
+  // What had come is added. A new page sets its own dates at once, and those stay.
+  if(k==="prefs/surprises"){const own=readSurprises(here),old=readSurprises(x).got;return Object.keys(old).some(g=>!Object.hasOwn(own.got,g))&&[k,{...own,got:{...old,...own.got}}]}
+  if(!BY_ROW.test(k))return;return Object.keys(x).some(r=>!Object.hasOwn(here,r))&&[k,{...x,...here}]})).filter(Boolean);
 const goneFrom=b=>{const have=new Set(sparkOptions.all.map(s=>s.id));return b.sparks.filter(([id])=>!have.has(id))};
 // How many options a backup would change.
 const optionChanges=o=>{const flat=(v,at="",out=new Map())=>{if(v&&typeof v==="object"&&!Array.isArray(v))for(const[k,x]of Object.entries(v))flat(x,at+"/"+k,out);else out.set(at,JSON.stringify(v));return out},now=optionsNow(),a=flat(Object.fromEntries(Object.keys(o).filter(k=>k in now).map(k=>[k,now[k]]))),b=flat(o);return[...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).length};
 // Brings back what is not here, and sets the options and the names of robots, because a new page gives every robot a name. It never changes a spark that is here, and never deletes one, so it can be repeated.
 const restoreBackup=async b=>{const list=goneFrom(b),put=([k,x])=>db.doc(k).set(x).then(()=>1,()=>0),sum=l=>l.reduce((a,n)=>a+n,0);const o=b.options;if(o.hold)o.hold.projects={...hold.v.projects,...o.hold.projects};let ok=await applyOptions(o);
   if(Object.keys(b.own||{}).length)ok=await setMore(Object.fromEntries(Object.entries(b.own).map(([k,x])=>[k,k==="names"?{...more[k],...x}:{...x,...more[k]}])))!==false&&ok;
-  const back=sum(await inTens(list,([id,s])=>put(["sparks/"+id,s])));let gone=null,also=0;db.doc("sync/sizes").delete().catch(()=>{});try{gone=await moreGone(b);also=sum(await inTens(gone,put))}catch{}
+  const back=sum(await inTens(list,([id,s])=>put(["sparks/"+id,s])));let gone=null,also=0;db.doc("sync/sizes").delete().catch(()=>{});try{gone=await moreGone(b);also=sum(await inTens(gone,put))}catch{}wins.forget();
   return{back,of:list.length,ok,also,isAll:!!gone&&also===gone.length}};
 
 // ---- Options: every setting, on one page. Each control reads its value from where it is saved, and shows it again when that changes.

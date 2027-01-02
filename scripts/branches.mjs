@@ -22,7 +22,8 @@ if (!branches.length) console.log('Nothing to delete.')
 else {
   // The lease refuses a branch that someone pushed to since the fetch.
   const leases = branches.map(([name, commit]) => `--force-with-lease=refs/heads/${name}:${commit}`)
-  git('push', '--quiet', ...leases, 'origin', ...branches.map(([name]) => `:refs/heads/${name}`))
-  console.log(`Deleted ${branches.length} merged branches:`)
+  // Printed first, because GitHub can refuse one branch and still delete the others.
+  console.log(`Deleting ${branches.length} merged branches:`)
   for (const branch of branches) console.log(branch.join(' '))
+  git('push', '--quiet', ...leases, 'origin', ...branches.map(([name]) => `:refs/heads/${name}`))
 }
