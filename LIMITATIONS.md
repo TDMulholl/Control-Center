@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.38. 183 in all: 0 critical, 3 high, 33 medium, 147 low.
+Checked for version 2.38. 184 in all: 0 critical, 3 high, 33 medium, 148 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -1200,6 +1200,14 @@ Claude shows one page inside another in some apps only. On an iPhone or iPad, in
 
 - **What you can do:** Press the link, and answer in Start testing or on the card. On Android, open your page in Chrome to see both. Whether the link opens from inside the Android app was not tried.
 - **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
+### The stop screen of a check goes by what your browser says
+
+The page knows a phone, a computer and the browser by the name the browser gives itself. A phone that asks for desktop pages counts as a computer. A pen, a tablet and a foldable phone can't be seen, so the page asks. It only knows what a check needs if the thread that wrote the checklist says so.
+
+- **What you can do:** Press Test it here anyway, or I have it. Each is asked once for a check, and again after a reload.
+- **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
 ### On a phone on its side, the field you type in can be hidden in the test copy

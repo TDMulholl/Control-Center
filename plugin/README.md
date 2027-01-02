@@ -353,7 +353,9 @@ It stays out of Analysis, and is under Waiting on you, Ready for review or Waiti
 - Claude needs you: a card with options is open, the first paragraph asks you something, it can't go on without your approval, or a short answer without points has a question. Questions after the points don't matter.
 - Something was made: the first paragraph says that something was built, there is a "What to test" part, or your last message asked to build something.
 
-The card shows the conclusion and the names of the points. The section is closed at first. It opens by itself when a thread arrives, and stays open until you close it. To keep it closed, turn that off under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. Its alert has the sound you picked for Ready for review.
+The card shows the conclusion and the names of the points. The section is closed at first. It opens by itself when a thread arrives, and stays open until you close it. To keep it closed, turn that off under Options > Threads. **Mark done** sends it to Idle until a new reply comes, and "Move back to analysis" undoes that. **What a check needs.** Some checks can only be tested on a phone, in one browser or with a pen. Orange tags on the card say so before you start, and its number in Start testing has a small sign. When you come to such a check on another device, a stop screen takes the place of the test copy. It shows what to get and how to reach the check there. Go on to the next check for the device you are on, or press **Test it here anyway**. On the right device the check says so. The page can't see whether you have a pen or a foldable phone, so it asks once. The thread that writes the checklist says what each check needs; an older list is read by its words.
+
+Its alert has the sound you picked for Ready for review.
 
 On a phone, when eight or more statuses have a number at the top, the ones that need nothing from you show only the number and their colour. At 350 pixels wide or less, only Waiting on you and Failed keep their names then.
 
