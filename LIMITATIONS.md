@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.37. 173 in all: 0 critical, 3 high, 34 medium, 136 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -672,7 +672,7 @@ Urgent threads come first, then those whose machine is on. A build that takes ov
 
 ### In your own order, an urgent thread doesn't move up by itself
 
-A section you put in your own order keeps it. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
+A section you put in your own order keeps it, except that a version that waits for your yes to release it is always first. A thread in it that has waited over 24 hours, or that the task limit stopped, stays where you put it. Only threads that are new to the section go where the automatic order has them.
 
 - **What you can do:** Press "Back to automatic order" at the end of the section.
 - **Who can fix it:** Made this way on purpose
@@ -1073,6 +1073,14 @@ Versions usually share one test copy. When the next version is put there, the ca
 - **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
 - **Possible fix:** A test copy for each version.
 - **Who can fix it:** Control Center
+- **Area:** Statuses
+
+### A request to release in other words may not come first
+
+A thread that did not build a version, and has no checklist here, counts as waiting for a release only if its question starts like "Release it?" or "May I release version 2.3?". In other words it keeps its normal place.
+
+- **What you can do:** Open it from its section. Threads started with "Build a batch" are recognised in any words about releasing.
+- **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
 ### Release it opens the thread, and the yes is given there

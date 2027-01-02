@@ -65,7 +65,9 @@ The page judges this from the wording, so it can be wrong. Press and hold the ro
 
 ### The order of the cards
 
-In every section the urgent threads come first, whether their cloud machine is on or off: waiting over 24 hours, stopped by the task limit, or a handoff that Claude did not get or has not started. Then come the threads whose machine is on, the ones with a [lit pad](#whether-a-machine-is-on), and then the rest. Each of these parts is in this order:
+A version that only waits for your yes to release it is always first in its section, also when you put the section in your own order. That is a version whose checks are all answered, or a thread that asks you whether to release. One with checks left, or with a problem to fix first, is not.
+
+After that, in every section the urgent threads come first, whether their cloud machine is on or off: waiting over 24 hours, stopped by the task limit, or a handoff that Claude did not get or has not started. Then come the threads whose machine is on, the ones with a [lit pad](#whether-a-machine-is-on), and then the rest. Each of these parts is in this order:
 
 | Status | From top to bottom |
 | --- | --- |
@@ -120,7 +122,7 @@ The line under the usage limits names one thread and what it wants from you. On 
 
 - **Next**, or a press anywhere on the line, opens that thread in Claude. The line then holds the one after it. For a version to test it goes to the checklist on the page instead.
 - **Skip** passes over a thread. One that you opened or skipped comes round again after the others, or as soon as something new happens in it. The page forgets this when you open it again.
-- The order is that of "While you wait", under [When a usage limit is reached](#when-a-usage-limit-is-reached): urgent first, then the quickest for you. Sparks, snoozed threads and threads that wait for release are left out. Search, the project filter and "Powered on only" don't change it.
+- The order is that of "While you wait", under [When a usage limit is reached](#when-a-usage-limit-is-reached): a version that waits for your yes to release it, then what is urgent, then the quickest for you. Sparks, snoozed threads and threads that wait for release are left out. Search, the project filter and "Powered on only" don't change it.
 - Its button has the colour of the thread's status. While a usage limit is reached, "While you wait" takes its place.
 
 Known limits: what is quick is a guess from the kind of question and the length of the reply, so a hard question can come before an easy one.
@@ -306,7 +308,8 @@ The page and the plugin use no tokens, so they go on working when your 5-hour or
 - **Paused threads** are under Working with "paused until" and the time, without an alert. You don't need to restart them. If Claude has not gone on 15 minutes after the reset, the thread is under Failed. It is also there when Claude says that it won't go on by itself.
 - **Line up:** while a limit is reached, Start says Line up, and Hand off asks whether to line the work up. The request goes out at once, Claude keeps it, and starts after the reset. In use, threads for sparks handed off during a limit appeared 5 minutes after the reset. A lined up spark says when it starts, and the page looks for its thread from then on.
 - **While you wait:** while a limit is reached, a panel under the search line shows when Claude is back and one thing at a time that only you can do.
-  - Urgent things come first: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
+  - A version that waits for your yes to release it is always first.
+  - Urgent things come next: critical sparks and their threads, handoffs Claude didn't get, failed threads, then threads that have waited for over a day.
   - After those, the quickest for you: a question with options, an open question, a short reply, a longer one or one with links, a file to try, and a thread without a task yet. Last come sparks without details, except those that are low priority or on hold.
   - Each says why it is there. "Next one" skips it and "Show all" lists them in order. Snoozed threads, and those the limit itself stopped, are left out.
   - After the reset the panel goes away and one message, with the sound for reviews, says that Claude is back.
