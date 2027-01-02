@@ -4830,8 +4830,8 @@ const rest=()=>{const every=projects.flatMap(p=>p.threads).filter(t=>!isGone(t))
 const said=el("p",{className:"sr"});said.setAttribute("role","status");const tell=()=>{said.textContent=heard};
 const top=el("div",{className:"mwbar"}),body=el("div"),lower=el("div");box.append(top,body,lower,said);box.tabIndex=-1;
 // Claude is back: one message, with the sound of something to review.
-sayBack=paused=>{const a=more.alerts;if(!a.on)return;if(covered()){backLater=paused;return}const n=el("div",{className:"toast sp"},el("p",{textContent:"Claude is back."+(paused?` ${some(paused,"paused thread")} ${paused===1?"goes":"go"} on in a few minutes.`:"")}));
-  n.style.setProperty("--c","var(--work)");$("toasts").append(n);fade(n,addX(n,"the usage limit"));if(TUNES[a.sound.review]&&!hush())play(a.sound.review)};
+const back=paused=>{const a=more.alerts;if(!a.on)return;if(covered()){backLater=paused;return}const n=el("div",{className:"toast sp"},el("p",{textContent:"Claude is back."+(paused?` ${some(paused,"paused thread")} ${paused===1?"goes":"go"} on in a few minutes.`:"")}));
+  n.style.setProperty("--c","var(--work)");$("toasts").append(n);fade(n,addX(n,"the usage limit"));if(TUNES[a.sound.review]&&!hush())play(a.sound.review)};sayBack=back;
 // The Next line: the thread that needs the person most, in the order of "While you wait" but without sparks. One that was opened or skipped is passed over until all were, or until something new happens in it.
 const line=$("nextup"),past=new Set();let held="";
 const ARROW='<svg viewBox="0 0 5 9" width="10" height="18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM1 1h2v1H1zM2 2h2v1H2zM3 3h2v1H3zM4 4h1v1H4zM3 5h2v1H3zM2 6h2v1H2zM1 7h2v1H1zM0 8h2v1H0z"/></svg>';
@@ -4854,7 +4854,7 @@ const drawNext=full=>{
 drawWait=sure=>{
   if(!projects||!moreRead||!loaded)return;
   const till=fullTill(),stopped=projects.flatMap(p=>p.threads).filter(paused).length;drawNext(!!till);
-  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||limitsAt()>wasFull.ms))sayBack(wasFull.stopped);
+  if(!till&&wasFull&&(Date.now()>=wasFull.till-6e4||limitsAt()>wasFull.ms))back(wasFull.stopped);
   wasFull=till?{till,ms:limitsAt(),stopped}:null;
   clearTimeout(wake);if(till&&till-Date.now()<DAY)wake=setTimeout(draw,till-Date.now()+500);
   box.hidden=!till;if(!till){passed.clear();now="";open=false;return}
