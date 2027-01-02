@@ -4,7 +4,7 @@ import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.45.0'
+const VERSION = '0.46.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -410,7 +410,9 @@ export async function backUp($: EngineInterface): Promise<void> {
     await $.store.set('backup', `failed: ${String(error).slice(0, 400)}`).catch(() => undefined)
     return { error: 'failed' }
   })
-  if (said) await merge($, 'sync/backup', async () => ({ ...said, triedAt: await now() }))
+  if (said) return merge($, 'sync/backup', async () => ({ ...said, triedAt: await now() }))
+  const computer = await saver.computer()
+  if (computer) await merge($, 'sync/backup', async () => computer)
 }
 
 // A long page comes in parts. Claude refuses to replace a page whose newest version was not read to its end.
@@ -454,6 +456,7 @@ async function checkRequest($: EngineInterface): Promise<void> {
   await rename($, obj(data.names))
   const isMoved = await move($, obj(data.moves))
   if (isNew || isMoved || isSet) await report($)
+  if (isNew) await backUp($).catch(() => undefined)
 }
 
 // Sparks the person started on the page: starts/<project id> holds the messages for the project's main chat, which

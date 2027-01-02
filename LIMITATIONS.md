@@ -2,7 +2,7 @@
 
 What Control Center can't do, or gets wrong, and what you can do about it. The page lists them too: press Known limitations at the bottom.
 
-Checked for version 2.37. 172 in all: 0 critical, 3 high, 34 medium, 135 low.
+Checked for version 2.38. 178 in all: 0 critical, 3 high, 34 medium, 141 low.
 
 <!-- Made from limitations.json. Change that file, then run: node scripts/release.mjs list -->
 
@@ -283,7 +283,7 @@ It needs the word "analyze" in the spark, the title or your last message, or one
 
 ### A test checklist is only as good as the thread that wrote it
 
-The thread that built a version writes the steps, so one can be wrong or missing. The page checks nothing itself, and "Works" is only your word. The first real list comes with this version; before that, only made-up ones were tried.
+The thread that built a version writes the steps, so one can be wrong or missing. Its thread is asked to try each check in the test copy first, but the page can't see whether it did, and "Works" is only your word. Threads or buttons that a step named were missing from the copy a few times.
 
 - **What you can do:** Press Problem and say that the step is wrong, or open the thread that made the change.
 - **Who can fix it:** Control Center
@@ -434,7 +434,7 @@ A spark holds 4,000 characters, a message 50 sparks, and Combine 6. The main cha
 
 ### A removed screenshot can stay in storage
 
-The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
+The file is deleted once Undo is gone. The same goes for the screenshots of a resolved thread, an hour later. The pictures of a problem that was fixed before a release stay too. If you close the page just before that, or a spark is deleted elsewhere, the file stays in your page's private storage, which holds 1 GB and 5,000 files.
 
 - **Who can fix it:** Control Center
 - **Area:** Sparks
@@ -585,7 +585,7 @@ In a window wider than a phone, the speech bubble of the spark you just added li
 
 Handing off a spark plays the truck, saucer or train even when Windows "Animation effects" is off or the device asks for less motion, like the page's other robots.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Sparks
 
@@ -601,23 +601,31 @@ How full a context is comes from the last report, for the 30 threads with the la
 
 It shows what one robot does. Scenes that fill the page or the header, such as a getaway, a lift-off, the room and the packing line, are not in it.
 
-- **What you can do:** Play the lift-offs and finishes under Options &gt; Celebrations. See the others where they happen, such as by handing off a spark.
+- **What you can do:** Play the lift-offs and finishes under Options &gt; Robots and fun &gt; Celebrations. See the others where they happen, such as by handing off a spark.
 - **Who can fix it:** Made this way on purpose
 - **Area:** What is shown
 
 ### An aura can show an older model or effort, or none
 
-It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, a thread that was never reported has none, and one without an effort shows Medium.
+It goes by the last report of the thread's plugin. After a change inside Claude it stays as it was until the next report, and a thread whose model or effort was never reported has none.
 
 - **What you can do:** Open the thread to see what it runs on.
 - **Who can fix it:** Control Center
 - **Area:** What is shown
 
-### The light on a card ignores a device's "less motion" setting at first
+### A wide aura is cut at the left of a card
 
-The light that runs along the outline moves even when the device asks for less motion, like the robots.
+With a tool beside it, such as an easel, the robot stands near the left outline of its card. The aura has the robot in its middle, so its left edge has no room, most on a phone.
 
-- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Look.
+- **What you can do:** Pick a smaller size for that aura under Options, in Robots and fun.
+- **Who can fix it:** Made this way on purpose
+- **Area:** What is shown
+
+### The light on a card, and a card you jump to, ignore a device's "less motion" setting at first
+
+The light that runs along the outline moves even when the device asks for less motion, like the robots. So does a card when you jump to it.
+
+- **What you can do:** Turn on "Less motion when this device asks for it" under Options, in Robots and fun. "Card movement" below it is only for cards you jump to.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
 
@@ -1068,10 +1076,9 @@ The release check fails until someone says that the upkeep list was gone through
 
 ### The test copy linked on a live version can hold a newer version
 
-Versions usually share one test copy. When the next version is put there, the card of the one before still links it, and its steps may no longer fit.
+Versions up to 2.36 shared one test copy, so their cards now link a newer version, and their steps may no longer fit. From 2.38 on, the thread that builds a version is asked to give it a copy of its own, but the page can't see whether it did.
 
 - **What you can do:** Start testing says when the copy is of another version. Test on your own page where the step allows it, or press Later.
-- **Possible fix:** A test copy for each version.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -1151,7 +1158,7 @@ It can't stay over a Claude thread, a test copy in another tab or another app. P
 
 The finish of a testing card plays where you give the last answer, not on your other devices. Lift-off, and a finish that waits for the release, play when you next look at the main page, up to 24 hours after a version went live. After that it is skipped. It also needs the time it went live, so a version that was saved without one plays only if the page was open.
 
-- **What you can do:** Press Play beside it under Options &gt; Celebrations.
+- **What you can do:** Press Play beside it under Options &gt; Robots and fun &gt; Celebrations.
 - **Who can fix it:** Control Center
 - **Area:** Statuses
 
@@ -1179,6 +1186,14 @@ It has made-up data. Inside Start testing it can't paste from the clipboard or u
 - **Who can fix it:** Made this way on purpose
 - **Area:** Statuses
 
+### Start testing works only with a test copy that is a Claude artifact
+
+Claude shows only its own artifacts inside a page, so for a website or a phone app the card links the copy instead. A copy that is an artifact of another project opens, but doesn't move to the page of each check unless it was built for that. Start testing is off at first for this reason.
+
+- **What you can do:** Go through the checks on the card, or press Pick up. Both work for every project.
+- **Who can fix it:** Claude or the browser
+- **Area:** Statuses
+
 ### W, P, L and Escape do nothing while you are in the test copy
 
 Once you click in the copy, it gets the keys.
@@ -1201,11 +1216,11 @@ Browsers allow sound only after you click or press a key on a page. If Lift-off 
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
-### In a narrow window the line of limits shows only how many agents are on
+### In a narrow window the agents are only a count
 
-That line is always one line, so below about 1,300 pixels it leaves out how many more agents fit or wait. An amber square shows that there is no room. On a phone only the number shows, in the row of projects.
+Agents are a third limit beside the 5-hour and weekly ones only where the page is about 1,150 pixels wide or more. Below that the Release agents button shows the count, such as 11/16, or how many threads wait. Amber means that there is no room. A phone shows a plug with the count, in the row of projects, and the smallest phones only how many are on.
 
-- **What you can do:** Point at the counter, or press it for the list.
+- **What you can do:** Point at the button, or press it: the popup says how much room is left.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Usage limits
 
@@ -1290,6 +1305,14 @@ It covers only what the page can read. It doesn't know whether the plugin update
 - **Who can fix it:** Claude or the browser
 - **Area:** What is shown
 
+### The page hears that the backup app is installed only while a thread is awake
+
+Until then "Backups on your computer" stays on top of Options as not set up, although the files are saved.
+
+- **What you can do:** Write in any thread, then press the page once.
+- **Who can fix it:** Control Center
+- **Area:** Data
+
 ### Backups on your computer can't be set up from a phone
 
 The backup app installs only from the Claude desktop app. Until then the page keeps counting it as not set up.
@@ -1345,6 +1368,32 @@ To stay fast, the page makes the cards of a closed section when you open it. Unt
 - **What you can do:** Open the section first, or use the search box, which looks at titles and projects in every section.
 - **Who can fix it:** Made this way on purpose
 - **Area:** Cards
+
+### Build a batch is worded for software only
+
+It asks for branches, one pull request, a version number and a changelog in every project, also in one that has none of these, such as a book or a trip.
+
+- **What you can do:** Tell the batch's thread what to do instead.
+- **Possible fix:** A type for each project that sets the words and the release steps.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### Pictures that Claude made don't show on a card
+
+A card shows web links and files to install, but not pictures or documents that Claude saved in the project's files.
+
+- **What you can do:** Open the thread to see them.
+- **Possible fix:** Copy the newest pictures to the page. Not tested.
+- **Who can fix it:** Control Center
+- **Area:** Cards
+
+### The browser's search doesn't find an option in a closed section
+
+Ctrl+F only looks at what shows, and the sections of Options are closed when the page opens.
+
+- **What you can do:** Open the section first. The guide's search leads to the right one.
+- **Who can fix it:** Made this way on purpose
+- **Area:** Layout
 
 ## Without tokens, at a usage limit
 
