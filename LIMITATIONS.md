@@ -1190,7 +1190,7 @@ The finish of a testing card plays where you give the last answer, not on your o
 
 Claude shows one page inside another in some apps only. On an iPhone or iPad, in Safari and in the Claude app on Android, Start testing shows a link to the test copy instead. The checks and answers work all the same. It does open in the Windows app and in Chrome.
 
-- **What you can do:** Open the link in a new tab, and answer in Start testing or on the card. On Android, open your page in Chrome.
+- **What you can do:** Press the link, and answer in Start testing or on the card. On Android, open your page in Chrome to see both. Whether the link opens from inside the Android app was not tried.
 - **Who can fix it:** Claude or the browser
 - **Area:** Statuses
 
