@@ -10,7 +10,7 @@ At each release:
 4. Add a job for anything new that needs upkeep, and take out what no longer does. If you know what a job really took, put that in place of the estimate. Then correct the token summary below and the summary in the README.
 5. Change the version below. The release check fails until then.
 
-_Checked for version 2.38._
+_Checked for version 2.39._
 
 "Caught" says what happens if a job is forgotten. **Check** means that `node scripts/release.mjs check` or the plugin's tests fail. **By eye** means that nothing warns you.
 
@@ -36,9 +36,9 @@ _Checked for version 2.38._
 | Job | When | How | Caught | Tokens |
 | --- | --- | --- | --- | --- |
 | **Install steps** | The plugin's name, repository or install command changes | Change them in both READMEs | Check | 1,500 |
-| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, add it to "What it saves" in the plugin README, and add a new collection to `WHOLE` or `DAILY` in `plugin/hooks/backup.ts` and to `MORE_KEPT` in the page, or it has no backup | By eye | 3,000 |
+| **Saved data** | The page or plugin saves something new, or in another form | Describe it in the comment at the top of the page's script, keep older data loading, add it to "What it saves" in the plugin README, and add a new collection to `WHOLE` or `DAILY` in `plugin/hooks/backup.ts` and to `MORE_KEPT` in the page, or it has no backup. Name it in the Page storage report too: in `SMALL` or `DAILY`, and in `PARTS` if it can go or `NEEDED` if it has to stay, or its size isn't shown | By eye | 3,000 |
 | **Backup and reset** | An option is added | Put it on the Options page, in its section's reset, in the backup and in the plugin README's list of options | By eye | 4,000 |
-| **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README | By eye | 1,000 |
+| **Reports** | A report is added | Give its `<main>` a `data-report` and `data-at`, so that the Reports page lists it, and name it in the README and the guide | By eye | 1,000 |
 | **Animation library** | A robot animation or sound is added, changed or taken out, or a status, spark category, effort or family of models is added | Follow [the steps below](#keeping-the-animation-library-up-to-date) | Check, but not if a name, a description or the order is wrong | 2,000 |
 | **Game features** | A game feature is added | Name it in `GAMES` in the page, and draw, play and save it only inside `game()`, so that the Game features switch turns it off. Then correct what the guide and the plugin README say about the switch | Check, but not for one that nobody named as a game feature | 1,000 |
 | **Backup page** | `plugin/page/backup.html` changes | Raise the version in its own footer, or nobody gets the change. The installed app then asks for access to the files again, so do it only when needed | By eye | 500 |
@@ -98,7 +98,7 @@ The library shows every animation a robot has and every alert sound, so that you
 2. Open the library and press Play all. Look whether each name fits what you see, whether the description still says when you see it, and whether a new one moves. Look at a narrow window too.
 3. Correct what the README and the plugin README say about the library, if a part was added.
 
-**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
+**What stays out:** scenes that fill the page or the header, such as the truck driving off, lift-offs, the room, the toys of Play while you wait (`TOYBOX`) and the packing line. They are not one robot, and are seen where they happen. A new way to lift off goes in `SHOWS`, in `lifts` in `OPTS`, and on the Options page, in Robots and fun under Celebrations. The robots in them do belong in the library if they have an animation of their own. The check can't see a robot that is drawn outside the lists above.
 
 ## Token use
 

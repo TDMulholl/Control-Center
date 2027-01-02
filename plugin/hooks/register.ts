@@ -4,7 +4,7 @@ import { better, Keeper } from './tokens'
 
 // The Control Center page. Its db holds one document per project.
 // Shown on the page. Keep it the same as plugin.json.
-const VERSION = '0.46.0'
+const VERSION = '0.47.0'
 // The page is found by this title among the person's own artifacts, so no id is kept here.
 const TITLE = 'Control Center'
 const LOOK_AGAIN_MS = 10 * 60_000
@@ -1049,7 +1049,7 @@ async function merge($: EngineInterface, path: string, make: (exists: boolean) =
 }
 
 // The account's limits as Claude last reported them, and the tokens this session has used so far.
-// Rows go to usage/<UTC date>, under keys no other session writes. The page works out pace and forecast.
+// Rows go to usage/<UTC date>, and on in usage/<UTC date>-2 once that is nearly full, under keys no other session writes. The page works out pace and forecast.
 export async function reading($: EngineInterface): Promise<string> {
   const now = await $.clock.now()
   if (now - lastReadingAt < READING_MS) return 'too soon'
@@ -1066,7 +1066,7 @@ export async function reading($: EngineInterface): Promise<string> {
   if (messages.length) row.you = Object.fromEntries(messages.map(at => [at, 1]))
   row.tokens = Object.fromEntries(['input_tokens', 'output_tokens', 'cache_write_tokens', 'cache_read_tokens'].map(k => [k, Number(used[k]) || 0]))
   const key = `${Math.floor(now / BUCKET_MS)}_${str(self.id).slice(-8)}`
-  await merge($, `usage/${new Date(now).toISOString().slice(0, 10)}`, async () => ({ [key]: row }))
+  await putRows($, `usage/${new Date(now).toISOString().slice(0, 10)}`, USAGE_ROOM, () => ({ [key]: row }))
   savedWork.clear()
   for (const [at, took] of turns) {
     savedWork.set(at, took)
@@ -1109,27 +1109,33 @@ export function isFromPerson(prompt: string): boolean {
 // "side" is what only the session's total knows, such as writing a title: input, cache write, cache read, output.
 // A main chat has t "", and its totals so far in "end".
 const totals = (usage: Rec): number[] => ['input_tokens', 'cache_write_tokens', 'cache_read_tokens', 'output_tokens'].map(k => Number(usage[k]) || 0)
-// A document holds 256 KB. Past this size the day goes on in <date>-2, <date>-3 and so on, and "more" says so.
+// A document holds 256 KB. Past this size a day goes on in <date>-2, <date>-3 and so on, and "more" says so.
 const TOKENS_ROOM = 120_000
+const USAGE_ROOM = 200_000
 
+// The documents of a day, such as "tokens/2027-01-31".
+async function readDay($: EngineInterface, day: string): Promise<{ path: string; head: Rec; data: Rec }[]> {
+  const parts: { path: string; head: Rec; data: Rec }[] = []
+  do {
+    const path = `${day}${parts.length ? `-${parts.length + 1}` : ''}`
+    parts.push({ path, ...(await readDoc($, path)) })
+  } while (parts.at(-1)?.data.more === true)
+  return parts
+}
 // Another thread may write at the same moment: read the versions and try again.
-async function putRows($: EngineInterface, date: string, make: (saved: Rec) => Rec): Promise<Rec> {
+async function putRows($: EngineInterface, day: string, room: number, make: (saved: Rec) => Rec): Promise<Rec> {
   for (let attempt = 0; ; attempt++) {
-    const parts: { path: string; head: Rec; data: Rec }[] = []
-    do {
-      const path = `tokens/${date}${parts.length ? `-${parts.length + 1}` : ''}`
-      parts.push({ path, ...(await readDoc($, path)) })
-    } while (parts.at(-1)?.data.more === true)
+    const parts = await readDay($, day)
     const rows = make(Object.assign({}, ...parts.map(p => p.data)))
     if (!Object.keys(rows).length) return rows
     const changes = new Map<string, Rec>()
     const change = (path: string, data: Rec): void => { changes.set(path, { ...changes.get(path), ...data }) }
     const last = parts[parts.length - 1]!
-    const isFull = savedSize(last.data) > TOKENS_ROOM
+    const isFull = savedSize(last.data) > room
     for (const [key, row] of Object.entries(rows)) {
       const home = parts.find(p => key in p.data)
       if (!home && isFull) change(last.path, { more: true })
-      change(home ? home.path : isFull ? `tokens/${date}-${parts.length + 1}` : last.path, { [key]: row })
+      change(home ? home.path : isFull ? `${day}-${parts.length + 1}` : last.path, { [key]: row })
     }
     const ops = [...changes].map(([path, data]) => {
       const head = parts.find(p => p.path === path)?.head
@@ -1173,7 +1179,7 @@ export async function keepTokens($: EngineInterface, from: Keeper, { project, th
   let count = 0
   for (const date of new Set(changed.map(([hour]) => hour.slice(0, 10)))) {
     const day = changed.filter(([hour]) => hour.startsWith(date))
-    const rows = await putRows($, date, saved => Object.fromEntries(day.filter(([hour, row]) => better(saved[keyOf(hour)] as Rec | undefined, row))
+    const rows = await putRows($, `tokens/${date}`, TOKENS_ROOM, saved => Object.fromEntries(day.filter(([hour, row]) => better(saved[keyOf(hour)] as Rec | undefined, row))
       .map(([hour, row]) => [keyOf(hour), { p: project, t: thread, ...row, ...(hour === newest && isSideSaved && side.some(Boolean) ? { side } : {}) }])))
     for (const [hour, row] of day) from.done(hour, row)
     if (newest.startsWith(date) && isSideSaved && (keyOf(newest) in rows || !isKnown)) await $.store.set('side', { session, hour: newest, base, now: side })
@@ -1201,7 +1207,7 @@ export function chatRow(saved: Rec, use: Rec, last: Rec | undefined, project: st
 async function keepChat($: EngineInterface, use: Rec, last: Rec, project: string): Promise<void> {
   const at = new Date(Number(use.at))
   if (Array.isArray(last.end) && JSON.stringify(last.end) === JSON.stringify(use.end) && last.id === use.id) return
-  await putRows($, at.toISOString().slice(0, 10), saved => chatRow(saved, use, last, project, at.getUTCHours()))
+  await putRows($, `tokens/${at.toISOString().slice(0, 10)}`, TOKENS_ROOM, saved => chatRow(saved, use, last, project, at.getUTCHours()))
 }
 
 // The last request of a turn often comes within a minute of the last save, so a save that is too soon waits.
@@ -1304,8 +1310,8 @@ function read($: EngineInterface): Promise<unknown> {
 // The newest reading that any thread saved: when the limits that it says are used up reset.
 async function learnFull($: EngineInterface, now: number): Promise<void> {
   // Yesterday's too, because during a limit there may be no new one after midnight.
-  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readDoc($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
-  const rows = days.flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
+  const days = await Promise.all([now, now - 24 * 60 * 60_000].map(ms => readDay($, `usage/${new Date(ms).toISOString().slice(0, 10)}`)))
+  const rows = days.flat().flatMap(({ data }) => Object.values(data).map(obj)).sort((a, b) => Date.parse(str(a.at)) - Date.parse(str(b.at)))
   // The newest of each kind: a thread that has just started saves a reading without limits.
   const newest = new Map(rows.flatMap(row => (Array.isArray(row.limits) ? row.limits.map(obj) : [])).map(l => [str(l.kind), l]))
   noteFull([...newest.values()])
