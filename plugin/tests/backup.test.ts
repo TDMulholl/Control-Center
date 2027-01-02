@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import { Saver, thin } from '../hooks/backup'
+import { backUp, report } from '../hooks/register'
 declare function setTimeout(callback: (value: unknown) => void, ms: number): unknown
 
 const MIN = 60_000
@@ -391,6 +392,64 @@ test('passes on what the app wrote to the computer', async () => {
   expect(said.disk).toEqual({ at: 'T', save: c.ids('saves')[0], folder: 'C:/x', error: '' })
 })
 
+// Between two backups, for a setting that the page still shows as not set up.
+const DISK = { at: 'T', save: 'x', folder: 'C:/x', error: '' }
+const saved = async () => {
+  const c = cloud(), s = new Saver(c.api), said: any = await s.run()
+  c.put(MAIN, 'sync/backup', said)
+  const disk = (data: any) => c.put(c.box().slug, 'state/disk', data)
+  return { c, s, said, disk, page: (more: any) => c.put(MAIN, 'sync/backup', { ...said, ...more }) }
+}
+test('sees at once that the app was installed, without a backup', async () => {
+  const { c, s, disk } = await saved()
+  expect(await s.computer()).toBe(undefined)
+  disk(DISK)
+  expect(await c.later(MIN, s)).toBe(undefined)
+  expect(await s.computer()).toEqual({ disk: DISK })
+  expect(c.ids('saves').length).toBe(1)
+})
+test('sees at once that trouble on the computer is over, and when it is another', async () => {
+  const { s, disk, page } = await saved()
+  page({ disk: { ...DISK, error: 'Full.' } })
+  disk({ ...DISK, error: 'Full.' })
+  expect(await s.computer()).toBe(undefined)
+  disk({ ...DISK, error: 'Locked.' })
+  expect(await s.computer()).toEqual({ disk: { ...DISK, error: 'Locked.' } })
+  disk(DISK)
+  expect(await s.computer()).toEqual({ disk: DISK })
+})
+test('sees at once that the backup page is private again, and says nothing while it is shared', async () => {
+  const { c, s, disk, page } = await saved()
+  page({ error: 'shared' })
+  disk(DISK)
+  c.box().read = 'org'
+  expect(await s.computer()).toBe(undefined)
+  c.box().read = 'owner'
+  expect(await s.computer()).toEqual({ error: '', disk: DISK })
+})
+test('looks no further once the computer has it, when it was left off, or when backups are off', async () => {
+  const { c, s, disk, page } = await saved()
+  disk(DISK)
+  const looks = async () => { const from = c.calls.length; expect(await s.computer()).toBe(undefined); return c.calls.slice(from).every(x => x.tool === 'db_get' && x.args.slug === MAIN) }
+  page({ disk: DISK })
+  expect(await looks()).toBe(true)
+  page({})
+  c.put(MAIN, 'prefs/setup', { off: { pc: true } })
+  expect(await looks()).toBe(true)
+  c.put(MAIN, 'prefs/setup', { off: {} })
+  c.put(MAIN, 'prefs/options', { backup: false })
+  expect(await looks()).toBe(true)
+})
+test('never makes a backup page just to look', async () => {
+  const { c, s } = await saved()
+  c.pages.delete(c.box().slug)
+  expect(await s.computer()).toBe(undefined)
+  expect(c.box()).toBe(undefined)
+  const d = cloud()
+  expect(await new Saver(d.api).computer()).toBe(undefined)
+  expect(d.box()).toBe(undefined)
+})
+
 const save = (ms: number, page = MAIN, more = {}) => ({ id: `${new Date(ms).toISOString()}_${page.slice(0, 8)}`, at: new Date(ms).toISOString(), page, ...more })
 test('thins out older saves: all of 3 hours, one an hour, one a day, one a month', () => {
   const now = START
@@ -434,4 +493,28 @@ test('a thread backs up after its report, and says so on the page', async ($, on
   expect(said.error).toBe('')
   expect(said.sparks).toBe(2)
   expect(c.open()['sparks/s1']).toEqual({ title: 'One', text: 'One' })
+})
+test('the page hears at the next look that the app was installed, not at the next backup', async () => {
+  const K = '01AbCdEfGhJkMnPqRsTuVwXy'
+  const c = cloud()
+  const $: any = {
+    clock: { now: async () => c.it.now, after: (_: number, go: () => void) => go() },
+    fs: { read: async () => '<span id="ver">Version 1</span>', exists: async () => true },
+    plugin: { root: '' },
+    store: { get: async () => undefined, set: async () => undefined },
+    session: { messages: async () => [], usage: async () => ({ startedAt: 0, context: {}, rateLimits: [] }) },
+    mcp: { call: async (server: string, tool: string, args: any) => {
+      const texts = tool === 'list_threads' ? [`{"sessions":[{"last_activity_at":"2027-01-01T09:00:00Z","session_id":"cse_1","state":"done","resolved":true,"thread_id":"cmsg_${K}abc","title":"One"}]}`]
+        : server === 'claude-artifacts' ? await c.api.call(tool, args).catch(error => String(error)) : ['{}']
+      return { isError: typeof texts === 'string', content: (typeof texts === 'string' ? [texts] : texts).map(text => ({ type: 'text', text })) }
+    } },
+  }
+  await report($)
+  await backUp($)
+  expect(c.main().get('sync/backup').data.disk).toBe(undefined)
+  c.put(c.box().slug, 'state/disk', DISK)
+  await backUp($)
+  expect(c.main().get('sync/backup').data.disk).toEqual(DISK)
+  expect(c.main().get('sync/backup').data.sparks).toBe(2)
+  expect(c.ids('saves').length).toBe(1)
 })

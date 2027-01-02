@@ -184,9 +184,9 @@ Some parts don't work fully until you answer something. The first time you use t
 | Backups on your computer | Backups are only in your Claude account | Options > Backup |
 | Your Claude plan | The sign in the header shows a question mark | Options > Limits |
 
-Press Done to save your answers, or Not now. It doesn't open again, except once for a setting that is new. What is left shows as an amber number on the Options button, and on top of the options, where you can answer it. "Leave off" is an answer too. A backup that worked and then stopped is marked "Needs fixing". It uses no tokens.
+Press Done to save your answers, or Not now. It doesn't open again, except once for a setting that is new. What is left shows as an amber number on the Options button, and on top of the options, where you can answer it. Once it is set up, it leaves the top and stays in its own section. A message names that section, and **Show** takes you there. "Leave off" is an answer too. A backup that worked and then stopped is marked "Needs fixing". It uses no tokens.
 
-The page shows only what it can read. It can't tell whether the plugin updates by itself, or that a project has no plugin. The backup app can't be installed from a phone.
+The page shows only what it can read. It can't tell whether the plugin updates by itself, or that a project has no plugin. The backup app can't be installed from a phone. That it is installed reaches the page through a thread that is awake: seconds after you come back from the backups and press anything on the page, or within about 5 minutes. While no thread is awake, it stays marked as not set up.
 
 ### Options
 
@@ -685,5 +685,5 @@ When you press Close, Release or Bring back, the plugin in one of that project's
 
 - When a thread starts or finishes a turn, and when it updates its checklist.
 - Every 5 minutes, for an hour after a thread's last turn. While a usage limit is reached, until 15 minutes after the reset, at most 12 hours after that turn.
-- After a report, at most every 15 minutes in the whole account, a backup.
+- After a report, at most every 15 minutes in the whole account, a backup. In between it looks whether the backup app was installed or works again, but only while the page waits for that.
 - When you press Start, rename a thread, change its model, move a card, hand one to Claude, close one or release one on the page (checked every 15 seconds in that same time, then every 5 minutes for up to 12 hours, while the thread's machine is up).
