@@ -1059,9 +1059,9 @@ const takeSurprises=s=>{surprises=readSurprises(s.exists&&s.data());surprisesRea
 const keepSurprise=change=>surpriseJob=surpriseJob.then(async()=>{try{const d=db.doc("prefs/surprises"),s=await d.get(),now=readSurprises(s.exists&&s.data()),next=change(now);if(!next){surprises=now;return false}await d.set(next);surprises=next;return true}catch{return false}});
 const beginSurprises=()=>{const s=surprises;if(!surprisesRead||beginning||s.next.at&&s.rare.small.at&&s.rare.big.at)return;beginning=true;keepSurprise(s=>startSurprises(s,Date.now())).then(ok=>{beginning=!ok&&!!setTimeout(()=>{beginning=false},6e4)})};
 const hatNo=k=>Object.keys(HATS).indexOf(k),cameAt=k=>Date.parse(surprises.got[k]?.at)||0;
-// The robot of the thread that brought a hat keeps it on. Of the others, one in five wears one that has come. It goes on when the confetti is over.
+// The robot of the thread that brought a hat keeps it on. Of the others, one in five wears one that has come. The others can wear a new one once the confetti is over, and so does its own robot.
 const hatOf=id=>id.startsWith("cmsg_")&&game("surprises",()=>{const on=Object.keys(HATS).filter(k=>Object.hasOwn(surprises.got,k)&&!isOff("hat",hatNo(k)));if(!on.length)return"";const me=soul(id),own=on.filter(k=>{const by=surprises.got[k]?.by;return typeof by==="string"&&soul(by)===me&&!(party(id)&&Date.now()-cameAt(k)<1e4)}).sort((a,b)=>cameAt(b)-cameAt(a))[0];
-  return own||(hash(me+"hat")%5||on.length===1&&Date.now()-cameAt(on[0])<1e4?"":on.reduce((a,b)=>hash(me+b)>hash(me+a)?b:a))})||"";
+  if(own)return own;const known=hash(me+"hat")%5?[]:on.filter(k=>Date.now()-cameAt(k)>6500);return known.length?known.reduce((a,b)=>hash(me+b)>hash(me+a)?b:a):""})||"";
 const raresOn=size=>RARES.filter((r,v)=>r.size===size&&!isOff("rare",v)).map(r=>r.key),rareAct=id=>rares.has(id)?game("surprises",()=>({pose:"rare",v:rares.get(id)})):null;
 const tookRare=(size,key)=>{surprises=afterRare(surprises,size,key,Date.now());keepSurprise(s=>dueRare(s,size,Date.now(),[key])?afterRare(s,size,key,Date.now()):null)};
 // A thread finished. party: its robot celebrates on the page.
